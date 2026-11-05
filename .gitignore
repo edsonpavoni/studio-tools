@@ -63,3 +63,8 @@ raio/research/materials.json
 raio/research/commarker-support-email.md
 raio/HANDOFF-camera.md
 raio/lmc/*.cor
+
+# dtmf: the inbox holds the photos and clips sent from the phone, certs/ holds the private key; the .html is rendered from the .md
+dtmf/inbox/
+dtmf/certs/
+dtmf/README.html

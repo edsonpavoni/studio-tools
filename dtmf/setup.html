@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="console">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DtMF · the door</title>
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? The door to DtMF: the one page served without a certificate, where the phone picks up the
+     certificate it needs to trust the camera page. Read once per phone. Console; nigredo. */
+  *{margin:0;padding:0}
+  body{padding:max(36px,env(safe-area-inset-top)) 24px 48px;max-width:640px;margin:0 auto}
+  h1{font:400 13px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet);margin-bottom:28px}
+  p,li{font-size:var(--fs-body);line-height:1.6;color:var(--quiet)}
+  ol{margin:18px 0 18px 22px;display:grid;gap:12px}
+  li b{color:var(--fg);font-weight:400}
+  a.big{display:block;margin:26px 0;padding:16px 18px;border:1px solid var(--rule-strong);color:var(--fg);text-decoration:none;
+        font:var(--fs-body) var(--sans);min-height:var(--hit)}
+  a.big small{display:block;color:var(--faint);font:var(--fs-label) var(--mono);margin-top:6px}
+  .mono{font:var(--fs-label) var(--mono);color:var(--faint)}
+</style>
+</head>
+<body>
+<h1>DtMF · the door</h1>
+<p>The camera page only opens on a secure address, and the Mac signs its own certificate. The phone trusts it once; after that the page opens like any other.</p>
+<a class="big" href="/ca.pem" download="dtmf-rootCA.pem">1 · Get the certificate<small>dtmf-rootCA.pem · Safari asks to download a profile: Allow</small></a>
+<ol>
+  <li><b>Settings</b> › a new line near the top, <b>Profile Downloaded</b> › Install (passcode) › Install.</li>
+  <li><b>Settings › General › About › Certificate Trust Settings</b> › turn on <b>mkcert</b> under Enable full trust.</li>
+  <li>Open <a class="mono" id="page" href="#">…</a> in Safari, allow the camera, then Share › <b>Add to Home Screen</b>.</li>
+</ol>
+<p>If the camera does not start from the Home Screen icon, open the same address in Safari: iOS sometimes refuses the camera to a Home Screen page.</p>
+<script>
+  const u = `https://${location.hostname}:8881/`; const a = document.getElementById('page'); a.href = u; a.textContent = u;
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+/* studio.css · jeitinho · transmuted by studio/jeitinho/transmute.py from elements.json · do not edit · refresh: python3 studio/jeitinho/transmute.py sync · vows: studio/jeitinho/VOWS.md */
+:root{color-scheme:dark;--bg:#000000;--surface:#070707;--fg:#e8e4dc;--quiet:#8a867e;--faint:#4a4742;--rule:#1a1a1a;--rule-strong:#2a2a2a;--accent:#8a6420;--ok:#9fe3b4;--warn:#e3c27a;--bad:#e07a6a;--busy:#8fb6e8;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:ui-serif,"New York",Georgia,serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --fs-label:11px;--fs-meta:13px;--fs-body:15px;--fs-name:26px;
+  --hit:44px;--edge:28px;--gap:22px;--radius:0px;
+  --ease:cubic-bezier(0.25,0.1,0.25,1);--ease-out:cubic-bezier(0.2,0,0,1);--ease-in:cubic-bezier(0.3,0,1,1);--t-quick:120ms;--t:240ms;--t-slow:480ms}
+html[data-face="albedo"]{color-scheme:light;--bg:#f5f2eb;--surface:#faf8f3;--fg:#211f24;--quiet:#86827c;--faint:#c9c4ba;--rule:#e6e2d9;--rule-strong:#c9c4ba;--accent:#433c52;--ok:#334733;--warn:#5e4a17;--bad:#a8232b;--busy:#5577a8;}
+@media (prefers-color-scheme:light){html[data-face="sol"]{color-scheme:light;--bg:#f5f2eb;--surface:#faf8f3;--fg:#211f24;--quiet:#86827c;--faint:#c9c4ba;--rule:#e6e2d9;--rule-strong:#c9c4ba;--accent:#433c52;--ok:#334733;--warn:#5e4a17;--bad:#a8232b;--busy:#5577a8;}}
+
+/* base */
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:var(--fs-body)/1.5 var(--sans);
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+b,strong{font-weight:500}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--rule-strong)}
+hr{border:0;border-top:1px solid var(--rule);margin:var(--gap) 0}
+button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule-strong);border-radius:var(--radius);padding:5px 11px}
+button{color:var(--quiet);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease)}
+button:hover,button.on{color:var(--fg);border-color:var(--quiet)}
+button:active,.lift:active{opacity:.6;transition-duration:var(--t-quick)}  /* the lift: any tappable thing may carry .lift */
+code,kbd,.mono,.num{font-family:var(--mono);font-size:var(--fs-meta)}
+.num{font-variant-numeric:tabular-nums}
+.label{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+.name{font:400 var(--fs-name)/1.15 var(--serif);letter-spacing:.02em;color:var(--fg)}
+.quiet{color:var(--quiet)} .faint{color:var(--faint)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .busy{color:var(--busy)}
+/* the glyph (GLYPHS, Edson 2026-10-27): an interface mark drawn in a 24-unit box, shown at 20px, stroke 1.5, round ends, no fill, the ink of its place. The glyphs are on studio/jeitinho/glyphs.html; a tool copies one, never draws its own */
+.glyph{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.glyph .fill{fill:currentColor;stroke:none}   /* the few solid parts: the night disc's half, a stroke's start dot, the hamsa */
+
+/* the six vessels: boards and consoles only (vow 10) */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.card>.label{display:block;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}
+.kv dt{color:var(--quiet)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.bar{height:2px;background:var(--rule-strong);position:relative;margin:8px 0;overflow:hidden}
+.bar>i,.bar>b{position:absolute;inset:0 auto 0 0;background:var(--fg);transition:width var(--t-slow) var(--ease-out)}
+.pill{display:inline-block;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border:1px solid currentColor;border-radius:var(--radius);color:var(--quiet)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad);flex:none;vertical-align:middle}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)} .dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)} .dot.busy{background:var(--busy);box-shadow:0 0 10px var(--busy)} .dot.plain{background:var(--quiet);box-shadow:none}
+.stamp{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint)}
+
+/* motion: the register of gestures (MOTION.md, Edson 2026-10-23). A tool picks a gesture, never a curve. the lift = button:active above; the fade = a hue or a word changing */
+.fade{transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.arrive{animation:arrive var(--t) var(--ease-out) both}                 /* the arrival: add when shown, remove when hidden */
+@keyframes leave{to{opacity:0}}
+.leave{animation:leave 160ms var(--ease-in) both;pointer-events:none}   /* the leaving: opacity only, quicker; JS hides on animationend */
+.construct>*:not(.leave){animation:arrive var(--t) var(--ease-out) both} /* the construction: first load, reading order, 40 ms apart; the page drops the class after 700 ms */
+.construct>*:nth-child(2){animation-delay:40ms}.construct>*:nth-child(3){animation-delay:80ms}.construct>*:nth-child(4){animation-delay:120ms}
+.construct>*:nth-child(5){animation-delay:160ms}.construct>*:nth-child(6){animation-delay:200ms}.construct>*:nth-child(7){animation-delay:240ms}.construct>*:nth-child(8){animation-delay:280ms}
+.construct>*:nth-child(9){animation-delay:320ms}.construct>*:nth-child(10){animation-delay:360ms}.construct>*:nth-child(11){animation-delay:400ms}.construct>*:nth-child(n+12){animation-delay:440ms}
+html,body{transition:background-color var(--t-slow) var(--ease),color var(--t-slow) var(--ease)}  /* the turn: the face follows the sun */
+[data-kind="reading"] *,[data-kind="reading"] *::before,[data-kind="reading"] *::after{transition:none!important;animation:none!important} /* reading pages have no motion (Edson, 2026-10-23) */
+@media (prefers-reduced-motion:reduce){
+  :root{--t:var(--t-quick);--t-slow:var(--t-quick)}
+  @keyframes arrive{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+  .one,.one *{animation:none!important;transition:none!important}      /* the one element rests in its resting frame */
+}
+
+/* reading pages: <html data-kind="reading">, markdown rendered inside <main> */
+[data-kind="reading"] main{max-width:860px;margin:0 auto;padding:36px var(--edge) 120px;font-size:16px;line-height:1.55}
+[data-kind="reading"] h1{font:400 34px/1.15 var(--serif);margin:0 0 6px}
+[data-kind="reading"] h2{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin:56px 0 16px;padding-top:18px;border-top:1px solid var(--rule)}
+[data-kind="reading"] h3{font:400 20px/1.3 var(--serif);margin:28px 0 8px}
+[data-kind="reading"] em{color:var(--quiet)}
+[data-kind="reading"] li{margin:5px 0}
+[data-kind="reading"] code{background:var(--surface);padding:1px 5px}
+[data-kind="reading"] pre{background:var(--surface);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;color:var(--quiet)}
+[data-kind="reading"] pre code{background:none;padding:0;font-size:12.5px}
+[data-kind="reading"] table{border-collapse:collapse;width:100%;margin:14px 0 20px;font-size:13.5px;display:block;overflow-x:auto}
+[data-kind="reading"] th,[data-kind="reading"] td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+[data-kind="reading"] th{color:var(--quiet);font-weight:500;font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase}
+[data-kind="reading"] blockquote{border-left:1px solid var(--rule-strong);margin:12px 0;padding:2px 14px;color:var(--quiet)}
+[data-kind="reading"] s{display:inline-block;width:14px;height:14px;border:1px solid var(--rule-strong);vertical-align:-2px;margin-right:5px;text-decoration:none}

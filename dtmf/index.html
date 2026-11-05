@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-one="iris">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DtMF">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>DtMF</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? A shutter on the iPhone that opens on an agent: the camera fills the screen; along the bottom,
+     the session's name with a small landing circle on the left, the sigil as the shutter on the right. Tap the sigil:
+     a dot leaves it, travels the bar and lands in the circle by the name when the photo is in the session (Edson's
+     drawing, 2026-10-23). Hold the sigil: it records a clip, no audio, and sends it on release as frames the model can
+     read (a contact sheet with times + up to 12 frames + the mp4). Tap the name: the sessions stack up above it.
+     One-hand use (Edson, 2026-11-05): the whole right column (#edge) is the shutter, not only the sigil drawn in it; the list
+     is capped to the screen and scrolls; names are white with a shadow, no panel, because grey vanished over bright scenes.
+     Instrument; nigredo; nothing else on screen.
+     Motion (jeitinho MOTION.md, 2026-10-23): the register everywhere, and one element, the iris of the shutter. */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#000;   /* true black, not --bg: the viewfinder's own dark (vow 2, broken on purpose) */-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body{position:fixed;inset:0}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 350ms var(--ease)}
+  #flash.on{opacity:.75;transition:none}
+  /* the bar: a band of nigredo over the picture, the safe area under it */
+  #bar{position:absolute;left:0;right:0;bottom:0;padding:10px 36px calc(12px + env(safe-area-inset-bottom)) 16px;pointer-events:none;
+       background:linear-gradient(transparent,rgba(0,0,0,.72) 40%);display:flex;align-items:center;gap:12px}
+  #who{pointer-events:auto;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 0 0;color:var(--fg);
+       font:var(--fs-body) var(--sans);letter-spacing:.02em;background:none;border:0;position:relative}
+  #who .name{font-family:var(--serif);font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}   /* the fade on the name: motion.say */
+  /* the landing circle: a ring; it fills by a fade (light does not bounce) and, when the thrown dot lands, takes a
+     very small part of its mass: the catch (the hand threw the dot; Edson, 2026-10-23: only very small and subtle) */
+  #land{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;flex:none;transition:background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease)}
+  #land.ok{background:var(--ok);border-color:var(--ok);animation:catch 360ms var(--ease-out)}
+  #land.bad{background:var(--bad);border-color:var(--bad)}
+  #land.seen{background:#fff;border-color:#fff}
+  @keyframes catch{0%{transform:scale(1)}30%{transform:scale(1.2)}100%{transform:scale(1)}}
+  #lane{flex:1;position:relative;height:12px}
+  .dot{position:absolute;top:50%;left:100%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--busy);
+       box-shadow:0 0 8px var(--busy);transition:left 260ms var(--ease-out),opacity var(--t) var(--ease)}   /* fast: the dot is there at once; the wait, if any, is a pulse at the landing (Edson, 2026-10-23) */
+  .dot.go{left:var(--to)}   /* --to is set per flight: the centre of the landing circle, measured */
+  .dot.wait{animation:pulse .9s ease-in-out infinite}   /* the wait is a real state of the machine: the Mac has not answered */
+  @keyframes pulse{50%{transform:scale(1.6);opacity:.6}}
+  .dot.fade{opacity:0}
+  #shoot{width:52px;height:52px;flex:none;background:none;border:0;padding:0;position:relative;pointer-events:none;
+         transition:transform var(--t-quick) var(--ease)}
+  #shoot.press{transform:scale(.92)}   /* the lift */
+  #shoot svg{width:52px;height:52px;display:block;overflow:visible}
+  #shoot svg circle{fill:none;stroke:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));stroke-width:8;transition:stroke var(--t-quick) var(--ease)}
+  #shoot.busy svg circle{stroke:var(--busy)}
+  #shoot.rec svg circle{stroke:var(--busy)}
+  #shoot.rec svg circle:first-child{stroke-dasharray:264;animation:ring 1.2s linear infinite}
+  @keyframes ring{to{stroke-dashoffset:-264}}
+  #clock{position:absolute;right:0;bottom:100%;margin-bottom:4px;font:var(--fs-label) var(--mono);letter-spacing:.08em;color:var(--busy);display:none}
+  #clock.on{display:block}
+  #shoot[disabled] svg circle{stroke:var(--quiet)}
+  /* the word under the name: not connected (bad), not running (warn), or the last send */
+  #state{position:absolute;left:0;top:100%;margin-top:4px;white-space:nowrap;font:var(--fs-label) var(--mono);letter-spacing:.06em;
+         color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.9);display:flex;align-items:center;gap:6px}   /* .fade: the hue and the word cross-fade */
+  #state .pip{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7);transition:background-color var(--t-quick) var(--ease)}
+  #state.bad{color:var(--bad)}#state.bad .pip{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+  #state.warn{color:var(--warn)}#state.warn .pip{background:var(--warn)}
+  #state:empty{display:none}
+  /* the sessions, stacked above the name, bottom up; the chosen one is the name itself. They arrive one by one, 40 ms
+     apart (motion.show; the list itself does not travel, its names do) and leave as one fade (motion.hide) */
+  #list{position:absolute;left:0;bottom:calc(100% - 4px);   /* flush with the active name below it */display:flex;flex-direction:column;gap:0;padding-bottom:6px;
+         max-height:calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-width:calc(100vw - 100px);
+         overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #list::-webkit-scrollbar{display:none}
+  #list[hidden]{display:none}
+  #list.arrive{animation:none}
+  #list.arrive button{animation:arrive var(--t) var(--ease-out) both}
+  #list.arrive button:nth-child(2){animation-delay:40ms}#list.arrive button:nth-child(n+3){animation-delay:80ms}
+  #list button{flex:none;min-height:36px;padding:0 12px 0 0;text-align:left;background:none;border:0;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.9);   /* white over a picture, not --quiet: it vanished on bright scenes (Edson, 2026-11-05; deixa's precedent) */white-space:nowrap;
+               font:16px var(--serif);letter-spacing:.02em}
+  #list button.on{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+  #list button:active{color:#fff}
+  /* the edge: the whole right column, top to bottom, is the shutter (Edson, 2026-11-05: one hand, a thumb that cannot reach down).
+     Tap = photo, hold = clip, exactly as the sigil. It sits under the scrim, so an open list swallows it. */
+  #edge{position:absolute;top:0;right:0;bottom:0;width:30vw;max-width:130px;min-width:84px;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #scrim{position:absolute;inset:0;display:none}
+  #scrim.open{display:block}
+  #nocam{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:32px;text-align:center;
+         color:var(--quiet);font:var(--fs-body) var(--sans);line-height:1.6}
+  #nocam.show{display:flex}
+  #nocam a{color:var(--fg)}
+
+  /* ── THE ONE ELEMENT · iris (breaks principle 7 on purpose: the shutter moves on its own rate, not the register's).
+     On a tap the outer ring closes to the inner one in 120 ms, speeding in like a shutter, and reopens over 480 ms,
+     coming to rest: the breath of a real shutter. Its reason: the tool is a hand reaching an agent you cannot see; the
+     iris is where the page admits that a picture was really taken. Under reduced motion it rests open (studio.css .one). */
+  #shoot svg circle.one{transform-box:fill-box;transform-origin:50% 50%;transition:stroke var(--t-quick) var(--ease),transform 480ms var(--ease-out)}
+  #shoot.iris svg circle.one{transform:scale(.57);transition:transform 120ms var(--ease-in)}
+  @media (prefers-reduced-motion:reduce){#shoot svg circle{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="flash"></div>
+<div id="nocam"></div>
+<div id="edge"></div>
+<div id="scrim"></div>
+<div id="bar">
+  <button id="who" type="button"><span class="name">…</span><span id="land"></span><div id="state" class="fade"></div>
+    <div id="list" hidden></div></button>
+  <div id="lane"></div>
+  <button id="shoot" type="button" aria-label="tap: a photo · hold: a clip" disabled><span id="clock"></span>
+    <svg viewBox="0 0 100 100"><circle class="one" cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="22"/></svg>
+  </button>
+</div>
+<script src="motion.js"></script>
+<script>
+const LONG_EDGE = 2576, QUALITY = 0.85;
+const cam = document.getElementById('cam'), flash = document.getElementById('flash'), nocam = document.getElementById('nocam');
+const who = document.getElementById('who'), nameEl = who.querySelector('.name'), land = document.getElementById('land');
+const state = document.getElementById('state'), list = document.getElementById('list'), scrim = document.getElementById('scrim');
+const lane = document.getElementById('lane'), edge = document.getElementById('edge'), shoot = document.getElementById('shoot'), clock = document.getElementById('clock');
+let sessions = [], chosen = null, connected = false, stream = null, sending = false, lastText = '';
+try { chosen = localStorage.getItem('dtmf.session'); } catch (e) {}
+nameEl.textContent = chosen || 'pick a session';
+
+// the fade on the word: the hue crosses at once (.fade), the old word goes and the new one comes (motion.say's timing; the pip
+// is markup, so the swap is written here). The class is set now, so whatever reads the state reads the truth at once.
+let sayTimer = null;
+function say(kind, text){
+  const html = text ? `<span class="pip"></span>${text}` : '';
+  state.className = (kind || '') + ' fade';
+  clearTimeout(sayTimer);                                         // the second word wins
+  if (state.innerHTML === html) { state.style.opacity = ''; return; }
+  if (!state.innerHTML) { state.innerHTML = html; return; }       // from nothing: nothing to fade out
+  state.style.opacity = '0';
+  sayTimer = setTimeout(() => { state.innerHTML = html; state.style.opacity = ''; }, 120);
+}
+const sessionHeader = () => encodeURIComponent(chosen);   // any name, any script; the server unquotes it
+
+// ---------------------------------------------------------------- the camera
+function streamLive(){ const t = stream && stream.getVideoTracks()[0]; return !!t && t.readyState === 'live'; }
+// which camera: the phone's back one. On a Mac, "environment" matches the iPhone's Continuity Camera, which is
+// black while the phone is busy being DtMF; so a desktop prefers a built-in camera, and a tap on the viewfinder
+// cycles through whatever cameras there are (front/back on the phone too).
+let cameras = [], camIndex = -1;
+const isTouch = navigator.maxTouchPoints > 1;
+async function listCameras(){
+  try { cameras = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) { cameras = []; }
+}
+function pickCamera(){
+  if (!cameras.length) return null;
+  if (camIndex >= 0) return cameras[camIndex % cameras.length];
+  const phoneish = /iphone|ipad|continuity|desk view/i;
+  const i = isTouch ? -1 : cameras.findIndex(d => !phoneish.test(d.label));
+  camIndex = i >= 0 ? i : 0;
+  return isTouch ? null : cameras[camIndex];      // the phone keeps the facingMode ask; the Mac names a device
+}
+async function openCamera(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    nocam.className = 'show';
+    nocam.innerHTML = location.protocol === 'https:'
+      ? 'This browser has no camera for web pages.'
+      : `The live camera needs the secure address. Open <a href="https://${location.hostname}:8881/">https://${location.hostname}:8881/</a> (and trust the certificate through the door on :8882 once).`;
+    return;
+  }
+  shoot.disabled = true;
+  try {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    await listCameras();
+    const dev = pickCamera();
+    const video = {width: {ideal: 4096}, height: {ideal: 2304}};
+    if (dev && dev.deviceId) video.deviceId = {exact: dev.deviceId}; else video.facingMode = {ideal: 'environment'};
+    stream = await navigator.mediaDevices.getUserMedia({audio: false, video});
+    await listCameras();                            // labels are only given once a stream is open
+    cam.srcObject = stream;
+    await new Promise(res => { if (cam.readyState >= 1 && cam.videoWidth) res(); else cam.addEventListener('loadedmetadata', res, {once: true}); });
+    try { await cam.play(); } catch (e) {}
+    nocam.className = '';
+    shoot.disabled = false;
+  } catch (err) {
+    nocam.className = 'show';
+    nocam.textContent = 'The camera did not open: ' + (err.name === 'NotAllowedError' ? 'allow the camera for this page in Settings › Safari (or the app) and try again.' : err.message);
+  }
+}
+// iOS stops the stream in the background: end a running clip on the way out, reopen only a dead stream on the way back
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (rec) endClip(); return; }
+  if (!streamLive()) openCamera();
+});
+
+// ---------------------------------------------------------------- the sessions
+function renderList(){
+  list.innerHTML = '';
+  for (const s of sessions.slice().reverse()) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = s.name;
+    if (s.name === chosen) b.className = 'on';
+    b.addEventListener('click', ev => { ev.stopPropagation(); choose(s.name); closeList(); });
+    list.appendChild(b);
+  }
+}
+function choose(name, remember = true){
+  chosen = name; try { localStorage.setItem('dtmf.session', name); } catch (e) {}
+  if (remember && name) fetch('/last?name=' + encodeURIComponent(name), {method: 'POST'}).catch(() => {});   // the Mac remembers too
+  motion.say(nameEl, name || 'pick a session');
+  renderList(); refreshState();
+}
+function openList(){
+  if (!sessions.length) return; renderList(); list.classList.add('open'); scrim.classList.add('open');
+  if (list.classList.contains('leave')) list.hidden = true;     // the second tap wins over a leaving still in flight
+  motion.show(list);
+  list.scrollTop = list.scrollHeight;
+}
+function closeList(){ list.classList.remove('open'); scrim.classList.remove('open'); motion.hide(list); }
+who.addEventListener('click', () => list.classList.contains('open') ? closeList() : openList());
+scrim.addEventListener('click', closeList);
+
+let askedLast = false;
+async function pollSessions(){
+  try {
+    const r = await fetch('/sessions', {cache: 'no-store'});
+    sessions = await r.json();
+    connected = true;
+    if (!chosen && !askedLast) {                 // this browser has no memory of a choice: the Mac's last one, then
+      askedLast = true;
+      try { const l = (await (await fetch('/last', {cache: 'no-store'})).json()).last; if (l) choose(l, false); } catch (e) {}
+    }
+    if (!chosen && sessions.length) choose(sessions[0].name);
+    if (list.classList.contains('open')) renderList();
+  } catch (e) { connected = false; }
+  refreshState();
+}
+function refreshState(){
+  if (sending) return;
+  if (!connected) return say('bad', 'not connected');
+  if (!chosen) return say('warn', 'pick a session');
+  if (!sessions.some(s => s.name === chosen)) return say('warn', chosen + ' not running');
+  if (state.classList.contains('bad') || state.classList.contains('warn')) say('', lastText);   // healthy again: the last send's word comes back
+}
+
+// ---------------------------------------------------------------- the shot · tap = photo, hold = clip
+const FRAME_EDGE = 1568, FRAME_EVERY = 500, MAX_FRAMES = 12, MAX_CLIP = 60000, HOLD = 350;
+const canvases = {};                                  // one canvas per size, reused: iOS caps total canvas memory
+function grab(edge, q){
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  if (!vw || !vh) throw new Error('no frame yet');
+  const k = Math.min(1, edge / Math.max(vw, vh)), w = Math.round(vw * k), h = Math.round(vh * k);
+  const c = canvases[edge] || (canvases[edge] = document.createElement('canvas'));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  c.getContext('2d').drawImage(cam, 0, 0, w, h);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('no jpeg')), 'image/jpeg', q));
+}
+function travel(){
+  // the dot stops only on the other ball: its end is the landing circle's centre, measured now
+  const d = document.createElement('div'); d.className = 'dot'; lane.appendChild(d);
+  const L = lane.getBoundingClientRect(), B = land.getBoundingClientRect();
+  d.style.setProperty('--to', `${(B.left + B.width / 2) - L.left}px`);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('go')));
+  return d;
+}
+function begin(){ sending = true; shoot.classList.add('busy'); land.className = ''; say('', 'sending…'); }
+function finish(){ sending = false; shoot.classList.remove('busy'); setTimeout(() => { if (land.className === 'ok') land.className = ''; }, 2500); }
+async function deliver(send, what){
+  // one send on the bar: the dot travels, lands ok or bad, the word under the name says what went
+  const dot = travel(), t0 = performance.now();
+  setTimeout(() => dot.classList.add('wait'), 280);          // arrived; pulses there until the Mac answers
+  try {
+    const j = await send();
+    await new Promise(res => setTimeout(res, Math.max(0, 300 - (performance.now() - t0))));
+    dot.classList.add('fade'); setTimeout(() => dot.remove(), 400);
+    if (j.ok && j.delivered) { land.className = 'ok'; state.dataset.last = j.id; lastText = what(j); say('', lastText); watchSeen(j.id); }
+    else { land.className = 'bad'; say('warn', j.detail || j.error || 'not delivered'); }
+  } catch (err) {
+    dot.classList.add('fade'); setTimeout(() => dot.remove(), 400);
+    land.className = 'bad'; connected = false; say('bad', 'not connected');
+  }
+}
+function iris(){ shoot.classList.add('iris'); setTimeout(() => shoot.classList.remove('iris'), 120); }   // the one element
+async function photo(){
+  begin(); iris();
+  try {
+    flash.className = 'on'; setTimeout(() => flash.className = '', 40);
+    const blob = await grab(LONG_EDGE, QUALITY);
+    await deliver(async () => (await fetch('/photo', {method: 'POST', headers: {'X-Session': sessionHeader(), 'Content-Type': 'image/jpeg'}, body: blob})).json(),
+      j => `${Math.round(blob.size / 1024)} kB · ${j.size ? j.size.join('×') : ''}`);
+  } catch (err) { land.className = 'bad'; say('warn', err.message); }
+  finish();
+}
+
+// the clip: frames grabbed from the stream while the finger is down (what the model reads), plus the mp4 when
+// MediaRecorder exists (no audio: the stream has none). On release: pick up to MAX_FRAMES evenly, draw the contact
+// sheet with the times burnt in, send it all in one multipart POST.
+let rec = null;
+function startClip(){
+  const r = rec = {t0: performance.now(), frames: [], chunks: [], mr: null, timer: null, grabbing: false};
+  shoot.classList.add('rec'); clock.className = 'on'; clock.textContent = '0:00';
+  r.timer = setInterval(async () => {
+    const t = (performance.now() - r.t0) / 1000;
+    clock.textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    const last = r.frames.length ? r.frames[r.frames.length - 1].t : -1;
+    if (!r.grabbing && t - last >= FRAME_EVERY / 1000 - 0.05) {
+      r.grabbing = true;
+      try { const b = await grab(FRAME_EDGE, 0.8); if (rec === r) r.frames.push({t, blob: b}); } catch (e) {}
+      r.grabbing = false;
+    }
+    if (t * 1000 >= MAX_CLIP && rec === r) endClip();
+  }, 100);
+  try {
+    const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    if (type) {
+      r.mr = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 4_000_000});
+      r.mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+      r.mr.start(1000);
+    }
+  } catch (e) { r.mr = null; }
+}
+async function endClip(){
+  if (!rec) return;
+  const r = rec; rec = null;
+  clearInterval(r.timer); shoot.classList.remove('rec'); clock.className = '';
+  begin();
+  try {
+    const duration = (performance.now() - r.t0) / 1000;
+    let video = null;
+    if (r.mr) {
+      video = await new Promise(res => {
+        if (r.mr.state === 'inactive') return res(r.chunks.length ? new Blob(r.chunks, {type: r.mr.mimeType}) : null);
+        r.mr.onstop = () => res(r.chunks.length ? new Blob(r.chunks, {type: r.mr.mimeType}) : null);
+        try { r.mr.stop(); } catch (e) { res(null); }
+      });
+    }
+    while (r.grabbing) await new Promise(res => setTimeout(res, 30));
+    if (!r.frames.length) r.frames.push({t: duration, blob: await grab(FRAME_EDGE, 0.8)});
+    const pick = r.frames.length <= MAX_FRAMES ? r.frames
+      : Array.from({length: MAX_FRAMES}, (_, i) => r.frames[Math.round(i * (r.frames.length - 1) / (MAX_FRAMES - 1))]);
+    const sheet = await contactSheet(pick, duration);
+    const fd = new FormData();
+    fd.append('meta', JSON.stringify({duration: +duration.toFixed(1), frames: pick.map(f => +f.t.toFixed(1)), video: video ? video.type : null}));
+    fd.append('sheet', sheet, 'sheet.jpg');
+    pick.forEach(f => fd.append('frame', f.blob, `${f.t.toFixed(1)}s.jpg`));   // the server numbers them: f01-0.5s.jpg
+    if (video && video.size) fd.append('video', video, video.type.includes('mp4') ? 'clip.mp4' : 'clip.webm');
+    await deliver(async () => (await fetch('/clip', {method: 'POST', headers: {'X-Session': sessionHeader()}, body: fd})).json(),
+      j => `${duration.toFixed(1)} s · ${pick.length} frame${pick.length === 1 ? '' : 's'}` + (video ? ` · ${Math.round(video.size / 1048576 * 10) / 10} MB` : ''));
+  } catch (err) { land.className = 'bad'; say('warn', err.message); }
+  finish();
+}
+async function contactSheet(frames, duration){
+  // a grid that stays inside 2576 px on both sides whatever the phone's orientation: columns from the aspect
+  const bmps = await Promise.all(frames.map(f => createImageBitmap(f.blob)));
+  const ar = bmps[0].height / bmps[0].width, n = frames.length, LABEL = 44, MAXW = 2560, MAXH = 2560;
+  let best = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols), cell = Math.min(Math.floor(MAXW / cols), Math.floor((MAXH / rows - LABEL) / ar));
+    if (cell <= 0) continue;
+    if (!best || cell > best.cell) best = {cols, rows, cell};
+  }
+  const {cols, rows, cell} = best, ch = Math.round(cell * ar);
+  const c = document.createElement('canvas'); c.width = cell * cols; c.height = (ch + LABEL) * rows;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.font = `${Math.max(18, Math.round(cell / 24))}px ui-monospace, Menlo, monospace`; g.textBaseline = 'middle';
+  bmps.forEach((b, i) => {
+    const x = (i % cols) * cell, y = Math.floor(i / cols) * (ch + LABEL);
+    g.drawImage(b, x, y, cell, ch);
+    g.fillStyle = '#e8e4dc'; g.fillText(`${i + 1} · ${frames[i].t.toFixed(1)} s / ${duration.toFixed(1)} s`, x + 12, y + ch + LABEL / 2);
+    b.close && b.close();
+  });
+  const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('no sheet')), 'image/jpeg', 0.82));
+  c.width = c.height = 0;
+  return blob;
+}
+
+// the finger: down starts the hold timer; up before HOLD = a photo; after HOLD a clip runs until up.
+// a cancel (a system gesture, a pan) never takes a photo; it only ends a clip that is running.
+let hold = null;
+edge.addEventListener('pointerdown', ev => {
+  if (sending || shoot.disabled || rec) return;
+  if (!connected || !chosen) { refreshState(); return; }
+  ev.preventDefault(); edge.setPointerCapture && edge.setPointerCapture(ev.pointerId);
+  shoot.classList.add('press');
+  hold = setTimeout(() => { hold = null; startClip(); }, HOLD);
+});
+edge.addEventListener('pointerup', () => {
+  shoot.classList.remove('press');
+  if (hold) { clearTimeout(hold); hold = null; if (!sending && !rec) photo(); return; }
+  if (rec) endClip();
+});
+edge.addEventListener('pointercancel', () => { shoot.classList.remove('press'); if (hold) { clearTimeout(hold); hold = null; } if (rec) endClip(); });
+edge.addEventListener('contextmenu', ev => ev.preventDefault());
+cam.addEventListener('click', async () => {        // the viewfinder: tap to the next camera
+  if (sending || rec || cameras.length < 2) return;
+  camIndex = ((camIndex < 0 ? 0 : camIndex) + 1) % cameras.length;
+  await openCamera();
+  const d = cameras[camIndex]; say('', d && d.label ? d.label.replace(/\s*\(.*\)$/, '').slice(0, 28) : 'camera ' + (camIndex + 1));
+  setTimeout(() => { if (!sending) say('', lastText); }, 2500);
+});
+
+async function watchSeen(id){
+  for (let i = 0; i < 40; i++) {
+    await new Promise(res => setTimeout(res, 3000));
+    if (state.dataset.last !== id) return;                 // a newer send owns the bar now
+    try {
+      const sends = await (await fetch('/sends?limit=10', {cache: 'no-store'})).json();
+      const e = sends.find(s => s.id === id);
+      if (e && e.seen) { land.className = 'seen'; say('', 'seen'); setTimeout(() => { if (land.className === 'seen') land.className = ''; }, 4000); return; }
+    } catch (e) { return; }
+  }
+}
+
+openCamera(); pollSessions(); setInterval(pollSessions, 5000);
+</script>
+</body>
+</html>
