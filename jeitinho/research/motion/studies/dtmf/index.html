@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-one="iris">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>DtMF · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a STUDY, a copy of DtMF (the iPhone shutter that opens on an agent) with jeitinho's motion applied (MOTION.md).
+     Nothing here sends anything: the Mac is a mock inside this file; the camera opens only on a secure address, otherwise a photo of the
+     bench stands in for the viewfinder. The real page is studio/dtmf/index.html, untouched.
+     Instrument · nigredo · the register everywhere (the lift on the shutter, the fade on the word, the arrival of the sessions, the dot
+     thrown by the hand lands with a little mass) · and ONE element, with three candidates switchable at the top:
+       iris   · the shutter: on a tap the outer ring closes to the inner one in 120 ms and reopens over 480 ms, the breath of a real shutter.
+       ripple · when the session has READ the photo, one ring leaves the landing circle and fades, at the rate of a drop in water (900 ms).
+       breath · while connected, the inner circle breathes once every 6 s by 4 %: the session is alive. (The one loop; it stops when disconnected.)
+     Its reason: the tool is a hand reaching an agent you cannot see; the one element is where the page admits that someone is on the other side. */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* true black: the viewfinder's own dark (vow 2, broken on purpose, as in the real page) */
+  body{position:fixed;inset:0}
+  video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #still{display:none;opacity:.85}
+  #still.show{display:block}
+  #flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 350ms var(--ease)}
+  #flash.on{opacity:.75;transition:none}
+  /* the study strip, top: not part of DtMF */
+  #study{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;
+         background:linear-gradient(rgba(0,0,0,.72),transparent);color:var(--quiet);font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase}
+  #study b{font-weight:400;color:var(--fg)}
+  #study button{min-height:var(--hit);padding:0 10px;border:1px solid transparent}
+  #study button.on{color:var(--fg);border-color:var(--rule-strong)}
+  /* the bar */
+  #bar{position:absolute;left:0;right:0;bottom:0;padding:18px 24px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.72) 40%);display:flex;align-items:center;gap:16px}
+  #who{display:flex;align-items:center;gap:10px;min-height:var(--hit);padding:0 6px 0 0;color:var(--fg);font:var(--fs-body) var(--sans);letter-spacing:.02em;background:none;border:0;position:relative}
+  #who .name{font-family:var(--serif);font-size:20px;transition:opacity var(--t-quick) var(--ease)}
+  #who .name.swap{opacity:0}
+  /* the landing circle: a ring; it fills by a fade (light does not bounce) and, when the thrown dot lands, takes a little of its mass */
+  #land{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--fg);flex:none;position:relative;transition:background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease)}
+  #land.ok{background:var(--ok);border-color:var(--ok);animation:catch 420ms var(--ease-out)}
+  #land.bad{background:var(--bad);border-color:var(--bad)}
+  #land.seen{background:var(--fg);border-color:var(--fg)}
+  @keyframes catch{0%{transform:scale(1)}30%{transform:scale(1.45)}100%{transform:scale(1)}}
+  #lane{flex:1;position:relative;height:12px}
+  .dot{position:absolute;top:50%;left:100%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--busy);box-shadow:0 0 8px var(--busy);transition:left 260ms var(--ease-out),opacity var(--t) var(--ease)}
+  .dot.go{left:var(--to)}
+  .dot.wait{animation:pulse .9s ease-in-out infinite}   /* the wait is a real state of the machine: the Mac has not answered */
+  @keyframes pulse{50%{transform:scale(1.6);opacity:.6}}
+  .dot.fade{opacity:0}
+  #shoot{width:72px;height:72px;flex:none;background:none;border:0;padding:0;position:relative;touch-action:none;transition:transform var(--t-quick) var(--ease)}
+  #shoot:active{transform:scale(.92)}   /* the lift */
+  #shoot svg{width:72px;height:72px;display:block;overflow:visible}
+  #shoot svg circle{fill:none;stroke:var(--fg);stroke-width:7;transition:stroke var(--t-quick) var(--ease)}
+  #shoot.busy svg circle,#shoot.rec svg circle{stroke:var(--busy)}
+  #shoot.rec svg circle.outer{stroke-dasharray:264;animation:ring 1.2s linear infinite}
+  @keyframes ring{to{stroke-dashoffset:-264}}
+  #shoot[disabled] svg circle{stroke:var(--quiet)}
+  #clock{position:absolute;right:0;bottom:100%;margin-bottom:6px;font:var(--fs-label) var(--mono);letter-spacing:.08em;color:var(--busy);display:none}
+  #clock.on{display:block}
+  #state{position:absolute;left:0;top:100%;margin-top:4px;white-space:nowrap;font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);display:flex;align-items:center;gap:6px;transition:opacity var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+  #state.swap{opacity:0}
+  #state .pip{width:7px;height:7px;border-radius:50%;background:var(--faint);transition:background-color var(--t-quick) var(--ease)}
+  #state.bad{color:var(--bad)}#state.bad .pip{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+  #state.warn{color:var(--warn)}#state.warn .pip{background:var(--warn)}
+  #state:empty{display:none}
+  /* the sessions: stacked above the name, bottom up; they arrive 40 ms apart (the construction), leave as one fade */
+  #list{position:absolute;left:0;bottom:calc(100% - 6px);display:none;flex-direction:column-reverse;gap:2px;padding-bottom:10px}
+  #list.open{display:flex}
+  #list button{min-height:var(--hit);padding:0 12px 0 0;text-align:left;background:none;border:0;color:var(--quiet);font:20px var(--serif);letter-spacing:.02em;animation:arrive var(--t) var(--ease-out) both}
+  #list button:nth-child(2){animation-delay:40ms}#list button:nth-child(3){animation-delay:80ms}#list button:nth-child(4){animation-delay:120ms}#list button:nth-child(n+5){animation-delay:160ms}
+  #list.leave button{animation:leave 160ms var(--ease-in) both}
+  #list button.on{color:var(--fg)}
+  #scrim{position:absolute;inset:0;display:none}
+  #scrim.open{display:block}
+
+  /* ── THE ONE ELEMENT · three candidates; html[data-one] picks one. Each breaks principle 7 (or 5) on purpose and says why above. ── */
+  /* iris: the outer ring closes to the inner one (120 ms, speeds in like a shutter) and reopens slowly (480 ms, comes to rest) */
+  html[data-one="iris"] #shoot svg circle.outer{transform-box:fill-box;transform-origin:50% 50%;transition:stroke var(--t-quick) var(--ease),transform 480ms var(--ease-out)}
+  html[data-one="iris"] #shoot.iris svg circle.outer{transform:scale(.57);transition:transform 120ms var(--ease-in)}
+  /* ripple: when the session has read it, one ring leaves the landing circle and fades, like a drop */
+  .ripple{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid var(--fg);pointer-events:none;animation:ripple 900ms var(--ease-out) forwards}
+  @keyframes ripple{to{transform:scale(5.5);opacity:0}}
+  html:not([data-one="ripple"]) .ripple{display:none}
+  /* breath: while connected the inner circle breathes once every 6 s, by 4 % */
+  html[data-one="breath"] body.connected #shoot:not(.rec):not(.busy) svg circle.inner{animation:breath 6s ease-in-out infinite;transform-origin:50% 50%}
+  @keyframes breath{50%{transform:scale(1.04);stroke-opacity:.8}}
+  @media (prefers-reduced-motion:reduce){#shoot svg circle{animation:none!important;transition:none!important}.ripple{display:none!important}}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<img id="still" src="bench.jpg" alt="">
+<div id="flash"></div>
+<div id="study">
+  <span><b>study</b> · DtMF with motion</span>
+  <span id="ones"><span style="margin-right:6px">one element</span><button data-one="iris" class="on">iris</button><button data-one="ripple">ripple</button><button data-one="breath">breath</button><button data-one="none">none</button></span>
+  <span id="acts"><button data-act="photo">tap</button><button data-act="clip">hold</button><button data-act="offline">offline</button></span>
+</div>
+<div id="scrim"></div>
+<div id="bar">
+  <button id="who" type="button"><span class="name">…</span><span id="land"></span><div id="state"></div><div id="list"></div></button>
+  <div id="lane"></div>
+  <button id="shoot" type="button" aria-label="tap: a photo · hold: a clip"><span id="clock"></span>
+    <svg viewBox="0 0 100 100"><circle class="outer" cx="50" cy="50" r="42"/><circle class="inner" cx="50" cy="50" r="22"/></svg>
+  </button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const cam = $('cam'), still = $('still'), flash = $('flash'), who = $('who'), nameEl = who.querySelector('.name'), land = $('land');
+const state = $('state'), list = $('list'), scrim = $('scrim'), lane = $('lane'), shoot = $('shoot'), clock = $('clock');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ── the mock Mac: three sessions, a send that takes a moment, a read that comes a few seconds later ──
+const MOCK = {sessions: ['oracle', 'motion', '3dprinter'], connected: true, latency: 420, seenAfter: 3000};
+let chosen = null, sending = false, lastText = '', seq = 0;
+try { chosen = localStorage.getItem('dtmf-study.session'); } catch (e) {}
+
+// the fade on a word: the old one goes, the new one comes (never a flash)
+function say(kind, text){
+  if (state.textContent === text && state.className === (kind || '')) return;
+  if (REDUCED){ state.className = kind || ''; state.innerHTML = text ? `<span class="pip"></span>${text}` : ''; return; }
+  state.classList.add('swap');
+  setTimeout(() => { state.className = (kind || '') + ' swap'; state.innerHTML = text ? `<span class="pip"></span>${text}` : ''; requestAnimationFrame(() => state.classList.remove('swap')); }, 120);
+}
+function setName(t){
+  if (nameEl.textContent === t) return;
+  nameEl.classList.add('swap'); setTimeout(() => { nameEl.textContent = t; nameEl.classList.remove('swap'); }, REDUCED ? 0 : 120);
+}
+
+// ── the camera: only on a secure address; otherwise the bench stands in ──
+async function openCamera(){
+  still.classList.add('show');                                   // the bench first; the camera takes over only when it really plays
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}}});
+    cam.srcObject = stream; await cam.play(); still.classList.remove('show');
+  } catch (e) {}
+}
+
+// ── the sessions ──
+function renderList(){
+  list.innerHTML = '';
+  for (const s of MOCK.sessions){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = s; if (s === chosen) b.className = 'on';
+    b.addEventListener('click', ev => { ev.stopPropagation(); choose(s); closeList(); });
+    list.appendChild(b);
+  }
+}
+function choose(name){ chosen = name; try { localStorage.setItem('dtmf-study.session', name); } catch (e) {} setName(name || 'pick a session'); refreshState(); }
+function openList(){ renderList(); list.classList.remove('leave'); list.classList.add('open'); scrim.classList.add('open'); }
+function closeList(){
+  scrim.classList.remove('open');
+  if (REDUCED){ list.classList.remove('open'); return; }
+  list.classList.add('leave'); setTimeout(() => { list.classList.remove('open', 'leave'); }, 170);
+}
+who.addEventListener('click', () => list.classList.contains('open') ? closeList() : openList());
+scrim.addEventListener('click', closeList);
+function refreshState(){
+  document.body.classList.toggle('connected', MOCK.connected);
+  if (sending) return;
+  if (!MOCK.connected) return say('bad', 'not connected');
+  if (!chosen) return say('warn', 'pick a session');
+  if (!MOCK.sessions.includes(chosen)) return say('warn', chosen + ' not running');
+  say('', lastText);
+}
+
+// ── the shot: the dot thrown by the hand travels the bar and lands; the word says what went; later the session reads it ──
+function travel(){
+  const d = document.createElement('div'); d.className = 'dot'; lane.appendChild(d);
+  const L = lane.getBoundingClientRect(), B = land.getBoundingClientRect();
+  d.style.setProperty('--to', `${(B.left + B.width / 2) - L.left}px`);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('go')));
+  return d;
+}
+function begin(){ sending = true; shoot.classList.add('busy'); land.className = ''; say('', 'sending…'); }
+function finish(){ sending = false; shoot.classList.remove('busy'); setTimeout(() => { if (land.className === 'ok') land.className = ''; }, 2500); }
+async function deliver(what){
+  const dot = travel(), t0 = performance.now(), id = ++seq;
+  setTimeout(() => dot.classList.add('wait'), 280);
+  await wait(MOCK.latency);
+  await wait(Math.max(0, 300 - (performance.now() - t0)));
+  dot.classList.add('fade'); setTimeout(() => dot.remove(), 400);
+  if (!MOCK.connected){ land.className = 'bad'; say('bad', 'not connected'); return; }
+  land.className = 'ok'; lastText = what; say('', lastText);
+  setTimeout(() => { if (id !== seq) return; land.className = 'seen'; say('', 'seen'); ripple(); setTimeout(() => { if (land.className === 'seen') land.className = ''; }, 4000); }, MOCK.seenAfter);
+}
+function ripple(){ const r = document.createElement('span'); r.className = 'ripple'; land.appendChild(r); r.addEventListener('animationend', () => r.remove(), {once: true}); }
+function iris(){ shoot.classList.add('iris'); setTimeout(() => shoot.classList.remove('iris'), 120); }
+async function photo(){
+  begin(); iris();
+  flash.className = 'on'; setTimeout(() => flash.className = '', 40);
+  const kb = 700 + Math.round(Math.random() * 300);
+  await deliver(`${kb} kB · 1472×2576`);
+  finish();
+}
+let rec = null;
+function startClip(){
+  rec = {t0: performance.now(), timer: null};
+  shoot.classList.add('rec'); clock.className = 'on'; clock.textContent = '0:00';
+  rec.timer = setInterval(() => { const t = (performance.now() - rec.t0) / 1000; clock.textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); if (t >= 60) endClip(); }, 100);
+}
+async function endClip(){
+  if (!rec) return; const r = rec; rec = null; clearInterval(r.timer);
+  shoot.classList.remove('rec'); clock.className = '';
+  begin();
+  const d = (performance.now() - r.t0) / 1000, frames = Math.min(12, Math.max(1, Math.round(d * 2)));
+  await deliver(`${d.toFixed(1)} s · ${frames} frame${frames === 1 ? '' : 's'} · ${(d * 0.5).toFixed(1)} MB`);
+  finish();
+}
+const HOLD = 350; let hold = null;
+shoot.addEventListener('pointerdown', ev => {
+  if (sending || rec) return;
+  if (!MOCK.connected || !chosen){ refreshState(); return; }
+  ev.preventDefault(); shoot.setPointerCapture && shoot.setPointerCapture(ev.pointerId);
+  hold = setTimeout(() => { hold = null; startClip(); }, HOLD);
+});
+shoot.addEventListener('pointerup', () => { if (hold){ clearTimeout(hold); hold = null; if (!sending && !rec) photo(); return; } if (rec) endClip(); });
+shoot.addEventListener('pointercancel', () => { if (hold){ clearTimeout(hold); hold = null; } if (rec) endClip(); });
+shoot.addEventListener('contextmenu', ev => ev.preventDefault());
+
+// ── the study strip ──
+$('ones').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.documentElement.dataset.one = b.dataset.one; [...$('ones').querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b)); });
+$('acts').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'photo' && !sending) photo();
+  if (b.dataset.act === 'clip' && !sending && !rec){ startClip(); await wait(2400); endClip(); }
+  if (b.dataset.act === 'offline'){ MOCK.connected = !MOCK.connected; b.classList.toggle('on', !MOCK.connected); refreshState(); }
+});
+
+openCamera();
+if (!chosen) chosen = MOCK.sessions[0];
+nameEl.textContent = chosen; refreshState();
+const q = new URLSearchParams(location.search);
+if (q.get('one')) $('ones').querySelector(`[data-one="${q.get('one')}"]`)?.click();
+if (q.has('debug')) setTimeout(() => { const r = e => { const b = e.getBoundingClientRect(); return `${e.id}:${Math.round(b.left)}-${Math.round(b.right)}`; }; document.title = [document.body, $('bar'), who, lane, shoot].map(r).join(' '); }, 800);
+</script>
+</body>
+</html>

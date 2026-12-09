@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-kind="reading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jeitinho</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="jeitinho"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* the codex's own face: a reading page with a few tables of its own */
+  nav{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--rule);
+    padding:14px var(--edge);display:flex;gap:var(--gap);align-items:baseline;backdrop-filter:blur(6px);z-index:2;flex-wrap:wrap}
+  nav .title{font:400 13px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet)}
+  nav a{color:var(--faint);border:0;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+  nav a.on,nav a:hover{color:var(--fg)}
+  nav .face{margin-left:auto;display:flex;gap:6px}
+  nav .face button{padding:3px 9px}
+  .el{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 24px}
+  .el div{border:1px solid var(--rule);padding:10px 12px}
+  .el i{display:block;height:34px;border:1px solid var(--rule-strong);margin-bottom:8px}
+  .el b{display:block;font-weight:400;font-family:var(--mono);font-size:var(--fs-meta)}
+  .el small{color:var(--quiet);font-size:var(--fs-label);letter-spacing:.04em}
+  .type p{margin:6px 0}
+  .vessels{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--gap);margin:14px 0 24px}
+  .sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--gap);margin:14px 0 24px}
+  .sig div{border:1px solid var(--rule);padding:22px 20px;min-height:170px;display:flex;flex-direction:column}
+  .sig img{width:44px;height:44px;filter:invert(1) brightness(.92);margin-bottom:14px}
+  html[data-face="albedo"] .sig img,html[data-face="sol"] .sig img{filter:none}
+  @media (prefers-color-scheme:dark){html[data-face="sol"] .sig img{filter:invert(1) brightness(.92)}}
+  .sig .name{font-size:20px}
+  .sig .state{margin-top:auto;padding-top:14px}
+  .sig .todo{color:var(--faint)}
+  #doc{display:none} #doc.on{display:block}
+  #codex.off{display:none}
+</style>
+</head>
+<body>
+<nav>
+  <img src="../oraculo/icons/research.png" alt="" style="width:22px;height:22px;filter:invert(1) brightness(.92);align-self:center;margin-right:-8px"><span class="title">jeitinho</span>
+  <a href="#codex" data-view="codex">codex</a>
+  <a href="#VOWS.md" data-view="VOWS.md">vows</a>
+  <a href="#REVIEW-2026-10-20.md" data-view="REVIEW-2026-10-20.md">review</a>
+  <a href="#README.md" data-view="README.md">readme</a>
+  <a href="#MOTION.md" data-view="MOTION.md">motion</a>
+  <a href="glyphs.html">glyphs</a>
+  <span class="face"><button data-face="nigredo" class="on">nigredo</button><button data-face="albedo">albedo</button><button data-face="sol">sol</button></span>
+</nav>
+<main>
+<div id="codex">
+  <h1>Codex</h1>
+  <p><em>Every element, the six vessels, the sigils, as the elements file makes them. Switch the face above; nothing on this page is drawn twice.</em></p>
+
+  <h2>Elements · colour</h2>
+  <div class="el" id="colours"></div>
+
+  <h2>Elements · type</h2>
+  <div class="type">
+    <p class="label">label 11 · a category, uppercase, .12em</p>
+    <p style="font-size:var(--fs-meta)">meta 13 · the second line, the caption, the value in <span class="mono">mono 13</span></p>
+    <p>body 15 · sans, never bold, 1.5 line height. What a session writes when it has something to say.</p>
+    <p class="name">name 26 · serif, only to name a thing</p>
+    <p class="quiet">quiet · ash, for everything that is not active</p>
+    <p class="faint">faint · dust, for ports, footers, credits</p>
+    <p><a href="#codex">a link is aurum with a hairline</a> · <button>a button</button> <button class="on">on</button></p>
+  </div>
+
+  <h2>Elements · space and motion</h2>
+  <div class="el" id="space"></div>
+
+  <h2>The six vessels <span class="quiet">· boards and consoles only</span></h2>
+  <div class="vessels">
+    <section class="card"><span class="label">card · now</span>
+      <p class="name" style="font-size:20px;margin:0 0 8px">Drum lid ×2</p>
+      <div class="bar"><i style="width:62%"></i></div>
+      <dl class="kv"><dt>Progress</dt><dd>62% · layer 141/228</dd><dt>Left</dt><dd>48 min · about 01:04</dd><dt>Plastic</dt><dd>31 g PETG · AMS 2</dd></dl>
+      <p><span class="pill busy">printing</span> <span class="pill warn">waiting for your go</span> <span class="pill">queued</span></p>
+      <p><span class="dot plain"></span> <span class="label">up, nothing to do</span> &nbsp; <span class="dot busy"></span> <span class="label">busy</span> &nbsp; <span class="dot ok"></span> <span class="label">done, come get it</span> &nbsp; <span class="dot warn"></span> <span class="label">wants a look</span> &nbsp; <span class="dot"></span> <span class="label">stop and look</span></p>
+      <p class="stamp">updated 00:17</p>
+    </section>
+    <section class="card"><span class="label">key / value</span>
+      <dl class="kv"><dt>Board</dt><dd>64.0 × 45.0 mm</dd><dt>Nets</dt><dd>15/15</dd><dt>Shorts</dt><dd class="ok">0</dd><dt>Gap alerts</dt><dd class="bad">2</dd></dl>
+      <p class="quiet" style="margin:14px 0 0">card · kv · bar · pill · dot · stamp. That is all of them. An instrument never borrows one.</p>
+    </section>
+  </div>
+
+  <h2>Sigils <span class="quiet">· Alchemy by chinnan, The Noun Project</span></h2>
+  <p><em>One per tool, bone on black. A tool without a sigil is not finished.</em></p>
+  <div class="sig" id="sigils"></div>
+
+  <h2>The naming</h2>
+  <p>Before anything is drawn: <strong>what is this thing?</strong> Rascunho is a sheet of paper. The hub is a wall of plaques. Trilha is Edson's own PCB software, a board under a lamp. Forno is a notice on the oven door. The answer decides the face, the density, whether there is a vessel at all, and the sigil. Then the elements supply the words. The ten vows are in the <a href="#VOWS.md">vows</a>.</p>
+</div>
+<div id="doc"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+const els = {}, EL = fetch('elements.json').then(r => r.json());
+function swatches(face){
+  const box = document.getElementById('colours'); box.innerHTML = '';
+  for (const [k, v] of Object.entries(face)) {
+    if (k.startsWith('$')) continue;
+    box.insertAdjacentHTML('beforeend', `<div><i style="background:var(--${k})"></i><b>--${k}</b><small>${v.$value} · ${v.$description || ''}</small></div>`);
+  }
+}
+EL.then(e => {
+  els.e = e; paint();
+  const sp = document.getElementById('space');
+  for (const [k, v] of Object.entries({...e.space})) {
+    sp.insertAdjacentHTML('beforeend', `<div><b>--${k}</b><small>${Array.isArray(v.$value) ? v.$value.join(', ') : v.$value} · ${v.$description || ''}</small></div>`);
+  }
+});
+function paint(){
+  const f = document.documentElement.dataset.face || 'nigredo';
+  const dark = f === 'nigredo' || (f === 'sol' && matchMedia('(prefers-color-scheme:dark)').matches);
+  swatches(els.e.face[dark ? 'nigredo' : 'albedo']);
+}
+document.querySelectorAll('nav .face button').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.face = b.dataset.face;
+  document.querySelectorAll('nav .face button').forEach(x => x.classList.toggle('on', x === b));
+  if (els.e) paint();
+}));
+fetch('../ipad/tools.json').then(r => r.json()).then(j => {
+  const box = document.getElementById('sigils');
+  const known = { ipad: ['Studio Tools', 'delight.png', 'the hub · a wall of plaques', 'on jeitinho'] };
+  const rows = [['Studio Tools', '../ipad/icons/delight.png', 'the hub · a wall of plaques', 'on jeitinho']];
+  for (const t of j.tools) rows.push([t.name, '../ipad/' + t.icon, t.what, t.id === 'rascunho' ? 'albedo · its own face' : 'on jeitinho']);
+  rows.push(['cravado', '../ipad/icons/integrity.png', 'the CAD tool · caliper first', 'on jeitinho']);
+  rows.push(['forno', '../ipad/icons/enemy.png', 'the print board · a notice on the oven door', 'on jeitinho']);
+  rows.push(['biscoito', '../ipad/icons/problem.png', 'the photo picker · a light table', 'on jeitinho']);
+  rows.push(['borogodo', '../ipad/icons/drinking.png', 'the grant hunt', 'sigil + name; the page comes later']);
+  rows.push(['jeitinho', '../oraculo/icons/research.png', 'this: the design system', 'on jeitinho']);
+  box.innerHTML = rows.map(([n, src, what, st]) => `<div>${src ? `<img src="${src}" alt="">` : '<div style="width:44px;height:44px;border:1px dashed var(--rule-strong);margin-bottom:14px"></div>'}<span class="name">${n}</span><span class="quiet" style="font-size:var(--fs-meta)">${what}</span><span class="state label ${st.includes('pick') || st.includes('bring') ? 'todo' : ''}">${st}</span></div>`).join('');
+}).catch(() => {});
+const codex = document.getElementById('codex'), doc = document.getElementById('doc'), links = [...document.querySelectorAll('nav a')];
+async function route(){
+  const v = (location.hash || '#codex').slice(1);
+  links.forEach(a => a.classList.toggle('on', a.dataset.view === v));
+  if (v === 'codex') { codex.classList.remove('off'); doc.classList.remove('on'); return; }
+  codex.classList.add('off'); doc.classList.add('on');
+  try { const r = await fetch(v + '?t=' + Date.now()); if (!r.ok) throw 0; doc.innerHTML = marked.parse(await r.text()) + `<p class="stamp" style="margin-top:70px">studio/jeitinho/${v}</p>`; }
+  catch (e) { doc.innerHTML = `<p><em>could not load ${v}</em></p>`; }
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>

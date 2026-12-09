@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-kind="reading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jeitinho · glyphs</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="glyphs"><meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? A type case: every interface glyph the studio has approved, each in its drawer, on both papers, with its code
+     beside it so a tool picks one up instead of cutting its own. A reading page: nothing moves. */
+  nav{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--rule);
+    padding:14px var(--edge);display:flex;gap:var(--gap);align-items:baseline;backdrop-filter:blur(6px);z-index:2;flex-wrap:wrap}
+  nav .title{font:400 13px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet)}
+  nav a{color:var(--faint);border:0;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+  nav a.on,nav a:hover{color:var(--fg)}
+  nav .face{margin-left:auto;display:flex;gap:6px}
+  nav .face button{padding:3px 9px}
+  main{max-width:1100px}
+  .rule{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0 24px}
+  .rule div{border:1px solid var(--rule);padding:10px 12px}
+  .rule b{display:block;font-weight:400;font-family:var(--mono);font-size:var(--fs-meta)}
+  .rule small{color:var(--quiet);font-size:var(--fs-label);letter-spacing:.04em}
+  /* the two papers, side by side: the elements of each face are set from elements.json at load, never written here twice */
+  .paper{background:var(--bg);color:var(--fg);border:1px solid var(--rule-strong);display:flex;align-items:center;justify-content:center;gap:0}
+  .paper .hit{min-width:var(--hit);height:var(--hit);padding:0 6px;display:flex;align-items:center;justify-content:center}
+  .paper .hit.q{color:var(--quiet)}
+  .weights{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 8px}
+  .weights figure{margin:0;display:flex;flex-direction:column;gap:6px}
+  .weights .paper{width:112px;height:60px}
+  .weights figcaption{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+  .weights figure.pick figcaption{color:var(--fg)}
+  .case{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:var(--gap);margin:14px 0 24px}
+  .drawer{border:1px solid var(--rule);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .drawer .papers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .drawer .paper{height:64px}
+  .drawer .name{font-size:20px}
+  .drawer .where{color:var(--quiet);font-size:var(--fs-meta);margin:0}
+  .drawer .note{color:var(--faint);font-size:var(--fs-meta);margin:0}
+  .drawer pre{margin:0;position:relative;font-size:12px; /* vow 5 bent: the code is svg paths, read only to copy; 12 keeps a path on two lines */line-height:1.45;white-space:pre-wrap;word-break:break-all;padding-right:64px}
+  .drawer pre button{position:absolute;right:8px;top:8px;padding:3px 9px}
+  .drawer .fill{fill:currentColor;stroke:none}
+  .usage{font-size:var(--fs-meta)}
+  .usage td:first-child{color:var(--fg)}
+  /* the exceptions keep their own box and size; the drawer says so */
+  .paper svg.seam{width:22px;height:36px;display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:miter;stroke-linecap:butt}
+  .paper svg.seam path{fill:var(--bg)}
+  .paper svg.hamsa{width:16px;height:16px;display:block;fill:currentColor;stroke:none}   /* solid; the mask's own fills are attributes and stay */
+  .paper .ver{font:var(--fs-meta) var(--mono)} .paper .ver i{font-style:normal;color:var(--quiet);margin-left:4px}
+</style>
+</head>
+<body>
+<nav>
+  <img src="../oraculo/icons/research.png" alt="" style="width:22px;height:22px;filter:invert(1) brightness(.92);align-self:center;margin-right:-8px"><span class="title">jeitinho</span>
+  <a href="index.html#codex">codex</a>
+  <a href="index.html#VOWS.md">vows</a>
+  <a href="index.html#MOTION.md">motion</a>
+  <a href="glyphs.html" class="on">glyphs</a>
+  <a href="index.html#README.md">readme</a>
+  <span class="face"><button data-face="nigredo" class="on">nigredo</button><button data-face="albedo">albedo</button><button data-face="sol">sol</button></span>
+</nav>
+<main>
+  <h1>Glyphs</h1>
+  <p><em>Every interface glyph the studio has approved, in its drawer, on both papers, with its code. A tool picks one up; it never cuts its own. Tool sigils are a different thing: the Alchemy set, vow 6.</em></p>
+
+  <h2>The rule <span class="quiet">· settled 2026-10-27</span></h2>
+  <p>A glyph is a line drawing in a 24-unit box, shown at <span class="mono">20px</span>, stroke <span class="mono">1.5</span>, round ends and joins, no fill, in the ink of its place. It sits in a <span class="mono">44px</span> hit. The rule is the class <span class="mono">.glyph</span> in every tool's <span class="mono">studio.css</span> copy; the page carries nothing of its own.</p>
+  <div class="rule">
+    <div><b>viewBox 0 0 24 24</b><small>drawn on a 24 grid, 3 to 4 units of air at the edge</small></div>
+    <div><b>20px shown</b><small>the drawn size; the mark, not the target</small></div>
+    <div><b>stroke 1.5</b><small>the sans's stem at 15px; the mic and the header already had it</small></div>
+    <div><b>round caps · round joins</b><small>a pencil line, not a blueprint</small></div>
+    <div><b>fill none · currentColor</b><small>the glyph is the ink around it; a solid part carries <span class="mono">.fill</span></small></div>
+    <div><b>44px under it</b><small>vow 8; the hit is invisible, the glyph is small</small></div>
+  </div>
+  <p><strong>Colour.</strong> A glyph takes the paper's ink: full ink when it is the thing or the active one, quiet when it is not (vow 7). It never carries a hue of its own: notes and capture are white at night, black or grey by day (Edson, 2026-10-27). Red means a problem and is never a tool's colour. When a glyph is armed or on, its line stays and the ink changes; the fill may rise to a quarter (rabisco's note pin).</p>
+
+  <h3>The weight</h3>
+  <p class="quiet" style="font-size:var(--fs-meta)">Three tools had drifted to three weights. One settled. The eraser at each, both papers, ink and quiet:</p>
+  <div class="weights" id="weights"></div>
+  <p class="quiet" style="font-size:var(--fs-meta)">1.3 was rabisco's spec (<span class="mono">UI-SPEC.md</span>, 20px, round ends). 1.6 was cravado v2's drawing row. 1.5 was already the mic in both tools and cravado portrait's header. At 20px on the iPad (3 device px) 1.5 holds its line beside the sans; 1.3 thins to a hair by day on paper, 1.6 starts to look bold against text that is never bold (vow 4).</p>
+
+  <h2>The case <span class="quiet">· tap the code to copy it</span></h2>
+  <div class="case" id="case"></div>
+
+  <h2>The exceptions <span class="quiet">· their own box, their own size, a reason beside each</span></h2>
+  <div class="case" id="exceptions"></div>
+
+  <h2>How a tool uses one</h2>
+  <pre><code>python3 "studio/jeitinho/transmute.py" sync "&lt;the tool folder&gt;"   # the .glyph class arrives with studio.css
+
+&lt;div class="ctl lift" role="button" aria-label="undo"&gt;        &lt;!-- 44px hit, the glyph centred --&gt;
+  &lt;svg class="glyph" viewBox="0 0 24 24"&gt;…copied from the drawer…&lt;/svg&gt;
+&lt;/div&gt;</code></pre>
+  <p>Size and weight come from the class. The tool colours the hit (<span class="mono">color: var(--fg)</span> or <span class="mono">var(--quiet)</span>), never the svg. A glyph the case does not have is drawn here first, on the 24 grid, at 1.5, and gets a drawer before it goes on a page; then every tool shares it.</p>
+
+  <h2>Who uses what</h2>
+  <table class="usage" id="usage"></table>
+
+  <p class="stamp" style="margin-top:70px">studio/jeitinho/glyphs.html · the glyphs came from rabisco (studio/rascunho/index.html, app.js), cravado portrait (studio/cravado/v2/portrait.html) and cravado v2 (studio/cravado/v2/app.js, index.html); the options picked and not picked for notes and capture are in studio/cravado/v2/notes-study.html</p>
+</main>
+
+<script>
+// each glyph is written once, here, and drawn on both papers from this list
+const G = [
+  { id: 'undo',    name: 'undo',    where: 'rabisco · the row, left · cravado · the drawing row', svg: '<path d="M5 9.5h9.5a4.75 4.75 0 0 1 0 9.5H9"/><path d="M8.5 6 5 9.5 8.5 13"/>' },
+  { id: 'redo',    name: 'redo',    where: 'rabisco · the row, left (also three-finger tap) · cravado has no redo', svg: '<path d="M19 9.5H9.5a4.75 4.75 0 0 0 0 9.5H15"/><path d="M15.5 6 19 9.5 15.5 13"/>' },
+  { id: 'back',    name: 'back',    where: 'rabisco · top right in the gallery, returns to the sheet', svg: '<path d="M20 12H4.5M10.5 6l-6 6 6 6"/>' },
+  { id: 'grid',    name: 'paper grid · lines', where: 'rabisco · the paper grid in lines mode; at 38% when the grid is off', svg: '<path d="M9 4.5v15M15 4.5v15M4.5 9h15M4.5 15h15"/>' },
+  { id: 'dots',    name: 'paper grid · dots',  where: 'rabisco · the paper grid in dots mode', svg: '<g class="fill"><circle cx="6" cy="6" r="1.1"/><circle cx="12" cy="6" r="1.1"/><circle cx="18" cy="6" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18" cy="12" r="1.1"/><circle cx="6" cy="18" r="1.1"/><circle cx="12" cy="18" r="1.1"/><circle cx="18" cy="18" r="1.1"/></g>', note: 'the dots are solid: .fill' },
+  { id: 'fit',     name: 'fit',     where: 'rabisco · centre and fit the drawing', svg: '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>' },
+  { id: 'one',     name: 'one to one', where: 'rabisco · the fit glyph once the drawing is fitted: tap again for 100%', svg: '<path d="M9.5 8.5 11.5 7v10M15.5 9.5v.01M15.5 14.5v.01"/>', note: 'the colon is two zero-length strokes; the round caps make the dots' },
+  { id: 'night',   name: 'night',   where: 'rabisco · night or day paper, after fit · cravado portrait · the same switch', svg: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a3.75 3.75 0 0 1 0 7.5a3.75 3.75 0 0 0 0 7.5"/><path class="fill" fill-rule="evenodd" d="M12 4.5A7.5 7.5 0 0 1 12 19.5a3.75 3.75 0 0 1 0-7.5a3.75 3.75 0 0 0 0-7.5zM12 7.15a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z"/><circle class="fill" cx="12" cy="15.75" r="1.1"/>', note: 'a yin yang (Edson, 2026-10-27 01:54, in place of the half-lit disc): the dark half is .fill with its eye cut out by fill-rule evenodd; the light half keeps its dot' },
+  { id: 'new',     name: 'new',     where: 'rabisco · new sheet, the row, right · cravado · the first tile of the drawings', svg: '<path d="M12 4.5v15M4.5 12h15"/>', note: 'cravado’s drawings tile draws the same + at the Alchemy weight (30px, stroke 3.6, square ends) because it stands among sigils, not in a row; the reason is a comment beside it' },
+  { id: 'sheets',  name: 'sheets',  where: 'rabisco · all sheets, the row, right · cravado · the drawings of the project', svg: '<g class="fill"><circle cx="7.5" cy="8.5" r="1.5"/><circle cx="16.5" cy="8.5" r="1.5"/><circle cx="7.5" cy="15.5" r="1.5"/><circle cx="16.5" cy="15.5" r="1.5"/></g>', note: 'four solid dots: .fill' },
+  { id: 'send',    name: 'send',    where: 'rabisco · the send sentence’s arrow, ink · sending at 30%, then the hamsa for 2 s', svg: '<path d="M6 18 18 6M9 6h9v9"/>' },
+  { id: 'eraser',  name: 'eraser',  where: 'rabisco · the fourth tool word · cravado · the drawing row', svg: '<path d="M3.8 15.2 13 6a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11.5 19.5H7.3l-3.5-3.5a.6.6 0 0 1 0-.8z"/><path d="m8.5 10.5 6 6"/>', note: 'a rubber and its band; cravado v2’s drawing, adopted by rabisco' },
+  { id: 'notes',   name: 'notes',   where: 'rabisco · a note on the drawing, top right · cravado portrait · the comment on the board', svg: '<path d="M4.5 11.5a8 8 0 0 1 8-8a8 8 0 0 1 8 8a8 8 0 0 1-8 8H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 9.5h7M9 13.5h7"/>', note: 'a round bubble with its bottom-left corner squared, two lines of words: the outline of Pandu Bramantyo’s <em>comments</em> (The Noun Project #8366844), Edson’s pick 2026-10-27 01:54 over the speech bubble of notes-study A. No hue: white at night, black or grey by day. Armed: the fill rises to a quarter' },
+  { id: 'capture', name: 'capture', where: 'cravado portrait · drag a box over what to draw on', svg: '<path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>', note: 'the cmd+shift+4 cursor: a crosshair with the centre open. No hue. Picked over a dashed box and corners-and-a-dot (notes-study A)' },
+  { id: 'fold',    name: 'panel fold', where: 'cravado portrait · the panel, header right · cravado v2 · the chat fold (turns 180° when open)', svg: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>' },
+  { id: 'mic',     name: 'mic',     where: 'rabisco · the note card, dictate · cravado · the chat', svg: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', note: 'shown at 15–16px in a text line, the one glyph that sits in a sentence; on while listening = full ink' },
+  { id: 'signs',   name: 'signs',   where: 'cravado v2 · the signs, left of the inks: one gesture becomes a part', svg: '<path d="M4 16c3-8 6-8 8 0s5 8 8 0"/><circle class="fill" cx="4" cy="16" r="1.3"/>', note: 'a stroke and where it starts; the start dot is .fill' },
+  { id: 'close',   name: 'close',   where: 'cravado v2 · the drawings panel, close', svg: '<path d="M6 6l12 12M18 6 6 18"/>' },
+  { id: 'leaves',  name: 'leaves right', where: 'cravado portrait · the measure panel’s back: the panel came in from the right and leaves the way it came', svg: '<path d="M9.5 6 15.5 12 9.5 18"/>', note: 'a chevron pointing where the panel goes (Edson, 2026-10-27 01:59, in place of the word). Drawn 12 tall and 6 wide, the same head as the back arrow. A panel that leaves left mirrors it' },
+];
+// the exceptions: not 20px, not 1.5, each with its reason
+const X = [
+  { id: 'freeze', name: 'freeze', where: 'cravado v2 · the seam between the drawing and the rest; takes the view into the drawing', box: '0 0 44 72', cls: 'seam', svg: '<path d="M38 17V55L6 36Z"/><rect x="24" y="32" width="8" height="8"/>', note: 'Edson’s pick 2026-10-25: two triangles centred on the seam, cutting it. Stroke 3, mitre, filled with the paper so it covers what is under it. The sheet points into the drawing' },
+  { id: 'send2',  name: 'send · seam', where: 'cravado v2 · the seam; takes the drawing into the chat', box: '0 0 44 72', cls: 'seam', svg: '<path d="M6 17V55L38 36Z"/><circle cx="16" cy="36" r="3.6"/>', note: 'the eye (understand’s, bare) points into the chat. Same box, same reason as freeze' },
+  { id: 'hamsa',  name: 'hamsa',  where: 'rabisco · replaces the send arrow for 2 s after a delivered send', box: '0 0 18 18', cls: 'hamsa', svg: '<mask id="hamsa-eye"><rect width="18" height="18" fill="#fff"/><circle cx="9" cy="12.2" r="2.5" fill="#000"/></mask><g mask="url(#hamsa-eye)"><rect x="7.6" y="0.6" width="2.8" height="8.4" rx="1.4"/><rect x="5" y="2" width="2.7" height="7.6" rx="1.35"/><rect x="10.3" y="2" width="2.7" height="7.6" rx="1.35"/><rect x="4.6" y="7.4" width="8.8" height="9.6" rx="4"/><ellipse cx="4.2" cy="9.6" rx="2.2" ry="1.8"/><ellipse cx="13.8" cy="9.6" rx="2.2" ry="1.8"/></g><circle cx="9" cy="12.2" r="1"/>', note: 'Oraculo’s menu-bar icon, 16px, solid, the eye cut out so the paper shows through, 1px pupil. The mask’s black and white are the mask’s, not colours. Edson, 2026-10-27 01:54: the hamsa may be used more, as a presence when something goes right; a note only, each design session does what it wants with it' },
+  { id: 'ver',    name: 'version', where: 'cravado portrait · the version in the crumb is the button; a panel drops under the bar', text: 'v3.2<i>▾</i>', note: 'a text character in mono, quiet, after the number: never drawn. The one glyph that is a letter' },
+];
+
+const paper = (face, inner, cls) => `<div class="paper ${face}"><span class="hit">${inner}</span><span class="hit q">${inner}</span></div>`;
+const svg = (g) => g.text ? `<span class="ver">${g.text}</span>` : `<svg class="${g.cls || 'glyph'}" viewBox="${g.box || '0 0 24 24'}">${g.svg}</svg>`;
+const code = (g) => g.text ? `<button class="ver">${g.text}</button>` : svg(g);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function drawer(g) {
+  return `<div class="drawer" id="g-${g.id}">
+    <div class="papers">${paper('n', svg(g))}${paper('a', svg(g))}</div>
+    <span class="name">${g.name}</span>
+    <p class="where">${g.where}</p>
+    ${g.note ? `<p class="note">${g.note}</p>` : ''}
+    <pre><code>${esc(code(g))}</code><button class="lift" data-copy>copy</button></pre>
+  </div>`;
+}
+document.getElementById('case').innerHTML = G.map(drawer).join('');
+document.getElementById('exceptions').innerHTML = X.map(drawer).join('');
+// the hamsa's mask id must be unique on the page: the two papers each hold one
+let n = 0; document.querySelectorAll('#g-hamsa svg').forEach((s) => { const id = 'hamsa-eye-' + (n++); s.querySelector('mask').id = id; s.querySelector('g').setAttribute('mask', `url(#${id})`); });
+
+// the weight strip: the eraser at the three weights the tools had drifted to
+const er = G.find((g) => g.id === 'eraser');
+document.getElementById('weights').innerHTML = [1.3, 1.5, 1.6].map((w) => ['n', 'a'].map((f) =>
+  `<figure class="${w === 1.5 ? 'pick' : ''}">${paper(f, `<svg class="glyph" style="stroke-width:${w}" viewBox="0 0 24 24">${er.svg}</svg>`)}<figcaption>${w}${w === 1.5 ? ' · settled' : w === 1.3 ? ' · rabisco' : ' · cravado v2'}</figcaption></figure>`).join('')).join('');
+
+// who uses what
+const U = [
+  ['rabisco', 'undo · redo · back · paper grid lines and dots · fit · one to one · night · new · sheets · send · hamsa · eraser · notes · mic'],
+  ['cravado portrait', 'night · notes · capture · panel fold · leaves right · version · mic'],
+  ['cravado v2', 'undo · signs · eraser · sheets · close · panel fold · mic · freeze and send on the seam · the heavy + among the drawings'],
+];
+document.getElementById('usage').innerHTML = U.map(([t, g]) => `<tr><td>${t}</td><td>${g}</td></tr>`).join('');
+
+// copy: tap the code or the word
+document.querySelectorAll('.drawer pre').forEach((pre) => pre.addEventListener('click', async () => {
+  const b = pre.querySelector('[data-copy]');
+  try { await navigator.clipboard.writeText(pre.querySelector('code').textContent); b.textContent = 'copied'; } catch { b.textContent = 'select it'; }
+  setTimeout(() => { b.textContent = 'copy'; }, 1400);
+}));
+
+// the two papers take their elements from elements.json; the page writes no colour of its own
+fetch('elements.json').then((r) => r.json()).then((e) => {
+  const vars = (f) => Object.entries(e.face[f]).filter(([k]) => !k.startsWith('$')).map(([k, v]) => `--${k}:${v.$value}`).join(';');
+  const st = document.createElement('style'); st.textContent = `.paper.n{${vars('nigredo')}} .paper.a{${vars('albedo')}}`; document.head.appendChild(st);
+}).catch(() => {});
+// the face switch, as the codex has it
+document.querySelectorAll('nav .face button').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.dataset.face = b.dataset.face;
+  document.querySelectorAll('nav .face button').forEach((x) => x.classList.toggle('on', x === b));
+}));
+</script>
+</body>
+</html>

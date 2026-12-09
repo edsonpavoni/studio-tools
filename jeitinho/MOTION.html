@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jeitinho · motion</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="jeitinho--motion">jeitinho · motion</h1>
+<p><em>The motion chapter of the studio design system, decided by Edson
+on 2026-10-23. The rule is here; the tool is in every page's
+<code>studio.css</code> and <code>motion.js</code>. A session writing a
+tool page reads the skill (<code>.claude/skills/jeitinho</code>), which
+carries this chapter's four steps; it comes here for the why. Sources
+and the decision log are at the end.</em></p>
+<h2 id="what-motion-is-for">What motion is for</h2>
+<p>The tools have one user, an advanced one, and he uses them all day
+beside the machines. Motion in a tool exists to do four things and
+nothing else: <strong>show what changed, show where it went, confirm the
+hand was heard, show what is happening now.</strong> Everything that
+does not do one of these is decoration, and decoration in a tool is a
+cost paid a hundred times a day.</p>
+<p>Function is king and queen. Motion serves, or it is not there.</p>
+<p>Then, on every page, there is <strong>one element</strong> that is
+allowed to be more than that. One.</p>
+<h2 id="the-principles">The principles</h2>
+<p><strong>1. Motion has a purpose, or it does not exist.</strong>
+Before anything moves, say in one sentence what the person learns from
+the movement. If the sentence is "it looks alive", nothing moves. Most
+of the page is still, and stillness is what makes the one movement
+readable.</p>
+<p><strong>2. Frequency sets the volume.</strong> What is seen a hundred
+times a day is instant. What is seen a few times a day may take a
+breath. What is seen once may sing. A keyboard-initiated action never
+animates. A list hovered all day never animates. On the iPad a tap is
+not a keystroke: a tapped row gets the lift (Edson, 2026-10-23). The
+arrival of a result, a few times a day, may.</p>
+<p><strong>3. Never make him wait.</strong> In a tool everything
+resolves under 300 ms, most things under 150. Motion never locks input
+and can always be interrupted mid-flight; the second tap wins. A delay
+exists only to prevent an accident (a hold before a clip), never on a
+follow-up. Speed is the brand of a good tool.</p>
+<p><strong>4. Movement decelerates. Leaving is quicker than
+arriving.</strong> Things arrive by slowing down and leave by speeding
+up, in less time, usually by fading. Nothing moves at a constant speed
+except a progress that is really constant.</p>
+<p><strong>5. Light does not bounce.</strong> Colour and opacity
+cross-fade and never overshoot. Only something with mass may overshoot,
+and in a tool the only thing with mass is what the hand throws; even
+then the overshoot is very small and subtle, unless the overshoot itself
+says a state (Edson, 2026-10-23: a plumb settling true may swing once).
+A hue changing (plain, busy, ok, warn, bad) is a fade, never a
+flash.</p>
+<p><strong>6. Motion follows the hand.</strong> A tap is a cut with a
+small lift. A drag carries its own velocity and lands like a thing let
+go. The page answers the hand at once and lets the machine confirm
+later; it never animates ahead of the person and never moves something
+the person is holding.</p>
+<p><strong>7. Nothing moves that the world did not move.</strong> A
+value changes when the machine changes it. A bar grows when the packets
+are sent. The face turns when the sun does. There is no idle loop, no
+pulse for company, no breathing for ambience, except where the one
+element is given that right.</p>
+<p><strong>8. Construct, then rest.</strong> A page may build itself on
+arrival, in order, in under half a second, so the eye learns its order
+once. Then it holds still. A section that appears later arrives the same
+way, once. Nothing re-enters on a poll.</p>
+<p><strong>9. Reduced motion is designed, not bolted on.</strong> When
+the system asks for less motion, travel becomes a fade and nothing else
+is lost: every confirmation, every state, every value stays. Motion is
+never the only way something is said.</p>
+<p><strong>10. The one element.</strong> Every page is allowed, and
+encouraged, to break these rules for <strong>one element</strong>. It
+can be the hero, the thing the page is for, or the surprise, a thing
+nobody needed. It is elegant, evocative, spiritual: it moves at the rate
+of something real (breath, the sun, the machine, the beam, time) and it
+is legible at every frame. It never stands between him and the function,
+never delays an answer, and it yields the moment the hand or the machine
+needs the screen. Two such elements are zero.</p>
+<h2 id="the-line">The line</h2>
+<p>One shape of the one element recurs across the tools, and Edson named
+it the win of this chapter (2026-10-23): <strong>a hairline the page
+already has, lit at the right moment.</strong> It began as raio's
+hairline and is copied, not reinvented:</p>
+<ul>
+<li><strong>While the machine works on something whose result cannot yet
+be seen</strong> (the red framing the bed, the nozzle heating, the ghost
+computing a route, a burn file building), the line carries a running
+dash: <code>pathLength="1000"</code>,
+<code>stroke-dasharray 70 930</code>, one lap in 3 s, linear, a
+mechanism and not an easing. <strong>The dash takes the hue
+code</strong> (Edson, 2026-10-23): red only when the thing is hot or
+armed (the laser's red on the bed, the nozzle heating) or when something
+failed; <strong>busy blue</strong> when a machine is merely computing (a
+route, a file, a check); never a colour of its own.</li>
+<li><strong>When the work becomes measurable</strong>, the same line
+fills with the progress (packets sent, layers laid), stepping when the
+machine reports and never ahead of it.</li>
+<li><strong>When the work is done</strong>, the line rests green (ok:
+come and get it) for as long as the page needs him, then fades. If the
+work failed, it rests red (bad: stop and look).</li>
+<li><strong>The rest of the time it is a 1px rule</strong>, the one the
+page had anyway: the drawing's frame, the board's edge, the rule under
+"now".</li>
+</ul>
+<p>It is the page's one element, so nothing else loops. It runs only
+while the world is moving (principle 7). Reduced motion: the dash
+becomes a still red rule. Its CSS and SVG are in
+<code>studio/raio/board/index.html</code> (the hairline) and in the
+forno and trilha studies.</p>
+<h2 id="the-vocabulary">The vocabulary</h2>
+<p>Six elements of the twenty-nine are motion
+(<code>elements.json</code>, transmuted into every
+<code>studio.css</code>). Two curves for travel, one for light; three
+durations:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Value</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--ease</code></td>
+<td><code>cubic-bezier(0.25,0.1,0.25,1)</code></td>
+<td>light: colour, opacity, hover (the CSS <code>ease</code>)</td>
+</tr>
+<tr>
+<td><code>--ease-out</code></td>
+<td><code>cubic-bezier(0.2,0,0,1)</code></td>
+<td>arrivals, things that come to rest</td>
+</tr>
+<tr>
+<td><code>--ease-in</code></td>
+<td><code>cubic-bezier(0.3,0,1,1)</code></td>
+<td>leavings</td>
+</tr>
+<tr>
+<td><code>--t-quick</code></td>
+<td><code>120ms</code></td>
+<td>the lift, a hue fading, a highlight moving</td>
+</tr>
+<tr>
+<td><code>--t</code></td>
+<td><code>240ms</code></td>
+<td>a thing arriving or leaving</td>
+</tr>
+<tr>
+<td><code>--t-slow</code></td>
+<td><code>480ms</code></td>
+<td>a page constructing, the face turning, a bar catching up</td>
+</tr>
+</tbody>
+</table>
+<p>The one element has no token; it has a reason, written in a comment
+beside it.</p>
+<h2 id="the-register-of-gestures">The register of gestures</h2>
+<p>A tool does not pick curves; it picks gestures from this list. Each
+has one duration, one curve and a volume. A gesture not on the list is
+either added here (a decision) or it is the page's one element.</p>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>What</th>
+<th>How</th>
+<th>Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the lift</td>
+<td>the hand pressed something</td>
+<td>opacity .6 or scale .98 while pressed, <code>--t-quick</code>,
+<code>--ease</code></td>
+<td>silent, all day</td>
+</tr>
+<tr>
+<td>the fade</td>
+<td>a hue or a word changed</td>
+<td>cross-fade, <code>--t-quick</code>, <code>--ease</code></td>
+<td>silent</td>
+</tr>
+<tr>
+<td>the arrival</td>
+<td>a section, a card, a result appears</td>
+<td>opacity 0→1 and 6 px up, <code>--t</code>,
+<code>--ease-out</code></td>
+<td>low, a few times a day</td>
+</tr>
+<tr>
+<td>the leaving</td>
+<td>something is dismissed</td>
+<td>opacity 1→0, 160 ms, <code>--ease-in</code>, no travel</td>
+<td>low</td>
+</tr>
+<tr>
+<td>the swap</td>
+<td>one control becomes another in the same place (frame → pause)</td>
+<td>leaving then arrival, never both at once</td>
+<td>low</td>
+</tr>
+<tr>
+<td>the catch-up</td>
+<td>a bar or a count reaches a value the machine reported</td>
+<td>width or number eases to it, <code>--t-slow</code>,
+<code>--ease-out</code>; numbers under 300 ms snap</td>
+<td>medium, while something runs</td>
+</tr>
+<tr>
+<td>the construction</td>
+<td>the page on first load</td>
+<td>arrivals in reading order, 40 ms apart, done within
+<code>--t-slow</code></td>
+<td>once per visit</td>
+</tr>
+<tr>
+<td>the snap</td>
+<td>a value the hand or a key set, or a value on first load</td>
+<td>no motion: the bar, the count, the row jump; nothing in the world
+moved yet</td>
+<td>silent</td>
+</tr>
+<tr>
+<td>the re-flow</td>
+<td>a filter or a sort: show where things went</td>
+<td>only the things already on screen travel to their new place,
+<code>--t</code>, <code>--ease-out</code>; newcomers fade in without
+travel; more than ~160 moving = a cut</td>
+<td>low</td>
+</tr>
+<tr>
+<td>the stagger</td>
+<td>the items of a list that opens</td>
+<td>each item an arrival, 40 ms apart (the construction's rhythm)</td>
+<td>low</td>
+</tr>
+<tr>
+<td>the catch</td>
+<td>the thing the hand threw lands</td>
+<td>the landing mark overshoots to 1.2× and settles, 360 ms; the only
+mass on a page</td>
+<td>low</td>
+</tr>
+<tr>
+<td>the wait</td>
+<td>the machine is working and has not answered</td>
+<td>a sliding hairline or three dots in busy blue, running only while
+busy, stopping the frame it answers; the one loop allowed outside the
+one element, because the world is moving</td>
+<td>while something runs</td>
+</tr>
+<tr>
+<td>the turn</td>
+<td>the face follows the sun</td>
+<td>all colours, <code>--t-slow</code>, <code>--ease</code></td>
+<td>twice a day</td>
+</tr>
+<tr>
+<td>the one</td>
+<td>the page's own element</td>
+<td>its own rate, its own reason</td>
+<td>once, and it yields</td>
+</tr>
+</tbody>
+</table>
+<p>Under <code>prefers-reduced-motion</code>: every travel distance is
+0, every duration becomes <code>--t-quick</code>, the one element stands
+still in its resting frame.</p>
+<h2 id="where-motion-does-not-go">Where motion does not go</h2>
+<ul>
+<li><strong>Reading pages have no motion</strong> (Edson, 2026-10-23).
+Not the lift, not the turn: <code>studio.css</code> cuts every
+transition and animation under <code>data-kind="reading"</code>. A
+reading page is paper.</li>
+<li><strong>The instrument</strong> (the theremin, its own face) is not
+in this round. It belongs with the studio tools for many reasons; its
+motion is on the tools backlog.</li>
+<li><strong>Sound.</strong> Several identities pair the one element with
+one sound. Backlog, without priority.</li>
+</ul>
+<h2 id="how-a-page-gets-motion">How a page gets motion</h2>
+<p>A session writing a tool page does not invent motion; it picks from
+the register, which is already in the page's <code>studio.css</code>
+copy, and names its one element:</p>
+<ol type="1">
+<li><code>python3 studio/jeitinho/transmute.py sync &lt;the tool folder&gt;</code>
+places <code>studio.css</code> and <code>motion.js</code> beside the
+page. <code>&lt;script src="motion.js"&gt;&lt;/script&gt;</code>.</li>
+<li>The gestures are classes and six verbs: <code>.fade</code> on
+anything whose hue or word changes; <code>motion.show(el)</code> /
+<code>motion.hide(el)</code> for arrivals and leavings;
+<code>motion.swap(a, b)</code> when one control becomes another in the
+same place; <code>motion.become(el, fn)</code> when one thing changes
+kind in place; <code>motion.say(el, text)</code> for a word changing;
+<code>motion.construct(main)</code> once, on first load.
+<code>.bar</code> catches up by itself. Everything else on the page is
+still.</li>
+<li>The one element carries the class <code>.one</code>, the page
+carries <code>data-one="&lt;its name&gt;"</code>, and the reason is a
+comment beside the code. One. If there is none, say so in the page's
+sentence.</li>
+<li><code>augury.py</code> asks the motion question with the other four:
+one <code>.one</code> with a reason, no idle loop outside it, nothing
+moving on a reading page.</li>
+</ol>
+<p>The chapter is the rule; the register is the tool. Reading this page
+is not enough to write motion; the skill
+(<code>.claude/skills/jeitinho</code>) carries the same four steps so
+every session gets them.</p>
+<h2 id="what-this-changes-in-the-vows">What this changes in the
+vows</h2>
+<p>Vow 9 reads, since 2026-10-23:</p>
+<blockquote>
+<p><strong>9. Feedback is a lift or a fade, never a flash.</strong>
+Motion is spent on arrivals and on what the machine does; the everyday
+surface is still. Each page may break this for one element, and says why
+beside it.</p>
+</blockquote>
+<p>One vow changed, none added. Four elements added, 29 of 30. The
+ceiling holds.</p>
+<h2 id="the-tools-and-their-one-element">The tools and their one
+element</h2>
+<p>Every tool reached its motion the same way: a study (a copy with a
+mock of its machine, the register applied, the candidates for its one
+element in a strip at the top), Edson's word, then the real page. The
+studies stay in <code>research/motion/studies/</code> as the place to
+see any motion in every state without waiting for a machine. The
+registry, one line per tool, is the thing to read before touching a
+page:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Kind</th>
+<th>The one element</th>
+<th>Since</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>raio (the laser's board)</td>
+<td>board</td>
+<td><strong>hairline</strong>: the drawing's frame carries the running
+red while the frame is on, fills with the progress while firing, rests
+green when done</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>DtMF (the iPhone shutter)</td>
+<td>instrument</td>
+<td><strong>iris</strong>: the shutter ring closes and reopens on the
+tap</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>hub (Oraculo's wall, <code>wall.html</code> and the tools slip since
+2026-10-23)</td>
+<td>instrument</td>
+<td><strong>lit</strong>: the lamps are lit one by one on arrival, red
+first</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>next (Oraculo's slip, her home page on :8888)</td>
+<td>board</td>
+<td><strong>the line</strong> under the mini sprint's goal: grows on
+load with the hours already spent, ink up to now, warn where a step is
+past and not yet marked done by hand; rests green when every step is
+done</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>the ear (the bell-push on Oraculo's slip, <code>index.html</code>
+first in the body)</td>
+<td>instrument on the board</td>
+<td><strong>wave</strong> (Edson's word, 2026-10-24; decided
+2026-10-25): his voice stands around the ring while the mic is open,
+lounge style (thin bars rooted on the ring, no mirror, the whole
+circle), grows from the ring in 240 ms, collapses into it in 480 ms; the
+ring's hairline runs the dash while the clip travels, green for a breath
+when she has it. The slip's second moving thing, on his word</td>
+<td>2026-10-25</td>
+</tr>
+<tr>
+<td>borogodo (the hunt's desk)</td>
+<td>instrument</td>
+<td><strong>tally</strong>: a hairline of the week answered; sings green
+once at the last verdict</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>prumo (the plumb line)</td>
+<td>board</td>
+<td><strong>year</strong>: the bob at today advances with the real
+fraction of the year; the bars grow on load</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>forno (the oven door)</td>
+<td>board</td>
+<td><strong>the line</strong> on the Now card's frame: red dash while
+the printer heats, smooth fill while it prints, green when finished</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>trilha (a board under a lamp)</td>
+<td>instrument</td>
+<td><strong>the line</strong> on the board's edge: busy-blue dash while
+the machine works on the board, red on a failed check, green when the
+file is sent to raio</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>biscoito (the light table)</td>
+<td>instrument</td>
+<td><strong>none</strong>: the register only</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>rabisco (a sheet of paper; folder <code>studio/rascunho</code>)</td>
+<td>instrument</td>
+<td><strong>handed</strong>: once the session has the drawing, a faint
+copy of the sent sheet lifts and rises away, 520 ms; your sheet stays
+under your hand</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>cravado 0.2 (a blackboard at the bench)</td>
+<td>instrument</td>
+<td><strong>chalk</strong>: when the part lands, the strokes that became
+it fix from chalk to aurum once, 1.2 s, and stay ink</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>deixa (the cue card under the lens)</td>
+<td>instrument</td>
+<td><strong>the line</strong> on the card's lower hairline: red dash
+while the take is hot, fills busy-blue with the slices sent after the
+stop, rests green when the take is on the Mac, red if it never
+arrived</td>
+<td>2026-10-24</td>
+</tr>
+<tr>
+<td>the codex, every reading page</td>
+<td>reading</td>
+<td>none: reading pages have no motion</td>
+<td></td>
+</tr>
+<tr>
+<td>the instrument</td>
+<td>instrument</td>
+<td>backlog</td>
+<td></td>
+</tr>
+<tr>
+<td>a new tool</td>
+<td></td>
+<td>its study first, then its line here</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A tool server that serves only named files needs one route for
+<code>/motion.js</code> beside its <code>studio.css</code> route (forno,
+trilha and biscoito have it); a restart goes through Oraculo,
+<code>POST :8888/restart?id=&lt;tool&gt;</code>.</p>
+<h2 id="sources-and-the-decision-log">Sources and the decision log</h2>
+<ul>
+<li><code>research/motion/</code> · 437 identities, systems and
+libraries, playable, with two readings (IX, XIII). Edson's pick: Emil
+Kowalski, <em>You Don't Need Animations</em>, which put frequency
+first.</li>
+<li><code>research/motion/QUESTIONS.md</code> · the seventeen questions
+and Edson's answers in three rounds (2026-10-23), the log of every
+decision above.</li>
+<li><code>research/motion/studies/</code> · the eight studies and their
+notes (<code>STUDY.md</code> each; the README lists them).</li>
+</ul>
+<p class="foot">MOTION.md</p>
+</main>
+</body>
+</html>

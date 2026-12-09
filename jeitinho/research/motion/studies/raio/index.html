@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-kind="board" data-face="nigredo" data-one="hairline"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>raio · motion study</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? a STUDY, a copy of raio's board page with jeitinho's motion applied (MOTION.md). Nothing here talks to the laser:
+   the state is a mock inside this file, the buttons move the mock. The real page is studio/raio/board/index.html, untouched.
+   board · nigredo · the register of gestures everywhere · and ONE element: the pilot, the red that runs the rule
+   (variant hairline: the drawing's 1px frame carries the light; variant pilot: the light runs the job's own contour inside the drawing).
+   Its reason: the red on the bed is the one thing the board cannot prove; the page keeps the same light alive on screen while it is on,
+   at the rate of the galvo tracing (one lap ≈ 3 s), and when the job fires the same rule fills with the progress, then rests green. */
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+/* the study strip: a console row above the page. Not part of raio. */
+.study{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;min-height:var(--hit);padding:0 0 8px;margin-bottom:12px;border-bottom:1px solid var(--rule);color:var(--quiet);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+.study b{font-weight:400;color:var(--fg)}
+.study .grp{display:inline-flex;gap:2px}
+.study button{min-height:32px;padding:0 10px;border:1px solid transparent}
+.study button.on{color:var(--fg);border-color:var(--rule-strong)}
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);margin:8px -16px 0;padding:10px 16px 6px}
+.dock .line{position:relative;height:20px;margin-top:8px}
+.dock .why,.dock .msg{position:absolute;inset:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .msg{background:var(--bg);color:var(--fg)}
+section+section,#alerts+section{margin-top:var(--gap)}
+#job{margin-top:var(--gap)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:var(--hit)}
+header h1{margin:0;display:flex;align-items:center;gap:12px}
+.sigil{width:30px;height:30px;flex:none}
+header .grow{flex:1}
+.sub{display:flex;flex-wrap:wrap;gap:4px 16px;margin:2px 0 0 42px;white-space:nowrap;overflow:hidden}
+.dev{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit);padding:0 4px;border:0;text-transform:none;letter-spacing:.02em}
+.dev .dot.off{background:var(--faint);box-shadow:none}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)} .pill.ink{color:var(--fg)}
+.alerts:empty{display:none}
+.alerts p{margin:10px 0 0;padding:6px 0 6px 12px;border-left:1px solid var(--warn);color:var(--fg);font-size:var(--fs-meta)}
+.alerts p.bad{border-left-color:var(--bad)}
+.alerts p i{font-style:normal;color:var(--quiet)}
+.jobname{margin:2px 0 4px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#j-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+#j-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes{color:var(--quiet);margin:4px 0 0;font-size:var(--fs-meta)}
+.jnotes{margin:12px 0 0;font-size:var(--fs-label);line-height:1.5;color:var(--faint)}
+.pv{position:relative;margin-top:14px;border:1px solid var(--rule);background:var(--bg);height:min(42vh,440px);min-height:220px}
+.pv img,.pv svg.over{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
+.pv .size{position:absolute;left:10px;bottom:6px}
+.field{position:absolute;right:10px;bottom:10px;width:84px;height:84px;background:var(--bg)}
+.field svg{display:block;width:100%;height:100%}
+.scroll{overflow-x:auto;margin:12px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--rule);white-space:nowrap;width:1%}
+th:first-child,td:first-child{padding-left:0} th:last-child,td:last-child{width:auto;padding-right:0}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--quiet)}
+td.n{text-align:right} td.nm{font-family:var(--sans);color:var(--fg)}
+.layers{list-style:none;margin:14px 0 6px;padding:0;min-width:540px}
+.layers li{display:grid;grid-template-columns:10px minmax(0,1fr) 40px 52px 84px 62px 56px 30px;column-gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule)}
+.layers li:first-child{border-top:1px solid var(--rule)}
+.layers .sw{width:9px;height:9px;align-self:center}
+.layers .nm{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color var(--t-quick) var(--ease)}
+.layers .v{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color var(--t-quick) var(--ease)}
+.layers .v u{text-decoration:none;font-size:var(--fs-label);color:var(--faint);margin-left:3px}
+.layers .md{font-size:var(--fs-meta);color:var(--quiet)}
+.layers .sub{grid-column:2 / -1;font:var(--fs-label)/1.4 var(--mono);color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layers li.dark .nm,.layers li.dark .v,.layers li.dark .md{color:var(--faint)}
+.layers li.cur .nm{color:var(--accent)} .layers li.cur .v{color:var(--fg)}
+.layers li.done .nm{color:var(--quiet)}   /* a layer already marked: quiet, the fade did it */
+.totals{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0}
+.totals span{font-family:var(--mono);font-size:var(--fs-meta)}
+.totals i{font-style:normal;color:var(--quiet);font-family:var(--sans);font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.est,.est i{color:var(--faint)!important}
+/* the act: the heroes keep raio's look; their state changes are the fade (--t-quick), their press is the lift */
+.go,.halt,.frame{display:block;width:100%;min-height:76px;font:400 var(--fs-name)/1 var(--serif);letter-spacing:.04em;text-transform:none;transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+.go{color:var(--accent);border-color:var(--accent)} .go:hover{color:var(--accent);border-color:var(--accent)}
+.go.live,.go.live:hover{color:var(--bad);border-color:var(--bad)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.frame{color:var(--fg);border-color:var(--quiet)}
+.frame.on{color:var(--warn);border-color:var(--warn)}
+.go:disabled,.frame:disabled{opacity:.35;cursor:default}
+.halt{color:var(--bad);border-color:var(--bad)} .halt:hover{color:var(--bad);border-color:var(--bad)}
+.why{color:var(--quiet);font-size:var(--fs-meta);margin:10px 0 0;transition:opacity var(--t-quick) var(--ease)}
+.msg{min-height:20px;margin:8px 0 0;font-size:var(--fs-meta);color:var(--quiet);opacity:0;transition:opacity var(--t-quick) var(--ease)}
+.msg.lit{opacity:1}
+.prog{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin:4px 0 14px}
+.prog .big{font-family:var(--mono);font-size:var(--fs-name);color:var(--fg);font-variant-numeric:tabular-nums}
+.prog span{font-family:var(--mono);font-size:var(--fs-meta)}
+.prog i{font-style:normal;color:var(--quiet);font-family:var(--sans);font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.bar.tall{height:4px} .bar.tall>i{background:var(--bad)}
+.cap{margin:6px 0 0;font-size:var(--fs-meta);color:var(--quiet)}
+.lv{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.thumbslot{display:block;padding:0;border:0;min-height:0;background:none}
+.thumbslot .noshot{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border:1px solid var(--rule);color:var(--faint);font-size:var(--fs-label)}
+.hist td{color:var(--quiet)} .hist td.nm{color:var(--fg)}
+.links{display:flex;gap:22px;margin-top:10px}
+.links a{display:inline-flex;align-items:center;min-height:var(--hit)}
+[hidden]{display:none!important}
+
+/* ── THE ONE ELEMENT · the pilot. A short red dash running a rule at the galvo's pace (one lap ≈ 3 s, linear: a real mechanism's constant speed).
+   Framing: it runs. Firing: the same rule fills with the progress (the catch-up) in red. Done: it rests green (ok = come and get it), then fades to the rule.
+   Variant hairline: the rule is the drawing's own 1px frame (so the frame IS the light). Variant pilot: the rule is the job's contour inside the drawing.
+   Vow 7 and principle 7 broken on purpose: this is the page's one loop, and it loops only while the real red is on. */
+.pv svg.pilot{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none}
+.pv svg.pilot rect{fill:none;stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+.pv svg.over rect{fill:none;stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+html[data-one="hairline"] .pv svg.over{display:none} html[data-one="pilot"] .pv svg.pilot{display:none}
+.pv svg.one.framing rect{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+.pv svg.one.firing rect{opacity:1;animation:none;stroke-dasharray:var(--p,0) 1000}
+.pv svg.one.done rect{opacity:1;animation:none;stroke:var(--ok);stroke-dasharray:1000 0}
+.pv svg.one.rest rect{opacity:0;animation:none;stroke-dasharray:1000 0}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){.pv svg.one.framing rect{animation:none;stroke-dasharray:1000 0}}   /* the one rests: the whole rule simply red */
+</style></head>
+<body><main class="construct">
+<div class="study">
+  <span><b>study</b> · raio with motion</span>
+  <span class="grp" id="ones"><span style="margin-right:6px">one element</span><button data-one="hairline" class="on">hairline</button><button data-one="pilot">pilot</button></span>
+  <span class="grp" id="scenes"><span style="margin-right:6px">scene</span><button data-scene="ready" class="on">ready</button><button data-scene="red">red</button><button data-scene="firing">firing</button><button data-scene="done">done</button><button data-scene="reload">reload</button></span>
+</div>
+<header>
+  <h1 class="name"><img class="sigil" src="icon-180.png" alt="" width="30" height="30">raio</h1>
+  <span id="pill"></span>
+  <span class="grow"></span>
+  <span class="dev"><i class="dot ok"></i>laser</span>
+  <span class="dev"><i class="dot off"></i>camera</span>
+</header>
+<div class="sub"><span class="stamp">B6 MOPA</span><span class="stamp">calibrated 22 Oct · x 1.0107 y 1.0139</span><span class="stamp" id="upd"></span></div>
+
+<section id="job">
+  <span class="label" id="j-label"></span>
+  <p class="name jobname" id="j-name"></p>
+  <p class="notes" id="j-meta"></p>
+</section>
+
+<div class="dock" id="dock">
+  <div class="pair" id="a-red"><button class="frame" id="frame">frame</button><button class="go" id="go" disabled>fire</button></div>
+  <div class="pair" id="a-stop" hidden><button class="frame" id="pause">pause</button><button class="halt" id="stop">cancel</button></div>
+  <div class="line"><p class="why" id="a-why"></p><p class="msg" id="a-msg"></p></div>
+</div>
+
+<section id="live" hidden>
+  <div class="lv">
+    <button class="thumbslot"><span class="noshot">camera offline in the study</span></button>
+    <div class="lvinfo">
+      <div id="a-fire" hidden>
+        <span class="label" id="a-flabel">Firing</span>
+        <div class="prog" id="a-prog"></div>
+        <div class="bar tall"><i id="a-bar" style="width:0"></i></div>
+        <p class="cap" id="a-sent"></p>
+      </div>
+      <div id="a-framing" hidden>
+        <span class="label">Framing</span>
+        <p class="cap">The red is tracing the contour. Check it sits on the material, then fire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="draw">
+  <div class="pv" id="pv">
+    <img id="j-preview" src="preview.svg" alt="">
+    <svg class="over one" id="over" viewBox="-36.013 -26.512 72.025 53.025" preserveAspectRatio="xMidYMid meet"><rect id="over-r" pathLength="1000"/></svg>
+    <svg class="pilot one" id="pilot" preserveAspectRatio="none"><rect x="0" y="0" width="100%" height="100%" pathLength="1000"/></svg>
+    <span class="stamp size" id="j-size"></span><div class="field" id="j-field"></div>
+  </div>
+</section>
+
+<div class="alerts" id="alerts"></div>
+
+<section class="card" id="act" hidden>
+  <div class="lv">
+    <button class="thumbslot"><span class="noshot">no photo in the study</span></button>
+    <div><span class="label">Result</span><dl class="kv" id="a-res"></dl></div>
+  </div>
+</section>
+
+<section class="card" id="lay">
+  <span class="label">Layers · in run order</span>
+  <div class="scroll"><ol class="layers" id="j-layers"></ol></div>
+  <div class="totals" id="j-totals"></div>
+  <p class="jnotes" id="j-notes"></p>
+</section>
+
+<section id="hist">
+  <span class="label">Runs</span>
+  <div class="scroll"><table class="hist"><tbody id="h-rows"></tbody></table></div>
+  <div class="links"><a href="../../index.html">research</a><a href="../../../../MOTION.html">motion</a><a href="../../QUESTIONS.html">questions</a></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = (v, d = 0) => v == null ? "—" : (Number.isInteger(v) && d === 0 ? String(v) : (+v).toFixed(d));
+const trim = v => v == null ? "—" : String(+(+v).toFixed(3));
+const secs = s => s == null ? "—" : s >= 90 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${(+s).toFixed(1)} s`;
+const clock = d => d.toTimeString().slice(0, 5);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ── the register, as two helpers: show = the arrival, hide = the leaving (then hidden). The swap is hide then show. ──
+function show(el){ if (!el.hidden && !el.classList.contains("leave")) return; el.classList.remove("leave"); el.hidden = false; el.classList.add("arrive"); el.addEventListener("animationend", () => el.classList.remove("arrive"), {once: true}); }
+function hide(el){ if (el.hidden || el.classList.contains("leave")) return; if (REDUCED){ el.hidden = true; return; }
+  el.classList.add("leave"); const end = () => { if (!el.classList.contains("leave")) return; el.hidden = true; el.classList.remove("leave"); };
+  el.addEventListener("animationend", end, {once: true}); setTimeout(end, 220); }   // the timer backs the event: a leaving never gets stuck
+function swap(from, to){ if (from.hidden){ show(to); return; } hide(from); setTimeout(() => show(to), REDUCED ? 0 : 160); }
+
+// ── the mock: the job from next.json, the state moved by the buttons. No laser anywhere in this file. ──
+let JOB = null, S = {state: "ready", go_at: null, done_at: null, seconds: null, sent: 0, paused: false, pausedHeld: 0, pausedSince: null, after: "stopped"};
+const RUN_S = 24;                                                   // the mock job takes 24 s to "fire"
+let shares = [];                                                    // packet ranges per layer and pass, by path × passes
+function plan(){
+  const L = JOB.layers.filter(l => l.output !== false);
+  const w = L.map(l => (l.path_mm || 1) * (l.passes || 1)), tot = w.reduce((a, b) => a + b, 0);
+  let acc = 0; shares = [];
+  L.forEach((l, i) => { for (let p = 1; p <= (l.passes || 1); p++){ const n = (w[i] / (l.passes || 1)) / tot; shares.push({layer: l.name, pass: p, passes: l.passes || 1, from: acc, to: acc + n}); acc += n; } });
+}
+function at(frac){ return shares.find(s => frac >= s.from && frac < s.to) || shares[shares.length - 1]; }
+
+function wobfill(L){
+  if (L.wobble){ const [r, st] = String(L.wobble).split("/"); return `wobble r ${trim(r)} · step ${trim(st)}`; }
+  if (L.fill) return `fill ${esc(String(L.fill).replace(" mm @ ", " · ").replace(/(\d)\.0°/g, "$1°"))}`;
+  return "";
+}
+function field(b){
+  const [x0, y0, x1, y1] = b, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0;
+  return `<svg viewBox="-77 -77 154 154"><rect x="-75" y="-75" width="150" height="150" fill="none" stroke="var(--rule-strong)" stroke-width="1.5"/>
+    <path d="M-8 0H8M0 -8V8" stroke="var(--faint)" stroke-width="1.5"/><rect x="${(cx - w / 2).toFixed(2)}" y="${(-cy - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>`;
+}
+function pill(text, cls){ $("pill").innerHTML = `<span class="pill ${cls} fade">${text}</span>`; }
+
+function renderJob(){
+  const n = JOB, st = S.state;
+  const label = {ready: "Ready · frame to see it on the bed", red: "Next · red on the bed", firing: "Now · firing", done: "Just ran", stopped: "Stopped"}[st];
+  $("j-label").textContent = label;
+  $("j-name").textContent = n.job;
+  $("j-meta").innerHTML = `<span class="mono">${esc(n.file.replace(/^.*?studio\//, ""))}</span>`;
+  $("j-notes").textContent = n.notes || "";
+  const cur = st === "firing" ? at(S.sent / n.totals.packets) : null;
+  const doneLayers = new Set(st === "firing" ? shares.filter(s => s.to <= S.sent / n.totals.packets).map(s => s.layer) : []);
+  if (cur) doneLayers.delete(cur.layer);
+  const v = (x, unit, d = 0) => `<span class="v">${x == null ? "—" : num(+x, d)}${x == null ? "" : `<u>${unit}</u>`}</span>`;
+  // the list is built once; after that only classes change (the fade), never the rows (nothing re-enters on a poll)
+  if (!$("j-layers").children.length) $("j-layers").innerHTML = n.layers.map(L => {
+    const sub = [L.path_mm == null ? "" : `${num(+L.path_mm, 0)} mm`, wobfill(L)].filter(Boolean).join(" · ");
+    return `<li data-l="${esc(L.name)}" class="${L.output === false ? "dark" : ""}"><span class="sw" style="background:${esc(L.color)}"></span>
+      <span class="nm">${esc(L.name)}${L.output === false ? ' <span class="label">off</span>' : ""}</span><span class="md">${esc(L.mode)}</span>
+      ${v(L.power_pct, "%")}${v(L.speed_mm_s, "mm/s")}${v(L.freq_khz, "kHz")}${v(L.pulse_ns, "ns")}<span class="v"><u style="margin:0 2px 0 0">×</u>${num(L.passes)}</span>
+      ${sub ? `<span></span><span class="sub">${sub}</span>` : ""}</li>`; }).join("");
+  [...$("j-layers").children].forEach(li => { li.classList.toggle("cur", !!cur && li.dataset.l === cur.layer); li.classList.toggle("done", doneLayers.has(li.dataset.l)); });
+  const t = n.totals;
+  $("j-totals").innerHTML = `<span><i>passes</i>${num(t.passes)}</span><span><i>marked</i>${num(t.marked_m, 2)} m</span><span><i>packets</i>${num(t.packets)}</span><span class="est"><i>est</i>${secs(t.est_s)}</span>`;
+  const b = n.bbox;
+  $("j-size").textContent = `${(b[2] - b[0]).toFixed(1)} × ${(b[3] - b[1]).toFixed(1)} mm · centre ${((b[0] + b[2]) / 2).toFixed(1)}, ${((b[1] + b[3]) / 2).toFixed(1)}`;
+  $("j-field").innerHTML = field(b);
+  const r = $("over-r"); r.setAttribute("x", b[0]); r.setAttribute("y", -b[3]); r.setAttribute("width", b[2] - b[0]); r.setAttribute("height", b[3] - b[1]);
+}
+
+let pend = null;   // a tapped frame wins over the "poll" until confirmed
+function renderAct(){
+  const st = S.state, done = st === "done" || st === "stopped";
+  if (st === "firing") swap($("a-red"), $("a-stop")); else swap($("a-stop"), $("a-red"));
+  const framing = st === "red" || !!(pend && pend.on);
+  if (framing || st === "firing") show($("live")); else hide($("live"));
+  if (st === "firing"){ show($("a-fire")); hide($("a-framing")); } else { hide($("a-fire")); if (framing) show($("a-framing")); else hide($("a-framing")); }
+  if (done) show($("act")); else hide($("act"));
+  $("pause").classList.toggle("on", S.paused);
+  $("pause").textContent = S.paused ? "resume" : "pause";
+  $("a-flabel").textContent = S.paused ? "Paused · emission off" : "Firing";
+  if (st !== "firing"){
+    const red = pend ? pend.on : st === "red";
+    $("frame").classList.toggle("on", red); $("frame").textContent = red ? "framing" : "frame";
+    const live = st === "red" && !(pend && !pend.on);
+    $("go").disabled = !live; $("go").classList.toggle("live", live);
+    $("a-why").textContent = red ? "The red stays on until you tap framing again or fire. Look for it on the material: the board cannot prove the source emits." : "Fire wakes when the frame is on.";
+  } else $("a-why").textContent = "";
+  // the one element follows the real state only (never the optimistic flip): framing · firing · done · rest
+  const one = st === "red" ? "framing" : st === "firing" ? "firing" : st === "done" ? "done" : "rest";
+  for (const el of [$("over"), $("pilot")]){ el.className.baseVal = `${el.id === "over" ? "over" : "pilot"} one ${one}`; el.style.setProperty("--p", (1000 * S.sent / JOB.totals.packets).toFixed(1)); }
+  if (st === "firing"){
+    const tot = JOB.totals.packets, held = S.pausedHeld + (S.pausedSince ? (Date.now() - S.pausedSince) / 1000 : 0);
+    const el = Math.max(0, (Date.now() - S.go_at) / 1000 - held), cur = at(S.sent / tot);
+    $("a-bar").style.width = Math.min(100, 100 * S.sent / tot).toFixed(1) + "%";
+    $("a-prog").innerHTML = `<span class="big">${el.toFixed(1)} s</span><span><i>layer</i>${esc(cur.layer)}</span><span><i>pass</i>${cur.pass} / ${cur.passes}</span><span class="est"><i>est</i>${secs(JOB.totals.est_s)}</span>`;
+    $("a-sent").innerHTML = `<span class="stamp">sent ${num(S.sent)} / ${num(tot)} packets</span>` + (S.sent >= tot ? " · all sent, the board is finishing" : "");
+  }
+  if (done){
+    const cls = st === "done" ? "ok" : "warn";
+    const kv = [["state", `<span class="pill ${cls}">${st}</span>`]];
+    if (S.reason) kv.push(["why", esc(S.reason)]);
+    kv.push(["time", `<span class="mono">${secs(S.seconds)}</span> <span class="stamp">est ${secs(JOB.totals.est_s)}</span>`]);
+    kv.push(["go", `<span class="mono">${S.go_at ? new Date(S.go_at).toTimeString().slice(0, 8) : "—"}</span>`]);
+    kv.push(["ended", `<span class="mono">${S.done_at ? new Date(S.done_at).toTimeString().slice(0, 8) : "—"}</span>`]);
+    $("a-res").innerHTML = kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  }
+}
+function renderAlerts(){
+  const out = [];
+  if (S.state === "red" && S.after === "stopped" && !S.alertSeen) out.push(["", "The last mark was stopped. <i>After a stop, an abort or a USB change, a short red rectangle first proves the source still emits.</i>"]);
+  const html = out.map(([c, t]) => `<p class="${c}">${t}</p>`).join("");
+  if (html !== $("alerts").innerHTML){ $("alerts").innerHTML = html; [...$("alerts").children].forEach(p => p.classList.add("arrive")); }
+}
+function renderHistory(){
+  const rows = [{go_at: "22 Oct 02:12", job: "many-layers-ui-test", seconds: 4.451, state: "stopped"}, {go_at: "22 Oct 02:11", job: "many-layers-ui-test", seconds: 10.328, state: "stopped"}, {go_at: "21 Oct 22:29", job: "wobble-circle-raio", seconds: 7.5, state: "done"}];
+  if (S.hist) rows.unshift(S.hist);
+  const cls = {done: "ok", stopped: "warn"};
+  $("h-rows").innerHTML = rows.map(r => `<tr><td>${esc(r.go_at)}</td><td class="nm">${esc(r.job)}</td><td class="n">${secs(r.seconds)}</td><td><span class="pill ${cls[r.state]}">${esc(r.state)}</span></td></tr>`).join("");
+}
+function render(){
+  const pills = {ready: ["ready", "ink"], red: ["red", "warn"], firing: ["firing", "bad"], done: ["done", "ok"], stopped: ["stopped", "warn"]};
+  pill(...pills[S.state]); renderAlerts(); renderJob(); renderAct(); renderHistory();
+  $("upd").textContent = "updated " + clock(new Date());
+}
+
+// ── the acts: answer the tap now, "confirm" a moment later like the real poll would ──
+function say(text){ const m = $("a-msg"); m.textContent = text; m.classList.add("lit"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("lit"), 4000); }
+let timer = null;
+function stopRun(){ clearInterval(timer); timer = null; }
+function toState(st){ S.state = st; render(); }
+$("frame").addEventListener("click", () => {
+  const off = $("frame").classList.contains("on");
+  pend = {on: !off, until: Date.now() + 12000}; render();
+  say(off ? "the red ends, nothing fires" : "raio started: the red comes on in a moment");
+  setTimeout(() => { pend = null; S.state = off ? "ready" : "red"; render(); }, 900);   // the machine confirms
+});
+$("go").addEventListener("click", () => {
+  if ($("go").disabled) return;
+  say("go sent");
+  setTimeout(() => {
+    S.state = "firing"; S.go_at = Date.now(); S.sent = 0; S.paused = false; S.pausedHeld = 0; S.pausedSince = null; S.alertSeen = true; render();
+    timer = setInterval(() => {
+      if (S.paused) return;
+      const tot = JOB.totals.packets; S.sent = Math.min(tot, S.sent + Math.round(tot / (RUN_S * 2)));
+      if (S.sent >= tot){ stopRun(); setTimeout(finish, 1200); }
+      render();
+    }, 500);
+  }, 500);
+});
+function finish(st = "done", reason = null){
+  S.done_at = Date.now(); S.state = st; S.reason = reason;
+  S.seconds = (S.done_at - S.go_at) / 1000 - S.pausedHeld - (S.pausedSince ? (Date.now() - S.pausedSince) / 1000 : 0);
+  S.hist = {go_at: new Date(S.go_at).toLocaleDateString("en-GB", {day: "numeric", month: "short"}) + " " + clock(new Date(S.go_at)), job: JOB.job, seconds: S.seconds, state: st};
+  S.after = st; render();
+}
+$("pause").addEventListener("click", () => {
+  S.paused = !S.paused;
+  if (S.paused) S.pausedSince = Date.now(); else { S.pausedHeld += (Date.now() - S.pausedSince) / 1000; S.pausedSince = null; }
+  say(S.paused ? "pause sent: the list holds, emission off" : "resume sent"); render();
+});
+$("stop").addEventListener("click", () => { stopRun(); say("cancel sent: the board aborts"); setTimeout(() => finish("stopped", "cancelled from the page"), 600); });
+
+// ── the study strip ──
+$("ones").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; document.documentElement.dataset.one = b.dataset.one; [...$("ones").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === b)); });
+$("scenes").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  [...$("scenes").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === b));
+  const sc = b.dataset.scene; stopRun(); pend = null;
+  if (sc === "reload"){ location.reload(); return; }
+  if (sc === "ready"){ S.state = "ready"; S.paused = false; }
+  if (sc === "red"){ S.state = "red"; }
+  if (sc === "firing"){ S.state = "firing"; S.go_at = Date.now() - 6000; S.sent = Math.round(JOB.totals.packets * 0.25); S.paused = false; S.pausedHeld = 0; S.pausedSince = null;
+    timer = setInterval(() => { if (S.paused) return; const tot = JOB.totals.packets; S.sent = Math.min(tot, S.sent + Math.round(tot / (RUN_S * 2))); if (S.sent >= tot){ stopRun(); setTimeout(finish, 1200); } render(); }, 500); }
+  if (sc === "done"){ S.go_at = Date.now() - 418700; S.sent = JOB.totals.packets; S.pausedHeld = 0; S.pausedSince = null; finish("done"); return; }
+  render();
+});
+
+fetch("next.json").then(r => r.json()).then(j => {
+  JOB = j; plan(); render();
+  setTimeout(() => document.querySelector("main").classList.remove("construct"), 700);   // constructed; from here on, arrivals and leavings
+  const q = new URLSearchParams(location.search);                 // ?one=hairline|pilot · ?scene=ready|red|firing|done, so a state can be linked to
+  if (q.get("one")) $("ones").querySelector(`[data-one="${q.get("one")}"]`)?.click();
+  if (q.get("scene") && q.get("scene") !== "reload") $("scenes").querySelector(`[data-scene="${q.get("scene")}"]`)?.click();   // reload from the URL would loop
+});
+</script>
+</body></html>

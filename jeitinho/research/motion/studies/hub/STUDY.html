@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hub · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<p>Approved: lit (Edson, 2026-10-23). Implemented on the real page.</p>
+<h1 id="hub--motion-study">hub · motion study</h1>
+<p><strong>What is this thing?</strong> A study: a copy of Oraculo's
+wall of plaques with jeitinho's motion applied. The status is a mock
+inside the page, and the restart, stop and forget buttons move only the
+mock. The real page, <code>studio/oraculo/index.html</code>, is
+untouched.</p>
+<p>Open: <a
+href="http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/hub/">http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/hub/</a>
+· the strip at the top switches the one element (<code>warm</code> ·
+<code>lit</code> · <code>none</code>) and plays the scenes
+(<code>rest</code> · <code>restart</code> · <code>done</code> ·
+<code>down</code> · <code>stray</code> · <code>stop</code> ·
+<code>reload</code>). You can link to a state with <code>?one=lit</code>
+or <code>?scene=down</code>.</p>
+<h2 id="gestures-applied">Gestures applied</h2>
+<ul>
+<li><strong>construction</strong>: on first load the eleven plaques
+arrive in reading order, 40 ms apart, all landed by 640 ms. The services
+and strays lists then arrive as two blocks. This replaces the real
+page's own 0.7 s rise. It runs once per visit and never on a poll.</li>
+<li><strong>fade</strong>: every lamp's change of hue, a plaque going
+off (its sigil dims, its name goes quiet), and every word that changes
+(state line, row meta, restart › restarting…, stop › stop…, forget ›
+forget…) through <code>motion.say</code>.</li>
+<li><strong>arrival / leaving</strong>: service and stray rows are
+diffed by key. A new stray arrives and a stopped one leaves. A forgotten
+link leaves. The "Strays" heading arrives with the first stray and
+leaves with the last.</li>
+<li><strong>lift</strong>: a plaque pressed scales to .98 and takes the
+hair-lighter surface. A row's link drops to .6 opacity. Buttons use the
+base lift.</li>
+<li><strong>stillness</strong>: the mock polls every 3 s like the real
+wall. Nothing re-enters and nothing moves unless the state changed.</li>
+</ul>
+<h2 id="the-one-element-the-lamps">The one element: the lamps</h2>
+<ul>
+<li><strong>warm</strong> <em>(recommended)</em>: when a tool's state
+changes, its lamp swells like a filament heating, over about 1 s, then
+settles over about 1.5 s, once. The new hue shows from the first frame;
+only the glow grows and returns. <em>Reason: the lamps are what this
+wall is for, and the one moment worth the eye is a lamp that just
+changed. It moves only when the world moved.</em></li>
+<li><strong>lit</strong>: on arrival the lamps start dark, and a
+lamplighter lights them one by one, 90 ms apart. The ones that call you
+come first: red, yellow, green, blue, then plain. <em>Reason: the wall
+is lit once per visit, and your eye is led to the red first.</em> If a
+state changes before its lamp is lit, that lamp lights at once.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<ol type="1">
+<li><strong>warm or lit?</strong> Or both, which would make two elements
+and so zero?</li>
+<li><strong>Restarting is yellow, not blue.</strong> The real page maps
+"starting" to warn (wants a look). By the hue code it may be busy (hands
+off, working). This study keeps the real logic. Change it in the real
+page?</li>
+<li><strong>Restart and stop are now 44 px tall boxes.</strong> The real
+ones are small and reach 44 px through an invisible hit area. Keep the
+visible 44 px, or go back to the invisible extension?</li>
+</ol>
+<h2 id="verified">Verified</h2>
+<p>Playwright (Chromium headless) drove every scene and all three
+one-element settings, plus reduced motion:</p>
+<ul>
+<li>no console errors and no 404s;</li>
+<li>the <code>construct</code> class is gone by 850 ms;</li>
+<li>every button is at least 44 px;</li>
+<li>a plaque and a stray row are the same DOM node after two polls;</li>
+<li>in <code>restart</code>, the lamp goes warn then plain, with the
+glow peaking near 1 s;</li>
+<li><code>done</code> goes busy to ok, and <code>down</code> goes plain
+to bad (the plaque goes off);</li>
+<li>a stray arrives, then stops with a leaving and is removed;</li>
+<li><code>lit</code> lights trilha (red) and borogodo (yellow) first,
+and all lamps are lit by 2.3 s;</li>
+<li><code>?scene=reload</code> rebuilds once on the page, with no
+navigation loop;</li>
+<li>under reduced motion, nothing warms and nothing starts unlit.</li>
+</ul>
+<p><code>augury.py</code> reports one element, every target at least 44
+px, and a fresh studio.css. The two sizes off the scale (12 and 44) are
+inherited from the real page.</p>
+<p class="foot">STUDY.md</p>
+</main>
+</body>
+</html>

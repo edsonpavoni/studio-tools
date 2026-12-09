@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-kind="console" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jeitinho · color</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? the survey of how every studio tool uses colour, laid out by what each colour means, before one shared scheme is drawn.
+   vow break (reason): a colour survey must show literal hexes, so the swatches below carry them. Everything else is elements. */
+main{max-width:1180px;margin:0 auto;padding:36px var(--edge) 120px}
+h1{font:400 34px/1.15 var(--serif);margin:0 0 6px}
+h2{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin:64px 0 18px;padding-top:18px;border-top:1px solid var(--rule)}
+h3{font:400 20px/1.3 var(--serif);margin:28px 0 8px}
+p{max-width:760px} .lead{font-size:var(--fs-body);color:var(--quiet);max-width:780px}
+.sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--rule-strong);margin-right:6px;flex:none}
+.sw.none{background:repeating-linear-gradient(45deg,transparent 0 3px,var(--faint) 3px 4px)}  /* undefined: nothing paints */
+/* the system */
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap)}
+.face{border:1px solid var(--rule);padding:18px}
+.face .row{display:grid;grid-template-columns:44px 90px 76px 1fr;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta)}
+.face .row:last-child{border:0}
+.face .chip{height:24px;border:1px solid var(--rule-strong)}
+.face .v{font-family:var(--mono);color:var(--quiet)}
+/* the matrix */
+.mx{overflow-x:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:400;font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet);position:sticky;top:0;background:var(--bg)}
+td.m{white-space:normal;min-width:190px;color:var(--fg)} td.m small{display:block;color:var(--quiet);font-size:var(--fs-label);letter-spacing:.04em}
+td .c{display:flex;align-items:center;gap:0;font-family:var(--mono);font-size:var(--fs-label);color:var(--quiet);line-height:1.9}
+tr.group td{padding-top:22px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--rule-strong)}
+tr.clash td.m{box-shadow:inset 2px 0 0 var(--warn)}
+tr.broken td.m{box-shadow:inset 2px 0 0 var(--bad)}
+/* findings */
+ol.f{padding-left:22px;max-width:860px} ol.f li{margin:0 0 14px}
+ol.f b{font-weight:500}
+.tag{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;margin-right:8px}
+/* palettes */
+.pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--gap)}
+.pal{border:1px solid var(--rule);padding:16px 18px}
+.pal .strip{display:flex;height:28px;margin:10px 0 8px;border:1px solid var(--rule)}
+.pal .strip i{flex:1}
+.pal p{font-size:var(--fs-meta);color:var(--quiet);margin:6px 0 0}
+.stamp{margin-top:80px}
+</style>
+</head>
+<body>
+<main>
+
+<p class="label">jeitinho · research · color · 1 of 2 · <a href="sky-and-graphite.html">2 · sky and graphite</a></p>
+<h1>How the tools use colour</h1>
+<p class="lead">A survey of 19 tool folders on 2026-10-27, read for what each colour <em>means</em>. The base held: most chrome already speaks the twelve elements. The scatter lives in three places. The same hue carries different meanings from one tool to the next. Several tools have their own small colour languages (chalk, confidence, provenance, purchase, verdict). Data and material colours were never designed at all.</p>
+
+<h2>1 · the system today · elements.json</h2>
+<p class="quiet">Twelve colours per face. Most pages are <span class="mono">sol</span>, so both faces are live every day: albedo in daylight, nigredo at night.</p>
+<div class="faces">
+  <div class="face"><p class="label">nigredo · black</p>
+    <div class="row"><div class="chip" style="background:#000000"></div><span>bg</span><span class="v">#000000</span><span class="quiet">the page</span></div>
+    <div class="row"><div class="chip" style="background:#070707"></div><span>surface</span><span class="v">#070707</span><span class="quiet">card, tile</span></div>
+    <div class="row"><div class="chip" style="background:#e8e4dc"></div><span>fg</span><span class="v">#e8e4dc</span><span class="quiet">bone · active, names</span></div>
+    <div class="row"><div class="chip" style="background:#8a867e"></div><span>quiet</span><span class="v">#8a867e</span><span class="quiet">ash · inactive</span></div>
+    <div class="row"><div class="chip" style="background:#4a4742"></div><span>faint</span><span class="v">#4a4742</span><span class="quiet">dust · ports, footers</span></div>
+    <div class="row"><div class="chip" style="background:#1a1a1a"></div><span>rule</span><span class="v">#1a1a1a</span><span class="quiet">hairline</span></div>
+    <div class="row"><div class="chip" style="background:#2a2a2a"></div><span>rule-strong</span><span class="v">#2a2a2a</span><span class="quiet">hairline that must be seen</span></div>
+    <div class="row"><div class="chip" style="background:#d9c8a0"></div><span>accent</span><span class="v">#d9c8a0</span><span class="quiet">aurum · the one accent</span></div>
+    <div class="row"><div class="chip" style="background:#8fb6e8"></div><span>busy</span><span class="v">#8fb6e8</span><span class="quiet">blue · hands off, working</span></div>
+    <div class="row"><div class="chip" style="background:#9fe3b4"></div><span>ok</span><span class="v">#9fe3b4</span><span class="quiet">green · done, come and get it</span></div>
+    <div class="row"><div class="chip" style="background:#e3c27a"></div><span>warn</span><span class="v">#e3c27a</span><span class="quiet">yellow · a look, not now</span></div>
+    <div class="row"><div class="chip" style="background:#e07a6a"></div><span>bad</span><span class="v">#e07a6a</span><span class="quiet">red · stop and look</span></div>
+  </div>
+  <div class="face"><p class="label">albedo · paper</p>
+    <div class="row"><div class="chip" style="background:#f5f2eb"></div><span>bg</span><span class="v">#f5f2eb</span><span class="quiet">the page</span></div>
+    <div class="row"><div class="chip" style="background:#faf8f3"></div><span>surface</span><span class="v">#faf8f3</span><span class="quiet">a fresh sheet</span></div>
+    <div class="row"><div class="chip" style="background:#2a2a2a"></div><span>fg</span><span class="v">#2a2a2a</span><span class="quiet">graphite</span></div>
+    <div class="row"><div class="chip" style="background:#9a958c"></div><span>quiet</span><span class="v">#9a958c</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#c9c4ba"></div><span>faint</span><span class="v">#c9c4ba</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#e6e2d9"></div><span>rule</span><span class="v">#e6e2d9</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#c9c4ba"></div><span>rule-strong</span><span class="v">#c9c4ba</span><span class="quiet">same as faint</span></div>
+    <div class="row"><div class="chip" style="background:#9a7b2e"></div><span>accent</span><span class="v">#9a7b2e</span><span class="quiet">aurum by day</span></div>
+    <div class="row"><div class="chip" style="background:#3a6ea8"></div><span>busy</span><span class="v">#3a6ea8</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#2f7d4f"></div><span>ok</span><span class="v">#2f7d4f</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#a86a00"></div><span>warn</span><span class="v">#a86a00</span><span class="quiet"></span></div>
+    <div class="row"><div class="chip" style="background:#b3261e"></div><span>bad</span><span class="v">#b3261e</span><span class="quiet"></span></div>
+  </div>
+</div>
+
+<h2>2 · the meaning matrix</h2>
+<p class="quiet">Each row is something a colour is asked to say. Each cell shows the colour a tool uses for it, painted live from this page's elements, so the matrix turns with the sun. <span class="warn">Yellow edge</span> = the same meaning in different hues, or one hue carrying a meaning outside the code. <span class="bad">Red edge</span> = a colour that paints nothing.</p>
+<div class="mx"><table id="mx"></table></div>
+
+<h2>3 · what the matrix shows</h2>
+<ol class="f">
+  <li><span class="tag bad">broken</span><b><span class="mono">--ext</span> is gone and five pages still ask for it.</b> It became <span class="mono">--busy</span> in the hue code of 10-22, and prumo and borogodo were fixed then. Cravado (<span class="mono">measure.html</span>, <span class="mono">part.html</span>, <span class="mono">studio.html</span>, <span class="mono">v2/gestures.html</span>) and trilha (<span class="mono">home-draw.js</span>, blue chalk) were not. The result: <b>"measured", cravado's most trusted state, paints nothing</b>, and so does the blue "add" chalk. Cravado's other v2 page already renamed it to <span class="mono">--busy</span>, with a comment.</li>
+  <li><span class="tag warn">clash</span><b>Recording is blue in two tools and red in two.</b> DtMF's shutter and Oraculo's ear go <span class="busy">busy</span>, which is what elements.json says recording is. Deixa's record disc and trilha's mic go <span class="bad">bad</span>; deixa's comment says "the one red, hot". Both readings are defensible: a camera taking a picture is working, and a live mic is hot. One of them has to be the rule.</li>
+  <li><span class="tag warn">clash</span><b>"Go" has three colours.</b> Raio and forno colour their go button with <span style="color:var(--accent)">aurum</span>. Borogodo and the OW day use <span class="ok">ok</span>, and cravado and capitu use plain <span>ink</span>. Raio then switches go to <span class="bad">bad</span> once it is armed, which fits the hue code exactly.</li>
+  <li><span class="tag warn">clash</span><b>Aurum is used for five different things.</b> Selection or the current row (trilha, cravado, borogodo, raio, capitu, biscoito); emphasis in text (deixa's bold, biscoito's stars, raio's job name); the one thing asking for a hand (instrument's unsaved settings, borogodo's NEW); go (raio, forno); and "intent" in capitu's provenance. Vow 3 lets it be one accent, but it never says what the accent <em>means</em>.</li>
+  <li><span class="tag warn">clash</span><b>The status hues are borrowed as categories.</b> Five small colour languages sit on top of the hue code, and each gives green, yellow, red and blue meanings the code doesn't have:
+    cravado's <b>chalk</b> (yellow change · green keep · blue add · white shape),
+    cravado's <b>confidence</b> (high green · medium yellow · low red · measured blue),
+    capitu's <b>provenance</b> (datasheet green · measured blue · intent aurum · assumed red),
+    trilha's <b>purchase</b> marks (have ink · check yellow · buy red · ordered blue),
+    borogodo's <b>verdict</b> (go green · later ash · no red; fit A green, B yellow; effort S green, L yellow).
+    In capitu, "assumed" is red, so an assumption reads as "stop and look". In trilha, "buy" is red, so a part you need to buy reads as an alarm.</li>
+  <li><span class="tag warn">clash</span><b>Provenance and confidence describe the same idea in two tools, with two different mappings.</b> "Measured" is blue in both, but through <span class="mono">--ext</span> (dead) in cravado and <span class="mono">--busy</span> in capitu. A datasheet value is green in capitu, and "high confidence" is green in cravado. These two tools are siblings and should share one scale.</li>
+  <li><span class="tag">approved</span><b>Oraculo's "up" is green on Edson's word (10-23).</b> The code had "up" as plain ink. The OW tools and the instrument page do the same (<span class="mono">dot.up</span>, <span class="mono">dot.lit</span>). It's a departure that was approved, not drift, but it means green currently says both "done, come and get it" and "alive".</li>
+  <li><span class="tag warn">drift</span><b>Copies of the tokens have drifted.</b> Cravado's <span class="mono">viz.js</span> keeps a fallback of the elements with <span class="mono">surface:#2b2927</span>, while the element is <span class="mono">#070707</span>. Capitu and cravado hard-code rabisco's paper (<span class="mono">#f5f2eb</span>, <span class="mono">#4a4845</span>) for their day sheet. Rabisco has its own copy of the albedo face in <span class="mono">style.css</span>, under its own names (<span class="mono">--paper --ink --ink-soft --ink-quiet --ink-faint</span>), and <span class="mono">--ink-soft #4a4845</span> isn't an element at all.</li>
+  <li><span class="tag warn">drift</span><b>Rabisco's night inks quietly turn into status hues.</b> <span class="mono">NIGHT_TWIN</span> maps the pens to the code's hexes: azure becomes busy, teal becomes ok, shaded red becomes bad. That's a sensible pick for legibility, but at night a drawing comes out in alarm colours.</li>
+  <li><span class="tag">unmade</span><b>Data colour was never designed.</b> There are three categorical palettes and none of them are shared. Trilha's 14 net colours, raio's 8 layer colours (flat-UI defaults), and trilha gambiarra's net kinds (15 V red, 3 V violet, CAN yellow and green, USB blue). In raio and in gambiarra, a data colour lands right on top of a status hue (red, yellow, green).</li>
+  <li><span class="tag">fine</span><b>Some colour is outside the system and should stay there:</b> what is real. Copper, FR4 and the board under trilha; part bodies in trilha's 3D view; the instrument's LED colours (pure RGB, because that is what the LEDs emit); black scrims behind text on a photo (biscoito, deixa, dtmf); dtmf's true black viewfinder.</li>
+  <li><span class="tag bad">off</span><b><span class="mono">ow-day.html</span> (Orbital Witnesses) is a different system.</b> Charcoal panels, hot orange, gold, gradients, bold text and a blur, with its own <span class="mono">--ok #35c07e</span>. Another session owns it. On sunrise-control, white text sits on <span class="mono">--bad</span> and black text on <span class="mono">--warn</span>, two literal text-on-hue colours the elements don't provide.</li>
+  <li><span class="tag">aside</span><b>A few reading pages were made by plain pandoc, not <span class="mono">render.py</span>.</b> They carry pandoc's default code-highlight palette (rabisco README, among others).</li>
+</ol>
+
+<h2>4 · colour that is data, matter or ink</h2>
+<div class="pals">
+  <div class="pal"><p class="label">trilha · nets (14, hashed by name)</p>
+    <div class="strip"><i style="background:#62A0EA"></i><i style="background:#8FBE6C"></i><i style="background:#E0A552"></i><i style="background:#D67BB8"></i><i style="background:#6FC7B4"></i><i style="background:#C7B45F"></i><i style="background:#9E86E8"></i><i style="background:#E08585"></i><i style="background:#6FB3C7"></i><i style="background:#B5C76F"></i><i style="background:#E89A6C"></i><i style="background:#85AEE0"></i><i style="background:#C78FD6"></i><i style="background:#7FC79A"></i></div>
+    <p>Pour net <span class="mono">#8a7a6a</span>. Soft and even, the closest to a studio palette. <span class="mono">ui.html:754</span></p></div>
+  <div class="pal"><p class="label">raio · layers (8)</p>
+    <div class="strip"><i style="background:#d1495b"></i><i style="background:#2e86ab"></i><i style="background:#3a9d23"></i><i style="background:#e08e0b"></i><i style="background:#8e44ad"></i><i style="background:#16a085"></i><i style="background:#c0392b"></i><i style="background:#2c3e50"></i></div>
+    <p>Flat-UI defaults. Layer 1 is red and layer 7 is a second red, on a laser where red means hot. Layers that don't output are <span class="mono">#9a9a9a</span>. <span class="mono">board/index.html:562</span></p></div>
+  <div class="pal"><p class="label">trilha gambiarra · net kinds</p>
+    <div class="strip"><i style="background:#e0584a"></i><i style="background:#8d8d8d"></i><i style="background:#b98be0"></i><i style="background:#e3c24a"></i><i style="background:#5fb07a"></i><i style="background:#d8d4cc"></i><i style="background:#6e9fe0"></i><i style="background:#7fa9c9"></i></div>
+    <p>15 V · GND · 3 V3 · CAN-H · CAN-L · signal · USB · setup. Close to the electronics convention (power red, ground grey).</p></div>
+  <div class="pal"><p class="label">trilha · the board itself</p>
+    <div class="strip"><i style="background:#D0865A"></i><i style="background:#2A211B"></i><i style="background:#33281f"></i><i style="background:#a8763e"></i><i style="background:#66727e"></i><i style="background:#2e3a6e"></i><i style="background:#333333"></i></div>
+    <p>Copper · FR4 · board · then part bodies. Matter, "not chrome, not elements" (its own comment). Keep.</p></div>
+  <div class="pal"><p class="label">instrument · LED colours</p>
+    <div class="strip"><i style="background:#ff0000"></i><i style="background:#ff6a00"></i><i style="background:#00ff00"></i><i style="background:#00b4b4"></i><i style="background:#0000ff"></i><i style="background:#c800c8"></i><i style="background:#ffffff"></i><i style="background:#3a0810"></i></div>
+    <p>What the LEDs emit, plus "heart". Also an SVG gauge in its own greens and brass (<span class="mono">#4ee88a #c9a54a #f0d18a</span>).</p></div>
+  <div class="pal"><p class="label">rabisco · inks (quick row + four palettes)</p>
+    <div class="strip"><i style="background:#2A2A2A"></i><i style="background:#165C7D"></i><i style="background:#385542"></i><i style="background:#3F2A56"></i><i style="background:#7C2629"></i></div>
+    <div class="strip"><i style="background:#252A36"></i><i style="background:#46555A"></i><i style="background:#688197"></i><i style="background:#8BA6C1"></i><i style="background:#373A36"></i><i style="background:#51534A"></i><i style="background:#6B8D73"></i><i style="background:#A7BDB1"></i><i style="background:#403845"></i><i style="background:#5C4E63"></i><i style="background:#836C8E"></i><i style="background:#9991A4"></i><i style="background:#382F2D"></i><i style="background:#5E514D"></i><i style="background:#826B6A"></i><i style="background:#C6858F"></i></div>
+    <p>Edson's own pick (palette.json, 10-20). Muted, cool and dark. Its night twins go to the status hues.</p></div>
+  <div class="pal"><p class="label">ow-day · its own face</p>
+    <div class="strip"><i style="background:#0d0e10"></i><i style="background:#16181b"></i><i style="background:#1d2024"></i><i style="background:#2b2f35"></i><i style="background:#8b9098"></i><i style="background:#f3f1eb"></i><i style="background:#ff6b3d"></i><i style="background:#35c07e"></i><i style="background:#5aa9f5"></i><i style="background:#ffc24a"></i><i style="background:#ffd166"></i></div>
+    <p>Charcoal (the face vow 2 rules out), hot, ok, cool, warn, gold. Off-system.</p></div>
+</div>
+
+<h2>5 · each tool</h2>
+<div class="mx"><table>
+<tr><th>tool</th><th>face</th><th>kind</th><th>pages on studio.css</th><th>own literals</th><th>colour of its own</th></tr>
+<tr><td>forno</td><td>sol</td><td>board</td><td class="num">1/1</td><td class="num">0</td><td class="quiet">none: the hue code, pure</td></tr>
+<tr><td>prumo</td><td>sol</td><td>board</td><td class="num">3/3</td><td class="num">0</td><td class="quiet">OKR names over the hues (on/behind/risk/needs/cut)</td></tr>
+<tr><td>ninhada · voice · forno-watch</td><td>sol · nigredo</td><td>console · reading</td><td class="num">all</td><td class="num">0</td><td class="quiet">none</td></tr>
+<tr><td>borogodo</td><td>sol</td><td>desk</td><td class="num">3/3</td><td class="num">1</td><td class="quiet">verdict, fit and effort over the hues</td></tr>
+<tr><td>oraculo</td><td>sol</td><td>board · console</td><td class="num">11/11</td><td class="num">2</td><td class="quiet">up = green (approved), pressed plaque #0d0d0d</td></tr>
+<tr><td>jeitinho</td><td>sol</td><td>reading</td><td class="num">3/3</td><td class="num">4</td><td class="quiet">the hamsa mask only</td></tr>
+<tr><td>capitu</td><td>sol</td><td>instrument</td><td class="num">7/19</td><td class="num">4</td><td class="quiet">provenance over the hues; rabisco's paper hard-coded</td></tr>
+<tr><td>dtmf</td><td>sol</td><td>instrument</td><td class="num">3/3</td><td class="num">6</td><td class="quiet">true black viewfinder, scrim; rec = busy</td></tr>
+<tr><td>biscoito</td><td>nigredo</td><td>instrument</td><td class="num">1/1</td><td class="num">7</td><td class="quiet">photo scrims; the photographs are the colour</td></tr>
+<tr><td>sunrise control</td><td>nigredo</td><td>console</td><td class="num">1/1</td><td class="num">8</td><td class="quiet">#fff on bad, #000 on warn; drum drawing greys</td></tr>
+<tr><td>raio</td><td>sol</td><td>board · console</td><td class="num">12/15</td><td class="num">10</td><td class="quiet">8 layer colours; go aurum → bad when armed</td></tr>
+<tr><td>deixa</td><td>nigredo · sol</td><td>instrument</td><td class="num">4/5</td><td class="num">13</td><td class="quiet">teleprompter white on black, shadows; rec = red</td></tr>
+<tr><td>instrument settings</td><td>nigredo</td><td>console</td><td class="num">1/1</td><td class="num">18</td><td class="quiet">LED colours, gauge greens and brass</td></tr>
+<tr><td>cravado</td><td>sol · nigredo</td><td>instrument · console</td><td class="num">15/37</td><td class="num">31</td><td class="quiet">chalk, confidence; <span class="bad">--ext dead</span>; drifted fallback</td></tr>
+<tr><td>ow tools</td><td>own</td><td>board</td><td class="num">1/4</td><td class="num">50</td><td class="quiet">ow-day.html: a whole other palette</td></tr>
+<tr><td>trilha</td><td>sol</td><td>instrument</td><td class="num">8/31</td><td class="num">105</td><td class="quiet">nets, net kinds, copper/FR4, parts; purchase marks; <span class="bad">--ext dead</span></td></tr>
+<tr><td>rabisco</td><td>albedo (own)</td><td>instrument</td><td class="num">4/46</td><td class="num">139</td><td class="quiet">its own paper tokens, the ink palettes, NIGHT_TWIN</td></tr>
+</table></div>
+<p class="faint" style="font-size:var(--fs-meta)">Own literals = hex/rgb in the tool's html, css and js, not counting the studio.css copy, research, archives, vendored or minified code, svg exports, rendered READMEs, theme-color metas, pandoc anchors and Noun Project ids.</p>
+
+<h2>6 · the decisions before a shared scheme</h2>
+<ol class="f">
+  <li>Do the small languages (chalk, confidence, provenance, purchase, verdict) get a register of their own, or keep borrowing the five hues?</li>
+  <li>One trust scale for cravado and capitu: measured · datasheet · intent · assumed, in one order and one set of colours.</li>
+  <li>Is recording busy (blue) or hot (red)?</li>
+  <li>What does aurum mean: "the one in hand", or emphasis, or go?</li>
+  <li>Does "go" have one colour?</li>
+  <li>Is green "alive" as well as "done"? (Oraculo's up, approved on 10-23.)</li>
+  <li>One shared categorical palette for data (nets, layers, series) that never lands on a status hue, in both faces.</li>
+  <li>Does rabisco keep its own paper tokens, or do they become albedo's elements?</li>
+</ol>
+
+<p class="stamp">studio/jeitinho/research/color/index.html · survey 2026-10-27 · nothing in any tool was edited</p>
+</main>
+<script>
+// the matrix: meaning × tool. c = css var (painted live), x = literal, n = note. Order of columns = how much colour language the tool has.
+const T=['forno','raio','oraculo','dtmf','deixa','capitu','cravado','trilha','borogodo','prumo','biscoito','instrument','sunrise'];
+const V=v=>({v}), DEAD={dead:1};
+const R=[
+ ['the hue code'],
+ ['done, come and get it','finished, waiting for him',{forno:V('ok'),raio:V('ok'),oraculo:V('ok'),dtmf:V('ok'),deixa:V('ok'),capitu:V('ok'),biscoito:V('ok'),prumo:V('ok')}],
+ ['working, hands off','in the middle of the job',{forno:V('busy'),oraculo:V('busy'),dtmf:V('busy'),deixa:V('busy'),capitu:V('busy'),cravado:V('busy')}],
+ ['wants a look','not whole, not now',{forno:V('warn'),raio:V('warn'),oraculo:V('warn'),dtmf:V('warn'),capitu:V('warn'),cravado:V('warn'),borogodo:V('warn'),prumo:V('warn')}],
+ ['stop and look','failed, down, dangerous',{forno:V('bad'),raio:V('bad'),oraculo:V('bad'),dtmf:V('bad'),deixa:V('bad'),capitu:V('bad'),borogodo:V('bad'),prumo:V('bad'),biscoito:V('bad'),instrument:V('bad'),sunrise:V('bad'),trilha:V('bad')}],
+ ['where the code splits','',null],
+ ['recording','camera, mic, take',{dtmf:V('busy'),oraculo:V('busy'),deixa:V('bad'),trilha:V('bad')},'clash'],
+ ['alive / up','a service running',{oraculo:{v:'ok',n:'approved'},instrument:V('ok')},'clash'],
+ ['armed / hot','it will fire',{raio:V('bad'),sunrise:V('warn')},'clash'],
+ ['go / the act','the button that does it',{raio:V('accent'),forno:V('accent'),borogodo:V('ok'),cravado:V('fg'),capitu:V('fg')},'clash'],
+ ['selected / current','the one in hand',{trilha:V('accent'),cravado:V('accent'),borogodo:V('accent'),raio:V('accent'),capitu:V('accent'),biscoito:{v:'fg',n:'+ accent'},instrument:V('fg')},'clash'],
+ ['asking for a hand','unsaved, new',{instrument:V('accent'),borogodo:V('accent')},'clash'],
+ ['emphasis in text','bold, stars, a name',{deixa:V('accent'),biscoito:V('accent'),raio:V('accent')},'clash'],
+ ['over a limit','current, count',{sunrise:V('bad'),biscoito:V('bad')}],
+ ['small languages on the hues','',null],
+ ['trust · measured','read with a caliper',{cravado:DEAD,capitu:V('busy')},'broken'],
+ ['trust · datasheet / high','from the maker',{cravado:{v:'ok',n:'high'},capitu:V('ok')},'clash'],
+ ['trust · medium','',{cravado:V('warn')}],
+ ['trust · intent','what he wants',{capitu:V('accent')},'clash'],
+ ['trust · assumed / low','a guess',{cravado:{v:'bad',n:'low'},capitu:V('bad')},'clash'],
+ ['chalk · shape','white',{cravado:V('fg'),trilha:V('fg')}],
+ ['chalk · change this','yellow',{cravado:V('warn'),trilha:V('warn')},'clash'],
+ ['chalk · keep','green',{cravado:V('ok'),trilha:V('ok')},'clash'],
+ ['chalk · add','blue',{cravado:DEAD,trilha:DEAD},'broken'],
+ ['purchase · check · buy · ordered','trilha BOM',{trilha:{multi:['warn','bad','busy']}},'clash'],
+ ['verdict · go · later · no','borogodo',{borogodo:{multi:['ok','quiet','bad']}},'clash'],
+ ['fit A · B · effort S · L','borogodo',{borogodo:{multi:['ok','warn','ok','warn']}},'clash'],
+ ['OKR · on · behind · risk · needs · cut','prumo',{prumo:{multi:['ok','warn','bad','quiet','faint']}}],
+ ['laser short','trilha, a net welded',{trilha:V('bad')}],
+];
+const sw=v=>`<span class="sw" style="background:var(--${v})"></span>`;
+let h='<tr><th>meaning</th>'+T.map(t=>`<th>${t}</th>`).join('')+'</tr>';
+for(const r of R){
+  if(r.length===1||r[2]===null){h+=`<tr class="group"><td colspan="${T.length+1}">${r[0]}</td></tr>`;continue}
+  const [m,s,cells,flag]=r;
+  h+=`<tr class="${flag||''}"><td class="m">${m}${s?`<small>${s}</small>`:''}</td>`;
+  for(const t of T){const c=cells[t];
+    if(!c){h+='<td></td>';continue}
+    if(c.dead){h+='<td><span class="c"><span class="sw none"></span>--ext ✕</span></td>';continue}
+    if(c.multi){h+='<td><span class="c">'+c.multi.map(sw).join('')+'</span></td>';continue}
+    h+=`<td><span class="c">${sw(c.v)}${c.v}${c.n?` · ${c.n}`:''}</span></td>`}
+  h+='</tr>'}
+document.getElementById('mx').innerHTML=h;
+</script>
+</body>
+</html>

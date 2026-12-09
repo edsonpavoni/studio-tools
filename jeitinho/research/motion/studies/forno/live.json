@@ -1,0 +1,53 @@
+{
+ "epoch": 1792770947.384205,
+ "time": "11:55:47",
+ "state": "FINISH",
+ "stage": "idle",
+ "job": "Ribbon-keys-v2",
+ "percent": 100,
+ "layer": 31,
+ "layers": 31,
+ "remaining_min": 0,
+ "nozzle": 208.0,
+ "bed": 53.0,
+ "snap": "snaps/watch_2026-10-23_11-30/11-51_layer26.jpg",
+ "snap_time": "11:51",
+ "alerts": [],
+ "ams": [
+  {
+   "slot": "A1",
+   "index": 0,
+   "type": "PLA",
+   "color": "161616",
+   "remain": -1
+  },
+  {
+   "slot": "A2",
+   "index": 1,
+   "type": "PLA",
+   "color": "FFFFFF",
+   "remain": -1
+  },
+  {
+   "slot": "A3",
+   "index": 2,
+   "type": "PETG",
+   "color": "FFFFFF",
+   "remain": -1
+  },
+  {
+   "slot": "A4",
+   "index": 3,
+   "type": "PLA",
+   "color": "FFFFFF",
+   "remain": -1
+  }
+ ],
+ "espia": {
+  "edges": 0.0408,
+  "change": 0.1017,
+  "texture": 0.0023,
+  "why": null,
+  "time": "11:51"
+ }
+}

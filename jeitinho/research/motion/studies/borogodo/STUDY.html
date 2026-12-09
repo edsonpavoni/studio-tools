@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>borogodo · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<p>Approved: tally (Edson, 2026-10-23). Implemented on the real
+page.</p>
+<h1 id="borogodo--motion-study">borogodo · motion study</h1>
+<p><a
+href="http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/borogodo/">http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/borogodo/</a></p>
+<p><strong>borogodo is the hunt's desk: Monday's crawl in rows, each one
+decided in a keystroke (go, later, no).</strong> You use it once a week,
+in one long run of keys, so Kowalski's rule comes first: a key never
+animates. This page is a copy with a mock of the server inside it
+(<code>mock.json</code>: 23 real public listings, trimmed, with the
+dates re-based to today; the one watched-page change is invented, and
+labelled as mock in it). No POST leaves the page. The real page,
+<code>studio/borogodo/</code>, is untouched; its face
+(<code>design/theme.css</code>) is linked live and only read.</p>
+<h2 id="gestures-applied">Gestures applied</h2>
+<ul>
+<li><strong>Every key is a cut:</strong> g, l, n, u, j, k, p, e, 1–4 and
+<code>/</code>. A decided row does what it does on the real page: it
+leaves the A/B queue at once and shows up dimmed in "decided this week",
+with its verdict word in place of the deadline. Focus moves to the next
+row as a cut. No row has a fade, an arrival or a leaving on a key.</li>
+<li><strong>Construction:</strong> once per visit (and in the digest
+scene). The digest's rows arrive in reading order, 40 ms apart, and the
+class is dropped at 700 ms. A key pressed during the construction ends
+it at once, so nothing replays.</li>
+<li><strong>The week done:</strong> when a verdict empties the queue,
+the words "Queue empty · N h committed" arrive. This happens once a
+week.</li>
+<li><strong>A watched page moves:</strong> the machine reports it. Its
+block arrives once in Watch, and the header's word fades from "watch
+quiet" to "1 watched page moved" (yellow). The header counts snap.</li>
+<li><strong>The toast</strong> appears as a cut, because it answers a
+key. It leaves after 2 s by fading out, because the clock ends it, not
+the hand.</li>
+<li><strong>The lift</strong> (opacity .6 while pressed) is on a tapped
+row, calendar item, queue line and every button.</li>
+<li><strong>"saving… / saved"</strong> is a cut, because it fires on
+every decision. <strong>The turn</strong> (sol) comes from
+studio.css.</li>
+<li><strong>44 px:</strong> the nav, drawer and watch buttons get an
+invisible hit area, so their small face stays the same. The 32 px rows
+stay as they are (it is a desk page, used with keys).</li>
+</ul>
+<h2 id="the-one-element-two-candidates-switch-at-the-top">The one
+element: two candidates (switch at the top)</h2>
+<ul>
+<li><strong>tally</strong> (my recommendation): a 1 px line under the
+header, filled to the share of this week you have answered. It counts
+the verdicts given since the last hand-off against the A/B rows still
+open. On today's real state that is 2 ÷ 15, not 76 ÷ 89, so it starts
+near empty on a Monday. It snaps on every key; even the one element does
+not animate a verdict. When the last verdict lands, it sings once. It
+turns green (done, come and get it: /borogodo hands it off), and one ink
+stroke runs it end to end in 900 ms, like a pen drawn under a finished
+list. Then it rests green. Why: the one real event on this page is the
+week getting answered, and it happens once.</li>
+<li><strong>fuse</strong>: the selected row carries its deadline as a 1
+px line along its bottom. The full row is 60 days, and the line is
+yellow under 10 days. It shortens at the rate of time itself, one day
+being 1/60 of the row. It never moves on j or k. When your hand rests on
+a row for 900 ms, the last day of the line dims once (1.6 s), one day
+burning while you read. Why: the deadline is the only order that matters
+on a Monday. Against it: it fires on every row you stop on, so it is
+seen far more often than the tally.</li>
+</ul>
+<p>Both rest under reduced motion. Rejected: <strong>the sun</strong>,
+the paper taking the light of the hour. It belongs to every sol page,
+not to borogodo, and it would break the two-faces vow.</p>
+<h2 id="questions">Questions</h2>
+<ol type="1">
+<li>A tap on the drawer's go, later or no is a cut, like the key. Should
+a tap instead give the old row a 160 ms leaving before it moves to
+"decided"? A key pressed during the leaving would still win at
+once.</li>
+<li>Should "Queue empty" arrive in green (ok), or stay plain ink as on
+the real page, leaving the green to the tally?</li>
+<li>Should the tally also show on the real page when it is not chosen as
+the one element, as a still count with no song?</li>
+</ol>
+<h2 id="verified-playwright-headless-chromium-served-at-8875">Verified
+(Playwright, headless chromium, served at :8875)</h2>
+<ul>
+<li><strong>Construction:</strong> the class is on at 250 ms with 18
+animations and is gone by 950 ms, with 0 running. Pressing j at 150 ms
+ends it with 0 animations.</li>
+<li><strong>g, l, n, j, k, u, 1–4:</strong> <code>getAnimations()</code>
+on the list is 0 after every key, no row has an arrive or leave class,
+and focus moves to the next row. The toast is hidden by 2.5 s.</li>
+<li><strong>Tap:</strong> a pressed row has opacity .6, and a tap
+selects it. Tapping go in the drawer runs 0 animations.</li>
+<li><strong>Undo scene:</strong> g, then u, returns to 12 to decide and
+3 decided.</li>
+<li><strong>Watch scene:</strong> "watch quiet" fades to "1 watched page
+moved" in yellow, the block arrives and then rests, and "g → go" lands
+in Decide.</li>
+<li><strong>Done scene:</strong> the empty state arrives (1 animation).
+The tally is full width with the classes done and sing, then rests green
+(rgb 47,125,79). It is hidden when fuse is chosen. u snaps it back.</li>
+<li><strong>Fuse:</strong> it is 88 px for 8 days on a 645 px row, rests
+after 900 ms (1 animation on the tip), and j drops it with 0
+animations.</li>
+<li><strong>Reduced motion:</strong> the fuse and the tally run 0
+animations.</li>
+<li><strong>Other checks:</strong> <code>?one=</code> and
+<code>?scene=</code> work, and <code>?scene=reload</code> does not loop.
+Run page text loads from the mock. No request other than GET is sent.
+The strip's buttons are 44 px. The console shows no errors.</li>
+<li><strong>augury:</strong> the same as the real page. It reports two
+sizes off the scale, 9 and 18, both inherited from the original.</li>
+</ul>
+<p class="foot">STUDY.md</p>
+</main>
+</body>
+</html>

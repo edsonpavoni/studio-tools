@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rabisco · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="rabisco--motion-study">rabisco · motion study</h1>
+<p><strong>Approved: handed, the drawing goes up (Edson, 2026-10-23).
+Implemented on the real page
+(<code>studio/rascunho/</code>).</strong></p>
+<p><strong>Open it:</strong> <a
+href="http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/rabisco/">http://edsons-macbook-pro.local:8875/jeitinho/research/motion/studies/rabisco/</a></p>
+<p><em>A copy of rabisco (<code>studio/rascunho/</code>) with the motion
+of <code>MOTION.md</code>. The graphite engine is a real copy, so the
+Pencil (or the mouse) draws as on the iPad. The server is a mock in the
+folder (<code>client.js</code>): sessions, send, seen, replies and
+sheets live in memory, so no request leaves the folder. The strip at the
+top plays the scenes. Links:
+<code>?scene=open|draw|new|send|grid|reply</code> (reload is a strip
+button only).</em></p>
+<h2 id="the-sentence">The sentence</h2>
+<p>A sheet of paper. Albedo, its own face: <code>style.css</code> is
+kept as it is. The jeitinho stylesheet is not linked, because it would
+restyle the page (the long-press labels would become uppercase 11 px,
+among other things). Only its motion tokens and classes are copied into
+the study's own style. One consequence: rabisco's own <code>--t</code>
+(.32 s) gives way to the register's 240 ms.</p>
+<h2 id="gestures-applied">Gestures applied</h2>
+<p>The paper, the graphite and a stroke being drawn never move. The
+Pencil landing on the sheet ends any motion there that same frame.</p>
+<ul>
+<li><strong>Construction</strong>, once per visit: the row's three
+groups arrive 40 ms apart; the paper is there at once.</li>
+<li><strong>The lift</strong> on every tap: opacity .6 in 120 ms (was
+.45 in 80 ms); a sheet in the grid gets a breath of scale.</li>
+<li><strong>The fade</strong> at 120 ms: tool word and hairline, colour
+ring, grid and view glyphs, the paper-grid aid (was .4 s).</li>
+<li><strong>Undo and redo</strong> no longer turn their arrows: the lift
+only, since the paper already shows the undo.</li>
+<li><strong>Lists</strong> (palette, parameters, sessions) arrive 6 px
+up in 240 ms, leave in 160 ms; the session names as a stagger.</li>
+<li><strong>The menu tucked away</strong> leaves downward the way the
+finger threw it (160 ms) and comes back in 240 ms (was .35 s both
+ways).</li>
+<li><strong>Send</strong>: the arrow dims while sending, then the swap
+arrow → hamsa; <em>sent to book</em> fades in, later <em>book saw your
+drawing</em>.</li>
+<li><strong>A reply</strong> arrives top right (6 px up, 240 ms) and
+leaves on a tap (160 ms).</li>
+<li><strong>Grid</strong>: the row leaves, the sheets arrive 40 ms apart
+with the back arrow; a thumbnail refresh never re-enters.</li>
+<li><strong>The wash of a new sheet</strong>, fitted: on in 160 ms, the
+sheet changes under it, off in 240 ms (was 180 ms, a fixed 220 ms, 500
+ms).</li>
+<li><strong>Found in the real page and fixed in the copy</strong>: the
+wash lifted before the old sheet was gone (the old drawing could flash
+back), and the grid had no ground (the drawing and a dead row showed
+through it).</li>
+</ul>
+<h2 id="the-one-element-handed-going-up">The one element: handed, going
+up</h2>
+<ul>
+<li><strong>handed.</strong> The send happens when the session has the
+drawing. At that moment a copy of what was sent lifts off the paper and
+rises toward the top of the screen. It shrinks and fades in about 520
+ms, like a page lifted off the desk. Your own drawing never moves or
+dims, because the copy's paper blends into the paper and only its
+graphite travels. If the send fails, nothing flies and the caption gives
+the reason. <em>Why: the only thing with mass on this page is the sheet
+the hand sends, and your sheet stays under your hand.</em></li>
+<li><strong>Up, not down</strong> (Edson, 2026-10-23). The first cut
+shrank toward the ↗ at the bottom right, and the shrink carried the
+drawing down. Now the shrink is anchored at the sheet's top edge and the
+copy rises 56 px, so every point of the drawing goes up. It no longer
+travels toward the arrow: the arrow is below.</li>
+<li><strong>laid</strong> (the wash and the grain settling on a new
+sheet) was the other candidate. It is dropped; the wash keeps its
+register timing.</li>
+<li><strong>The line is not a candidate.</strong> In draw mode the sheet
+has no edge, no frame and no rule to light.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<ol type="1">
+<li><strong>At the tap or at the confirmation?</strong> Built, and on
+the real page: at the confirmation (delivered, about 700 ms after the
+tap), so only what really reached the session rises. Earlier, at
+<em>seen</em>, would be seconds late, while you are already drawing
+again.</li>
+<li><strong>How far up?</strong> 56 px and 92 %. More rise reads as a
+throw; less reads as the old lift.</li>
+</ol>
+<h2 id="what-was-verified">What was verified</h2>
+<p>Playwright on the iPad viewport (1180 × 820, touch), in Chromium and
+WebKit.</p>
+<ul>
+<li><strong>The study, after the change (2026-10-23): 22 checks, all
+passed.</strong> Mid-flight the copy's translateY is about −37 px, and
+its top and bottom edges are both above where they started. The copy is
+gone after its flight. The strip shows <em>handed</em> only, and
+<code>?one=laid</code> falls back to it. Every scene runs from the strip
+and from <code>?scene=</code> with no errors and no request out. Under
+reduced motion nothing flies.</li>
+<li><strong>The real page (<code>studio/rascunho/</code>, served from a
+scratch copy with the server mocked): 66 checks, all passed.</strong>
+Mouse and pen strokes leave graphite, and nothing animates during a
+stroke. The row is constructed once. A send runs the dimmed arrow, the
+hamsa swap, <em>sent to book</em>, the copy rising (−49 px mid-flight),
+then <em>book saw your drawing</em>. The Pencil removes the copy
+mid-flight. The wash waits for the new sheet. The grid arrives 40 ms
+apart on its own paper, and a refresh never replays it. A reply arrives
+and leaves. Under reduced motion nothing flies. The save and send
+requests are the same as the original page's, bodies included; the poll
+is untouched (<code>client.js</code> is byte-identical). There are no
+console errors.</li>
+<li><strong>The first round (before the change): 102 checks</strong>,
+including the drawing, the strip's 44 px buttons in WebKit and the
+reload.</li>
+</ul>
+<p class="foot">STUDY.md</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* what is this thing? a wall of small screens in the studio's reading room: the motion research, each example playing in place. reading · sol.
+   vow 1: thumbnails are images, not chrome: no border, no shadow. reading pages have no motion (Edson, 2026-10-23): no lift. */
+[data-kind="reading"] main{max-width:1180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--gap) var(--gap);margin:18px 0 10px}
+.ex{margin:0;padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.ex .play{display:block;position:relative;aspect-ratio:16/9;background:var(--surface);overflow:hidden;border:0;color:inherit;opacity:.88}
+.ex .play:hover{opacity:1}
+.ex .play img{width:100%;height:100%;object-fit:cover;display:block;margin:0}
+.ex .play .label{position:absolute;left:10px;bottom:8px;color:#f5f2eb;mix-blend-mode:difference} /* loose hex on purpose: the word sits on a photograph, not on a face, so it is bone in both faces */
+.ex .play.page{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10px;border:1px solid var(--rule)}
+.ex .play.page img{position:absolute;inset:0;opacity:.55}
+.ex .play.page span{position:relative}
+.ex .play.page .label{position:static;color:var(--fg)}
+.ex iframe,.ex video{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000} /* loose hex on purpose: a video's letterbox is black in both faces */
+.ex figcaption{font-size:var(--fs-meta);line-height:1.45}
+.ex figcaption p{margin:0 0 4px}
+.ex .name{font-size:19px;line-height:1.2}   /* vow 5 bent: 26 is too loud for a hundred names side by side; the name stays serif */
+.ex .meta{font-size:var(--fs-label);letter-spacing:.04em;margin-bottom:8px}
+.ex figcaption .label{margin-right:6px;color:var(--quiet)}
+.ex .links a{border-bottom:1px solid var(--rule-strong)}
+details.notes{margin:8px 0 34px}
+details.notes summary{cursor:pointer;color:var(--quiet);list-style:none}
+details.notes summary::-webkit-details-marker{display:none}
+details.notes>*:not(summary){font-size:var(--fs-meta);color:var(--quiet)}
+details.notes h3,details.notes h4{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);margin:18px 0 6px}
+@media (max-width:700px){.grid{grid-template-columns:1fr}}
+
+.ex.picked{border-top-color:var(--accent)}
+.ex .pick .label,.ex.picked .name{color:var(--accent)}  /* aurum = the one in hand (Edson's pick), the only accent on the page */

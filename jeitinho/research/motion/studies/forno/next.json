@@ -1,0 +1,102 @@
+{
+ "name": "Fit-coupon-6701",
+ "file": "slices/2026-10-23_11-30-16_Fit-coupon-6701_PLA/Fit-coupon-6701.gcode.3mf",
+ "minutes": 35,
+ "grams": 20.1,
+ "material": "PLA",
+ "slot": "A2",
+ "settings": "draft: layer_height=0.28, wall_loops=2, sparse_infill_density=10%, top_shell_layers=3, bottom_shell_layers=3, enable_support=0, enable_circle_compensation=0",
+ "fit": {
+  "state": "off"
+ },
+ "filament": "Bambu PLA Basic @BBL P2S",
+ "for": "cravado (Edson 10:31)",
+ "parts": [
+  "fit-coupon-6701 \u00b7 154\u00d754\u00d78 mm"
+ ],
+ "plate_png": "slices/2026-10-23_11-30-16_Fit-coupon-6701_PLA/plate-113019.png",
+ "checks": [
+  {
+   "level": "ok",
+   "text": "cravado: fit-coupon-6701.stl is not in any assembly (not a project part)"
+  },
+  {
+   "level": "warn",
+   "text": "fit: off (holes and pins print with the printer's own error)"
+  },
+  {
+   "level": "ok",
+   "text": "gate: P2S start G-code, Textured PEI, AMS load"
+  },
+  {
+   "level": "ok",
+   "text": "one plate: all 1 parts fit on plate 1"
+  },
+  {
+   "level": "ok",
+   "text": "fit-coupon-6701: prints with no supports"
+  },
+  {
+   "level": "ok",
+   "text": "gap fill 2% of the extrusion time"
+  },
+  {
+   "level": "warn",
+   "text": "budget: none set (35 min)"
+  }
+ ],
+ "features_s": {
+  "Bottom surface": 213,
+  "Bridge": 60,
+  "Custom": 404,
+  "Flush": 26,
+  "Gap infill": 23,
+  "Inner wall": 120,
+  "Internal solid infill": 522,
+  "Outer wall": 168,
+  "Sparse infill": 97,
+  "Top surface": 180,
+  "Travel": 287,
+  "Undefined": 279
+ },
+ "walls_share": 0.21,
+ "slowest": "internal solid infill 9 min, travel 5 min, bottom surface 4 min, top surface 3 min",
+ "sliced": "2026-10-23 11:30",
+ "slice_s": 8,
+ "meshes": [
+  {
+   "watertight": true,
+   "size": [
+    154.0,
+    54.0,
+    8.0
+   ],
+   "fits": true,
+   "contact_mm2": 6466,
+   "narrow_mm": 54.0,
+   "slender": 0.1,
+   "overhangs": [],
+   "overhang_mm2": 0,
+   "support_s": 0,
+   "file": "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/artworks/sunrise-sunset/band-bench/parts/fit-coupon/fit-coupon-6701.stl",
+   "copies": 1
+  }
+ ],
+ "models": [
+  "artworks/sunrise-sunset/band-bench/parts/fit-coupon/fit-coupon-6701.stl"
+ ],
+ "bed_model": "studio/equipment/tools/p2s/slices/2026-10-23_11-30-16_Fit-coupon-6701_PLA/bed.stl",
+ "bed_box": [
+  [
+   51.0,
+   101.0,
+   0.0
+  ],
+  [
+   205.0,
+   155.0,
+   8.0
+  ]
+ ],
+ "waiting": "waiting for your go"
+}

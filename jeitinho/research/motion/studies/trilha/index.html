@@ -1,0 +1,3582 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-one="edge" data-edge="rest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trilha study">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>trilha · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<script src="motion.js"></script>
+<style>
+  /* what is this thing? a STUDY, a copy of trilha's board page (Edson's own PCB software: a board under a lamp) with
+     jeitinho's motion applied (MOTION.md). Nothing here reaches a server: /board /traces /checks /preview and every POST
+     (/save /place /ghost /autoroute /raio/load) are answered by a mock inside this file, from board.json, traces.json and
+     checks.json (the live server's GET /board, /traces, /checks for the rev2 circuit.json beside them, taken 2026-10-23).
+     The real page is studio/trilha/ui.html, untouched.
+     Instrument · nigredo · the board keeps its FR4 and copper and NEVER animates (nor do the traces while drawing);
+     the register is spent on arrivals (the inspector on open, an alert, the ghost's proposal, the burn screen), words
+     (motion.say), hues (the fade) and the lift on taps. Nothing on a save or a check re-enters.
+     THE ONE ELEMENT (revised 2026-10-23 after Edson's review: lamp and plotter dropped; "get inspiration from the raio
+     line when framing"): THE EDGE, raio's hairline copied onto the line trilha already has, the board's outline, which is
+     the very outline raio's red will trace on the bench. APPROVED (Edson, 2026-10-23): edge, with the hue code on the line
+     ("the line should not be red if it's not heating, or firing the laser, or an error"). The strip (html[data-one]):
+       edge    · the edge carries the running dash in BUSY BLUE (hands off, working) whenever the machine works on the board and
+                 the result cannot be seen yet: the ghost routing, the checks, the burn file building, the send. It stops the
+                 frame the work lands. Sent to raio: it rests GREEN (ok: come and get it, the board is on raio's bench) for 60 s,
+                 raio's own hold, then fades to its rule. RED only for a failure (a short, a refused file): it rests red until
+                 the hand moves. Never a colour of its own. Implemented on the real page (studio/trilha/ui.html).
+       none    · no one element: every wait is the register's wait (kept for comparison; the hand-off variant was dropped).
+     (Before the study: on jeitinho since 2026-10-21; Figma-dark chrome 2026-08-25, kept in archive/.) */
+  :root{
+    --cu:#D0865A; --fr4:#2A211B; --board:#33281f;          /* the board itself: not chrome, not elements */
+    --sel:var(--accent); --selhi:var(--accent); --stop:var(--bad);   /* names the canvas code reads */
+    --panel:var(--surface);
+  }
+  *{margin:0;padding:0;-webkit-user-select:none;user-select:none}
+  html,body{height:100%;overflow:hidden;font:var(--fs-meta)/1.4 var(--sans);touch-action:none;overscroll-behavior:none}
+  #app{display:flex;height:100%}
+  #stage{flex:1;position:relative}
+  /* the loading sign (Edson, 2026-10-22): anything that takes time shows it. A hairline of aurum
+     sliding along the top of the stage (vow 1: a rule, no spinner, no box) and, in the panel,
+     the thing being waited for with three breathing dots. One sign for every wait.
+     In the busy hue since the UI review (2026-10-22): the hue code says blue = hands off, working; aurum is the thing being worked. */
+  #busyBar{position:absolute;left:0;right:0;top:0;height:1px;z-index:9;pointer-events:none;opacity:0;transition:opacity var(--t-quick) var(--ease);
+    background:linear-gradient(90deg,transparent 0%,var(--busy) 50%,transparent 100%);background-size:34% 100%;background-repeat:no-repeat}   /* the one gradient: a moving 1px rule, the bar's own motion (vow 1 bends for it) */
+  #busyBar.on{opacity:1;animation:busyslide 1.6s var(--ease) infinite}   /* study: the slide runs only while the machine works (was: always, under opacity 0). The busy sign is not in the register yet. */
+  @keyframes busyslide{0%{background-position:-34% 0}100%{background-position:134% 0}}
+  #busyLine{display:flex;align-items:center;gap:8px;padding:0 16px;min-height:var(--hit);font:var(--fs-label) var(--mono);color:var(--busy);letter-spacing:.06em;text-transform:lowercase;border-bottom:1px solid var(--rule)}
+  #busyLine[hidden]{display:none}   /* study: it arrives and leaves (motion.show / hide) */
+  #busyLine .dots i{display:inline-block;width:4px;height:4px;margin:0 2px;border-radius:50%;background:var(--busy);animation:busythink 1.2s var(--ease) infinite}
+  #busyLine .dots i:nth-child(2){animation-delay:.2s} #busyLine .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes busythink{0%,100%{opacity:.2}50%{opacity:1}}
+  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+
+  /* ---- buttons: a glyph, nothing around it. 44px under the finger (vow 8). ---- */
+  button{position:relative;border:0;border-radius:0;padding:0;background:transparent;color:var(--quiet);
+    width:var(--hit);height:var(--hit);display:flex;align-items:center;justify-content:center;flex:none;
+    letter-spacing:0;text-transform:none;transition:color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}   /* study: the fade, --t-quick (was --t) */
+  button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  button:hover{color:var(--quiet);border:0}
+  button:active{opacity:.6;transition-duration:var(--t-quick);background:transparent}   /* the lift (study: .6 and --t-quick, was .45 / 80 ms) */
+  button.on{color:var(--fg);border:0}
+  /* one vocabulary (UI review 2026-10-22): a tool is a glyph in a 44px square, quiet; the active one is ink
+     with a 1px hairline under it (cravado's .dtool). An act is a lowercase word (.act). No boxes, no fills. */
+  #islands button.on::after,#sideHead button.on::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;border-top:1px solid var(--fg)}   /* the hairline is a pseudo-element, not a target */
+  #islands button.idle{color:var(--faint)}             /* a tool with nothing to act on yet (no part tapped) */
+  #islands .sep{display:block;width:1px;height:20px;background:var(--rule-strong);margin:0 8px;flex:none}
+  #islands [hidden]{display:none!important}
+  /* the pencil size: a dot as wide as the line it draws (it opens the size popover) */
+  #wArrow .wdot{border-radius:50%;background:currentColor;flex:none}   /* study: the size dot cuts to its new size (seen all day: frequency first) */
+  /* the burn entry (Edson, 2026-10-22 19:42): trilha's sigil, not the flame; at the right end of the bottom row,
+     apart from the centred groups, bigger than the tools (60 px target, 32 px glyph), quiet until pressed.
+     It opens the burn screen. The flame is gone from the page. */
+  #burnB{position:absolute;right:10px;bottom:0;z-index:6;width:76px;height:76px}
+  #burnB img{width:48px;height:48px;opacity:.6;transition:opacity var(--t) var(--ease);pointer-events:none}
+  #burnB:hover img,#burnB:active img{opacity:1}
+
+  /* ---- the row at the bottom of the board (UI review 2026-10-22): undo | the tools of this view | the views |
+     how you look at this view. setView() decides what shows (data-in). One row, centred; on a narrow stage it
+     wraps upward rather than running under the 3D flip. ---- */
+  #islands{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:0;z-index:6;align-items:center;
+    flex-wrap:wrap-reverse;justify-content:center;max-width:calc(100% - 136px);width:max-content}   /* room for the burn sigil at the right end */
+  .island{display:flex;align-items:center;gap:0}
+  #flipWrap{position:absolute;left:14px;bottom:10px;z-index:6;display:none;align-items:center;gap:4px}
+  #flipWrap.show{display:flex}
+  #sideTag{font:var(--fs-label) var(--mono);letter-spacing:.04em;color:var(--quiet);white-space:nowrap}
+  #canvasCtl{display:flex;gap:0}
+  #canvasCtl button.on{color:var(--fg)}
+  /* the inspector's switch sits at the same spot open or closed: the head's right end, the stage's top right */
+  #sideShow{position:absolute;top:4px;right:6px;z-index:6;display:none}
+  #stage #v3cap{left:60px}                              /* 3D caption clear of the home sigil (view3d's own style sets 14px) */
+  /* the way back to the bench (the home: boards and parts), top left, the sigil alone */
+
+  #sideShow.show{display:flex}
+
+  /* ---- popovers: a surface with a hairline, no shadow, no radius ---- */
+  .pop{position:absolute;bottom:64px;z-index:7;display:none;background:var(--surface);border:1px solid var(--rule-strong);padding:6px}
+  .pop.show{display:flex}
+  #readout{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:6;display:none;
+    font:var(--fs-meta) var(--mono);color:var(--fg);pointer-events:none;letter-spacing:.04em}
+  #readout.show{display:block}
+  #wPop{flex-direction:column;gap:0}
+  #wPop button{width:64px;height:44px;gap:10px;justify-content:flex-start;padding:0 10px}
+  #wPop .wdot{border-radius:50%;background:currentColor;flex:none}
+  #wPop .wmm{font:var(--fs-label) var(--mono);color:var(--quiet)}
+  #wPop button.on .wmm{color:var(--fg)}
+  #smoothPop{flex-direction:column;align-items:center;padding:12px 8px}
+  #smooth{width:28px;height:132px;position:relative;touch-action:none}
+  #smooth .track{position:absolute;top:0;bottom:0;left:13px;width:1px;background:var(--rule-strong)}
+  #smooth .fill{position:absolute;bottom:0;left:13px;width:1px;background:var(--fg)}
+  #smooth .knob{position:absolute;left:10px;width:7px;height:7px;border-radius:50%;background:var(--fg);margin-top:-4px}
+
+  /* ---- the inspector (2026-10-22, Edson: "Figma's organization, our style") ----
+     ONE vocabulary for every panel (board · connections · components · 3D) and the burn screen.
+     Rhythm: 20 px between sections, 8 px inside. Type: label 11 · meta 13 · body 15 · name 26;
+     mono for values, serif for the names of things, sans for words.
+     Six controls, no others: tool (the 44 px glyph, bottom bar) · act (a lowercase word; a hairline
+     under it while it works or is armed) · primary act (one per screen: serif, aurum hairlines above
+     and below) · row (a 44 px list row: name · meta right · faint sub line; selected = aurum name) ·
+     switch (a row that is on or off: a dot, filled when on) · field (a faint letter, a mono value on a hairline).
+     One scroll per inspector: the panel body scrolls as a whole, nothing inside it scrolls on its own. */
+  #side{width:288px;flex:none;background:var(--bg);border-left:1px solid var(--rule);display:flex;flex-direction:column}
+  #sideHead{display:flex;align-items:center;gap:0;padding:4px 6px 0 16px;border-bottom:1px solid var(--rule)}
+  #side h1,.ttl{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);flex:1;padding-left:0}
+  .panel{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+  .panel.show{display:flex}
+  .panel>*{flex:none}
+  .sect{padding:20px 16px;border-bottom:1px solid var(--rule)}
+  .sect:last-child{border-bottom:0}
+  .sect[hidden]{display:none}
+  .lab{display:flex;align-items:baseline;gap:8px;font:400 var(--fs-label)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+  .lab .meta{margin-left:auto;font:var(--fs-label)/1 var(--mono);letter-spacing:.02em;text-transform:none;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lab .meta.bad{color:var(--bad)} .lab .meta.warn{color:var(--warn)} .lab .meta.ok{color:var(--ok)}
+  .big{font:400 var(--fs-name)/1.1 var(--serif);color:var(--fg);margin:0 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .big.sel{color:var(--accent)}
+  .hint{font:var(--fs-label)/1.5 var(--mono);color:var(--faint);margin-top:8px;letter-spacing:.02em}
+  .hint:empty{display:none}
+  .lab+.hint{margin-top:0}
+  .spacer{flex:1}
+  /* field: a faint letter, a mono value on a hairline, not a box */
+  .fields{display:flex;gap:16px;align-items:center}
+  .fields+.fields{margin-top:8px}
+  .f{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule-strong);padding:0 2px;height:var(--hit);flex:1;min-width:0}
+  .f i{font:var(--fs-label) var(--mono);color:var(--faint);font-style:normal;flex:none}
+  .f input,.f select{width:100%;background:none;border:0;border-radius:0;color:var(--fg);outline:none;padding:0;height:100%;
+    font:var(--fs-meta) var(--mono);letter-spacing:0;text-transform:none;-webkit-user-select:text;user-select:text}
+  .f input::-webkit-outer-spin-button,.f input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  button.del{flex:none;color:var(--quiet)}             /* remove / delete: a quiet glyph, 44px; red only while pressed */
+  button.del:active{color:var(--bad)}
+  button.del svg{width:16px;height:16px}
+  /* row: name · meta at the right · a faint sub line. k/v is the same row read as a fact (word · value). */
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;min-height:var(--hit);
+    padding:6px 0;border-bottom:1px solid var(--rule);color:var(--quiet);cursor:pointer;transition:opacity var(--t-quick) var(--ease)}
+  .row:last-child{border-bottom:0}
+  .row:active{opacity:.6;transition-duration:var(--t-quick)}   /* a tap on a list item gets the lift (Edson, 2026-10-23) */
+  .row.static{cursor:default} .row.static:active{opacity:1}
+  .row.x{grid-template-columns:minmax(0,1fr) auto var(--hit)}       /* a row that can be removed: the ✕ at its end */
+  .row.x .del{margin-right:-12px}
+  .row .nm{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font:400 var(--fs-body)/1.25 var(--serif);color:var(--fg)}
+  .row .nm.v{font:var(--fs-meta)/1.3 var(--mono)}       /* a name that is a value (⌀1.0) */
+  .row .nm.w{font:var(--fs-meta)/1.3 var(--sans)}       /* a name that is a word (short, jumper) */
+  .row input.nm{width:100%;background:transparent;border:0;border-radius:0;padding:0;outline:none;letter-spacing:0;text-transform:none;-webkit-user-select:text;user-select:text}
+  .row input.nm::placeholder{color:var(--faint)}
+  .row .n{font:var(--fs-meta)/1.3 var(--mono);color:var(--faint);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .sub{grid-column:1/-1;font:var(--fs-label)/1.45 var(--mono);color:var(--faint);white-space:normal;overflow-wrap:anywhere}
+  .row .sub:empty{display:none}
+  .row .k{font:var(--fs-meta)/1.3 var(--sans);color:var(--quiet);white-space:nowrap}
+  .row .v{font:var(--fs-meta)/1.3 var(--mono);color:var(--fg);text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .cm{width:8px;height:8px;border-radius:50%;flex:none}   /* a net's own colour, the same as on the board */
+  .row.sel .nm{color:var(--accent)}
+  .row .ok,.row.ok .n{color:var(--ok)} .row .warn,.row.warn .nm,.row.warn .n{color:var(--warn)} .row .bad,.row.bad .nm,.row.bad .n{color:var(--bad)}
+  .row.dim{opacity:.35}
+  .row.pin{grid-template-columns:72px minmax(0,1fr) 24px auto;font:var(--fs-meta)/1.3 var(--mono)}
+  .row.pin span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row.pin .pn{color:var(--fg)} .row.pin.one .pn{color:var(--accent)} .row.pin .pol{color:var(--fg);text-align:center} .row.pin .nt{text-align:right;max-width:96px}
+  .orient.rev{color:var(--warn)}
+  /* act: a lowercase word, no box; ink when pressed, a hairline under it while it works or is armed */
+  .acts{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin:0 -8px}
+  .acts.col{flex-direction:column;align-items:flex-start;gap:0}
+  button.act{position:relative;display:inline-flex;align-items:center;width:auto;height:auto;min-width:0;min-height:var(--hit);padding:0 8px;margin:0;
+    font:var(--fs-meta) var(--sans);letter-spacing:.02em;text-transform:none;color:var(--quiet);white-space:nowrap;cursor:pointer}
+  button.act::after{content:"";position:absolute;left:8px;right:8px;bottom:11px;border-top:1px solid var(--fg);opacity:0;transition:opacity var(--t-quick) var(--ease)}
+  button.act:hover,button.act.on{color:var(--fg)} button.act.on::after{opacity:1}
+  button.act.done{color:var(--ok)}
+  button.act:focus,button.act:focus-visible{outline:none}
+  /* primary act: one per screen at most. Serif, ink, aurum hairlines above and below (forno's GO). */
+  button.act.primary{display:flex;width:100%;justify-content:flex-start;min-height:56px;padding:0 2px;margin:0;
+    border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);font:400 var(--fs-name)/1 var(--serif);letter-spacing:0;color:var(--fg)}
+  button.act.primary::after{display:none}
+  button.act.primary.on{color:var(--busy);border-color:var(--busy)}     /* armed or working: hands off */
+  button.act.primary:disabled{color:var(--faint);border-color:var(--rule);cursor:default}
+  /* switch: a row that is on or off; a dot, filled ink when on. Exclusive switches read as one choice. */
+  button.switch{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;width:100%;height:auto;min-height:var(--hit);
+    padding:6px 0;border-bottom:1px solid var(--rule);text-align:left;color:var(--quiet);letter-spacing:0;text-transform:none}
+  button.switch:last-child{border-bottom:0}
+  button.switch .nm{font:var(--fs-meta)/1.3 var(--sans);color:var(--quiet);transition:color var(--t-quick) var(--ease)}
+  button.switch .sub{grid-column:1/-1;font:var(--fs-label)/1.45 var(--mono);color:var(--faint)}
+  button.switch .mk{width:9px;height:9px;border-radius:50%;border:1px solid var(--faint);margin-right:4px;transition:background var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease)}
+  button.switch.on .nm{color:var(--fg)}
+  button.switch.on .mk{background:var(--fg);border-color:var(--fg)}
+  pre.log{white-space:pre-wrap;font:var(--fs-label)/1.5 var(--mono);color:var(--quiet);margin:0;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+  .hint.ok{color:var(--ok)} .hint.bad{color:var(--bad)} .hint a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--rule-strong)}
+  .why{color:var(--bad);font:var(--fs-meta)/1.45 var(--sans);border-left:1px solid var(--bad);padding:4px 0 4px 12px;margin:0 0 8px}
+  /* the part card (S1): what you need to seat the part the right way round, in rows */
+  #compCard{margin-top:8px}
+  #compSel .fields{gap:12px}
+  .sect .lab.inner{margin-top:20px}
+
+  /* ---- the burn screen (2026-10-22, Edson: "a new page for burn … think of forno's preview before
+     going to print"). Full screen over the page, not a panel. Left: the job as raio will cut it (the
+     server's SVG). Right: one column in the inspector's vocabulary, the primary act docked at its top
+     (forno's dock) so 'send to raio' stays in reach while the facts scroll under it. ---- */
+  #burnScr{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+  #burnScr[hidden]{display:none}   /* study: the screen arrives (a few times a day) and leaves quicker */
+  #burnScr{top:var(--study-h,0px)}  /* study only: the strip stays above it */
+  #bsHead{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:16px;min-height:56px;padding:4px 6px 4px 16px;border-bottom:1px solid var(--rule)}
+  #bsHead img{width:22px;height:22px;opacity:.55}
+  #bsHead .ttl{flex:none}
+  #bsProj{font:400 var(--fs-name)/1 var(--serif);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #bsMeta{font:var(--fs-meta) var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  #bsBar{position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;opacity:0;transition:opacity var(--t-quick) var(--ease);
+    background:linear-gradient(90deg,transparent 0%,var(--busy) 50%,transparent 100%);background-size:34% 100%;background-repeat:no-repeat}   /* the busy sign, here too (the screen covers the stage's) */
+  #bsBar.on{opacity:1;animation:busyslide 1.6s var(--ease) infinite}
+  #bsStage{display:flex;flex-direction:column;min-height:0;min-width:0;padding:20px}
+  #bsNote{display:flex;align-items:baseline;gap:12px;min-height:var(--hit);border-bottom:1px solid var(--rule);margin-bottom:20px;flex:none}
+  #bsNote .st{font:var(--fs-body) var(--sans);color:var(--fg)}
+  #bsNote .st.ok{color:var(--ok)} #bsNote .st.bad{color:var(--bad)} #bsNote .st.busy{color:var(--busy)} #bsNote .st.quiet{color:var(--quiet)}
+  #bsNote .why2{font:var(--fs-meta)/1.4 var(--sans);color:var(--quiet);min-width:0}
+  #bsSvg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #bsSvg svg{width:100%;height:100%;display:block}
+  #bsSvg .empty{font:var(--fs-meta)/1.5 var(--mono);color:var(--faint);text-align:center;max-width:420px}
+  #bsCol{border-left:1px solid var(--rule);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0}
+  #bsCol .dock{position:sticky;top:0;z-index:1;background:var(--bg);padding:20px 16px;border-bottom:1px solid var(--rule)}
+  #bsCol .dock .hint{margin-top:8px}
+  #bsCol .dock a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--rule-strong)}
+  @media (max-width:760px){
+    #burnScr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 55vh auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+    #bsCol{border-left:0;border-top:1px solid var(--rule);overflow:visible}
+  }
+
+  /* ---- 3D, legend, toast ---- */
+  #cv3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:none;background:var(--bg)}
+  #legend{position:absolute;left:14px;bottom:70px;z-index:5;display:none;background:var(--bg);border:1px solid var(--rule-strong);
+    padding:12px 16px;grid-template-columns:10px 76px 1fr auto;column-gap:12px;row-gap:6px;align-items:baseline;
+    font:var(--fs-label)/1.4 var(--mono);color:var(--quiet)}
+  #legend.show{display:grid}
+  #legend i{width:9px;height:9px;border-radius:50%;align-self:center}
+  #legend b{color:var(--fg);font-weight:400;white-space:nowrap}
+  #legend .what{white-space:nowrap}
+  #legend .dims{color:var(--faint);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+  /* the toast is a caption, not a box (rascunho) */
+  #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:var(--quiet);
+    padding:6px 14px;font-size:var(--fs-meta);line-height:1.4;opacity:0;transition:opacity 160ms var(--ease-in),color var(--t-quick) var(--ease);
+    pointer-events:none;max-width:min(560px,80%);text-align:center}
+  #toast.lit{opacity:1;transition:opacity var(--t) var(--ease-out),color var(--t-quick) var(--ease)}   /* study: a word arrives by a fade and leaves quicker (never travels: it is centred by a transform) */
+  #toast.bad{color:var(--bad)}
+
+  /* ── study: the fade on every hue (plain · busy · ok · warn · bad) and on the words that change in place ── */
+  .row .v,.row .n,.row .nm,.lab .meta,.hint,#bsNote .st,#bsNote .why2,#ghostLine{transition:color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+  button.act.primary{transition:color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+  #savedWord{font:var(--fs-label) var(--mono);letter-spacing:.04em;color:var(--faint);white-space:nowrap;padding:0 4px;transition:opacity var(--t-quick) var(--ease)}   /* study: a save says one faint word (a question for Edson) */
+
+  /* ── the study strip: its own row above the page. Not part of trilha. ── */
+  body{display:flex;flex-direction:column}
+  #app{height:auto;flex:1;min-height:0}
+  #study{flex:none;position:relative;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 10px 0 16px;background:var(--bg);border-bottom:1px solid var(--rule);
+    color:var(--quiet);font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase}
+  #study b{font-weight:400;color:var(--fg)}
+  #study .grp{display:inline-flex;align-items:center;flex-wrap:wrap}
+  #study .grp>span{margin-right:4px}
+  #study button{width:auto;min-width:var(--hit);height:var(--hit);padding:0 10px;font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+  #study button.on{color:var(--fg)}
+  #study button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:9px;border-top:1px solid var(--fg)}
+
+  /* ── THE ONE ELEMENT · the edge. raio's hairline (studio/raio/board, approved 2026-10-23), copied, not reinvented:
+     pathLength 1000, a 70/930 dash, one lap in 3 s, linear (the galvo's pace: a mechanism, not an easing), on the board's own
+     outline. lap = the machine works and the result cannot be seen yet (busy blue: it computes, nothing is hot) · bad = it failed
+     (red), until the hand moves · ok = sent to raio, come and get it (green), held 60 s, then rest · rest = the board's 1px rule it always had (the light fades in its own hue).
+     On the stage the edge is PAINTED on the canvas, under the traces and above the FR4, from the computed style of #edgeProxy:
+     an invisible copy of the same SVG, so the classes, the lap, the fades and reduced motion all live here, in CSS, and the canvas
+     only reads them while they move (draw → edgeOnCanvas). On the burn screen it is a real SVG over the preview, in the preview's
+     frame (the outline ± 3 mm, y up). The dash pauses where it is when the work lands, so the landing fills or fades from there.
+     Breaks principle 7 on purpose: the page's one loop, and it loops only while the machine works. */
+  #edgeProxy{position:absolute;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none}
+  #bsView{flex:1;min-height:0;position:relative}
+  #bsView>#bsSvg,#bsView>#bsEdge{position:absolute;inset:0;width:100%;height:100%}
+  #bsEdge{pointer-events:none;overflow:visible}
+  svg.one.edge path{fill:none;stroke:var(--busy);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;stroke-dasharray:1000 0;
+    animation:lap 3s linear infinite paused;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+  svg.one.edge.lap path{opacity:1;stroke-dasharray:70 930;animation-play-state:running}
+  svg.one.edge.bad path{opacity:1;stroke:var(--bad)}
+  svg.one.edge.ok path{opacity:1;stroke:var(--ok)}
+  svg.one.edge.rest path{transition:opacity var(--t) var(--ease),stroke 0s linear var(--t),stroke-dasharray 0s linear var(--t)}   /* the light fades in its own hue, then the rule is plain */
+  @keyframes lap{to{stroke-dashoffset:-1000}}
+  #busyLine.held .dots i{animation:none;opacity:.6}   /* the edge carries this wait: the dots hold still, one loop at a time */
+  @media (prefers-reduced-motion:reduce){svg.one.edge.lap path{animation:none;stroke-dasharray:1000 0}}   /* the one rests: the whole edge a still blue rule while busy (red only on a failure, green when sent) */
+</style>
+</head>
+<body>
+<!-- icon set: 24x24 strokes, 1.4 weight -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-smooth" viewBox="0 0 24 24"><path d="M3 14c2.5-7 5-7 7.5 0s5 7 7.5 0"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="8" r="1.4"/><path d="M9 15c4-1 2-6 6-6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M7 18c7-2 3-10 10-12"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8v8l-9 5-9-5V8l9-5 9 5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 22V13"/></symbol>
+  <!-- the legend printed on the bare side: a footprint, pins ticked, pin 1 dotted -->
+  <symbol id="i-silk" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M2 7h4M2 12h4M2 17h4M18 7h4M18 12h4M18 17h4"/><circle cx="9" cy="6.5" r="1.15"/></symbol>
+  <!-- mirror about a vertical axis: what flipping the board actually does -->
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 2v20" stroke-dasharray="3 2.5"/><path d="M9 6 4 12l5 6V6Z"/><path d="m15 6 5 6-5 6V6Z"/></symbol>
+  <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M3 14c2.5-6 5-6 7.5 0s5 6 7.5 0" stroke-dasharray="2.6 2.8"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.8 17.2 17.2 6.8"/></symbol>
+  <symbol id="i-shape" viewBox="0 0 24 24"><path d="M4 8c0-2.5 3-5 8-5s8 3 8 6-2 4-2 6 1 2 1 4-3 2-7 2-8-2-8-5 2-4 1-6-1-1.5-1-2Z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-hole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21Z"/><path d="m7 9 2 2"/><path d="m11 5 2 2"/><path d="m11 13 2 2"/></symbol>
+  <symbol id="i-short" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+  <symbol id="i-gap" viewBox="0 0 24 24"><path d="M4 4v16"/><path d="M20 4v16"/><path d="m10 9-3 3 3 3"/><path d="m14 9 3 3-3 3"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m7 12 5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <!-- a part: the body with its legs out -->
+  <symbol id="i-parts" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 7V4M12 7V4M15 7V4M9 20v-3M12 20v-3M15 20v-3M7 9H4M7 12H4M7 15H4M20 9h-3M20 12h-3M20 15h-3"/></symbol>
+  <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 7.7"/><path d="M4 4v6h6"/></symbol>
+  <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2.3 7.7"/><path d="M20 4v6h-6"/></symbol>
+  <!-- back to the design position: a house, drawn (was the ⌂ character) -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <!-- a keep-out: a dashed field, struck through: no copper here -->
+  <symbol id="i-keep" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5" stroke-dasharray="3 2.4"/><path d="M7 16 17 8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<div id="study">
+  <span><b>study</b> · trilha with motion</span>
+  <span class="grp" id="ones"><span>one element</span><button data-one="edge" class="on">edge</button><button data-one="none">none</button></span>
+  <span class="grp" id="scenes"><span>scene</span><button data-scene="open">open</button><button data-scene="trace">trace</button><button data-scene="check">check</button><button data-scene="ghost">ghost</button><button data-scene="save">save</button><button data-scene="raio">raio</button><button data-scene="reload">reload</button></span>
+</div>
+<div id="app">
+  <div id="stage">
+    <div id="busyBar"></div>
+    <canvas id="cv"></canvas><canvas id="cv3"></canvas>
+    <svg id="edgeProxy" class="edge one rest" aria-hidden="true"><path d="M0 0H1" pathLength="1000"/></svg>   <!-- the one element (the edge): its CSS lives here, the canvas paints it on the outline; see the style -->
+    <!-- the bottom row (UI review 2026-10-22): undo | the tools of this view | the views | how you look.
+         data-in names the views an element belongs to; setView() is the one place that shows or hides them. -->
+    <div id="islands">
+      <button id="undoB" title="Undo"><svg><use href="#i-undo"/></svg></button>
+      <i class="sep" data-in="board draw comp"></i>
+      <div class="island" id="islBoard" data-in="board" hidden>
+        <button id="bShape" class="on" title="Draw the outline freehand"><svg><use href="#i-pen"/></svg></button>
+        <button id="bRect" title="Rectangle"><svg><use href="#i-rect"/></svg></button>
+        <button id="bCircle" title="Circle"><svg><use href="#i-circle"/></svg></button>
+        <button id="bHole" title="Place holes"><svg><use href="#i-hole"/></svg></button>
+        <button id="bKeep" title="Draw a keep-out: no copper inside"><svg><use href="#i-keep"/></svg></button>
+        <button id="bSnap" title="Snap to 0.5 mm"><svg><use href="#i-ruler"/></svg></button>
+      </div>
+      <div class="island" id="islDraw" data-in="draw">
+        <button id="toolDraw" class="on" title="Draw"><svg><use href="#i-pen"/></svg></button>
+        <button id="wArrow" title="Pencil size"><span class="wdot" id="wDot"></span></button>
+        <button id="smoothB" title="Smoothness"><svg><use href="#i-smooth"/></svg></button>
+        <button id="toolErase" title="Erase"><svg><use href="#i-erase"/></svg></button>
+      </div>
+      <div class="island" id="islComp" data-in="comp" hidden>
+        <button id="toolMove" class="on" title="Move: drag a part, tap to select it"><svg><use href="#i-move"/></svg></button>
+        <button id="cRotL" class="idle" title="Turn 90\u00b0 counter-clockwise"><svg><use href="#i-rotl"/></svg></button>
+        <button id="cRotR" class="idle" title="Turn 90\u00b0 clockwise"><svg><use href="#i-rotr"/></svg></button>
+        <button id="cFlip" class="idle" title="Flip to the other face"><svg><use href="#i-flip"/></svg></button>
+        <button id="cHome" class="idle" title="Back to the design position"><svg><use href="#i-home"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <div class="island">
+        <button id="viewBoard" title="Board view"><svg><use href="#i-shape"/></svg></button>
+        <button id="viewDraw" class="on" title="Connections: draw the tracks"><svg><use href="#i-board"/></svg></button>
+        <button id="viewComp" title="Components: place and turn the parts"><svg><use href="#i-parts"/></svg></button>
+        <button id="view3d" title="3D view"><svg><use href="#i-cube"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <!-- how you LOOK at the board, as opposed to how you change it -->
+      <div class="island" id="canvasCtl">
+        <button id="fitB" data-in="board draw comp schem" title="Fit the board to the screen"><svg><use href="#i-fit"/></svg></button>
+        <button id="gridB" data-in="board draw comp schem" class="on" title="Grid"><svg><use href="#i-grid"/></svg></button>
+        <button id="copperB" data-in="draw" title="Copper: how it really looks"><svg><use href="#i-route"/></svg></button>
+        <button id="autoB" data-in="draw comp" class="on" title="Ghost autoroute"><svg><use href="#i-ghost"/></svg></button>
+        <button id="infoB" class="on" title="Info: names, pin 1, polarity, values"><svg><use href="#i-silk"/></svg></button>
+      </div>
+    </div>
+    <!-- the way to the laser (Edson, 19:42): trilha's own sigil, its own group at the bottom row's right end,
+         always there, bigger than the tools. It opens the burn screen. -->
+    <button id="burnB" class="burn" title="Burn: the job before it goes to raio"><img src="icon-180.png" alt=""></button>
+    <div class="pop" id="wPop"></div>
+    <div id="readout"></div>
+    <div class="pop" id="smoothPop">
+      <div id="smooth"><div class="track"></div><div class="fill"></div><div class="knob"></div></div>
+    </div>
+    <button id="sideShow" title="Show the panel"><svg><use href="#i-panel"/></svg></button>
+
+    <!-- bottom-LEFT, opposite the viewing tools: which face of the board you
+         are reading. Only the schematic view has two faces, so it lives here. -->
+    <div id="flipWrap">
+      <button id="flipB" title="Flip the board over"><svg><use href="#i-flip"/></svg></button>
+      <span id="sideTag">copper side</span>
+    </div>
+    <div id="legend"></div>
+    <div id="toast"></div>
+  </div>
+  <div id="side">
+    <div id="sideHead">
+      <h1 id="sideTitle">Connections</h1>
+      <span id="savedWord"></span>
+      <button id="sideHide" title="Hide the inspector"><svg><use href="#i-panel"/></svg></button>
+    </div>
+    <div id="busyLine" hidden><span class="dots"><i></i><i></i><i></i></span><span id="busyText"></span></div>
+
+    <!-- CONNECTIONS: the circuit's state. One scroll: the panel, never a box inside it. -->
+    <div class="panel" id="panelDraw">
+      <div class="sect" id="status">
+        <div class="lab">Circuit</div>
+        <div class="row static"><span class="k">nets</span><span class="v" id="cNets">–</span></div>
+        <div class="row static"><span class="k">shorts</span><span class="v" id="cShorts">–</span></div>
+        <div class="row static"><span class="k">gap alerts</span><span class="v" id="cGaps">–</span></div>
+        <div class="row static" id="rowBoard"><span class="k">board</span><span class="v" id="cBoard">–</span></div>
+      </div>
+      <!-- the ghost: its state, its acts, and its one-line status; nothing about the ghost lives anywhere else -->
+      <div class="sect" id="ghostSect">
+        <div class="lab">Ghost<span class="meta" id="ghostTag"></span></div>
+        <div class="acts">
+          <button class="act" id="ghostB" title="Route the ghost again on one layer, more orderings">new ghost</button>
+          <button class="act" id="autoB2" title="Turn the ghost into real strokes, to test the board before drawing it by hand">auto-route</button>
+          <button class="act" id="autoClearB" title="Remove the auto strokes; hand strokes stay">clear auto</button>
+        </div>
+        <div class="hint" id="ghostLine"></div>
+      </div>
+      <div class="sect">
+        <div class="lab">Nets<span class="meta" id="netsMeta"></span></div>
+        <div id="nets"></div>
+      </div>
+      <div class="sect" id="alertSect">
+        <div class="lab">Alerts<span class="meta" id="alertsMeta"></span></div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+
+    <!-- COMPONENTS VIEW (2026-10-22): the parts, where they sit, which way they face.
+         The inspector follows the view, as Figma's does (Edson). -->
+    <div class="panel" id="panelComp">
+      <div class="sect">
+        <div class="lab">Place</div>
+        <button class="act primary" id="placeB" title="Move and turn every part for one layer; the ghost is remade (tap twice)">place for one layer</button>
+        <div class="hint" id="placeHint"></div>
+      </div>
+      <div class="sect" id="compSel">
+        <div class="lab">Selected part</div>
+        <div class="big sel" id="compSelName"></div>
+        <div class="fields">
+          <span class="f"><i>X</i><input id="cX" type="number" step="0.1" inputmode="decimal"></span>
+          <span class="f"><i>Y</i><input id="cY" type="number" step="0.1" inputmode="decimal"></span>
+          <span class="f"><i>R</i><input id="cRot" type="number" step="90" inputmode="numeric"></span>
+        </div>
+        <div class="hint" id="compHint"></div>
+        <div id="compCard"></div>
+      </div>
+      <div class="sect">
+        <div class="lab">Parts<span class="meta" id="partsMeta"></span></div>
+        <div id="compList"></div>
+      </div>
+    </div>
+
+    <!-- 3D VIEW: the legend and its layers (view3d.js fills it) -->
+    <div class="panel" id="panel3d">
+      <input type="checkbox" id="info3dB" checked hidden>   <!-- view3d.js reads it; the bottom row's Info glyph sets it -->
+      <div id="p3dBody"></div>
+    </div>
+
+    <!-- BOARD VIEW: the object's properties -->
+    <div class="panel" id="panelBoard">
+      <div class="sect">
+        <div class="lab">Size</div>
+        <div class="fields">
+          <span class="f"><i>W</i><input id="bW" type="number" step="0.1" inputmode="decimal"></span>
+          <span class="f"><i>H</i><input id="bH" type="number" step="0.1" inputmode="decimal"></span>
+        </div>
+        <div class="lab inner">Position</div>
+        <div class="fields">
+          <span class="f"><i>X</i><input id="bX" type="number" step="0.1" inputmode="decimal"></span>
+          <span class="f"><i>Y</i><input id="bY" type="number" step="0.1" inputmode="decimal"></span>
+        </div>
+        <div class="hint" id="bHint"></div>
+      </div>
+      <div class="sect" id="selSect" hidden>
+        <div class="lab">Selected hole</div>
+        <div class="fields">
+          <span class="f"><i>X</i><input id="hX" type="number" step="0.1" inputmode="decimal"></span>
+          <span class="f"><i>Y</i><input id="hY" type="number" step="0.1" inputmode="decimal"></span>
+        </div>
+        <div class="fields">
+          <span class="f"><i>⌀</i><input id="hD" type="number" step="0.1" inputmode="decimal"></span>
+          <button id="hDel" class="del" title="Delete this hole"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="lab">Holes<span class="meta" id="holesMeta"></span></div>
+        <div class="fields"><span class="f"><i>next ⌀</i><select id="bHoleSize"></select></span></div>
+        <div id="holeList"></div>
+      </div>
+      <div class="sect">
+        <div class="lab">Keep-outs<span class="meta" id="keepMeta"></span></div>
+        <div id="keepList"></div>
+      </div>
+      <div class="sect" id="boardAlertSect" hidden>
+        <div class="lab">Problems<span class="meta bad" id="boardAlertsMeta"></span></div>
+        <div id="boardAlerts"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BURN: the screen before the laser (2026-10-22). Opened by the flame in the bottom row. -->
+<div id="burnScr" role="dialog" aria-label="Burn" hidden>
+  <div id="bsHead">
+    <img src="icon-180.png" alt="">
+    <span class="ttl">Burn</span>
+    <span id="bsProj"></span>
+    <span id="bsMeta"></span>
+    <button id="bsClose" title="Back to the board"><svg><use href="#i-close"/></svg></button>
+    <div id="bsBar"></div>
+  </div>
+  <div id="bsStage">
+    <div id="bsNote"><span class="label">Next · raio</span><span class="st quiet" id="bsState">—</span><span class="why2" id="bsWhy"></span></div>
+    <div id="bsView"><div id="bsSvg"></div><svg id="bsEdge" class="edge one rest" aria-hidden="true"><path pathLength="1000"/></svg></div>   <!-- the edge over the preview, in its frame -->
+  </div>
+  <div id="bsCol">
+    <div class="dock">
+      <button class="act primary" id="bsSend" title="Load this job on raio's board page. Nothing fires: the laser fires only from raio, on your go.">send to raio</button>
+      <div class="hint" id="bsSendNote">loads the job on raio's page · nothing fires from here</div>
+    </div>
+    <div class="sect">
+      <div class="lab">How the copper comes off</div>
+      <button class="switch" data-mode="clear"><span class="nm">full clear</span><i class="mk"></i><span class="sub">all copper off but traces and pads</span></button>
+      <button class="switch" data-mode="moat"><span class="nm">plane: minimal isolation</span><i class="mk"></i><span class="sub">a 0.5 mm ring only; the rest stays as ground</span></button>
+    </div>
+    <div class="sect">
+      <div class="lab">The job<span class="meta" id="bsJobMeta"></span></div>
+      <div id="bsFacts"></div>
+    </div>
+    <div class="sect">
+      <div class="lab">Layers, in run order</div>
+      <div id="bsLayers"></div>
+    </div>
+    <div class="sect">
+      <div class="lab">Time<span class="meta" id="bsTime"></span></div>
+      <div id="bsEst"></div>
+    </div>
+    <div class="sect">
+      <div class="lab">Checks<span class="meta" id="bsChecksMeta"></span></div>
+      <div id="bsChecks"></div>
+    </div>
+    <div class="sect">
+      <div class="lab">Files</div>
+      <div class="acts col">
+        <button class="act" id="expRaio" title="raio's own job file">download .raio</button>
+        <button class="act" id="expLbrn" title="every layer, ready for LightBurn">download .lbrn2</button>
+        <button class="act" id="expFit" title="cut this first on any new layout">cardboard fit test</button>
+        <button class="act" id="expHr" title="the drawing itself: strokes, moves, board">.handroute</button>
+      </div>
+    </div>
+    <div class="sect" id="bsLogSect" hidden>
+      <div class="lab">Converter log</div>
+      <div id="burnLog"></div>
+    </div>
+  </div>
+</div>
+<script>
+/* ── study: the mock server. Every fetch the page makes is answered here; nothing leaves this folder. ──
+   board.json = GET /board, traces.json = GET /traces, checks.json = GET /checks, preview-refused.json = GET /preview?mode=moat
+   (the live trilha server, rev2, 2026-10-23). The POSTs answer the way server.py does, after a plausible moment. */
+const MOCK = (() => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const realFetch = window.fetch.bind(window);
+  let boardTxt = null, refused = null, traces = null, checks = null;
+  const st = {accept: false, ghostMs: 3600, checksMs: 900, saves: 0};   // study: the ghost takes 3.6 s (a lap and a bit), the checks 0.9 s, a build 3 s
+  const json = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {"Content-Type": "application/json"}});
+  async function load(){
+    if (boardTxt) return;
+    const [b, t, c, p] = await Promise.all(["board.json", "traces.json", "checks.json", "preview-refused.json"].map(f => realFetch(f).then(r => r.text())));
+    boardTxt = b; traces = JSON.parse(t); checks = JSON.parse(c); refused = JSON.parse(p);
+  }
+  const board = () => JSON.parse(boardTxt);
+  // a fabricated "ready" preview (the live one is refused: nothing is drawn yet). Layers from B6-PCB-RECIPE.md, the SVG from the page's own geometry.
+  function ready(mode){
+    const P = window.__trilha();                           // the page's state: outline, pads, strokes
+    const xs = P.outline.map(q => q[0]), ys = P.outline.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), m = 3;
+    const pt = q => `${(+q[0]).toFixed(2)},${(-q[1]).toFixed(2)}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0 - m} ${-y1 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}">` +
+      `<polygon points="${P.outline.map(pt).join(" ")}" style="fill:none;stroke:var(--fg);stroke-width:.3"/>` +
+      P.pads.map(p => p.shape === "rect" ? `<rect x="${(p.x - (p.pad_w || p.d) / 2).toFixed(2)}" y="${(-p.y - (p.pad_h || p.d) / 2).toFixed(2)}" width="${(p.pad_w || p.d).toFixed(2)}" height="${(p.pad_h || p.d).toFixed(2)}" style="fill:var(--quiet)"/>`
+                                          : `<circle cx="${p.x.toFixed(2)}" cy="${(-p.y).toFixed(2)}" r="${(Math.max(p.d, p.pad_w || 0) / 2).toFixed(2)}" style="fill:var(--quiet)"/>`).join("") +
+      P.strokes.map(s => `<polyline points="${s.pts.map(pt).join(" ")}" style="fill:none;stroke:var(--quiet);stroke-width:${s.w};stroke-linecap:round;stroke-linejoin:round"/>`).join("") +
+      P.holes.map(h => `<circle cx="${h.x}" cy="${-h.y}" r="${h.d / 2}" style="fill:none;stroke:var(--fg);stroke-width:.25"/>`).join("") + `</svg>`;
+    const len = P.strokes.reduce((t, s) => t + s.pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - s.pts[i][0], q[1] - s.pts[i][1]), 0), 0);
+    const layers = [
+      {name: "holes", mode: "Cut", power: 70, speed: 400, khz: 40, ns: 200, passes: 8, shapes: P.pads.filter(p => !p.smd).length + P.holes.length},
+      {name: mode === "moat" ? "isolation ring" : "copper clear", mode: "Scan", power: 95, speed: 200, khz: 37, ns: 200, passes: 1, shapes: 1},
+      {name: "isolation outline", mode: "Cut", power: 95, speed: 200, khz: 37, ns: 200, passes: 1, shapes: P.strokes.length + P.pads.length},
+      {name: "cutout", mode: "Cut", power: 100, speed: 40, khz: 37, ns: 200, passes: 6, shapes: 1}];
+    const by = [{name: "holes", seconds: 212}, {name: layers[1].name, seconds: mode === "moat" ? 388 : 1640}, {name: "isolation outline", seconds: 96}, {name: "cutout", seconds: 173}];
+    return {ok: true, refused: false, reason: "", log: "", notes: [],
+      board: {project: "rev2", w: x1 - x0, h: y1 - y0, thickness: 1.4, holes: layers[0].shapes, traces: P.strokes.length, copper_len_mm: len, cleared_pct: mode === "moat" ? 9.6 : 61.4, mode},
+      checks: [{level: "OK", msg: "every net drawn and complete"}, {level: "OK", msg: "no shorts, no weld"}, {level: "OK", msg: `clearance at least ${P.min_gap} mm`}, ...checks.smd.map(c => ({level: c.level, msg: c.msg}))],
+      layers, estimate: {seconds: by.reduce((a, b) => a + b.seconds, 0), by_layer: by}, svg,
+      files: {lbrn2: `/export?kind=lbrn&mode=${mode}`, raio: `/export?kind=raio&mode=${mode}`}};
+  }
+  async function answer(url, opt){
+    await load();
+    const u = new URL(url, location.href), p = u.pathname.replace(/^.*\/studies\/trilha/, ""), q = u.searchParams;
+    const method = ((opt && opt.method) || "GET").toUpperCase();
+    if (method === "GET"){
+      if (p === "/board") return json(board());
+      if (p === "/traces") return json(traces);
+      if (p === "/checks"){ await wait(st.checksMs); return json(checks); }
+      if (p === "/preview"){ await wait(3000); const mode = q.get("mode") || "clear";
+        return json(st.accept ? ready(mode) : Object.assign({}, refused, {board: Object.assign({}, refused.board, {mode})})); }
+      if (p === "/export"){ await wait(500); return new Response("{\"study\": \"nothing was built: this is the motion study\"}", {status: 200, headers: {"Content-Disposition": `attachment; filename="rev2-study.${q.get("kind") || "txt"}"`}}); }
+      if (p === "/parts3d") return json({ok: false, note: "no 3D in the study"});
+      if (u.pathname.includes("/studies/trilha/")) return realFetch(url, opt);   // the study's own files (board.json …)
+      return json({ok: false, note: "not in the study"}, 404);
+    }
+    // POST
+    if (p === "/save"){ await wait(120); traces = JSON.parse(opt.body); st.saves++; return json({ok: true}); }
+    if (p === "/ghost"){ await wait(st.ghostMs); const g = board().ghost; return json({ok: true, note: `ghost: ${g.routed}/${g.pairs} pairs on one layer, ${g.jumpers.length} need a jumper (best of ${q.get("tries") || 3} orderings)`, ghost: g}); }
+    if (p === "/place"){ await wait(1400); return json({ok: true, note: "placed for one layer: 3 jumpers (study: the parts stay where they are)"}); }
+    if (p === "/autoroute"){ await wait(600); const b = board(), hand = (traces.strokes || []).filter(x => !x.auto);
+      if (q.get("clear") === "1"){ traces = Object.assign({}, traces, {strokes: hand}); return json({ok: true, note: `auto strokes removed, ${hand.length} hand strokes kept`}); }
+      const auto = b.auto.filter(t => t.pts.length > 1).map(t => ({pts: t.pts, w: b.ghost.width || 0.3, auto: true}));
+      traces = Object.assign({}, traces, {strokes: hand.concat(auto)});
+      return json({ok: true, note: `auto-routed: ${auto.length} strokes from the ghost · 11/14 nets complete, 0 shorts, 0 gaps`}); }
+    if (p === "/raio/load"){ await wait(800); const mode = q.get("mode") || "clear", r = ready(mode);
+      return json(st.accept ? {ok: true, url: "../raio/", job: `rev2-${mode}.raio`, note: `rev2-${mode}.raio (${mode}) is on raio's board page, nothing fired, estimate ${r.estimate.seconds} s`}
+                            : {ok: false, note: "the converter refused: " + refused.reason}); }
+    return json({ok: false, note: "not in the study"}, 404);
+  }
+  window.fetch = (url, opt) => answer(String(url), opt);
+  try { Object.defineProperty(navigator, "sendBeacon", {value: () => true, configurable: true}); } catch (e) {}   // the page's pagehide save: swallowed here
+  return st;
+})();
+</script>
+<script>
+"use strict";
+/* ============================ state ==================================== */
+let B = null;                       // board data from /board
+let strokes = [];                   // [{pts:[[x,y]...], w}]  mm, y-up
+let moves = {};                     // {compName: [dx,dy]} mm — component repositions
+let undoStack = [];
+let view = {x: 0, y: 0, s: 8};      // world->screen: sx=(x-vx)*s, sy=(vy-y)*s
+let drawW = 0.5, erase = false, showAuto = true, dirty = false;
+let copperView = false;             // true = render as real copper on FR4
+let smoothVal = 0.35;             // 0 = raw line, 1 = very smooth
+let cur = null;                     // in-progress stroke pts
+let eraseSession = null;            // strokes deleted during one erase gesture
+let moveMode = false;               // Move button: pencil drags components
+let dragComp = null;                // {c, sx, sy, m0} during a component drag
+let focusNet = null;                // tap a net in the checklist: the rest greys
+// ---- the board itself: outline drawn here WINS over circuit.json ----------
+let boardMode = false;              // Board tool: the pencil shapes the object
+let boardTool = "shape";            // shape | rect | circle | hole
+let drawnOutline = null;            // [[x,y]...] authored here, null = tscircuit's
+let boardHoles = [];                // [{x,y,d}] free holes placed here
+let holeD = 3.2;                    // next hole diameter (M3 clearance)
+let dragHole = null;                // {h, dx, dy} while sliding a placed hole
+let selHole = null;                 // the hole the inspector is editing
+let prim = null;                    // {x0,y0,x1,y1} while dragging a primitive
+let showGrid = true;                // millimetre grid under everything
+let burnOpen = false;               // the burn screen is open (full screen over the page)
+let snap = false;                   // 0.5 mm grid while shaping the board
+const SNAP = 0.5;
+function sn(v){ return snap ? Math.round(v / SNAP) * SNAP : v; }
+let marker = null;                  // {x,y} crosshair dropped by tapping an alert
+let conn = null;                    // last connectivity result
+let faces = {};                     // {compName: "copper"|"bare"} overrides of the part's face
+let plane = null;                   // the net left standing as copper ("GND"), a board choice saved in the drawing
+let keepouts = [];                  // [{poly:[[x,y]..], why}] keep-outs drawn here
+let smdChecks = [];                 // verify.check_smd() from /checks, refreshed on save
+let lastTap = null;                 // {name, t} for the double tap that flips a face
+let compMode = false;               // Components view: the pencil moves parts, a tap selects one
+let selComp = null;                 // the part the inspector is editing
+let infoLayer = true;               // names, pin 1, polarity, values over the parts
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const DPR = window.devicePixelRatio || 1;
+
+/* ── study: the register's helpers for this page (motion.js gives show/hide/swap/say/construct) ── */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let quietPaint = true;                // true while the page constructs: rows and words appear without their own arrival
+let ghostIn = null;                   // the ghost's proposal arriving: {t0, dur}
+// a word or a hue changes in place: the old one fades out, the new one in (the fade, --t-quick). The second call wins.
+function paint(el, text, cls, html){
+  if (!el) return;
+  const same = (html ? el.innerHTML === text : el.textContent === text) && (cls === undefined || el.className === cls);
+  if (same) return;
+  const put = () => { if (html) el.innerHTML = text; else el.textContent = text; if (cls !== undefined) el.className = cls; };
+  const g = el._g = (el._g || 0) + 1;
+  if (quietPaint){ put(); el.style.opacity = ""; return; }
+  el.style.opacity = "0";
+  setTimeout(() => { if (el._g !== g) return; put(); el.style.opacity = ""; }, 120);
+}
+// the arrival of a result into a host that is already on screen (the burn screen's sections when the build lands)
+function again(el){ el.classList.remove("arrive"); void el.offsetWidth; el.classList.add("arrive"); clearTimeout(el._a); el._a = setTimeout(() => el.classList.remove("arrive"), 320); }
+// rows keyed by what they say: a new one arrives, a gone one leaves, one that stays is left alone (nothing re-enters on a save)
+function syncRows(host, items){
+  const live = new Map();
+  for (const d of [...host.children]) if (!d.classList.contains("leave") && d.dataset.k) live.set(d.dataset.k, d);
+  for (const d of [...host.children]) if (!d.dataset.k) d.remove();
+  let prev = null;
+  for (const it of items){
+    let d = live.get(it.k); live.delete(it.k);
+    const fresh = !d;
+    if (fresh){
+      d = document.createElement("div"); d.dataset.k = it.k;
+      if (it.none){ d.className = "hint"; d.textContent = "none"; }
+      else { d.className = "row " + it.cls + (it.loc ? "" : " static");
+             d.innerHTML = `<span class="nm w">${escH(it.word)}</span><span class="n">${it.loc ? "→" : ""}</span><span class="sub">${escH(it.text)}</span>`; }
+      if (!quietPaint) d.hidden = true;
+    }
+    if (!it.none) d.onclick = it.loc ? () => flyTo(it.loc[0], it.loc[1]) : null;
+    const at = prev ? prev.nextSibling : host.firstChild;
+    if (at !== d) host.insertBefore(d, at);
+    if (fresh && !quietPaint) motion.show(d);
+    prev = d;
+  }
+  live.forEach(d => { if (quietPaint) d.remove(); else motion.hide(d, () => d.remove()); });
+}
+/* THE ONE ELEMENT · the edge (see the style). One state for the page, two renderers: the canvas on the stage (from #edgeProxy's
+   computed style) and #bsEdge on the burn screen. Every job is tracked by busy()/unbusy(); the variant says which ones the edge
+   carries. Its state follows the machine only: a job running → lap; a job landed → it stops; outcomes leave a light. */
+const EDGE_OWNS = {edge: ["ghost", "checks", "burn", "raio", "export"], none: []};   // the hand-off variant was dropped (Edson, 2026-10-23)
+const EDGE_HOLD_MS = 60000;           // green this long after the send, then it fades: raio's own hold (DONE_HOLD_S = 60), so the two pages agree
+const edgeProxy = document.getElementById("edgeProxy"), edgePath = edgeProxy.querySelector("path"), bsEdge = document.getElementById("bsEdge");
+let edgeRest = null, edgeHoldT = null, edgeRaf = 0, edgeLive = false;   // edgeRest: {kind: "ok"|"bad", key} the light a landing left
+const jobKind = key => String(key).split(":")[0];
+const owns = key => (EDGE_OWNS[document.documentElement.dataset.one] || []).includes(jobKind(key));
+function edgeState(){
+  for (const k of busyJobs.keys()) if (owns(k)) return "lap";
+  return edgeRest && owns(edgeRest.key) ? edgeRest.kind : "rest";
+}
+function edgePaint(){
+  const st = edgeState();
+  if (document.documentElement.dataset.edge === st) return;
+  document.documentElement.dataset.edge = st;
+  for (const el of [edgeProxy, bsEdge]) el.setAttribute("class", "edge one " + st);
+  edgeLive = true; if (!edgeRaf) edgeRaf = requestAnimationFrame(edgeFrame);
+}
+// the canvas follows the proxy only while something moves on it (the lap, a fade); then one last frame and it stops
+function edgeFrame(){
+  const moving = edgePath.getAnimations().some(a => a.playState === "running");
+  draw();
+  if (!moving && document.documentElement.dataset.edge === "rest") edgeLive = false;
+  edgeRaf = moving ? requestAnimationFrame(edgeFrame) : 0;
+}
+// a job left a light: ok (sent to raio) holds, then fades; bad holds until the hand moves
+function edgeOutcome(key, kind){
+  if (!owns(key)) return;
+  edgeRest = {kind, key}; clearTimeout(edgeHoldT);
+  if (kind === "ok") edgeHoldT = setTimeout(() => { if (edgeRest && edgeRest.kind === "ok"){ edgeRest = null; edgePaint(); } }, EDGE_HOLD_MS);
+}
+function edgeHand(){ if (edgeRest && edgeRest.kind === "bad"){ edgeRest = null; edgePaint(); } }
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#study")) edgeHand(); }, true);   // the hand moved (the strip is not the hand)
+// the edge, painted on the outline: under the traces, above the FR4, 1.5 px; pathLength 1000 is the perimeter in device px
+function edgeOnCanvas(){
+  if (!edgeLive) return;
+  const cs = getComputedStyle(edgePath), op = parseFloat(cs.opacity);
+  if (!(op > 0.001)) return;
+  const ol = outlineNow(); if (!ol || ol.length < 2) return;
+  let P = 0;
+  for (let i = 0; i < ol.length; i++){ const a = W2S(ol[i][0], ol[i][1]), b = W2S(ol[(i + 1) % ol.length][0], ol[(i + 1) % ol.length][1]); P += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  const k = P / 1000, da = String(cs.strokeDasharray).split(/[\s,]+/).map(parseFloat).filter(v => !isNaN(v));
+  ctx.save();
+  ctx.globalAlpha = op; ctx.strokeStyle = cs.stroke; ctx.lineWidth = 1.5 * DPR; ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+  ctx.setLineDash(da.length >= 2 && da[1] > 0.01 ? [da[0] * k, da[1] * k] : []);
+  ctx.lineDashOffset = (parseFloat(cs.strokeDashoffset) || 0) * k;
+  poly(ol, true); ctx.stroke();
+  ctx.restore();
+}
+// the burn screen's edge: the outline in the preview's frame (the outline's box ± 3 mm, y up, fitted like preserveAspectRatio meet),
+// so it lies on the preview's own outline. Drawn in CSS px, no viewBox: under a scaled viewBox WebKit reads a non-scaling dash in
+// screen px but pathLength in user units, and the 70/930 lap breaks into ten short dashes (seen 2026-10-23)
+function bsEdgeFrame(){
+  if (!B || !burnOpen) return;
+  const ol = outlineNow(); if (!ol || ol.length < 2) return;
+  const W = bsEdge.clientWidth, H = bsEdge.clientHeight; if (!W || !H) return;
+  const xs = ol.map(q => q[0]), ys = ol.map(q => q[1]), m = 3;
+  const x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  bsEdge.querySelector("path").setAttribute("d", "M" + ol.map(q => `${(ox + k * (q[0] - x0)).toFixed(2)} ${(oy + k * (y1 - q[1])).toFixed(2)}`).join("L") + "Z");
+}
+new ResizeObserver(() => bsEdgeFrame()).observe(document.getElementById("bsView"));
+// the ghost's 240 ms arrival gives the board back the moment the hand arrives (the edge does not: the machine is still working)
+function oneYield(){
+  if (ghostIn){ ghostIn = null; draw(); }
+}
+function polyLen(pts){ let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); return L; }
+// the ghost's proposal arrives: a fade of light (240 ms), then rests
+function ghostArrive(){
+  if (REDUCED || !B || !B.auto.length){ draw(); return; }
+  ghostIn = {t0: performance.now(), dur: 240};
+  requestAnimationFrame(ghostTick);
+}
+function ghostTick(){
+  if (!ghostIn) return;
+  if (performance.now() - ghostIn.t0 >= ghostIn.dur){ ghostIn = null; draw(); return; }
+  draw(); requestAnimationFrame(ghostTick);
+}
+function ghostK(){
+  if (!ghostIn) return 1;
+  const k = Math.min(1, (performance.now() - ghostIn.t0) / ghostIn.dur);
+  return 1 - Math.pow(1 - k, 3);                        // light decelerates
+}
+// a board opens: the inspector and the row construct (reading order, 40 ms apart)
+function openBoard(){
+  quietPaint = true;
+  motion.construct(document.querySelector("#side .panel.show"));
+  motion.construct(document.getElementById("islands"));
+  setTimeout(() => { quietPaint = false; }, 700);
+}
+
+const PALETTE = ["#62A0EA","#8FBE6C","#E0A552","#D67BB8","#6FC7B4",
+                 "#C7B45F","#9E86E8","#E08585","#6FB3C7","#B5C76F",
+                 "#E89A6C","#85AEE0","#C78FD6","#7FC79A"];
+function netColor(net){
+  if (net === B.pour_net) return "#8a7a6a";
+  let h = 0; for (const c of net) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+
+/* ===================== component moves ================================= */
+// A move translates a component and ALL its pads. Strokes are never moved with
+// it - the checklist unticks by itself when a pad leaves its drawn copper, and
+// redrawing is the honest fix. Saved beside the strokes; the converter applies
+// the same offsets so UI, converter and verifier see one geometry.
+function padComp(p){ const i = p.name.indexOf("."); return i > 0 ? p.name.slice(0, i) : null; }
+/* a move is [dx, dy] or, since the placer (2026-10-22), [dx, dy, rot]: the rotation is
+   about the part's design centre in 90° steps, and a rect pad turned 90° swaps its
+   width and height (every check models pads axis-aligned). netmap.apply_moves is the
+   same arithmetic on the converter's side. */
+const compByName = () => Object.fromEntries((B.comps||[]).map(c=>[c.name, c]));
+function applyMoves(){
+  const byName = compByName();
+  for (const p of B.pads){
+    const m = moves[padComp(p)], c = byName[padComp(p)];
+    const rot = m && m[2] ? ((Math.round(m[2]/90)*90) % 360 + 360) % 360 : 0;
+    if (rot && c){
+      const t = rot*Math.PI/180, ct = Math.cos(t), st = Math.sin(t);
+      const ox = p.bx - c.bx, oy = p.by - c.by;
+      p.x = c.bx + ox*ct - oy*st + m[0]; p.y = c.by + ox*st + oy*ct + m[1];
+    } else {
+      p.x = p.bx + (m ? m[0] : 0); p.y = p.by + (m ? m[1] : 0);
+    }
+    const sw = rot === 90 || rot === 270;
+    p.pad_w = sw ? p.bh : p.bw; p.pad_h = sw ? p.bw : p.bh;
+  }
+  for (const c of (B.comps || [])){
+    const m = moves[c.name];
+    c.x = c.bx + (m ? m[0] : 0); c.y = c.by + (m ? m[1] : 0);
+    c.rot = (c.brot || 0) + (m && m[2] ? m[2] : 0);
+  }
+  // a circuit keep-out travels with its owner (netmap names it): the XIAO's underside stays covered
+  for (const k of (B.keepouts || [])){
+    if (k.poly || !k.owner || !byName[k.owner]) continue;
+    if (k.bx === undefined){ k.bx = k.x; k.by = k.y; k.bw = k.w; k.bh = k.h; }
+    const c = byName[k.owner], m = moves[k.owner];
+    const rot = m && m[2] ? ((Math.round(m[2]/90)*90) % 360 + 360) % 360 : 0;
+    const t = rot*Math.PI/180, ct = Math.cos(t), st = Math.sin(t);
+    const ox = k.bx - c.bx, oy = k.by - c.by;
+    k.x = c.bx + ox*ct - oy*st + (m ? m[0] : 0); k.y = c.by + ox*st + oy*ct + (m ? m[1] : 0);
+    const sw = rot === 90 || rot === 270;
+    if (k.bw !== undefined){ k.w = sw ? k.bh : k.bw; k.h = sw ? k.bw : k.bh; }
+  }
+}
+/* c.w × c.h is the part's DESIGN box on the board's axes: tscircuit's pcb_component width/height
+   already include its rotation (pcb-v3 C1 at 90° is 1.5 × 6.5, pads stacked in y). So the box turns
+   by the move's rotation only; turning it by c.rot (design + move) laid every 90° part's handle
+   across its pads. place.mjs and netmap.apply_moves read w/h the same way. */
+function compTurn(c){ return (c.rot || 0) - (c.brot || 0); }
+function compCorners(c){
+  const r = compTurn(c) * Math.PI/180, ct = Math.cos(r), st = Math.sin(r);
+  const w = Math.max(c.w, 2)/2, h = Math.max(c.h, 2)/2;
+  return [[-w,-h],[w,-h],[w,h],[-w,h]]
+    .map(([dx,dy]) => [c.x + dx*ct - dy*st, c.y + dx*st + dy*ct]);
+}
+/* ===================== the board as a drawn object ====================== */
+function outlineNow(){ return drawnOutline || B.outline; }
+function holesOwnedHere(){ return !!drawnOutline || boardHoles.length > 0; }
+function primOutline(p){
+  // rect and circle from one drag: corner to corner, or bbox-inscribed ellipse
+  const x0 = Math.min(p.x0,p.x1), x1 = Math.max(p.x0,p.x1);
+  const y0 = Math.min(p.y0,p.y1), y1 = Math.max(p.y0,p.y1);
+  if (boardTool === "rect" || boardTool === "keepout") return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  const cx=(x0+x1)/2, cy=(y0+y1)/2, rx=(x1-x0)/2, ry=(y1-y0)/2, N=64;
+  const out=[];
+  for (let i=0;i<N;i++){
+    const a = i*2*Math.PI/N;
+    out.push([+(cx+rx*Math.cos(a)).toFixed(3), +(cy+ry*Math.sin(a)).toFixed(3)]);
+  }
+  return out;
+}
+function polyArea(p){
+  let a = 0;
+  for (let i=0;i<p.length;i++){
+    const [x1,y1]=p[i], [x2,y2]=p[(i+1)%p.length];
+    a += x1*y2 - x2*y1;
+  }
+  return a/2;
+}
+function polySize(p){
+  const xs=p.map(q=>q[0]), ys=p.map(q=>q[1]);
+  return [Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys)];
+}
+function setOutline(pts){
+  // Weld the ends. A hand that travels all the way round finishes ON its own
+  // start, and the implicit closing edge between two coincident points is
+  // degenerate - it reads as the outline crossing itself. Drop the tail that
+  // has already arrived.
+  pts = pts.slice();
+  while (pts.length > 3 &&
+         Math.hypot(pts[pts.length-1][0]-pts[0][0],
+                    pts[pts.length-1][1]-pts[0][1]) < 0.6) pts.pop();
+  // keep a consistent winding so the cutout polygon never depends on which way
+  // the hand happened to travel
+  if (polyArea(pts) < 0) pts = pts.slice().reverse();
+  undoStack.push({op:"outline", prev: drawnOutline});
+  drawnOutline = pts.map(q=>[+q[0].toFixed(3), +q[1].toFixed(3)]);
+  const [w,h] = polySize(drawnOutline);
+  markDirty(); analyze(); draw();
+  toast(`Board ${w.toFixed(1)} × ${h.toFixed(1)} mm`);
+}
+function holeAt(wx, wy){
+  for (let i=boardHoles.length-1;i>=0;i--){
+    const h = boardHoles[i];
+    if (Math.hypot(wx-h.x, wy-h.y) < h.d/2 + 0.8) return h;
+  }
+  return null;
+}
+function showReadout(txt){
+  const el = document.getElementById("readout");
+  if (txt === null){ el.classList.remove("show"); return; }
+  el.textContent = txt; el.classList.add("show");
+}
+
+function compAt(wx, wy){
+  for (const c of (B.comps || [])){
+    const r = compTurn(c) * Math.PI/180;
+    const dx = wx - c.x, dy = wy - c.y;
+    const lx = dx*Math.cos(-r) - dy*Math.sin(-r), ly = dx*Math.sin(-r) + dy*Math.cos(-r);
+    if (Math.abs(lx) <= Math.max(c.w, 2)/2 + 0.6 &&
+        Math.abs(ly) <= Math.max(c.h, 2)/2 + 0.6) return c;
+  }
+  return null;
+}
+
+/* ============================ geometry ================================= */
+function d2(ax,ay,bx,by){ const dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; }
+function distPtSeg(px,py, ax,ay, bx,by){
+  const dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy;
+  let t = L2 ? ((px-ax)*dx+(py-ay)*dy)/L2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px-(ax+t*dx), py-(ay+t*dy));
+}
+function distPtStroke(px,py, s){
+  let m = 1e9;
+  for (let i=0;i+1<s.pts.length;i++)
+    m = Math.min(m, distPtSeg(px,py, s.pts[i][0],s.pts[i][1], s.pts[i+1][0],s.pts[i+1][1]));
+  return m;
+}
+function ccw(px,py,qx,qy,rx,ry){ return (qx-px)*(ry-py)-(qy-py)*(rx-px); }
+function segSeg(ax,ay,bx,by, cx,cy,dx,dy){
+  // true segment-segment distance. Vertex sampling alone misses two long
+  // segments crossing near mid-span - that blindness let real welds through.
+  const d1=ccw(cx,cy,dx,dy,ax,ay), d2=ccw(cx,cy,dx,dy,bx,by),
+        d3=ccw(ax,ay,bx,by,cx,cy), d4=ccw(ax,ay,bx,by,dx,dy);
+  if (((d1>0)!==(d2>0)) && ((d3>0)!==(d4>0))) return 0;
+  return Math.min(distPtSeg(ax,ay,cx,cy,dx,dy), distPtSeg(bx,by,cx,cy,dx,dy),
+                  distPtSeg(cx,cy,ax,ay,bx,by), distPtSeg(dx,dy,ax,ay,bx,by));
+}
+function distStrokes(a, b){       // centreline distance between two polylines
+  let m = 1e9;
+  for (let i=0;i+1<a.pts.length;i++)
+    for (let j=0;j+1<b.pts.length;j++)
+      m = Math.min(m, segSeg(a.pts[i][0],a.pts[i][1], a.pts[i+1][0],a.pts[i+1][1],
+                             b.pts[j][0],b.pts[j][1], b.pts[j+1][0],b.pts[j+1][1]));
+  return m;
+}
+function rdp(pts, tol){
+  if (pts.length < 3) return pts;
+  const keep = new Array(pts.length).fill(false);
+  keep[0] = keep[pts.length-1] = true;
+  const st = [[0, pts.length-1]];
+  while (st.length){
+    const [i,j] = st.pop();
+    let best = -1, bi = -1;
+    for (let k=i+1;k<j;k++){
+      const d = distPtSeg(pts[k][0],pts[k][1], pts[i][0],pts[i][1], pts[j][0],pts[j][1]);
+      if (d > best){ best = d; bi = k; }
+    }
+    if (best > tol){ keep[bi]=true; st.push([i,bi],[bi,j]); }
+  }
+  return pts.filter((_,k)=>keep[k]);
+}
+function smooth(pts){              // one Chaikin pass keeps it organic, kills jitter
+  if (pts.length < 3) return pts;
+  const out = [pts[0]];
+  for (let i=0;i+1<pts.length;i++){
+    const [ax,ay]=pts[i],[bx,by]=pts[i+1];
+    out.push([ax*0.75+bx*0.25, ay*0.75+by*0.25], [ax*0.25+bx*0.75, ay*0.25+by*0.75]);
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+
+/* ===================== connectivity + checks =========================== */
+function segRect(ax,ay,bx,by, cx,cy,hw,hh){
+  // distance from segment to axis-aligned rect. Circle models under-reach a
+  // square pad's corner by 0.41r - more than the clearance floor.
+  if ((Math.abs(ax-cx)<=hw && Math.abs(ay-cy)<=hh) ||
+      (Math.abs(bx-cx)<=hw && Math.abs(by-cy)<=hh)) return 0;
+  const co = [[cx-hw,cy-hh],[cx+hw,cy-hh],[cx+hw,cy+hh],[cx-hw,cy+hh]];
+  let m = 1e18;
+  for (let i=0;i<4;i++){
+    const [x1,y1]=co[i], [x2,y2]=co[(i+1)%4];
+    m = Math.min(m, segSeg(ax,ay,bx,by, x1,y1,x2,y2));
+  }
+  return m;
+}
+function strokePadSurf(s, p){
+  if (p.shape === "rect"){
+    const hw=(p.pad_w||p.d)/2, hh=(p.pad_h||p.d)/2;
+    let m = 1e18;
+    for (let i=0;i+1<s.pts.length;i++)
+      m = Math.min(m, segRect(s.pts[i][0],s.pts[i][1],s.pts[i+1][0],s.pts[i+1][1],
+                              p.x,p.y,hw,hh));
+    return m - s.w/2;
+  }
+  return distPtStroke(p.x,p.y,s) - s.w/2 - Math.max(p.d, p.pad_w||0, p.pad_h||0)/2;
+}
+
+function analyze(){
+  const N = B.pads.length + strokes.length;
+  const par = Array.from({length:N}, (_,i)=>i);
+  const find = a => { while (par[a]!==a){ par[a]=par[par[a]]; a=par[a]; } return a; };
+  const uni = (a,b) => { a=find(a); b=find(b); if (a!==b) par[a]=b; };
+
+  // pads of the same net are pre-joined (that is what "same net" means),
+  // pour-net pads doubly so
+  const byNet = {};
+  B.pads.forEach((p,i)=>{ if (p.net) (byNet[p.net] ||= []).push(i); });
+  for (const net in byNet){
+    const l = byNet[net];
+    for (let i=1;i<l.length;i++) uni(l[0], l[i]);
+  }
+  // stroke-pad and stroke-stroke contact
+  const touches = strokes.map(()=>new Set());
+  strokes.forEach((s, si)=>{
+    B.pads.forEach((p, pi)=>{
+      // segment-accurate, not vertex-only: a segment sweeping past a pad
+      // mid-span must count as touching it
+      if (strokePadSurf(s, p) <= 0.08){
+        uni(B.pads.length+si, pi); touches[si].add(pi);
+      }
+    });
+  });
+  for (let i=0;i<strokes.length;i++)
+    for (let j=i+1;j<strokes.length;j++)
+      if (distStrokes(strokes[i], strokes[j]) <= (strokes[i].w+strokes[j].w)/2 + 0.05)
+        uni(B.pads.length+i, B.pads.length+j);
+
+  // nets present in each group
+  const groupNets = {};
+  B.pads.forEach((p,i)=>{ if (p.net) (groupNets[find(i)] ||= new Set()).add(p.net); });
+
+  const shorts = [];               // {nets:[..], strokeIdx?}
+  for (const g in groupNets)
+    if (groupNets[g].size > 1) shorts.push([...groupNets[g]]);
+
+  const strokeState = strokes.map((s,si)=>{
+    const g = find(B.pads.length+si);
+    const nets = groupNets[g] ? [...groupNets[g]] : [];
+    return { nets, short: nets.length>1, floating: nets.length===0 };
+  });
+
+  // net completion: every pad of the net in one group AND that group holds a stroke
+  // path between them (pads are pre-joined logically, so completion = every pad is
+  // reachable from every other through drawn copper). Test pairwise via a second
+  // union-find that does NOT pre-join same-net pads.
+  const par2 = Array.from({length:N}, (_,i)=>i);
+  const find2 = a => { while (par2[a]!==a){ par2[a]=par2[par2[a]]; a=par2[a]; } return a; };
+  const uni2 = (a,b) => { a=find2(a); b=find2(b); if (a!==b) par2[a]=b; };
+  strokes.forEach((s,si)=>{ for (const pi of touches[si]) uni2(B.pads.length+si, pi); });
+  for (let i=0;i<strokes.length;i++)
+    for (let j=i+1;j<strokes.length;j++)
+      if (distStrokes(strokes[i], strokes[j]) <= (strokes[i].w+strokes[j].w)/2 + 0.05)
+        uni2(B.pads.length+i, B.pads.length+j);
+
+  const netDone = {};
+  for (const net in B.nets){
+    if (net === B.pour_net){ netDone[net] = true; continue; }
+    const l = B.nets[net];
+    netDone[net] = l.every(i => find2(i) === find2(l[0])) &&
+      (l.length < 2 || l.some(i => find2(i) !== i || strokes.some((s,si)=>touches[si].has(i))));
+  }
+
+  // clearance: stroke surface vs other-net copper surface
+  const gaps = [];
+  strokes.forEach((s, si)=>{
+    const myNets = strokeState[si].nets;
+    if (myNets.length !== 1) return;      // floating or already shorted
+    const my = myNets[0];
+    B.pads.forEach(p=>{
+      if (!p.net || p.net === my) return;
+      const surf = strokePadSurf(s, p);
+      if (surf < B.min_gap && surf > -0.01){
+        let bq = s.pts[0], bd = 1e18;
+        for (const q of s.pts){
+          const dd = d2(q[0],q[1], p.x,p.y);
+          if (dd < bd){ bd = dd; bq = q; }
+        }
+        gaps.push({si, x:(bq[0]+p.x)/2, y:(bq[1]+p.y)/2,
+                   msg:`${my} runs ${surf.toFixed(2)} mm from ${p.name} (${p.net})`});
+      }
+    });
+    strokes.forEach((o, oi)=>{
+      if (oi <= si) return;
+      const oNets = strokeState[oi].nets;
+      if (oNets.length !== 1 || oNets[0] === my) return;
+      const surf = distStrokes(s, o) - s.w/2 - o.w/2;
+      if (surf < B.min_gap && surf > -0.01){
+        let loc = s.pts[0], bd = 1e18;
+        for (const q of s.pts){
+          const dd = distPtStroke(q[0], q[1], o);
+          if (dd < bd){ bd = dd; loc = q; }
+        }
+        gaps.push({si, oi, x:loc[0], y:loc[1],
+                   msg:`${my} runs ${surf.toFixed(2)} mm from ${oNets[0]}`});
+      }
+    });
+  });
+
+  // ---- ornament fusion: what the LASER will weld, not what logically touches.
+  // Copper closer than FUSE mm (kerf pullback both sides + margin) gets physically
+  // merged on the real board. An ornament fusing into ONE net becomes that net's
+  // decoration - fine. An ornament chain reaching TWO nets is a manufactured short
+  // that no logical check can see. Mirror of the converter's net_fusions().
+  const FUSE = 0.17;
+  const par3 = Array.from({length:N}, (_,i)=>i);
+  const find3 = a => { while (par3[a]!==a){ par3[a]=par3[par3[a]]; a=par3[a]; } return a; };
+  const uni3 = (a,b) => { a=find3(a); b=find3(b); if (a!==b) par3[a]=b; };
+  strokes.forEach((s, si)=>{
+    B.pads.forEach((p, pi)=>{
+      if (strokePadSurf(s, p) <= FUSE) uni3(B.pads.length+si, pi);
+    });
+  });
+  for (let i=0;i<strokes.length;i++)
+    for (let j=i+1;j<strokes.length;j++)
+      if (distStrokes(strokes[i], strokes[j]) <= (strokes[i].w+strokes[j].w)/2 + FUSE)
+        uni3(B.pads.length+i, B.pads.length+j);
+  const fuseNets = {};
+  B.pads.forEach((p,i)=>{ if (p.net) (fuseNets[find3(i)] ||= new Set()).add(p.net); });
+  const fusions = [];
+  strokes.forEach((s, si)=>{
+    const st = strokeState[si];
+    const fn = fuseNets[find3(B.pads.length+si)];
+    if (st.floating && fn){
+      if (fn.size > 1){ st.fuseShort = [...fn]; }
+      else { st.fusedNet = [...fn][0]; }
+    }
+  });
+  const seen = new Set();
+  strokes.forEach((s, si)=>{
+    const st = strokeState[si];
+    if (st.fuseShort){
+      const key = st.fuseShort.join("+");
+      if (!seen.has(key)){ seen.add(key); fusions.push(st.fuseShort); }
+    }
+  });
+
+  // ---- locations for alerts: closest approach between the first two nets'
+  //      copper. A bridge belongs to both sets, so the argmin lands on it.
+  function effNets(si){
+    const st = strokeState[si];
+    if (st.nets.length) return st.nets;
+    if (st.fuseShort) return st.fuseShort;
+    if (st.fusedNet) return [st.fusedNet];
+    return [];
+  }
+  function samplesOf(si){
+    const out = [], pts = strokes[si].pts, STEP = 0.5;
+    for (let i=0;i+1<pts.length;i++){
+      const [ax,ay]=pts[i],[bx,by]=pts[i+1];
+      const L = Math.hypot(bx-ax, by-ay), n = Math.max(1, Math.ceil(L/STEP));
+      for (let k=0;k<=n;k++) out.push([ax+(bx-ax)*k/n, ay+(by-ay)*k/n]);
+    }
+    return out;
+  }
+  function netSamples(net){
+    let out = [];
+    B.pads.forEach(p=>{
+      if (p.net !== net) return;
+      out.push([p.x, p.y]);
+      const hw = (p.pad_w||p.d)/2, hh = (p.pad_h||p.d)/2;
+      // boundary points so alert locations land at the contact, not the centre
+      out.push([p.x-hw, p.y-hh], [p.x+hw, p.y-hh], [p.x+hw, p.y+hh], [p.x-hw, p.y+hh],
+               [p.x-hw, p.y], [p.x+hw, p.y], [p.x, p.y-hh], [p.x, p.y+hh]);
+    });
+    strokes.forEach((s,si)=>{ if (effNets(si).includes(net)) out = out.concat(samplesOf(si)); });
+    if (out.length > 1400) out = out.filter((_,i)=> i % Math.ceil(out.length/1400) === 0);
+    return out;
+  }
+  function closestBetween(nA, nB){
+    const A = netSamples(nA), Bs = netSamples(nB);
+    let best = 1e18, loc = null;
+    for (const a of A) for (const b of Bs){
+      const dd = d2(a[0],a[1], b[0],b[1]);
+      if (dd < best){ best = dd; loc = [(a[0]+b[0])/2, (a[1]+b[1])/2]; }
+    }
+    return loc;
+  }
+  const shortLocs = shorts.map(g => closestBetween(g[0], g[1]));
+  const fusionLocs = fusions.map(g => closestBetween(g[0], g[1]));
+
+  conn = { strokeState, netDone, shorts, shortLocs, gaps, fusions, fusionLocs,
+           board: boardCheck() };
+  renderSide();
+  renderBoardPanel();
+  renderBurn();
+}
+
+/* The board checked as an OBJECT, live. Mirrors verify.check_board(), which is
+   what actually gates the laser file - this is the fast warning, not the truth. */
+const BOARD_MARGIN = 0.5, EDGE_WEB = 1.0;
+function ptInPoly(px, py, poly){
+  let inside = false;
+  for (let i=0;i<poly.length;i++){
+    const [x1,y1] = poly[i], [x2,y2] = poly[(i+1)%poly.length];
+    if ((y1 > py) !== (y2 > py)){
+      const xin = x1 + (py - y1) * (x2 - x1) / (y2 - y1);
+      if (px < xin) inside = !inside;
+    }
+  }
+  return inside;
+}
+function distToPoly(px, py, poly){
+  let m = 1e9;
+  for (let i=0;i<poly.length;i++){
+    const [x1,y1] = poly[i], [x2,y2] = poly[(i+1)%poly.length];
+    m = Math.min(m, distPtSeg(px,py,x1,y1,x2,y2));
+  }
+  return m;
+}
+function boardCheck(){
+  const out = [];
+  const ol = outlineNow();
+  if (!ol || ol.length < 3) return out;
+  // PROPER crossing only, exactly as verify._seg_hits does it. A zero DISTANCE
+  // is not a crossing: neighbouring segments legitimately touch at their shared
+  // vertex, and treating that as a fault condemns every closed shape.
+  for (let i=0;i<ol.length && !out.length;i++){
+    const [ax,ay]=ol[i], [bx,by]=ol[(i+1)%ol.length];
+    for (let j=i+1;j<ol.length;j++){
+      if (j===i || (j+1)%ol.length===i || (i+1)%ol.length===j) continue;
+      const [cx,cy]=ol[j], [dx,dy]=ol[(j+1)%ol.length];
+      const d1=ccw(cx,cy,dx,dy,ax,ay), d2v=ccw(cx,cy,dx,dy,bx,by),
+            d3=ccw(ax,ay,bx,by,cx,cy), d4=ccw(ax,ay,bx,by,dx,dy);
+      if (((d1>0)!==(d2v>0)) && ((d3>0)!==(d4>0))){
+        out.push({msg:"outline crosses itself", x:ax, y:ay});
+        break;
+      }
+    }
+  }
+  for (const p of B.pads){
+    const r = Math.max(p.d, p.pad_w||0, p.pad_h||0)/2;
+    if (!ptInPoly(p.x, p.y, ol))
+      out.push({msg:`pad ${p.name} is off the board`, x:p.x, y:p.y});
+    else if (distToPoly(p.x, p.y, ol) - r < BOARD_MARGIN)
+      out.push({msg:`pad ${p.name} is too close to the edge`, x:p.x, y:p.y});
+  }
+  strokes.forEach(s=>{
+    for (const [qx,qy] of s.pts){
+      if (!ptInPoly(qx, qy, ol)){
+        out.push({msg:"a trace leaves the board", x:qx, y:qy}); return;
+      }
+      if (distToPoly(qx, qy, ol) - s.w/2 < BOARD_MARGIN){
+        out.push({msg:"a trace runs off the edge", x:qx, y:qy}); return;
+      }
+    }
+  });
+  for (const h of (holesOwnedHere() ? boardHoles : B.holes)){
+    const hr = h.d/2;
+    if (!ptInPoly(h.x, h.y, ol)){
+      out.push({msg:"hole is off the board", x:h.x, y:h.y}); continue;
+    }
+    if (distToPoly(h.x, h.y, ol) - hr < EDGE_WEB)
+      out.push({msg:`hole leaves a thin web to the edge`, x:h.x, y:h.y});
+    for (const p of B.pads){
+      const g = Math.hypot(h.x-p.x, h.y-p.y) - hr - Math.max(p.d, p.pad_w||0, p.pad_h||0)/2;
+      if (g < B.min_gap){
+        out.push({msg:`hole is ${g.toFixed(2)} mm from pad ${p.name}`, x:h.x, y:h.y});
+        break;
+      }
+    }
+    for (const s of strokes){
+      const g = distPtStroke(h.x, h.y, s) - hr - s.w/2;
+      if (g < B.min_gap){
+        out.push({msg:`hole is ${g.toFixed(2)} mm from a trace`, x:h.x, y:h.y});
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/* ============================ rendering ================================ */
+function resize(){
+  cv.width = cv.clientWidth * DPR; cv.height = cv.clientHeight * DPR;
+  draw();
+}
+function W2S(x,y){ return [(x-view.x)*view.s*DPR, (view.y-y)*view.s*DPR]; }
+function S2W(sx,sy){ return [sx/DPR/view.s + view.x, view.y - sy/DPR/view.s]; }
+
+function poly(pts, close){
+  ctx.beginPath();
+  const [x0,y0] = W2S(pts[0][0], pts[0][1]);
+  ctx.moveTo(x0,y0);
+  for (let i=1;i<pts.length;i++){ const [x,y]=W2S(pts[i][0],pts[i][1]); ctx.lineTo(x,y); }
+  if (close) ctx.closePath();
+}
+function draw(){
+  // the schematic view shares the canvas, the camera and every pan/zoom path;
+  // only what gets painted differs
+  if (curView === "schem") return drawSchem();
+  const css = getComputedStyle(document.documentElement);
+  const C = n => css.getPropertyValue(n).trim();
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if (!B) return;
+  const px = mm => mm*view.s*DPR;
+
+  // millimetre grid, so the eye has a scale before any number is read.
+  // 1 mm minor / 10 mm major, each fading in only once it is legible.
+  if (showGrid && !copperView){
+    const [wx0, wy1] = S2W(0, 0), [wx1, wy0] = S2W(cv.width, cv.height);
+    for (const [step, alpha] of [[1, 0.05], [10, 0.13]]){
+      const sp = px(step);
+      if (sp < 7) continue;                       // too dense to read: skip it
+      ctx.strokeStyle = `rgba(255,255,255,${boardMode ? alpha*1.6 : alpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.ceil(wx0/step)*step; x <= wx1; x += step){
+        const sx = Math.round(W2S(x, 0)[0]) + 0.5;
+        ctx.moveTo(sx, 0); ctx.lineTo(sx, cv.height);
+      }
+      for (let y = Math.ceil(wy0/step)*step; y <= wy1; y += step){
+        const sy = Math.round(W2S(0, y)[1]) + 0.5;
+        ctx.moveTo(0, sy); ctx.lineTo(cv.width, sy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // board. In board mode the copper fades to a whisper so the OBJECT is what
+  // you see: outline, its holes, and the component holes. That is the filter -
+  // done by context, not by another global toggle.
+  const shaping = boardMode && !copperView;
+  poly(outlineNow(), true); ctx.fillStyle = C("--board"); ctx.fill();
+  ctx.lineWidth = px(shaping ? 0.5 : 0.3);
+  ctx.strokeStyle = shaping ? C("--selhi") : "#0d0a08";
+  ctx.stroke();
+  edgeOnCanvas();                            // study: THE ONE ELEMENT, the edge: on the outline, above the FR4, under everything that follows
+  if (shaping){
+    // the outline's own vertices, so a drawn shape can be read as geometry
+    const ol = outlineNow();
+    if (drawnOutline && ol.length < 40){
+      ctx.fillStyle = C("--selhi");
+      for (const [vx,vy] of ol){
+        const [sx,sy] = W2S(vx,vy);
+        ctx.beginPath(); ctx.arc(sx,sy,2.5*DPR,0,7); ctx.fill();
+      }
+    }
+  }
+
+  // autoroute ghost, coloured by net so it works as a routing guide.
+  // (hidden entirely in copper view - the real board has no ghosts)
+  // Dashed so a ghost is never mistaken for drawn copper. A ghost is a PROPOSAL,
+  // not an obstacle: checks only apply between drawn strokes. To keep the promise
+  // readable, ghosts of nets that are already complete disappear - every dotted
+  // line still visible means "this corridor is still owed to an undrawn net".
+  if (shaping) ctx.globalAlpha = 0.16;      // copper recedes while shaping
+  if (showAuto && !copperView && !shaping){
+    // hairline, fine dash: a ghost should whisper. px(0.3) with long dashes read
+    // as clutter next to real 0.3 mm copper (Edson, 2026-08-25).
+    ctx.lineWidth = Math.max(0.8*DPR, px(0.15)); ctx.lineCap = ctx.lineJoin = "round";
+    ctx.setLineDash([px(0.8), px(0.7)]);
+    // study: a new proposal arrives (ghostIn): a fade of light, then rests
+    const gk = ghostK();
+    ctx.globalAlpha = 0.38 * gk;
+    for (const t of B.auto){
+      if (t.net === B.pour_net) continue;                    // pour: never drawn
+      if (conn && t.net && conn.netDone[t.net]) continue;    // finished: ghost gone
+      if (focusNet && t.net !== focusNet) continue;          // focus: only its ghost
+      ctx.strokeStyle = t.net ? netColor(t.net) : "rgba(220,200,180,0.5)";
+      poly(t.pts); ctx.stroke();
+    }
+    // the jumper map: pairs the ghost could not route on one layer. A straight
+    // dotted line in the warn hue: this connection needs a jumper, or a rethink.
+    const gj = (B.ghost && B.ghost.jumpers) || [];
+    ctx.setLineDash([px(0.25), px(0.45)]);
+    ctx.globalAlpha = 0.6 * gk;                                          // study: the jumper map comes with the ghost
+    for (const j of gj){
+      if (!j.a || !j.b) continue;
+      if (conn && j.net && conn.netDone[j.net]) continue;
+      if (focusNet && j.net !== focusNet) continue;
+      ctx.strokeStyle = C("--warn");
+      poly([j.a, j.b]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
+
+  // mounting holes: circuit.json's, unless this board authored its own
+  // Authoring the board means owning its free holes: circuit.json's belonged to
+  // the old rectangle. Matches apply_board(), which drops them the same way.
+  const holesNow = holesOwnedHere() ? boardHoles : B.holes;
+  ctx.globalAlpha = 1;                       // holes belong to the object, never faded
+  for (const h of holesNow){
+    const [x,y]=W2S(h.x,h.y);
+    ctx.beginPath(); ctx.arc(x,y,px(h.d/2),0,7);
+    ctx.fillStyle = C("--bg"); ctx.fill();
+    ctx.lineWidth = px(shaping ? 0.25 : 0.2);
+    ctx.strokeStyle = shaping ? C("--selhi") : "#0d0a08"; ctx.stroke();
+    if (h === selHole && shaping){
+      ctx.beginPath(); ctx.arc(x, y, px(h.d/2) + 5*DPR, 0, 7);
+      ctx.lineWidth = 2*DPR; ctx.strokeStyle = C("--selhi"); ctx.stroke();
+    }
+    if (shaping && view.s > 4){
+      ctx.font = `600 ${10*DPR}px ui-monospace,monospace`;
+      ctx.fillStyle = h === selHole ? "#fff" : "rgba(239,231,220,.75)";
+      ctx.fillText("⌀" + h.d.toFixed(1), x + px(h.d/2) + 7*DPR, y - 3*DPR);
+    }
+  }
+  if (shaping) ctx.globalAlpha = 0.16;
+
+  // strokes
+  strokes.forEach((s, si)=>{
+    const st = conn ? conn.strokeState[si] : null;
+    let col = "#c9b9a8";
+    if (copperView){ col = C("--cu"); }
+    else if (st){
+      if (st.short) col = C("--stop");
+      else if (st.fuseShort) col = C("--stop");          // laser will weld it to 2+ nets
+      else if (st.fusedNet) col = netColor(st.fusedNet); // ornament adopted by a net
+      else if (st.floating) col = "#8a8075";
+      else col = netColor(st.nets[0]);
+      // focus mode greys every stroke not on the focused net - shorts stay red,
+      // a short is never allowed to hide
+      if (focusNet && !st.short && !st.fuseShort){
+        const en = st.nets.length ? st.nets : (st.fusedNet ? [st.fusedNet] : []);
+        if (!en.includes(focusNet)) col = "#4e463f";
+      }
+    }
+    ctx.lineWidth = px(s.w); ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = col;
+    // an auto stroke (auto-route test) is still copper, but lighter and broken, so a
+    // hand stroke is never mistaken for one; real copper view shows them as they will burn
+    const isAuto = s.auto && !copperView;
+    if (isAuto){ ctx.globalAlpha *= 0.62; ctx.setLineDash([px(Math.max(1.2, s.w*3)), px(Math.max(0.45, s.w*1.2))]); }
+    poly(s.pts); ctx.stroke();
+    if (isAuto){ ctx.globalAlpha /= 0.62; ctx.setLineDash([]); }
+    if (!copperView && conn && conn.gaps.some(g=>g.si===si || g.oi===si)){
+      ctx.lineWidth = px(s.w) + 4*DPR; ctx.strokeStyle = "rgba(224,165,82,.35)";
+      poly(s.pts); ctx.stroke();
+    }
+  });
+
+  ctx.globalAlpha = 1;
+
+  // live stroke — an outline in progress draws in the accent, a trace in ink
+  if (cur && cur.length > 1){
+    if (boardMode){
+      ctx.lineWidth = Math.max(1.5*DPR, px(0.4)); ctx.setLineDash([px(1), px(0.8)]);
+      ctx.strokeStyle = C("--selhi");
+      poly(cur); ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      ctx.lineWidth = px(drawW); ctx.lineCap = ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(239,231,220,.9)";
+      poly(cur); ctx.stroke();
+    }
+  }
+  // primitive being dragged out
+  if (prim){
+    ctx.lineWidth = Math.max(1.5*DPR, px(0.4)); ctx.setLineDash([px(1), px(0.8)]);
+    ctx.strokeStyle = C("--selhi");
+    poly(primOutline(prim), true); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // keep-outs: no copper may be drawn here. From the circuit and from here.
+  for (const k of [...(B.keepouts||[]).filter(k=>!k.poly), ...keepouts]){
+    const pl = k.poly || (k.r
+      ? Array.from({length:48}, (_,i)=>[k.x + k.r*Math.cos(i*Math.PI/24), k.y + k.r*Math.sin(i*Math.PI/24)])
+      : [[k.x-k.w/2,k.y-k.h/2],[k.x+k.w/2,k.y-k.h/2],[k.x+k.w/2,k.y+k.h/2],[k.x-k.w/2,k.y+k.h/2]]);
+    ctx.save();
+    poly(pl, true); ctx.clip();
+    ctx.strokeStyle = "rgba(239,231,220,.18)"; ctx.lineWidth = 1*DPR;
+    const xs = pl.map(q=>W2S(q[0],q[1])[0]), ys = pl.map(q=>W2S(q[0],q[1])[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let d = x0 - (y1 - y0); d < x1; d += 6*DPR){
+      ctx.beginPath(); ctx.moveTo(d, y1); ctx.lineTo(d + (y1 - y0), y0); ctx.stroke();
+    }
+    ctx.restore();
+    poly(pl, true); ctx.setLineDash([4*DPR, 3*DPR]);
+    ctx.strokeStyle = "rgba(239,231,220,.45)"; ctx.lineWidth = 1*DPR; ctx.stroke();
+    ctx.setLineDash([]);
+    if (k.why){
+      const [lx,ly] = W2S(pl[0][0], pl[0][1]);
+      ctx.font = `${9*DPR}px ui-monospace,monospace`;
+      ctx.fillStyle = "rgba(239,231,220,.5)";
+      ctx.fillText("keep-out · " + k.why, lx + 3*DPR, ly - 3*DPR);
+    }
+  }
+
+  // crosshair from a tapped alert
+  if (marker){
+    const [mx,my] = W2S(marker.x, marker.y);
+    ctx.strokeStyle = C("--stop"); ctx.lineWidth = 1.6*DPR;
+    for (const rr of [px(1.2), px(2.2)]){
+      ctx.beginPath(); ctx.arc(mx,my,rr,0,7); ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(mx-px(3.2),my); ctx.lineTo(mx-px(1.6),my);
+    ctx.moveTo(mx+px(1.6),my); ctx.lineTo(mx+px(3.2),my);
+    ctx.moveTo(mx,my-px(3.2)); ctx.lineTo(mx,my-px(1.6));
+    ctx.moveTo(mx,my+px(1.6)); ctx.lineTo(mx,my+px(3.2));
+    ctx.stroke();
+  }
+
+  // In board view a pad is not copper you care about - it is a COMPONENT HOLE.
+  // Draw the drill and a hairline ring, nothing else: no net colours, no names,
+  // no completion rings. What is left on screen is the object.
+  if (shaping){
+    for (const p of B.pads){
+      const [x,y] = W2S(p.x, p.y);
+      ctx.beginPath(); ctx.arc(x, y, Math.max(1.2*DPR, px(p.d/2)), 0, 7);
+      ctx.fillStyle = "#241c16"; ctx.fill();
+      ctx.lineWidth = 1*DPR; ctx.strokeStyle = "rgba(208,134,90,.35)"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, Math.max(1*DPR, px(p.d/5)), 0, 7);
+      ctx.fillStyle = "#120e0b"; ctx.fill();
+    }
+    return;          // nothing below this belongs to shaping the object
+  }
+
+  // pads on top
+  const zoomed = view.s > 6;
+  for (const p of B.pads){
+    const [x,y]=W2S(p.x,p.y);
+    const isPour = p.net === B.pour_net;
+    const done = conn && p.net && conn.netDone[p.net];
+    const dimmed = focusNet && !copperView && p.net !== focusNet;
+    const r = px(Math.max(p.d, p.pad_w||0)/2);
+    // Draw the pad's TRUE footprint. Square pads were rendered as circles until
+    // 2026-08-23, hiding the corner - which reaches 0.41r beyond the circle and
+    // was exactly where an "invisible" short lived.
+    const isRect = p.shape === "rect";
+    const hw = px((p.pad_w||p.d)/2), hh = px((p.pad_h||p.d)/2);
+    function padPath(grow){
+      ctx.beginPath();
+      if (isRect) ctx.rect(x-hw-grow, y-hh-grow, 2*(hw+grow), 2*(hh+grow));
+      else ctx.arc(x,y,r+grow,0,7);
+    }
+    padPath(0);
+    ctx.fillStyle = dimmed ? "#57493d" : isPour ? "#6a5a4c" : C("--cu"); ctx.fill();
+    if (!copperView){
+      ctx.lineWidth = Math.max(1.2*DPR, px(0.12));
+      ctx.strokeStyle = dimmed ? "#3a322b"
+        : p.net ? (isPour ? "#4a3e33" : netColor(p.net)) : "#555";
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(x,y,Math.max(1.5*DPR, px(p.d/4)),0,7);
+    ctx.fillStyle = "#120e0b"; ctx.fill();
+    if (done && !isPour && !copperView && !dimmed){
+      padPath(2.5*DPR);
+      ctx.lineWidth = 1.6*DPR; ctx.strokeStyle = C("--ok"); ctx.stroke();
+    }
+    if (zoomed && p.net && !copperView && !dimmed && !(compMode && infoLayer)){
+      ctx.font = `${10*DPR}px ui-monospace,monospace`;
+      ctx.fillStyle = "rgba(239,231,220,.55)";
+      ctx.fillText(p.name, x + r + 3*DPR, y - 3*DPR);
+    }
+  }
+
+  // component handles: only in Move mode. The rect is what the Pencil grabs.
+  if (moveMode && !copperView){
+    for (const c of (B.comps||[])){
+      const cor = compCorners(c);
+      poly(cor, true);
+      ctx.fillStyle = "rgba(111,179,199,.10)"; ctx.fill();
+      ctx.lineWidth = 1.4*DPR;
+      ctx.strokeStyle = moves[c.name] ? "rgba(224,165,82,.9)" : "rgba(111,179,199,.8)";
+      ctx.stroke();
+      // in the Components view the info layer names the parts (and the card holds the
+      // numbers); the handle text is for the Move tool used from the other views
+      if (compMode) continue;
+      const [lx,ly] = W2S(c.x, c.y);
+      ctx.font = `700 ${11*DPR}px ui-monospace,monospace`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(239,231,220,.9)";
+      ctx.fillText(c.name + (moves[c.name]
+        ? ` ${moves[c.name][0].toFixed(1)},${moves[c.name][1].toFixed(1)}` : ""), lx, ly);
+      ctx.font = `${9*DPR}px ui-monospace,monospace`;
+      ctx.fillStyle = faceOf(c) === "copper" ? "rgba(239,231,220,.75)" : "rgba(239,231,220,.4)";
+      ctx.fillText(faceOf(c) === "copper" ? "copper face" : "bare face ↓", lx, ly + 12*DPR);
+      ctx.textAlign = "left";
+    }
+  }
+  // the info layer, and the selected part's aurum line (drawn even with the layer off)
+  if (!copperView && curView !== "schem" && (infoLayer || (compMode && selComp))) drawInfoLayer();
+}
+
+/* ============================ side panel =============================== */
+function renderSide(){
+  const nets = Object.keys(B.nets).filter(n=>n!==B.pour_net).sort();
+  const doneN = nets.filter(n=>conn.netDone[n]).length;
+  // nets: one row each (the inspector's row: colour and name · state · the pads under it)
+  // study: the rows are kept and patched, so a net that completes fades to ✓ where it is and nothing re-enters on a save
+  const el = document.getElementById("nets");
+  const had = new Map([...el.children].map(d=>[d.dataset.k, d]));
+  nets.forEach((n, i)=>{
+    const done = conn.netDone[n];
+    const inShort = conn.shorts.some(s=>s.includes(n));
+    let div = had.get(n); had.delete(n);
+    if (!div){
+      div = document.createElement("div"); div.dataset.k = n;
+      div.innerHTML = `<span class="nm"><i class="cm"></i>${escH(n)}</span><span class="n"></span><span class="sub"></span>`;
+      // tap = focus this net, board greys everything else; tap again = release
+      div.onclick = ()=>{ focusNet = (focusNet === n) ? null : n; renderSide(); draw(); };
+    }
+    div.className = "row" + (inShort ? " bad" : "") + (focusNet === n ? " sel" : focusNet ? " dim" : "");
+    div.querySelector(".cm").style.background = netColor(n);
+    const mark = div.querySelector(".n");
+    mark.className = "n " + (inShort ? "bad" : done ? "ok" : "");
+    paint(mark, inShort ? "short" : done ? "✓" : "·");
+    const padNames = B.nets[n].map(i=>B.pads[i].name).join("  ");
+    if (div.lastChild.textContent !== padNames) div.lastChild.textContent = padNames;
+    if (el.children[i] !== div) el.insertBefore(div, el.children[i] || null);
+  });
+  had.forEach(d=>d.remove());
+  const nm = document.getElementById("netsMeta");
+  nm.textContent = `${doneN}/${nets.length}`; nm.className = "meta" + (nets.length && doneN === nets.length ? " ok" : "");
+  const nEl = document.getElementById("cNets");
+  nEl.textContent = `${doneN}/${nets.length}`;
+  nEl.className = "v" + (doneN === nets.length ? " ok" : "");
+  const nShort = conn.shorts.length + (conn.fusions ? conn.fusions.length : 0);
+  const sh = document.getElementById("cShorts");
+  sh.textContent = nShort;
+  sh.className = "v " + (nShort ? "bad" : "ok");
+  const gp = document.getElementById("cGaps");
+  gp.textContent = conn.gaps.length;
+  gp.className = "v " + (conn.gaps.length ? "warn" : "ok");
+  // the board line: size when it is sound, the count of problems when it is not
+  const bp = conn.board || [];
+  const bEl = document.getElementById("cBoard");
+  const [bw, bh] = polySize(outlineNow());
+  bEl.textContent = bp.length
+    ? `${bp.length} issue${bp.length === 1 ? "" : "s"}`
+    : `${bw.toFixed(1)} × ${bh.toFixed(1)} mm`;
+  bEl.className = "v " + (bp.length ? "bad" : "ok");
+
+  // the ghost's state lives in the Ghost section only
+  const gj = ((B.ghost && B.ghost.jumpers) || []).filter(j=>!(conn && j.net && conn.netDone[j.net]));
+  paint(document.getElementById("ghostTag"), B.ghost && B.ghost.state === "fresh"
+    ? `${B.ghost.routed}/${B.ghost.pairs} · ${gj.length} jumpers` : (B.ghost && B.ghost.state) || "none");
+  paint(document.getElementById("ghostLine"), B.ghost && B.ghost.state === "fresh"
+    ? `${B.ghost.routed}/${B.ghost.pairs} pairs on one layer at ${B.ghost.width} mm · ${gj.length} need a jumper` : "");
+
+  // alerts: rows in the flow. FAIL in bad, WARN in warn; a tap flies to the place.
+  // study: an alert that is new arrives, one that is gone leaves, one that stays never moves (syncRows)
+  const al = document.getElementById("alerts");
+  let nBad = 0, nWarn = 0;
+  const items = [];
+  const row = (cls, word, text, loc)=>{
+    items.push({k: cls + "|" + word + "|" + text, cls, word, text, loc});
+    if (cls === "bad") nBad++; else nWarn++;
+  };
+  conn.shorts.forEach((sh,i)=> row("bad", "short", sh.join(" + "), conn.shortLocs[i]));
+  (conn.fusions||[]).forEach((f,i)=> row("bad", "ornament will weld", f.join(" + "), conn.fusionLocs[i]));
+  (conn.board||[]).forEach(b=> row("bad", "board", b.msg, [b.x, b.y]));
+  conn.gaps.forEach(g=> row("warn", "gap", g.msg, (g.x!==undefined) ? [g.x, g.y] : null));
+  // the ghost's jumper map: what would not route on one layer, net by net
+  gj.forEach(j=> row("warn", "jumper " + (j.net || ""), `${j.from} → ${j.to} · ${j.len} mm`,
+                     j.a && j.b ? [(j.a[0]+j.b[0])/2, (j.a[1]+j.b[1])/2] : null));
+  smdChecks.forEach(x=> row(x.level === "FAIL" ? "bad" : "warn", x.level === "FAIL" ? "fail" : "warn", x.msg, x.at));
+  if (!items.length) items.push({k: "none", none: true});
+  syncRows(al, items);
+  const am = document.getElementById("alertsMeta");
+  am.textContent = nBad || nWarn ? [nBad ? nBad + " fail" : "", nWarn ? nWarn + " warn" : ""].filter(Boolean).join(" · ") : "";
+  am.className = "meta" + (nBad ? " bad" : nWarn ? " warn" : "");
+}
+
+/* ============================ input ==================================== */
+const fingers = new Map();
+let pinch0 = null;
+
+cv.addEventListener("pointerdown", e=>{
+  e.preventDefault();
+  oneYield();                      // study: the one element gives the board back the moment the hand arrives
+  closePops();
+  if (e.pointerType === "touch"){
+    fingers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (fingers.size === 2){
+      const [a,b] = [...fingers.values()];
+      pinch0 = { d: Math.hypot(a[0]-b[0],a[1]-b[1]), s: view.s,
+                 mid: [(a[0]+b[0])/2,(a[1]+b[1])/2],
+                 world: S2W(((a[0]+b[0])/2)*DPR, ((a[1]+b[1])/2)*DPR) };
+    }
+    return;
+  }
+  // pen or mouse
+  if (curView === "schem"){        // read-only: the pen pans instead of drawing
+    schemPan = [e.offsetX, e.offsetY];
+    cv.setPointerCapture(e.pointerId);
+    return;
+  }
+  const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+  if (boardMode){
+    cv.setPointerCapture(e.pointerId);
+    // Touching a hole ALWAYS picks it up, whatever shape tool is selected.
+    // Nudging a hole is the commonest thing you do here; it must never be
+    // gated behind remembering which sub-tool you left on.
+    const h = holeAt(wx, wy);
+    if (h){
+      selHole = h;
+      dragHole = {h, dx: wx-h.x, dy: wy-h.y, x0: h.x, y0: h.y};
+      renderBoardPanel(); draw();
+      return;
+    }
+    if (boardTool === "hole"){
+      const nh = {x:+sn(wx).toFixed(2), y:+sn(wy).toFixed(2), d:holeD};
+      boardHoles.push(nh);
+      selHole = nh;
+      undoStack.push({op:"holeadd"});
+      markDirty(); analyze(); draw(); renderBoardPanel();
+      return;
+    }
+    selHole = null; renderBoardPanel();
+    if (boardTool === "shape"){ cur = [[wx,wy]]; return; }
+    prim = {x0:sn(wx), y0:sn(wy), x1:sn(wx), y1:sn(wy)};    // rect / circle
+    return;
+  }
+  if (moveMode){
+    const c = compAt(wx, wy);
+    if (c && lastTap && lastTap.name === c.name && performance.now() - lastTap.t < 400){
+      // double tap: the part changes face (copper = SMD side, bare = pushed through)
+      const nf = faceOf(c) === "copper" ? "bare" : "copper";
+      undoStack.push({op:"face", name:c.name, prev:faces[c.name] || null});
+      if (nf === (c.face_auto || c.face)) delete faces[c.name]; else faces[c.name] = nf;
+      lastTap = null; markDirty(); draw();
+      toast(`${c.name} on the ${nf} face` + (nf !== (c.face_auto || c.face)
+        ? " (override: its pads say " + (c.face_auto || c.face) + ")" : ""));
+      return;
+    }
+    if (c) lastTap = {name: c.name, t: performance.now()};
+    if (c){
+      dragComp = { c, sx: wx, sy: wy,
+                   m0: moves[c.name] ? [...moves[c.name]] : [0, 0, 0] };
+      cv.setPointerCapture(e.pointerId);
+    }
+    return;
+  }
+  if (erase){
+    // continuous erasing: hold and slide, everything the tip crosses goes.
+    // Deletions collect into ONE undo entry per gesture.
+    eraseSession = [];
+    eraseAt(wx, wy);
+    cv.setPointerCapture(e.pointerId);
+    return;
+  }
+  cur = [[wx,wy]];
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener("pointermove", e=>{
+  e.preventDefault();
+  if (schemPan && e.pointerType !== "touch"){
+    view.x -= (e.offsetX - schemPan[0]) / view.s;
+    view.y += (e.offsetY - schemPan[1]) / view.s;
+    schemPan = [e.offsetX, e.offsetY];
+    draw();
+    return;
+  }
+  if (e.pointerType === "touch"){
+    if (!fingers.has(e.pointerId)) return;
+    const prev = fingers.get(e.pointerId);
+    fingers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (fingers.size === 1 && !pinch0){
+      view.x -= (e.offsetX - prev[0]) / view.s;
+      view.y += (e.offsetY - prev[1]) / view.s;
+      draw();
+    } else if (fingers.size === 2 && pinch0){
+      const [a,b] = [...fingers.values()];
+      const d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+      view.s = Math.min(60, Math.max(1.5, pinch0.s * d / pinch0.d));
+      const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+      view.x = pinch0.world[0] - mid[0]/view.s;
+      view.y = pinch0.world[1] + mid[1]/view.s;
+      draw();
+    }
+    return;
+  }
+  if (dragHole){
+    const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+    dragHole.moved = true;
+    dragHole.h.x = +sn(wx - dragHole.dx).toFixed(2);
+    dragHole.h.y = +sn(wy - dragHole.dy).toFixed(2);
+    showReadout(`X ${dragHole.h.x.toFixed(2)}   Y ${dragHole.h.y.toFixed(2)}   ` +
+                `⌀ ${dragHole.h.d.toFixed(1)}`);
+    renderBoardPanel();          // the inspector counts up with the hand
+    draw();
+    return;
+  }
+  if (prim){
+    const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+    prim.x1 = sn(wx); prim.y1 = sn(wy);
+    const [w,h] = polySize(primOutline(prim));
+    showReadout(`${w.toFixed(1)} × ${h.toFixed(1)} mm`);
+    draw();
+    return;
+  }
+  if (dragComp){
+    const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+    dragComp.moved = true;
+    moves[dragComp.c.name] = [ +(dragComp.m0[0] + wx - dragComp.sx).toFixed(2),
+                               +(dragComp.m0[1] + wy - dragComp.sy).toFixed(2) , dragComp.m0[2] || 0];
+    applyMoves(); draw();       // analyze() waits for pointerup: it is O(n2)
+    return;
+  }
+  if (erase && eraseSession !== null){
+    const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+    eraseAt(wx, wy);
+    return;
+  }
+  if (!cur) return;
+  const [wx,wy] = S2W(e.offsetX*DPR, e.offsetY*DPR);
+  const last = cur[cur.length-1];
+  if (d2(wx,wy,last[0],last[1]) > 0.02) {
+    cur.push([wx,wy]);
+    if (boardMode && cur.length > 2){
+      const [w,h] = polySize(cur);
+      showReadout(`${w.toFixed(1)} × ${h.toFixed(1)} mm`);
+    }
+    draw();
+  }
+});
+function endTouch(e){
+  fingers.delete(e.pointerId);
+  if (fingers.size < 2) pinch0 = null;
+}
+cv.addEventListener("pointerup", e=>{
+  if (schemPan){ schemPan = null; return; }
+  e.preventDefault();
+  if (e.pointerType === "touch"){ endTouch(e); return; }
+  if (dragHole){
+    showReadout(null);
+    if (dragHole.moved){
+      undoStack.push({op:"holemove", h: dragHole.h, x: dragHole.x0, y: dragHole.y0});
+      markDirty(); analyze();
+    }
+    dragHole = null; draw();
+    return;
+  }
+  if (prim){
+    const p = prim; prim = null; showReadout(null);
+    const [w,h] = polySize(primOutline(p));
+    if (w < 2 || h < 2){ draw(); return; }        // a tap, not a shape
+    if (boardTool === "keepout"){
+      keepouts.push({poly: primOutline(p).map(q=>[+q[0].toFixed(2), +q[1].toFixed(2)]), why: ""});
+      undoStack.push({op:"keepout"});
+      markDirty(); renderBoardPanel(); draw();
+      toast(`Keep-out ${w.toFixed(1)} × ${h.toFixed(1)} mm: no copper here`);
+      return;
+    }
+    setOutline(primOutline(p));
+    return;
+  }
+  if (boardMode && cur){
+    const pts = cur; cur = null; showReadout(null);
+    if (pts.length < 8){ draw(); return; }        // too short to be an outline
+    // an outline closes itself: the hand never returns exactly to the start
+    let o = rdp(pts, 0.12 + smoothVal * 0.5);
+    for (let k = 0; k < Math.round(smoothVal*3); k++) o = smooth(o);
+    o = rdp(o, 0.08);
+    if (o.length >= 3) setOutline(o); else draw();
+    return;
+  }
+  if (dragComp){
+    const nm = dragComp.c.name, m = moves[nm];
+    if (!dragComp.moved && compMode){ selComp = dragComp.c; renderCompPanel(); }
+    if (dragComp.moved){
+      if (m && !m[0] && !m[1] && !m[2]) delete moves[nm];      // dragged back home
+      undoStack.push({op:"move", name:nm, prev:dragComp.m0});
+      markDirty(); analyze();
+      toast(m && (m[0] || m[1])
+        ? `${nm} at ${m[0].toFixed(1)}, ${m[1].toFixed(1)} mm from design`
+        : `${nm} back at design position`);
+      if (compMode){ selComp = dragComp.c; renderCompPanel(); }
+    }
+    dragComp = null; draw();
+    return;
+  }
+  if (erase){
+    if (eraseSession && eraseSession.length)
+      undoStack.push({op:"delmulti", items: eraseSession});
+    eraseSession = null;
+    return;
+  }
+  if (!cur) return;
+  finishStroke();
+});
+cv.addEventListener("pointercancel", e=>{
+  if (e.pointerType === "touch") endTouch(e);
+  else {
+    cur = null;
+    if (dragComp){       // abort the drag: put the component back where it was
+      if (dragComp.m0[0] || dragComp.m0[1] || dragComp.m0[2]) moves[dragComp.c.name] = dragComp.m0;
+      else delete moves[dragComp.c.name];
+      applyMoves(); dragComp = null;
+    }
+  }
+  draw();
+});
+cv.addEventListener("wheel", e=>{      // desktop testing
+  e.preventDefault();
+  oneYield();
+  const w = S2W(e.offsetX*DPR, e.offsetY*DPR);
+  view.s = Math.min(60, Math.max(1.5, view.s * (e.deltaY < 0 ? 1.1 : 0.9)));
+  view.x = w[0] - e.offsetX/view.s;
+  view.y = w[1] + e.offsetY/view.s;
+  draw();
+}, {passive:false});
+
+function snapEnd(pt){
+  let best = null, bd = 1e9;
+  for (const p of B.pads){
+    const d = Math.hypot(pt[0]-p.x, pt[1]-p.y);
+    const r = Math.max(p.d, p.pad_w||0)/2 + 1.0;
+    if (d < r && d < bd){ bd = d; best = [p.x, p.y]; }
+  }
+  if (best) return best;
+  for (const s of strokes){                       // junction onto another stroke
+    for (const q of s.pts){
+      const d = Math.hypot(pt[0]-q[0], pt[1]-q[1]);
+      if (d < 0.9 && d < bd){ bd = d; best = [q[0], q[1]]; }
+    }
+  }
+  return best || pt;
+}
+function finishStroke(){
+  let pts = cur; cur = null;
+  if (pts.length < 2){ draw(); return; }
+  // smoothness 0..1 controls both how aggressively corners are simplified away
+  // and how many rounding passes run afterwards. At 0 the line is kept almost
+  // raw (only sensor jitter removed); at 1 it is generously rounded.
+  const tol = 0.04 + smoothVal * 0.55;
+  const passes = Math.round(smoothVal * 3);
+  pts = rdp(pts, tol);
+  for (let k = 0; k < passes; k++) pts = smooth(pts);
+  pts = rdp(pts, 0.03 + smoothVal * 0.05);
+  pts[0] = snapEnd(pts[0]);
+  pts[pts.length-1] = snapEnd(pts[pts.length-1]);
+  if (pts.length < 2){ draw(); return; }
+  strokes.push({ pts: pts.map(p=>[+p[0].toFixed(3), +p[1].toFixed(3)]), w: drawW });
+  undoStack.push({op:"add"});
+  markDirty(); analyze(); draw();
+}
+
+/* ============================ buttons ================================== */
+function toast(msg, bad){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("bad", !!bad);
+  t.classList.add("lit");
+  clearTimeout(t._h);
+  // a problem stays up long enough to actually be read
+  t._h = setTimeout(()=>t.classList.remove("lit"), bad ? 6000 : 1600);
+}
+/* Autosave: there is no Save button. Every change schedules a save 2 s after the
+   pen lifts; a 15 s heartbeat retries anything that failed; leaving the page
+   flushes via sendBeacon. Success is silent - only failure speaks. */
+let saveT = null;
+function markDirty(){
+  dirty = true;
+  clearTimeout(saveT);
+  saveT = setTimeout(save, 2000);
+}
+
+function eraseAt(wx, wy){
+  let hit = false;
+  // in board mode the eraser takes holes, not traces: the tool you are in
+  // decides what is erasable, so copper can never be lost while shaping
+  if (boardMode){
+    const h = holeAt(wx, wy);
+    if (h){
+      const i = boardHoles.indexOf(h);
+      if (i >= 0){
+        boardHoles.splice(i, 1);
+        if (selHole === h) selHole = null;
+        undoStack.push({op:"holedel", i, h});
+        markDirty(); analyze(); draw(); renderBoardPanel();
+      }
+    }
+    return;
+  }
+  for (let i=strokes.length-1;i>=0;i--)
+    if (distPtStroke(wx,wy,strokes[i]) < strokes[i].w/2 + 0.8){
+      eraseSession.push({i, s: strokes[i]});
+      strokes.splice(i,1);
+      hit = true;
+    }
+  if (hit){ markDirty(); analyze(); draw(); }
+}
+function doUndo(){
+  edgeHand();                       // study: the hand moved: a red edge goes back to its rule
+  const u = undoStack.pop();
+  if (!u) return;
+  if (u.op === "add") strokes.pop();
+  else if (u.op === "delmulti"){
+    // restore in reverse deletion order so recorded indices stay valid
+    for (let k=u.items.length-1;k>=0;k--)
+      strokes.splice(u.items[k].i, 0, u.items[k].s);
+  }
+  else if (u.op === "move"){
+    if (u.prev[0] || u.prev[1] || u.prev[2]) moves[u.name] = u.prev;
+    else delete moves[u.name];
+    applyMoves();
+  }
+  else if (u.op === "outline") drawnOutline = u.prev;
+  else if (u.op === "holeadd"){ const g = boardHoles.pop();
+                                if (selHole === g) selHole = null; }
+  else if (u.op === "holedel")  boardHoles.splice(u.i, 0, u.h);
+  else if (u.op === "holemove"){ u.h.x = u.x; u.h.y = u.y; }
+  else if (u.op === "holesize") u.h.d = u.d;
+  else if (u.op === "holeedit"){ u.h.x = u.x; u.h.y = u.y; u.h.d = u.d; }
+  else if (u.op === "rot"){ if (u.prev) moves[u.name] = u.prev; else delete moves[u.name]; applyMoves(); }
+  else if (u.op === "face"){ if (u.prev) faces[u.name] = u.prev; else delete faces[u.name]; }
+  else if (u.op === "keepout") keepouts.pop();
+  else if (u.op === "keepdel") keepouts.splice(u.i, 0, u.k);
+  else strokes.splice(u.i, 0, u.s);
+  markDirty(); analyze(); draw(); renderBoardPanel(); renderCompPanel();
+}
+document.getElementById("undoB").onclick = doUndo;
+
+// Cmd+Z on the iPad's keyboard and the Mac, Ctrl+Z everywhere else. One undo
+// stack across all three views, so it reaches outlines and holes as readily as
+// traces. Inside a number field the browser's own text undo wins - typing into
+// the inspector must not reshape the board behind you.
+window.addEventListener("keydown", e=>{
+  const k = (e.key || "").toLowerCase();
+  if (k !== "z" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+  const t = document.activeElement;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" ||
+            t.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+  if (!undoStack.length){ toast("Nothing left to undo"); return; }
+  doUndo();
+});
+// Draw / Erase / Move are one choice: the pencil is always exactly one tool.
+function setTool(t){
+  closePops();
+  erase = t === "erase";
+  moveMode = t === "move";
+  for (const id of ["toolDraw","toolErase"])          // move is the components view's own tool now
+    document.getElementById(id).classList.toggle("on",
+      id === "tool" + t[0].toUpperCase() + t.slice(1));
+  showReadout(null);
+  draw();
+}
+document.getElementById("toolDraw").onclick  = ()=>setTool("draw");
+document.getElementById("toolErase").onclick = ()=>setTool("erase");
+// the components view's one pencil tool: always on there (drag moves, a tap selects)
+document.getElementById("toolMove").onclick  = ()=>{ if (curView !== "comp") setView("comp"); };
+
+/* ===================== the Components panel ============================= */
+function setMove(c, m){               // m = [dx, dy, rot] or null; one undo entry
+  const prev = moves[c.name] ? [...moves[c.name]] : null;
+  if (m && (m[0] || m[1] || m[2])) moves[c.name] = [+m[0].toFixed(2), +m[1].toFixed(2), ((m[2] % 360) + 360) % 360];
+  else delete moves[c.name];
+  undoStack.push({op:"rot", name:c.name, prev});
+  applyMoves(); markDirty(); analyze(); draw(); renderCompPanel();
+}
+function rotateComp(c, delta){
+  const m = moves[c.name] || [0, 0, 0];
+  setMove(c, [m[0], m[1], (m[2] || 0) + delta]);
+  toast(`${c.name} turned to ${(c.rot % 360 + 360) % 360}°`);
+}
+function flipFace(c){
+  const nf = faceOf(c) === "copper" ? "bare" : "copper";
+  undoStack.push({op:"face", name:c.name, prev:faces[c.name] || null});
+  if (nf === (c.face_auto || c.face)) delete faces[c.name]; else faces[c.name] = nf;
+  markDirty(); draw(); renderCompPanel();
+  toast(`${c.name} on the ${nf} face`);
+}
+function renderCompPanel(){
+  // the bottom row's turn / flip / home: ash until a part is tapped (painted before the panel's early return)
+  for (const id of ["cRotL","cRotR","cFlip","cHome"]) document.getElementById(id).classList.toggle("idle", !selComp);
+  if (!B || !document.getElementById("panelComp").classList.contains("show")) return;
+  const list = document.getElementById("compList");
+  list.innerHTML = "";
+  for (const c of (B.comps || [])){
+    const d = document.createElement("div");
+    d.className = "row" + (c === selComp ? " sel" : "");
+    const r = ((c.rot % 360) + 360) % 360;
+    const at = `${c.x.toFixed(1)}, ${c.y.toFixed(1)}${r ? `  ${r}°` : ""}`;
+    const face = faceOf(c);
+    d.innerHTML = `<span class="nm">${escH(c.name)}</span><span class="n">${at}</span>` +
+                  `<span class="sub">${c.value ? escH(c.value) + " · " : ""}${c.kind || ""}${face === "bare" ? ` · <span class="warn">bare face</span>` : ""}</span>`;
+    d.onclick = ()=>{ selComp = c; renderCompPanel(); flyTo(c.x, c.y); draw(); };
+    list.appendChild(d);
+  }
+  document.getElementById("partsMeta").textContent = (B.comps || []).length;
+  const sel = document.getElementById("compSel");
+  sel.style.display = selComp ? "" : "none";
+  if (selComp){
+    const c = selComp;
+    const set = (id,v)=>{ const el=document.getElementById(id); if (document.activeElement !== el) el.value = v; };
+    document.getElementById("compSelName").textContent = c.name;
+    set("cX", c.x.toFixed(2)); set("cY", c.y.toFixed(2)); set("cRot", ((c.rot % 360) + 360) % 360);
+    document.getElementById("compHint").textContent =
+      moves[c.name] ? "moved from the design position" : "at the design position";
+    renderCompCard(c);
+  }
+  const ph = document.getElementById("placeHint");
+  ph.textContent = B.ghost && B.ghost.state === "fresh"
+    ? `the ghost now: ${B.ghost.routed}/${B.ghost.pairs} pairs on one layer · ${(B.ghost.jumpers||[]).length} need a jumper · tap twice`
+    : "no ghost yet · tap twice";
+}
+/* What a part's pads say about seating it. Board data only (circuit.json via netmap,
+   signals.json), never a label typed here: pin 1 is the port tscircuit numbers 1
+   (netmap's c.pin1), polarity is signals.json `polarity` or a diode's anode/cathode
+   port, the function is signals.json `pins`, the orientation flag is signals.json
+   `orient` ({"Q1": "normal" | "reversed: …"}), the bench fact of BACKLOG S1. */
+function compPads(c){ return (B.pads || []).filter(p => p.comp === c.name); }
+function padPort(p){ return p.name.slice(p.name.indexOf(".") + 1); }
+function isPin1(c, p){ const n = padPort(p); return c.pin1 ? n === c.pin1 : (n === "pin1" || n === "1"); }
+function padFn(c, p){ return sigPin(p.name) || (isPin1(c, p) ? sigPin(c.name + ".pin1") : null); }
+function padPol(c, p){
+  const s = sigPol(p.name); if (s) return s;
+  const n = padPort(p).toLowerCase();
+  return n === "cathode" ? "K" : n === "anode" ? "A" : null;
+}
+function compOrient(c){ const o = B.signals && B.signals.orient; return (o && o[c.name]) || null; }
+function pinOrder(c){
+  const num = p => { const m = padPort(p).match(/(\d+)$/); return m ? +m[1] : 1e6; };
+  return (a, b) => (isPin1(c, b) - isPin1(c, a)) || (num(a) - num(b)) || padPort(a).localeCompare(padPort(b));
+}
+function shortValue(v){                // "RVT1E471M1010 470UF 25V" → "470UF 25V" on the canvas
+  if (!v) return "";
+  if (v.length > 14 && v.includes(" ")) v = v.slice(v.indexOf(" ") + 1);
+  return v.length > 16 ? v.slice(0, 15) + "…" : v;
+}
+const escH = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+/* the part card (S1): everything needed to seat it the right way round, before tracing. */
+function renderCompCard(c){
+  const card = document.getElementById("compCard");
+  const pads = compPads(c).sort(pinOrder(c));
+  const rot = ((c.rot % 360) + 360) % 360;
+  const o = compOrient(c);
+  const kind = {smd: "SMD", tht: "through-hole", mixed: "SMD + legs", none: "no pads"}[c.kind] || c.kind || "";
+  const row = (k, v, cls) => `<div class="row static"><span class="k">${k}</span><span class="v ${cls || ""}">${escH(v)}</span></div>`;
+  let h = "";
+  if (c.value) h += row("value", c.value);
+  h += row("type", (c.ftype || "").replace(/^simple_/, ""));
+  h += row("package", `${pads.length} pad${pads.length === 1 ? "" : "s"} · ${kind}`);
+  h += row("face", faceOf(c) === "copper" ? "copper face" : "bare face ↓");
+  h += row("rotation", `${rot}°` + (moves[c.name] && moves[c.name][2] ? ` (design ${((c.brot||0)%360+360)%360}°)` : ""));
+  if (o) h += row("seat", o, "orient" + (/revers/i.test(o) ? " rev" : ""));
+  if (c.lcsc) h += row("lcsc", c.lcsc);
+  h += `<div class="pins"><div class="lab inner">Pins<span class="meta">□ pin 1</span></div>`;
+  for (const p of pads){
+    const one = isPin1(c, p), fn = padFn(c, p), pol = padPol(c, p);
+    const net = p.net ? (p.net === B.pour_net ? p.net + " ▦" : p.net) : "—";
+    h += `<div class="row static pin${one ? " one" : ""}" title="${escH(p.net ? sigNet(p.net) : "no net")}">` +
+         `<span class="pn">${one ? "□ " : ""}${escH(padPort(p))}</span>` +
+         `<span class="fn">${escH(fn || "")}</span>` +
+         `<span class="pol">${escH(pol || "")}</span>` +
+         `<span class="nt" style="color:${p.net ? netColor(p.net) : "var(--faint)"}">${escH(net)}</span></div>`;
+  }
+  card.innerHTML = h + "</div>";
+}
+
+/* the info layer over the parts: a whisper in bone. Designator (serif) above the part and
+   value (mono) below it, both outside the part's pads; a hairline square on pin 1; the
+   polarity (or a short pin function: G D S) just outside its pad; ↓ for the bare face.
+   The selected part gets the one aurum line. Move handles carry name and face already. */
+function drawInfoLayer(){
+  const css = getComputedStyle(document.documentElement);
+  const C = n => css.getPropertyValue(n).trim();
+  const INK = "rgba(232,228,220,.75)", ASH = "rgba(232,228,220,.45)";
+  const handles = moveMode && !copperView && !compMode;    // handles print text outside the Components view only
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const c of (B.comps || [])){
+    const pads = compPads(c);
+    const [cx, cy] = W2S(c.x, c.y);
+    // the part's screen box, pads included, so no label lands on copper
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const grow = (x, y, hw, hh) => { x0 = Math.min(x0, x - hw); x1 = Math.max(x1, x + hw); y0 = Math.min(y0, y - hh); y1 = Math.max(y1, y + hh); };
+    for (const [qx, qy] of compCorners(c).map(q => W2S(q[0], q[1]))) grow(qx, qy, 0, 0);
+    for (const p of pads){ const [x, y] = W2S(p.x, p.y); grow(x, y, view.s*DPR*(p.pad_w||p.d)/2, view.s*DPR*(p.pad_h||p.d)/2); }
+    if (c === selComp && compMode){
+      ctx.lineWidth = 1.5*DPR; ctx.strokeStyle = C("--accent");
+      ctx.strokeRect(x0 - 5*DPR, y0 - 5*DPR, x1 - x0 + 10*DPR, y1 - y0 + 10*DPR);
+    }
+    if (!infoLayer) continue;
+    if (!handles){
+      ctx.font = `400 ${13*DPR}px ${C("--serif")}`;
+      ctx.fillStyle = c === selComp && compMode ? C("--accent") : INK;
+      ctx.fillText(c.name + (faceOf(c) === "bare" ? " ↓" : ""), (x0 + x1)/2, y0 - 10*DPR);
+    }
+    if (c.value && view.s > 3){
+      ctx.font = `${11*DPR}px ${C("--mono")}`;
+      ctx.fillStyle = ASH;
+      ctx.fillText(shortValue(c.value), (x0 + x1)/2, y1 + (handles ? 10 : 9)*DPR);
+    }
+    for (const p of pads){
+      const [x, y] = W2S(p.x, p.y);
+      const hw = view.s*DPR*(p.pad_w||p.d)/2, hh = view.s*DPR*(p.pad_h||p.d)/2;
+      if (isPin1(c, p) && view.s > 1.5){
+        ctx.lineWidth = 1*DPR; ctx.strokeStyle = INK;
+        ctx.strokeRect(x - hw - 3*DPR, y - hh - 3*DPR, 2*hw + 6*DPR, 2*hh + 6*DPR);
+      }
+      const fn = padFn(c, p);
+      const mark = padPol(c, p) || (fn && fn.length <= 3 && !/\s/.test(fn) ? fn : null);
+      if (!mark || view.s < 2.5) continue;
+      // just outside the pad, away from the part's centre
+      let dx = x - cx, dy = y - cy; const L = Math.hypot(dx, dy);
+      if (L < 1) continue;
+      dx /= L; dy /= L;
+      const reach = Math.abs(dx)*hw + Math.abs(dy)*hh + 8*DPR;
+      ctx.font = `${11*DPR}px ${C("--mono")}`;
+      ctx.fillStyle = INK;
+      ctx.fillText(mark, x + dx*reach, y + dy*reach);
+    }
+  }
+  ctx.restore();
+}
+(function wireCompPanel(){
+  const commit = ()=>{
+    if (!selComp) return;
+    const c = selComp;
+    const x = parseFloat(document.getElementById("cX").value), y = parseFloat(document.getElementById("cY").value);
+    const r = parseFloat(document.getElementById("cRot").value);
+    if (isNaN(x) || isNaN(y) || isNaN(r)) return;
+    // a blur with nothing changed is not an edit (it used to push an undo entry and a save)
+    const r90 = Math.round(r / 90) * 90;
+    if (x.toFixed(2) === c.x.toFixed(2) && y.toFixed(2) === c.y.toFixed(2) &&
+        ((r90 - c.rot) % 360 + 360) % 360 === 0) return;
+    setMove(c, [x - c.bx, y - c.by, r90 - (c.brot || 0)]);
+  };
+  for (const id of ["cX","cY","cRot"]){
+    const el = document.getElementById(id);
+    el.addEventListener("keydown", e=>{ if (e.key === "Enter") el.blur(); });   // the blur commits: once
+    el.addEventListener("blur", commit);
+  }
+  const onSel = f => ()=>{ if (selComp) f(selComp); else toast("tap a part first"); };
+  document.getElementById("cRotL").onclick = onSel(c=>rotateComp(c, 90));
+  document.getElementById("cRotR").onclick = onSel(c=>rotateComp(c, -90));
+  document.getElementById("cFlip").onclick = onSel(c=>flipFace(c));
+  document.getElementById("cHome").onclick = onSel(c=>setMove(c, null));
+  // one Info for every view (UI review 2026-10-22): the glyph in the bottom row is the one switch;
+  // infoLayer is the state, and view3d.js hears the change on the hidden #info3dB
+  const syncInfo = v=>{ infoLayer = v; document.getElementById("info3dB").checked = v;
+    document.getElementById("infoB").classList.toggle("on", v);
+    document.getElementById("info3dB").dispatchEvent(new Event("change", {bubbles: true}));
+    if (curView !== "3d") draw(); };
+  document.getElementById("infoB").onclick = ()=>syncInfo(!infoLayer);
+  let armed = false;
+  document.getElementById("placeB").onclick = ()=>{
+    const b = document.getElementById("placeB");
+    if (armed){ armed = false; b.classList.remove("on"); makePlace(); return; }
+    armed = true; b.classList.add("on"); toast("tap again: every part moves, the ghost is remade");
+    setTimeout(()=>{ armed = false; b.classList.remove("on"); }, 6000);
+  };
+  document.getElementById("ghostB").onclick = ()=>makeGhost(6);
+  document.getElementById("autoB2").onclick = ()=>autoRoute();
+  document.getElementById("autoClearB").onclick = ()=>autoRoute(true);
+})();
+/* the test routing: the ghost's lines become strokes (marked auto, erasable), so the
+   board can be checked and exported before it is drawn by hand. Server: POST /autoroute. */
+async function autoRoute(clear){
+  toast(clear ? "clearing the auto strokes…" : "turning the ghost into strokes…");
+  busy("auto", clear ? "clearing the auto strokes" : "turning the ghost into strokes");
+  try{
+    if (dirty) await save();            // the server rewrites the drawing: hand strokes first
+    const r = await (await fetch(clear ? "/autoroute?clear=1" : "/autoroute", {method: "POST"})).json();
+    if (!r.ok){ toast("auto-route: " + (r.note || "failed"), true); return; }
+    const t = await (await fetch("/traces")).json();
+    strokes = t.strokes || []; dirty = false;
+    // the server rewrote the stroke list: an "add"/"delmulti" entry would pop or splice the wrong stroke
+    undoStack = undoStack.filter(u => u.op !== "add" && u.op !== "delmulti" && u.op !== "del");
+    analyze(); renderSide(); draw();
+    toast(r.note || (clear ? "auto strokes cleared" : "routed"));
+  }catch(e){ toast("auto-route: " + (e && e.message ? e.message : e), true); }
+  finally{ unbusy("auto"); }
+}
+
+/* ===================== the Board panel ================================== */
+function setBoardTool(t){
+  boardTool = t;
+  for (const [id,key] of [["bShape","shape"],["bRect","rect"],
+                          ["bCircle","circle"],["bHole","hole"],["bKeep","keepout"]])
+    document.getElementById(id).classList.toggle("on", t === key);
+}
+document.getElementById("bShape").onclick  = ()=>setBoardTool("shape");
+document.getElementById("bRect").onclick   = ()=>setBoardTool("rect");
+document.getElementById("bCircle").onclick = ()=>setBoardTool("circle");
+document.getElementById("bHole").onclick   = ()=>setBoardTool("hole");
+document.getElementById("bKeep").onclick   = ()=>setBoardTool("keepout");
+document.getElementById("bSnap").onclick = e=>{
+  snap = !snap;
+  e.currentTarget.classList.toggle("on", snap);
+  toast(snap ? "Snapping to 0.5 mm" : "Free placement");
+};
+
+// Mount-hole standards, from The Source pcb-v3/PARTS.md. Clearance = the screw
+// passes through; bite = a thread cuts into FR4. Clearance is the safe default.
+const HOLE_SIZES = [
+  {d: 2.2, nm: "M2 clearance"}, {d: 2.7, nm: "M2.5 clearance"},
+  {d: 3.2, nm: "M3 clearance"}, {d: 1.7, nm: "M2 bite"},
+  {d: 2.2, nm: "M2.5 bite"},    {d: 2.6, nm: "M3 bite"},
+];
+const hSel = document.getElementById("bHoleSize");
+HOLE_SIZES.forEach((s,i)=>{
+  const o = document.createElement("option");
+  o.value = i; o.textContent = `${s.nm}  ⌀${s.d.toFixed(1)}`;
+  if (s.d === holeD && s.nm === "M3 clearance") o.selected = true;
+  hSel.appendChild(o);
+});
+hSel.onchange = ()=>{
+  holeD = HOLE_SIZES[+hSel.value].d;
+  // a selected hole follows the choice: pick the hole, pick the size
+  if (selHole){
+    undoStack.push({op:"holesize", h:selHole, d:selHole.d});
+    selHole.d = holeD; markDirty(); analyze(); draw();
+  }
+  renderBoardPanel();
+};
+
+function scaleOutlineTo(w, h){
+  const ol = outlineNow();
+  const xs = ol.map(p=>p[0]), ys = ol.map(p=>p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const cw = x1-x0, ch = y1-y0;
+  if (cw <= 0 || ch <= 0) return;
+  const cx = (x0+x1)/2, cy = (y0+y1)/2;
+  const kx = w/cw, ky = h/ch;
+  // scale about the CENTRE: the parts stay where they are relative to the
+  // middle of the board, which is what "make it 60 wide" means by hand
+  setOutline(ol.map(([x,y]) => [cx + (x-cx)*kx, cy + (y-cy)*ky]));
+}
+function moveOutlineTo(cx, cy){
+  const ol = outlineNow();
+  const xs = ol.map(p=>p[0]), ys = ol.map(p=>p[1]);
+  const ox = (Math.min(...xs)+Math.max(...xs))/2;
+  const oy = (Math.min(...ys)+Math.max(...ys))/2;
+  setOutline(ol.map(([x,y]) => [x + cx - ox, y + cy - oy]));
+}
+function outlineCentre(){
+  const ol = outlineNow();
+  const xs = ol.map(p=>p[0]), ys = ol.map(p=>p[1]);
+  return [(Math.min(...xs)+Math.max(...xs))/2, (Math.min(...ys)+Math.max(...ys))/2];
+}
+// A field commits on Enter or on blur, never on every keystroke: half-typed
+// numbers must not reshape the board under your hand.
+function onCommit(el, fn){
+  el.addEventListener("keydown", e=>{ if (e.key === "Enter") el.blur(); });
+  el.addEventListener("change", fn);
+}
+onCommit(document.getElementById("bW"), ()=>{
+  const w = parseFloat(document.getElementById("bW").value);
+  const [, h] = polySize(outlineNow());
+  if (w > 1) scaleOutlineTo(w, h); else renderBoardPanel();
+});
+onCommit(document.getElementById("bH"), ()=>{
+  const h = parseFloat(document.getElementById("bH").value);
+  const [w] = polySize(outlineNow());
+  if (h > 1) scaleOutlineTo(w, h); else renderBoardPanel();
+});
+onCommit(document.getElementById("bX"), ()=>{
+  const x = parseFloat(document.getElementById("bX").value);
+  const [, cy] = outlineCentre();
+  if (isFinite(x)) moveOutlineTo(x, cy); else renderBoardPanel();
+});
+onCommit(document.getElementById("bY"), ()=>{
+  const y = parseFloat(document.getElementById("bY").value);
+  const [cx] = outlineCentre();
+  if (isFinite(y)) moveOutlineTo(cx, y); else renderBoardPanel();
+});
+function editSel(field, min){
+  return ()=>{
+    if (!selHole) return;
+    const v = parseFloat(document.getElementById(field === "d" ? "hD"
+                          : field === "x" ? "hX" : "hY").value);
+    if (!isFinite(v) || (min !== undefined && v < min)){ renderBoardPanel(); return; }
+    undoStack.push({op:"holeedit", h:selHole, x:selHole.x, y:selHole.y, d:selHole.d});
+    selHole[field] = +v.toFixed(2);
+    markDirty(); analyze(); draw(); renderBoardPanel();
+  };
+}
+onCommit(document.getElementById("hX"), editSel("x"));
+onCommit(document.getElementById("hY"), editSel("y"));
+onCommit(document.getElementById("hD"), editSel("d", 0.4));
+document.getElementById("hDel").onclick = ()=>{
+  if (!selHole) return;
+  const i = boardHoles.indexOf(selHole);
+  if (i < 0) return;
+  undoStack.push({op:"holedel", i, h:selHole});
+  boardHoles.splice(i, 1);
+  selHole = null;
+  markDirty(); analyze(); draw(); renderBoardPanel();
+};
+
+function renderBoardPanel(){
+  if (!B || !document.getElementById("panelBoard").classList.contains("show")) return;
+  const [w,h] = polySize(outlineNow());
+  const [cx,cy] = outlineCentre();
+  const set = (id,v)=>{ const el=document.getElementById(id);
+                        if (document.activeElement !== el) el.value = v; };
+  set("bW", w.toFixed(1)); set("bH", h.toFixed(1));
+  set("bX", cx.toFixed(1)); set("bY", cy.toFixed(1));
+  document.getElementById("bHint").textContent = drawnOutline
+    ? `${drawnOutline.length} points, drawn here`
+    : "from the circuit — draw to replace it";
+
+  // hole list
+  const list = document.getElementById("holeList");
+  const hs = holesOwnedHere() ? boardHoles : B.holes;
+  list.innerHTML = "";
+  if (!hs.length){
+    list.innerHTML = `<div class="hint">none yet — tap the hole tool, then the board</div>`;
+  }
+  hs.forEach((hh,i)=>{
+    const d = document.createElement("div");
+    d.className = "row" + (hh === selHole ? " sel" : "");
+    d.innerHTML = `<span class="nm v">⌀${hh.d.toFixed(1)}</span>` +
+                  `<span class="n">${hh.x.toFixed(1)}, ${hh.y.toFixed(1)}</span>`;
+    d.onclick = ()=>{ selHole = (selHole === hh) ? null : hh;
+                      renderBoardPanel(); draw(); };
+    list.appendChild(d);
+  });
+  document.getElementById("holesMeta").textContent = hs.length || "";
+
+  // keep-outs: a name for what it protects, and a way to take it out
+  const kl = document.getElementById("keepList");
+  kl.innerHTML = "";
+  const fromCircuit = (B.keepouts||[]).filter(k=>!k.poly);
+  if (!keepouts.length && !fromCircuit.length)
+    kl.innerHTML = `<div class="hint">none — draw one over an antenna or under a module</div>`;
+  fromCircuit.forEach(k=>{
+    const d = document.createElement("div"); d.className = "row";
+    d.innerHTML = `<span class="nm">${escH(k.why || "from the circuit")}</span><span class="n">${k.x.toFixed(1)}, ${k.y.toFixed(1)}</span>`;
+    d.onclick = ()=>flyTo(k.x, k.y);
+    kl.appendChild(d);
+  });
+  keepouts.forEach((k,i)=>{
+    const d = document.createElement("div"); d.className = "row x";
+    const [kw,kh] = polySize(k.poly);
+    // the name is typed in the row itself (serif: it names a thing); a tap elsewhere on the row flies to it
+    d.innerHTML = `<input class="nm" placeholder="what it protects" value="${escH(k.why||"")}">` +
+                  `<span class="n">${kw.toFixed(1)} × ${kh.toFixed(1)}</span><button class="del" title="Remove"><svg><use href="#i-close"/></svg></button>`;
+    d.querySelector("input.nm").onchange = e=>{ k.why = e.target.value.trim(); markDirty(); draw(); };
+    d.querySelector("input.nm").onclick = e=>e.stopPropagation();
+    const kc = k.poly.reduce((a,p)=>[a[0]+p[0]/k.poly.length, a[1]+p[1]/k.poly.length], [0,0]);
+    d.onclick = ()=>flyTo(kc[0], kc[1]);
+    d.querySelector(".del").onclick = e=>{ e.stopPropagation();
+      keepouts.splice(i, 1); undoStack.push({op:"keepdel", i, k});
+      markDirty(); renderBoardPanel(); draw(); };
+    kl.appendChild(d);
+  });
+  document.getElementById("keepMeta").textContent = (keepouts.length + fromCircuit.length) || "";
+
+  // selection inspector
+  const sect = document.getElementById("selSect");
+  sect.hidden = !selHole;
+  if (selHole){
+    set("hX", selHole.x.toFixed(2));
+    set("hY", selHole.y.toFixed(2));
+    set("hD", selHole.d.toFixed(2));
+  }
+
+  // board problems, in the board panel where they belong
+  const al = document.getElementById("boardAlerts");
+  al.innerHTML = "";
+  const bps = (conn && conn.board) || [];
+  for (const b of bps){
+    const d = document.createElement("div");
+    d.className = "row bad";
+    d.innerHTML = `<span class="nm w">board</span><span class="n">→</span><span class="sub">${escH(b.msg)}</span>`;
+    d.onclick = ()=>flyTo(b.x, b.y);
+    al.appendChild(d);
+  }
+  document.getElementById("boardAlertSect").hidden = !bps.length;
+  document.getElementById("boardAlertsMeta").textContent = bps.length ? bps.length + " fail" : "";
+}
+/* ======================================================================
+   DORMANT since 2026-10-22: the schematic / legend view. No button opens it;
+   probe() (called from chat) is its only door, through setView("schem").
+   Its other hooks, outside this block: draw() hands off to drawSchem();
+   the pointer handlers pan via schemPan; setView() shows #flipWrap and
+   resets schemFlip; showPanels() titles it "Legend"; fitView() adds the
+   SILK_MARGIN / SILK_FOOT sheet. Keep them together with this block.
+   ====================================================================== */
+/* ==================== schematic / silkscreen view ======================
+   The printable legend for the face of the board that carries NO copper:
+   footprints, port numbers, net names, pin 1, polarity. Everything here is
+   a read of /board — this view never edits the circuit or the drawing.
+
+   FLIP mirrors POSITIONS about the board's centre line and nothing else.
+   Glyphs are always drawn upright, because a silkscreen whose numbers come
+   out backwards is a silkscreen you cannot print. That is the whole reason
+   the flip exists: hold the board either way up and read the same marks.  */
+/* ---- PROBE: the assistant points at pads, the bench follows ------------
+   Born 2026-08-27, after an afternoon of "measure between QB pin 3 and pin 1"
+   over chat while Edson counted pads by eye. Claude Code sits beside this
+   window; it calls probe(["QB.pin3","QB.pin1"], "expect ~10k") and the pads
+   light up, labelled A and B, with the instruction on the sheet. */
+let probePads = [];           // pad names to ring, in order
+let probeMsg  = "";           // the instruction to show
+const PROBE_INK = "#D0342C";
+
+function probe(names, msg, opts){
+  probePads = names == null ? [] : (Array.isArray(names) ? names : [names]);
+  probeMsg  = msg || "";
+  if (curView !== "schem") setView("schem");
+  if (probePads.length && !(opts && opts.keepView)) probeFit();
+  draw();
+  return probePads.length + " pad(s) highlighted";
+}
+function probeClear(){ return probe(null, ""); }
+
+/* frame the probed pads with enough around them to stay recognisable */
+function probeFit(){
+  const box = schemBox();
+  const MX  = x => schemFlip ? 2*box.cx - x : x;
+  const pts = [];
+  for (const nm of probePads){
+    const p = B.pads.find(q => q.name === nm);
+    if (p) pts.push([MX(p.x), p.y]);
+  }
+  if (!pts.length) return;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for (const q of pts){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]);
+                        y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
+  const pad = 22;                       // mm of context - enough to recognise where you are
+  const bw = (x1-x0) + 2*pad, bh = (y1-y0) + 2*pad;
+  view.s = Math.max(6, Math.min(46, Math.min(cv.clientWidth/bw, cv.clientHeight/bh)));
+  view.x = (x0-pad) - (cv.clientWidth/view.s - bw)/2;
+  view.y = (y1+pad) + (cv.clientHeight/view.s - bh)/2;
+}
+
+let schemFlip = false;        // false = copper side, true = component side
+let schemPan  = null;         // [x,y] while dragging the schematic with a mouse
+
+/* ink on paper, not chrome: this is what a printer would put down */
+const SILK = { sheet:"#F6F2EA", paper:"#E9E2D4", ink:"#191919", mid:"#6A645C",
+               hole:"#FFFFFF", faint:"#B4AC9C" };
+const SILK_MARGIN = 11;       // mm of sheet around the blank, so the labels on
+                              // the outermost parts have somewhere to land
+const SILK_FOOT   = 22;       // deeper at the bottom: the title block lives there,
+                              // below where the outermost net names reach
+
+/* A net id is not a signal. `NET_3` tells you nothing standing at a bench; SDA
+   tells you everything. The board can ship a signals.json saying what each net
+   carries and what a part's pins do — see server.py. It is optional data, never
+   a name typed into this renderer: a silkscreen label that has drifted from the
+   netlist is worse than no label at all. Missing file, missing entry: fall back
+   to the raw net id, which is at least always true. */
+function sigNet(net){
+  if (!net) return null;
+  const m = (B && B.signals && B.signals.nets) || {};
+  return m[net] || net;
+}
+function sigPin(padName){
+  const m = (B && B.signals && B.signals.pins) || {};
+  return m[padName] || null;
+}
+function sigPol(padName){
+  const m = (B && B.signals && B.signals.polarity) || {};
+  return m[padName] || null;
+}
+
+function paintSideTag(){
+  const t = document.getElementById("sideTag");
+  if (t) t.textContent = schemFlip ? "component side · mirrored"
+                                   : "copper side · as routed";
+}
+
+function schemBox(){
+  const o = outlineNow();
+  let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
+  for (const p of o){
+    x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]);
+    y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]);
+  }
+  return {x0,x1,y0,y1, cx:(x0+x1)/2, cy:(y0+y1)/2};
+}
+
+function drawSchem(){
+  const w = cv.width, h = cv.height, s = view.s * DPR;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,w,h);
+  const css = getComputedStyle(document.documentElement);
+  const C = n => css.getPropertyValue(n).trim();
+  ctx.fillStyle = C("--bg") || "#000";
+  ctx.fillRect(0,0,w,h);
+  if (!B) return;
+
+  const box = schemBox();
+  const MX  = x => schemFlip ? 2*box.cx - x : x;      // mirror, positions only
+  const S   = (x,y) => W2S(MX(x), y);
+  const mm  = v => v * s;                             // millimetres -> device px
+  const lw  = v => Math.max(1, mm(v));
+  const font = (size, weight) =>
+    (weight||600) + " " + Math.max(6, mm(size)) + "px ui-monospace, Menlo, monospace";
+  const labels = mm(1) >= 7;         // under this, nothing would be readable
+
+  /* ---- the sheet, then the blank on it --------------------------------
+     A drawing sheet rather than a bare outline: RGA and RGB sit 5 mm from the
+     board edge and their net names need more room than that. On a sheet they
+     stay readable, and the board edge is still drawn, so nothing is ambiguous
+     about where the copper actually stops. */
+  const M = SILK_MARGIN, FOOT = SILK_FOOT;
+  const [sxa, sya] = S(box.x0 - M, box.y1 + M);
+  const [sxb, syb] = S(box.x1 + M, box.y0 - FOOT);
+  ctx.fillStyle = SILK.sheet;
+  ctx.fillRect(Math.min(sxa,sxb), Math.min(sya,syb),
+               Math.abs(sxb-sxa), Math.abs(syb-sya));
+
+  const out = outlineNow();
+  ctx.beginPath();
+  out.forEach((p,i)=>{ const [X,Y]=S(p[0],p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
+  ctx.closePath();
+  ctx.fillStyle = SILK.paper; ctx.fill();
+  ctx.strokeStyle = SILK.ink; ctx.lineWidth = lw(0.3); ctx.stroke();
+
+  /* ---- component courtyards, dashed and quiet ------------------------- */
+  const comps = B.comps || [];
+  for (const c of comps){
+    const [X,Y] = S(c.x, c.y);
+    ctx.save();
+    ctx.translate(X, Y);
+    // world y is up and canvas y is down, so a world CCW turn is CW here;
+    // mirroring reverses the handedness again
+    ctx.rotate((schemFlip ? 1 : -1) * (compTurn(c) * Math.PI/180));
+    ctx.strokeStyle = SILK.faint; ctx.lineWidth = lw(0.18);
+    ctx.setLineDash([mm(0.7), mm(0.5)]);
+    ctx.strokeRect(-mm(c.w)/2, -mm(c.h)/2, mm(c.w), mm(c.h));
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  /* ---- which way each component's labels lean -------------------------
+     perpendicular to its row of pads, and away from the middle of the
+     board, so the text runs out into clear space instead of into a
+     neighbour's pins. */
+  const pads = B.pads.map(p => ({p, x: MX(p.x), y: p.y}));
+  const groups = {};
+  for (const q of pads){
+    const cn = padComp(q.p) || "?";
+    (groups[cn] = groups[cn] || []).push(q);
+  }
+  const lean = {};
+  for (const cn of Object.keys(groups)){
+    const g  = groups[cn];
+    const xs = g.map(q=>q.x), ys = g.map(q=>q.y);
+    const sx = Math.max.apply(null,xs) - Math.min.apply(null,xs);
+    const sy = Math.max.apply(null,ys) - Math.min.apply(null,ys);
+    const mx = xs.reduce((a,b)=>a+b,0)/xs.length;
+    const my = ys.reduce((a,b)=>a+b,0)/ys.length;
+    lean[cn] = (sx >= sy) ? [0, my >= box.cy ? 1 : -1]    // a row  -> up / down
+                          : [mx >= box.cx ? 1 : -1, 0];   // a column -> out sideways
+  }
+
+  /* ---- pads, drills, pin 1, and the numbers that are the point --------- */
+  for (const q of pads){
+    const p = q.p, [X,Y] = W2S(q.x, q.y);
+    const cn  = padComp(p) || "?";
+    const ring = Math.max(p.pad_w || 0, p.pad_h || 0, (p.d||1) + 0.6);
+
+    ctx.strokeStyle = SILK.ink; ctx.lineWidth = lw(0.2);
+    ctx.fillStyle = SILK.hole;
+    if (p.shape === "rect"){
+      const pw = mm(p.pad_w || ring), ph = mm(p.pad_h || ring);
+      ctx.beginPath(); ctx.rect(X-pw/2, Y-ph/2, pw, ph); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(X, Y, mm(ring)/2, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(X, Y, mm(p.d||0.8)/2, 0, 7);
+    ctx.fillStyle = SILK.faint; ctx.fill();
+
+    // pin 1 wears a square shoulder — the one mark every assembler looks for
+    if (/\.pin1$/.test(p.name)){
+      const r = mm(ring)/2 + mm(0.4);
+      ctx.strokeStyle = SILK.ink; ctx.lineWidth = Math.max(1.3, mm(0.3));
+      ctx.strokeRect(X-r, Y-r, 2*r, 2*r);
+    }
+
+    if (!labels) continue;
+    const L  = lean[cn] || [0,-1];
+    const ux = L[0], uy = -L[1];                 // canvas y grows downward
+    const step = mm(ring)/2 + mm(0.6);
+    const ox = X + ux*step, oy = Y + uy*step;
+    ctx.textAlign    = ux ? (ux > 0 ? "left" : "right") : "center";
+    ctx.textBaseline = uy ? (uy > 0 ? "top"  : "bottom") : "middle";
+
+    const fn  = sigPin(p.name);                   // G / D / S and the like
+    const num = p.name.split(".").pop().replace(/^pin/, "");
+    ctx.fillStyle = SILK.ink;
+    if (fn) {
+      // The letter is the thing you actually read when deciding which way round a
+      // part goes in, so it gets the weight and the number rides along smaller.
+      ctx.font = font(1.0, 500);
+      const wNum = ctx.measureText(num + " ").width;
+      ctx.font = font(1.7, 700);
+      const wFn = ctx.measureText(fn).width;
+      const total = wNum + wFn;
+      let x0 = ox;                                // honour the alignment we chose
+      if (ctx.textAlign === "center")     x0 = ox - total / 2;
+      else if (ctx.textAlign === "right") x0 = ox - total;
+      const al = ctx.textAlign;
+      ctx.textAlign = "left";
+      ctx.font = font(1.0, 500);  ctx.fillText(num + " ", x0, oy);
+      ctx.font = font(1.7, 700);  ctx.fillText(fn, x0 + wNum, oy);
+      ctx.textAlign = al;
+    } else {
+      ctx.font = font(1.15, 700);
+      ctx.fillText(num, ox, oy);
+    }
+    const carries = sigNet(p.net);
+    if (carries){                                 // what this port actually carries
+      ctx.font = font(0.85, 500); ctx.fillStyle = SILK.mid;
+      if (ux === 0){
+        // a row of pads on 2.54 leaves no width for a net name, so the names
+        // stand up and read along the pin instead - exactly what a real
+        // silkscreen does when the pitch runs out
+        ctx.save();
+        ctx.translate(ox, oy + uy*mm(1.5));
+        ctx.rotate(-Math.PI/2);
+        ctx.textAlign = uy > 0 ? "right" : "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(carries, 0, 0);
+        ctx.restore();
+      } else {
+        ctx.fillText(carries, ox + ux*mm(1.7), oy + uy*mm(1.7));
+      }
+    }
+  }
+
+  /* ---- polarity ---------------------------------------------------------
+     Which pads get a big + or -, from signals.json. It is not only the
+     electrolytic: the lasers are LOW-SIDE switched, so a laser's + is on 5V and
+     its - is the MOSFET drain - a switched node, not ground. No "V5 means plus,
+     GND means minus" rule could ever work that out, so the board states it and
+     signals.json writes out the derivation for each so it can be re-checked.
+
+     The sign sits on the FAR side of its pad, along the axis the part's pads lie
+     on. That is the one direction that cannot collide with the sibling pad
+     however the part is turned, and it is where a silkscreen puts it. */
+  const compBy = {};
+  for (const c of comps) compBy[c.name] = c;
+  for (const q of pads){
+    const p = q.p;
+    const sign = sigPol(p.name);
+    if (!sign) continue;
+    const c = compBy[padComp(p) || ""];
+    let dx = 1, dy = 0;
+    if (c){
+      const gx = q.x - MX(c.x), gy = q.y - c.y;
+      if (Math.abs(gx) >= Math.abs(gy)) { dx = Math.sign(gx) || 1; dy = 0; }
+      else                              { dx = 0; dy = Math.sign(gy) || 1; }
+    }
+    const [X,Y] = W2S(q.x, q.y);
+    const ring = Math.max(p.pad_w || 0, p.pad_h || 0, (p.d||1) + 0.6);
+    const off  = mm(ring)/2 + mm(0.8);   // hug the pad: drift and it starts to
+                                         // look like it belongs to the neighbour
+    ctx.font = font(2.4, 700); ctx.fillStyle = SILK.ink;
+    ctx.textAlign    = dx ? (dx > 0 ? "left" : "right") : "center";
+    ctx.textBaseline = dy ? (dy > 0 ? "bottom" : "top") : "middle";
+    ctx.fillText(sign, X + dx*off, Y - dy*off);   // world y is up, canvas y down
+  }
+
+  /* ---- mounting holes -------------------------------------------------- */
+  for (const hh of (holesOwnedHere() ? boardHoles : (B.holes || []))){
+    const [X,Y] = S(hh.x, hh.y), r = mm(hh.d)/2;
+    ctx.beginPath(); ctx.arc(X, Y, r, 0, 7);
+    ctx.fillStyle = SILK.hole; ctx.fill();
+    ctx.strokeStyle = SILK.ink; ctx.lineWidth = lw(0.2); ctx.stroke();
+    ctx.beginPath();                              // crosshair: a hole, not a pad
+    ctx.moveTo(X-r-mm(0.8), Y); ctx.lineTo(X+r+mm(0.8), Y);
+    ctx.moveTo(X, Y-r-mm(0.8)); ctx.lineTo(X, Y+r+mm(0.8));
+    ctx.strokeStyle = SILK.faint; ctx.lineWidth = lw(0.15); ctx.stroke();
+    if (labels){
+      // outward, away from the middle of the board. Straight down put H1's
+      // diameter on top of LA's pads - the mounts sit in the corners, and the
+      // corner is the one direction with nothing else in it.
+      const ox = hh.x - box.cx, oy = hh.y - box.cy;
+      const hx = Math.abs(ox) >= Math.abs(oy) ? (Math.sign(ox) || 1) : 0;
+      const hy = hx ? 0 : (Math.sign(oy) || -1);
+      const d  = r + mm(0.9);
+      ctx.font = font(0.8, 500); ctx.fillStyle = SILK.mid;
+      ctx.textAlign    = hx ? (hx > 0 ? "left" : "right") : "center";
+      ctx.textBaseline = hy ? (hy > 0 ? "bottom" : "top") : "middle";
+      ctx.fillText("\u00D8" + hh.d, X + (schemFlip ? -hx : hx)*d, Y - hy*d);
+    }
+  }
+
+  /* ---- reference designators last, haloed so they survive the pads ----- */
+  if (labels) for (const c of comps){
+    const L = lean[c.name] || [0,-1];
+    // A two-pin part straddles its own centre, so the gap between its pads is
+    // free and the name goes there. A denser part has no such gap: its name
+    // steps inboard, opposite its labels. Stepping a two-pin part inboard is
+    // what used to drop RGA's name on QA's pin 3.
+    const np  = (groups[c.name] || []).length;
+    const off = np <= 2 ? 0 : (L[0] ? c.w/2 : c.h/2) + 1.8;
+    const [X,Y] = S(c.x - L[0]*off, c.y - L[1]*off);
+    ctx.font = font(1.5, 700);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = Math.max(2, mm(0.55));
+    ctx.strokeStyle = SILK.paper; ctx.strokeText(c.name, X, Y);
+    ctx.fillStyle = SILK.ink;     ctx.fillText(c.name, X, Y);
+  }
+
+  /* ---- the instruction: SCREEN space, so panning can never lose it ------ */
+  if (probeMsg){
+    const fs = Math.max(13, 15*DPR), padY = Math.max(10, 11*DPR);
+    ctx.font = "700 " + fs + "px Inter, -apple-system, system-ui, sans-serif";
+    const tw = ctx.measureText(probeMsg).width;
+    const bh = fs + padY*2;
+    ctx.fillStyle = PROBE_INK;
+    ctx.fillRect(0, 0, w, bh);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(probeMsg, Math.max(padY, (w - tw)/2), bh/2);
+  }
+
+  /* ---- probe rings, over everything, impossible to miss ---------------- */
+  if (probePads.length){
+    probePads.forEach((nm, i) => {
+      const p = B.pads.find(q => q.name === nm);
+      if (!p) return;
+      const [X, Y] = S(p.x, p.y);
+      const ring = Math.max(p.pad_w||0, p.pad_h||0, (p.d||1)+0.6);
+      const r = mm(ring)/2 + mm(1.1);
+      ctx.strokeStyle = PROBE_INK; ctx.lineWidth = Math.max(2.5, mm(0.55));
+      ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X, Y, r + mm(0.9), 0, 7);
+      ctx.lineWidth = Math.max(1, mm(0.2)); ctx.stroke();
+      // A, B, C... so "measure between A and B" needs no counting of pads
+      // tag sits up and out on a leader, clear of the pads it is pointing at
+      const tag = String.fromCharCode(65 + i);
+      const tR = Math.max(11, mm(1.5));
+      const tx = X + r + mm(3.2), ty = Y - r - mm(3.2);
+      ctx.beginPath(); ctx.moveTo(X + r*0.72, Y - r*0.72); ctx.lineTo(tx, ty);
+      ctx.lineWidth = Math.max(1.5, mm(0.25)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx, ty, tR, 0, 7);
+      ctx.fillStyle = PROBE_INK; ctx.fill();
+      ctx.font = "700 " + Math.max(13, tR*1.35) + "px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(tag, tx, ty);
+      ctx.font = "700 " + Math.max(11, tR*0.95) + "px ui-monospace, Menlo, monospace";
+      ctx.fillStyle = PROBE_INK;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(nm, tx + tR + 5*DPR, ty);
+    });
+  }
+
+  /* ---- title block, on the sheet, in ink: part of the artwork ---------- */
+  if (labels){
+    const [kx, ky] = W2S(box.x0 - M + 2, box.y0 - 12);   // never mirrored
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = font(1.45, 700); ctx.fillStyle = SILK.ink;
+    ctx.fillText(schemFlip ? "COMPONENT SIDE \u2014 mirrored for print"
+                           : "COPPER SIDE \u2014 as routed", kx, ky);
+    ctx.font = font(0.95, 500); ctx.fillStyle = SILK.mid;
+    ctx.fillText("\u25A1 pin 1     \u00D8 mount hole     " +
+                 B.pads.length + " ports \u00B7 " +
+                 Object.keys(B.nets || {}).length + " nets     " +
+                 (box.x1-box.x0).toFixed(1) + " \u00D7 " +
+                 (box.y1-box.y0).toFixed(1) + " mm",
+                 kx, ky + mm(2.2));
+    const legend = (B.signals && B.signals.pins_legend) || "";
+    if (legend){
+      ctx.font = font(1.1, 700); ctx.fillStyle = SILK.ink;
+      ctx.fillText(legend, kx, ky + mm(4.6));
+    }
+  }
+}
+
+/* Four views, and the sidebar belongs to the view: board (shape the object),
+   draw (route the circuit), schem (the printable legend), 3d (look at it).
+   Copper and Ghost are overlays that ride on top, not views of their own. */
+let curView = "draw";
+function setView(m){
+  const wasComp = compMode;
+  curView = m;
+  boardMode = m === "board";
+  compMode = m === "comp";
+  if (compMode) moveMode = true; else if (wasComp) setTool("draw");
+  closePops();
+  const v3 = m === "3d";
+  const vs = m === "schem";
+  document.getElementById("cv3").style.display = v3 ? "block" : "none";
+  document.getElementById("legend").classList.toggle("show", v3);
+  cv.style.display = v3 ? "none" : "block";
+  // the bottom row is contextual (UI review 2026-10-22): each element names its views in data-in
+  for (const el of document.querySelectorAll("#islands [data-in]")){
+    const was = el.hidden;
+    el.hidden = !el.dataset.in.split(" ").includes(m);
+    if (was && !el.hidden && !quietPaint){              // study: the fade, never the swap (a view changes all day; the hand must not wait)
+      el.style.transition = "none"; el.style.opacity = "0"; void el.offsetWidth;
+      el.style.transition = ""; el.classList.add("fade"); el.style.opacity = "";
+    }
+  }
+  document.getElementById("toolMove").classList.toggle("on", compMode);
+  // the copper look is a check of the drawn tracks: it lives in connections and is left there
+  if (m !== "draw" && copperView){ copperView = false; document.getElementById("copperB").classList.remove("on"); }
+  // the flip button belongs to this view alone, and each visit starts copper-side
+  document.getElementById("flipWrap").classList.toggle("show", vs);
+  if (!vs) schemFlip = false;
+  paintSideTag();
+  for (const [id, key] of [["viewBoard","board"],["viewDraw","draw"],["viewComp","comp"],["view3d","3d"]])
+    document.getElementById(id).classList.toggle("on", m === key);
+  // the panel follows the view
+  showPanels();
+  if (!boardMode) selHole = null;
+  showReadout(null);
+  renderBoardPanel(); renderCompPanel();
+  if (v3) render3d(); else draw();
+}
+document.getElementById("viewComp").onclick  = ()=>setView("comp");
+document.getElementById("viewBoard").onclick = ()=>setView("board");
+document.getElementById("viewDraw").onclick  = ()=>setView("draw");
+document.getElementById("view3d").onclick    = ()=>setView("3d");
+document.getElementById("flipB").onclick = ()=>{
+  schemFlip = !schemFlip;
+  paintSideTag();
+  draw();
+};
+document.getElementById("copperB").onclick = e=>{
+  copperView = !copperView;
+  e.currentTarget.classList.toggle("on", copperView);
+  if (curView === "3d") setView("draw"); else draw();
+};
+
+/* ---- popovers (pencil size, smoothness) ------------------------------- */
+function closePops(){
+  for (const id of ["wPop","smoothPop"])
+    document.getElementById(id).classList.remove("show");
+}
+function togglePop(popId, anchorId){
+  const pop = document.getElementById(popId);
+  const was = pop.classList.contains("show");
+  closePops();
+  if (was) return;
+  const a = document.getElementById(anchorId).getBoundingClientRect();
+  const s = document.getElementById("stage").getBoundingClientRect();
+  pop.classList.add("show");
+  const w = pop.getBoundingClientRect().width;
+  pop.style.left = Math.max(8, a.left - s.left + a.width/2 - w/2) + "px";
+}
+document.getElementById("wArrow").onclick  = ()=>togglePop("wPop", "wArrow");
+document.getElementById("smoothB").onclick = ()=>{
+  togglePop("smoothPop", "smoothB"); smRender();
+};
+
+/* ===================== the burn screen ================================= */
+// Everything you need in the minute before the laser runs, full screen (2026-10-22, Edson:
+// "think of the preview of forno before going to print"): the job as raio will cut it, what
+// this board IS, the layers in run order, the time, the checks, and the way out to raio.
+// The converter is the gate - a refusal is the answer, shown as its reason, never an error.
+/* the inspector shows the view's panel (board · connections · components · 3D; the dormant legend reads the connections) */
+function showPanels(){
+  const v = curView;
+  document.getElementById("panelBoard").classList.toggle("show", v === "board");
+  document.getElementById("panelComp").classList.toggle("show", v === "comp");
+  document.getElementById("panel3d").classList.toggle("show", v === "3d");
+  document.getElementById("panelDraw").classList.toggle("show", v === "draw" || v === "schem");
+  document.getElementById("sideTitle").textContent =
+    {board: "Board", comp: "Components", "3d": "3D", schem: "Legend"}[v] || "Connections";
+}
+let burnMode = null;                // clear | moat; on first open the saved plane decides (moat when there is one)
+let burnSeq = 0, burnRes = null, burnState = "idle";   // burnState: idle · building · notready · offline · ready
+function setBurn(on){
+  burnOpen = on;
+  const scr = document.getElementById("burnScr");
+  if (on) motion.show(scr); else motion.hide(scr);       // study: the arrival / the leaving
+  if (!on) return;
+  if (!burnMode) burnMode = (plane || B.pour_net) ? "moat" : "clear";
+  paintBurnMode(); renderBurn(); loadPreview();
+}
+document.getElementById("burnB").onclick = ()=>setBurn(true);
+document.getElementById("bsClose").onclick = ()=>setBurn(false);
+document.addEventListener("keydown", e=>{ if (burnOpen && e.key === "Escape") setBurn(false); });
+function paintBurnMode(){
+  for (const b of document.querySelectorAll("#burnScr .switch[data-mode]"))
+    b.classList.toggle("on", b.dataset.mode === burnMode);
+}
+for (const b of document.querySelectorAll("#burnScr .switch[data-mode]"))
+  b.onclick = ()=>{ if (burnMode === b.dataset.mode) return; burnMode = b.dataset.mode; paintBurnMode(); loadPreview(); };
+
+/* GET /preview?mode= (server.py burn_build): {ok, refused, reason, log, board, checks, layers,
+   estimate, svg, files}. A build can take a while; a newer request (the mode switched) wins. */
+async function loadPreview(){
+  const seq = ++burnSeq, mode = burnMode;
+  burnRes = null; burnState = "building"; renderBurn();
+  busy("burn", `building the ${mode === "moat" ? "plane" : "full clear"} job`);
+  try{
+    if (dirty) await save();               // the server builds from the SAVED drawing
+    const r = await fetch("/preview?mode=" + mode);
+    if (seq !== burnSeq) return;
+    if (r.status === 404){ burnState = "notready"; renderBurn(); return; }
+    const j = await r.json();
+    if (seq !== burnSeq) return;
+    burnRes = j; burnState = "ready";
+    if (j.refused || !j.ok) edgeOutcome("burn", "bad");       // study: a refused file leaves the edge red until the hand moves
+    renderBurn();
+  }catch(e){
+    if (seq === burnSeq){ burnState = "offline"; edgeOutcome("burn", "bad"); renderBurn(); }
+  }finally{ if (seq === burnSeq) unbusy("burn"); }
+}
+function fmtS(s){
+  if (s == null || isNaN(s)) return "—";
+  s = Math.round(s);
+  if (s < 60) return s + " s";
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), r = s%60;
+  return h ? `${h} h ${m} min` : `${m} min${r ? " " + r + " s" : ""}`;
+}
+const num = (v, d=1) => v == null || isNaN(v) ? "—" : (+v).toFixed(d).replace(/\.0+$/, "");
+
+function renderBurn(){
+  if (!B || !burnOpen) return;
+  bsEdgeFrame();                          // study: the edge in the preview's frame
+  const R = burnRes, F = (R && R.board) || {};
+  const [w,h] = polySize(outlineNow());
+  const hs = holesOwnedHere() ? boardHoles : B.holes;
+  const nets = Object.keys(B.nets).filter(n=>n!==B.pour_net);
+  const done = conn ? nets.filter(n=>conn.netDone[n]).length : 0;
+  const len = strokes.reduce((t,s)=>{
+    let d = 0;
+    for (let i=0;i+1<s.pts.length;i++)
+      d += Math.hypot(s.pts[i+1][0]-s.pts[i][0], s.pts[i+1][1]-s.pts[i][1]);
+    return t + d;
+  }, 0);
+  const modeWord = burnMode === "moat" ? "plane" : "full clear";
+  document.getElementById("bsProj").textContent = F.project || B.project || "board";
+  document.getElementById("bsMeta").textContent = `${num(F.w != null ? F.w : w)} × ${num(F.h != null ? F.h : h)} mm · ${modeWord}`;
+
+  // the notice (forno's Now/Next): what goes to raio next, and whether it can
+  const st = {}, why = {};                // study: the chain below writes here; paint() then fades the word and its hue
+  const host = document.getElementById("bsSvg");
+  const nL = R && R.layers ? R.layers.length : 0;
+  if (burnState === "building"){ st.textContent = "building"; st.className = "st busy"; why.textContent = "the converter, then raio's plan"; }
+  else if (burnState === "notready"){ st.textContent = "preview not ready"; st.className = "st quiet"; why.textContent = "the server has no /preview yet; the files below still build"; }
+  else if (burnState === "offline"){ st.textContent = "no answer"; st.className = "st bad"; why.textContent = "trilha's server did not answer"; }
+  else if (R && R.refused){ st.textContent = "refused"; st.className = "st bad"; why.textContent = R.reason || "the converter refused"; }
+  // ok:false without a refusal = the server failed (an exception, no board open): say so, never "ready"
+  else if (R && !R.ok){ st.textContent = "failed"; st.className = "st bad"; why.textContent = R.reason || "the server could not build the job"; }
+  else if (R){ st.textContent = "ready"; st.className = "st ok";
+    why.textContent = `${nL} layer${nL === 1 ? "" : "s"}` + (R.estimate ? ` · about ${fmtS(R.estimate.seconds)}` : "") +
+      (!nL && R.notes && R.notes.length ? ` · ${R.notes.join("; ")}` : ""); }
+  if (st.textContent !== undefined) paint(document.getElementById("bsState"), st.textContent, st.className);
+  if (why.textContent !== undefined) paint(document.getElementById("bsWhy"), why.textContent);
+  // study: when a build lands (a result, not the wait), its sections arrive once
+  const landed = burnState === "building" ? null : burnState + (R ? (R.refused ? "r" : R.ok ? "k" : "f") : "") + burnMode;
+  const arrive = landed && landed !== renderBurn.last; renderBurn.last = landed || renderBurn.last;
+  if (burnState === "building") renderBurn.last = null;
+  if (R && R.svg){
+    host.innerHTML = R.svg;
+    const svg = host.querySelector("svg");
+    if (svg){
+      if (!svg.getAttribute("viewBox")){
+        const sw = parseFloat(svg.getAttribute("width")), sh = parseFloat(svg.getAttribute("height"));
+        if (sw && sh) svg.setAttribute("viewBox", `0 0 ${sw} ${sh}`);
+      }
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    }
+  } else {
+    const msg = burnState === "building" ? "building the job…"
+      : burnState === "notready" ? "preview not ready"
+      : burnState === "offline" ? "no answer from the server"
+      : R && R.refused ? "nothing to cut: the converter refused (the reason is above, the checks at the right)" : "no preview for this job";
+    host.innerHTML = `<div class="empty">${escH(msg)}</div>`;
+  }
+
+  // the job: the server's facts when it has them, the page's own until then
+  const row = (k, v, cls) => `<div class="row static"><span class="k">${k}</span><span class="v ${cls || ""}">${escH(v)}</span></div>`;
+  document.getElementById("bsJobMeta").textContent = R && R.board ? "" : "from the page";
+  document.getElementById("bsFacts").innerHTML =
+    row("size", `${num(F.w != null ? F.w : w)} × ${num(F.h != null ? F.h : h)} mm`) +
+    row("thickness", F.thickness != null ? `${num(F.thickness, 2)} mm` : "—") +
+    row("holes", F.holes != null ? F.holes : `${hs.length + B.pads.filter(p=>p.d).length}`) +
+    row("traces", F.traces != null ? F.traces : strokes.length) +
+    row("copper length", `${num(F.copper_len_mm != null ? F.copper_len_mm : len, 0)} mm`) +
+    row("cleared", F.cleared_pct != null ? `${num(F.cleared_pct)} %` : "—") +
+    row("nets drawn", `${done}/${nets.length}`, done === nets.length ? "ok" : "bad");
+
+  // the layers, in the order raio runs them
+  const ly = document.getElementById("bsLayers");
+  ly.innerHTML = R && R.layers && R.layers.length ? R.layers.map((L, i) =>
+    `<div class="row static"><span class="nm">${escH(L.name)}</span>` +
+    `<span class="n">${i + 1} · ${escH(L.mode || "")}${L.shapes != null ? " · " + L.shapes : ""}</span>` +
+    `<span class="sub">${num(L.power)} % · ${num(L.speed)} mm/s · ${num(L.khz)} kHz · ${num(L.ns, 0)} ns · ${L.passes != null ? L.passes + "×" : "—"}</span></div>`).join("")
+    : `<div class="hint">${burnState === "building" ? "building…" : "none yet"}</div>`;
+
+  // the time
+  const E = R && R.estimate;
+  document.getElementById("bsTime").textContent = E ? fmtS(E.seconds) : "";
+  document.getElementById("bsEst").innerHTML = E && E.by_layer && E.by_layer.length
+    ? E.by_layer.map(b => row(escH(b.name), fmtS(b.seconds))).join("")
+    : `<div class="hint">${R && R.refused ? "no estimate for a refused job" : burnState === "building" ? "building…" : "no estimate"}</div>`;
+
+  // the checks: FAIL first, a refusal reads as its reason
+  const C = ((R && R.checks) || []).slice().sort((a,b)=>({FAIL:0,WARN:1,OK:2}[a.level]??3) - ({FAIL:0,WARN:1,OK:2}[b.level]??3));
+  const nF = C.filter(c=>c.level === "FAIL").length, nW = C.filter(c=>c.level === "WARN").length;
+  const cm = document.getElementById("bsChecksMeta");
+  cm.textContent = C.length ? [nF ? nF + " fail" : "", nW ? nW + " warn" : "", (C.length - nF - nW) ? (C.length - nF - nW) + " ok" : ""].filter(Boolean).join(" · ") : "";
+  cm.className = "meta" + (nF ? " bad" : nW ? " warn" : C.length ? " ok" : "");
+  document.getElementById("bsChecks").innerHTML =
+    (R && R.refused ? `<div class="why">${escH(R.reason || "the converter refused")}</div>` : "") +
+    (C.length ? C.map(c => `<div class="row static ${c.level === "FAIL" ? "bad" : c.level === "WARN" ? "warn" : ""}">` +
+      `<span class="nm w">${c.level.toLowerCase()}</span><span class="n ${c.level === "OK" ? "ok" : ""}">${c.level === "OK" ? "✓" : ""}</span>` +
+      `<span class="sub">${escH(c.msg)}</span></div>`).join("")
+      : `<div class="hint">${burnState === "building" ? "building…" : "none"}</div>`);
+
+  // send: a refused job cannot go; the log of a refusal is the last section
+  document.getElementById("bsSend").disabled = !!(R && (R.refused || !R.ok)) || burnState === "building";
+  const ls = document.getElementById("bsLogSect");
+  if (R && R.refused && R.log){ ls.hidden = false; document.getElementById("burnLog").innerHTML = `<pre class="log">${esc(R.log)}</pre>`; }
+  if (arrive) for (const id of ["bsSvg", "bsFacts", "bsLayers", "bsEst", "bsChecks"]) again(document.getElementById(id));
+}
+
+/* send to raio: POST /raio/load?mode= loads the job on raio's board page. Nothing fires from
+   trilha: the laser fires only from raio, on Edson's go (raio: red first, then go). */
+document.getElementById("bsSend").onclick = async e=>{
+  const btn = e.currentTarget, note = document.getElementById("bsSendNote");
+  const raio = "../raio/";               // study: the raio motion study, never the real raio
+  btn.classList.add("on"); busy("raio", "loading the job on raio");
+  paint(note, "loading on raio…", "hint");
+  let j;
+  try{
+    if (dirty) await save();
+    const r = await fetch("/raio/load?mode=" + burnMode, {method: "POST"});
+    j = await r.json().catch(()=>({ok: false, note: r.status === 404 ? "the server has no /raio/load yet" : "the server said no (" + r.status + ")"}));
+  }catch(err){ j = {ok: false, note: "could not reach the server: " + (err && err.message ? err.message : err)}; }
+  finally{ btn.classList.remove("on"); edgeOutcome("raio", j && j.ok ? "ok" : "bad"); unbusy("raio"); }   // study: sent = the board is on raio's bench: the edge rests green
+  paint(note, `${escH(j.note || (j.ok ? "loaded" : "not loaded"))} · <a href="${raio}" target="_blank" rel="noopener">open raio</a>`, "hint " + (j.ok ? "ok" : "bad"), true);
+  toast(j.note || (j.ok ? "loaded on raio" : "not loaded"), !j.ok);
+};
+
+function esc(s){
+  return String(s).replace(/[<&>]/g, c => c==="<" ? "&lt;" : c===">" ? "&gt;" : "&amp;");
+}
+// Pull the sentence that actually says what went wrong out of the converter's
+// output, so it can be shown instead of a pointer to it.
+function whyRefused(log){
+  const lines = log.split("\n").map(l=>l.trim()).filter(Boolean);
+  const refusing = lines.find(l => l.startsWith("Refusing to write"));
+  if (refusing){
+    const first = lines.find(l => /^(pad |hole |a drawn trace|outline )/.test(l));
+    const tail = refusing.replace(/^Refusing to write a laser file:\s*/, "");
+    return first ? `${tail.split(".")[0]} — e.g. ${first}` : tail;
+  }
+  const refused = lines.find(l => l.startsWith("REFUSED:"));
+  if (refused) return refused.replace(/^REFUSED:\s*/, "");
+  const err = lines.slice().reverse().find(l => /Error|Traceback|error:/i.test(l));
+  return err || lines[0] || "the converter refused without saying why";
+}
+
+async function exportFile(btn, url, fallbackName){
+  const log = document.getElementById("burnLog"), ls = document.getElementById("bsLogSect");
+  btn.classList.add("on"); btn.classList.remove("done");
+  const job = /handroute/.test(url) ? "file" : "export";   // study: a burn file is the edge's work; the drawing itself is not
+  busy(job, "building " + fallbackName);
+  try{
+    // The server builds from the SAVED file. Flush first, or a file cut from
+    // this download would be one autosave behind what is on screen.
+    if (dirty) await save();
+    const r = await fetch(url);
+    if (!r.ok){
+      const j = await r.json().catch(()=>({log:"the server said no and gave no reason"}));
+      const raw = j.log || "";
+      const why = whyRefused(raw);
+      // Say the actual reason, here and in the toast. A message ABOUT an error
+      // is not an error message: it just sends you looking for the real one.
+      log.innerHTML = `<div class="why">nothing was written: ${esc(why)}</div><pre class="log">${esc(raw)}</pre>`;
+      ls.hidden = false;
+      ls.scrollIntoView({block:"nearest", behavior:"smooth"});
+      toast(why, true); edgeOutcome(job, "bad");
+      return;
+    }
+    const cd = r.headers.get("Content-Disposition") || "";
+    const m = cd.match(/filename="([^"]+)"/);
+    const name = m ? m[1] : fallbackName;
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    /* study: nothing is downloaded (the real page clicks the link here) */
+    setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+    btn.classList.add("done");
+    toast("study: " + name + " would download here");
+  }catch(e){
+    const why = `could not reach the server: ${e && e.message ? e.message : e}`;
+    log.innerHTML = `<div class="why">nothing was written: ${esc(why)}</div>`;
+    ls.hidden = false;
+    toast(why, true); edgeOutcome(job, "bad");
+  }finally{
+    btn.classList.remove("on"); unbusy(job);
+  }
+}
+const burnFile = k => (burnRes && burnRes.files && burnRes.files[k]) || `/export?kind=${k === "lbrn2" ? "lbrn" : k}&mode=${burnMode}`;
+document.getElementById("expRaio").onclick = e=>
+  exportFile(e.currentTarget, burnFile("raio"), (B.project || "board") + ".raio");
+document.getElementById("expLbrn").onclick = e=>
+  exportFile(e.currentTarget, burnFile("lbrn2"), (B.project || "board") + ".lbrn2");
+document.getElementById("expFit").onclick = e=>
+  exportFile(e.currentTarget, "/export?kind=fittest", "board-FITTEST.lbrn2");
+document.getElementById("expHr").onclick = e=>
+  exportFile(e.currentTarget, "/export?kind=handroute", "board.handroute");
+
+/* ---- sidebar hide / show ---------------------------------------------- */
+document.getElementById("sideHide").onclick = ()=>{
+  document.getElementById("side").style.display = "none";
+  document.getElementById("sideShow").classList.add("show");
+  if (curView === "3d") render3d();
+};
+document.getElementById("sideShow").onclick = ()=>{
+  document.getElementById("side").style.display = "flex";
+  document.getElementById("sideShow").classList.remove("show");
+  if (curView === "3d") render3d();
+};
+document.getElementById("autoB").onclick = e=>{
+  showAuto = !showAuto; e.currentTarget.classList.toggle("on", showAuto); draw();
+};
+function payload(){
+  const p = {strokes, moves, saved: Date.now()};
+  if (drawnOutline || boardHoles.length)
+    p.board = {outline: drawnOutline, holes: boardHoles};
+  if (keepouts.length) (p.board = p.board || {}).keepouts = keepouts;
+  if (Object.keys(faces).length) p.faces = faces;
+  if (plane) p.plane = plane;
+  return p;
+}
+async function save(){
+  clearTimeout(saveT);
+  try{
+    const r = await fetch("/save", {method:"POST", body: JSON.stringify(payload())});
+    const j = await r.json();
+    if (j.ok){ dirty = false; refreshChecks(); paint(document.getElementById("savedWord"), "saved " + new Date().toTimeString().slice(0, 5)); return; }   // study: success says one faint word
+    toast("Autosave refused: " + (j.err || r.status), true);
+  }catch(e){
+    toast("Autosave failed: " + (e && e.message ? e.message : e), true);
+  }
+}
+setInterval(()=>{ if (dirty) save(); }, 15000);
+window.addEventListener("pagehide", ()=>{
+  if (dirty) navigator.sendBeacon("/save", JSON.stringify(payload()));
+});
+document.addEventListener("visibilitychange", ()=>{
+  if (document.visibilityState === "hidden" && dirty) save();
+});
+
+// 0.3 mm is PROVEN: V3 (2026-08-23) carried three 0.3-drawn strokes, one 7.4 mm
+// long, and all read continuous — 0.40 mm finished after the 2x0.05 kerf pullback.
+// 0.2 stays amber: 0.30 finished is below anything metered on a real board.
+const widths = [0.2, 0.3, 0.4, 0.5, 0.8, 1.2];
+const PROVEN_W = 0.3;
+const wPop = document.getElementById("wPop");
+widths.forEach(w=>{
+  const b = document.createElement("button");
+  const d = Math.max(4, Math.min(16, w * 14));
+  b.innerHTML = `<span class="wdot" style="width:${d}px;height:${d}px"></span>` +
+                `<span class="wmm">${w.toFixed(1)}</span>`;
+  if (w < PROVEN_W) b.style.color = "var(--warn)";
+  if (w === drawW) b.classList.add("on");
+  b.onclick = ()=>{
+    drawW = w;
+    [...wPop.children].forEach(c=>c.classList.toggle("on", c===b));
+    closePops(); paintWDot();
+  };
+  wPop.appendChild(b);
+});
+// the size control in the bottom row is a dot as wide as the line (same scale as the popover's)
+function paintWDot(){
+  const d = Math.max(4, Math.min(16, drawW * 14)), el = document.getElementById("wDot");
+  el.style.width = el.style.height = d + "px";
+  document.getElementById("wArrow").style.color = drawW < PROVEN_W ? "var(--warn)" : "";
+}
+paintWDot();
+
+/* ============================ 3D view ================================== */
+/* The 3D view is its own module (view3d.js, vendored three.js in vendor/): our
+   board + drawn copper + tscircuit's part bodies, each part on its face, a flip.
+   Loaded the first time the view is shown; the measured-body table and the legend
+   moved there with it (keyed by board, since two boards can both have a C1). */
+const cv3 = document.getElementById("cv3");
+let v3 = null, v3loading = null;
+function render3d(){
+  const state = () => ({B, strokes, moves, outline: outlineNow(),
+                        holes: holesOwnedHere() ? boardHoles : (B.holes || [])});
+  if (v3){ v3.show(state()); return; }
+  void state; toast("3D is not in the study (the real page loads view3d.js and the part bodies)");   // study
+}
+
+/* ---- fit the board to the screen, whatever shape it now is ---- */
+function fitView(){
+  const ol = outlineNow();
+  const xs = ol.map(p=>p[0]), ys = ol.map(p=>p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // the schematic view draws a margin of sheet around the blank, and the
+  // title block below it, so "fit" has to take in more than the outline
+  const pad  = curView === "schem" ? SILK_MARGIN : 0;
+  const foot = curView === "schem" ? SILK_FOOT   : 0;
+  const bw = Math.max(x1-x0, 1) + 2*pad;
+  const bh = Math.max(y1-y0, 1) + pad + foot;
+  const X0 = x0 - pad, Y1 = y1 + pad;
+  view.s = Math.min(cv.clientWidth/(bw*1.08), cv.clientHeight/(bh*1.08));
+  view.x = X0 - (cv.clientWidth/view.s - bw)/2;
+  view.y = Y1 + (cv.clientHeight/view.s - bh)/2;
+  marker = null;
+}
+document.getElementById("fitB").onclick = ()=>{ fitView(); draw(); };
+document.getElementById("gridB").onclick = e=>{
+  showGrid = !showGrid;
+  e.currentTarget.classList.toggle("on", showGrid);
+  draw();
+};
+
+/* ---- fly the canvas to an alert location, drop a crosshair ---- */
+function flyTo(x, y){
+  view.s = Math.max(view.s, 22);
+  view.x = x - cv.clientWidth  / (2 * view.s);
+  view.y = y + cv.clientHeight / (2 * view.s);
+  marker = {x, y};
+  draw();
+}
+
+/* ---- smoothness slider (vertical, lives in its popover) ---- */
+const smEl = document.getElementById("smooth");
+function smRender(){
+  const h = smEl.clientHeight;
+  smEl.querySelector(".fill").style.height = (smoothVal*h) + "px";
+  smEl.querySelector(".knob").style.top = ((1 - smoothVal)*h) + "px";
+}
+function smSet(e){
+  const r = smEl.getBoundingClientRect();
+  smoothVal = Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height));
+  smRender();
+}
+smEl.addEventListener("pointerdown", e=>{
+  e.preventDefault(); smEl.setPointerCapture(e.pointerId); smSet(e);
+});
+smEl.addEventListener("pointermove", e=>{
+  if (smEl.hasPointerCapture && smEl.hasPointerCapture(e.pointerId)) smSet(e);
+});
+
+/* ============================ boot ===================================== */
+async function boot(){
+  busy("boot", "opening the board");
+  try { await bootRun(); }
+  catch(e){ toast("the board did not open: " + (e && e.message ? e.message : e), true); }
+  finally { unbusy("boot"); }
+}
+async function bootRun(){
+  B = await (await fetch("/board")).json();
+  if (B.project) document.title = "Trilha · " + B.project;
+  const t = await (await fetch("/traces")).json();
+  strokes = t.strokes || [];
+  moves = t.moves || {};
+  drawnOutline = (t.board && t.board.outline) || null;
+  boardHoles = (t.board && t.board.holes) || [];
+  keepouts = (t.board && t.board.keepouts) || [];
+  faces = t.faces || {};
+  plane = t.plane || null;
+  // remember design positions so moves stay offsets, never accumulate
+  for (const p of B.pads){ p.bx = p.x; p.by = p.y; p.bw = p.pad_w; p.bh = p.pad_h; }
+  for (const c of (B.comps||[])){ c.bx = c.x; c.by = c.y; c.brot = c.rot || 0; }
+  // the plane (GND left as copper) is a board choice saved in the drawing: the burn
+  // screen opens on "plane: minimal isolation" when there is one (setBurn)
+  applyMoves();
+  new ResizeObserver(()=>{ resize(); }).observe(cv);
+  document.getElementById("panelDraw").classList.add("show");
+  fitView(); resize(); analyze(); draw();
+  refreshChecks();
+  if (!B.auto.length && Object.keys(B.nets).length && (!B.ghost || B.ghost.state === "none" || B.ghost.state === "stale")) makeGhost(3);
+}
+/* the ghost is made here now (ghost.mjs: KRT, one pair at a time, one layer, the studio's
+   floors). ~5 s an ordering; the pairs it cannot route are listed as jumpers. */
+let ghostBusy = false;
+const busyJobs = new Map();
+// study: a hairline-only job (the checks after a save) never shows the busy line: it is in the inspector's flow, and a save must not move the inspector
+const hairOnly = new Set();
+function busy(key, text, hairline){
+  busyJobs.set(key, text);
+  if (hairline) hairOnly.add(key);
+  if (owns(key)){ edgeRest = null; clearTimeout(edgeHoldT); }   // study: new work on the board: the edge laps (a light left before goes)
+  linePaint();
+  waitPaint(); edgePaint();
+}
+function unbusy(key){
+  busyJobs.delete(key); hairOnly.delete(key);
+  linePaint();
+  waitPaint(); edgePaint();
+}
+function linePaint(){
+  const said = [...busyJobs].filter(([k]) => !hairOnly.has(k)).map(([, t]) => t);
+  if (said.length){ document.getElementById("busyText").textContent = said[said.length - 1]; motion.show(document.getElementById("busyLine")); }
+  else motion.hide(document.getElementById("busyLine"));
+}
+// study: the register's wait (the sliding blue hairline, the dots) runs for the jobs the edge does not carry; when the edge carries
+// every job running, the word stays and its dots hold still: one loop at a time
+function waitPaint(){
+  const free = [...busyJobs.keys()].some(k => !owns(k));
+  document.getElementById("busyBar").classList.toggle("on", free);
+  document.getElementById("bsBar").classList.toggle("on", free);
+  const said = [...busyJobs.keys()].filter(k => !hairOnly.has(k));
+  document.getElementById("busyLine").classList.toggle("held", said.length > 0 && said.every(owns));
+}
+window.trilhaBusy = busy; window.trilhaUnbusy = unbusy;      // view3d.js uses them while the bodies load
+/* the placer (place.mjs): moves and turns the parts so the one-layer ghost needs as few
+   jumpers as it can, connectors held at the edges, the plane left out. The drawing's
+   moves are replaced (the old ones are in handroute-history), strokes stay, the ghost is
+   remade, and the page reloads with the new positions. */
+async function makePlace(){
+  if (ghostBusy) return;
+  ghostBusy = true;
+  toast("placing the parts for one layer…");
+  busy("place", "placing the parts for one layer, then the ghost");
+  try{
+    const r = await (await fetch("/place", {method: "POST"})).json();
+    if (!r.ok){ toast("place: " + (r.note || "failed"), true); return; }
+    toast(r.note || "placed");
+    /* study: the real page reloads here with the new positions; the mock moves nothing */
+  }catch(e){ toast("place: " + (e && e.message ? e.message : e), true); }
+  finally{ ghostBusy = false; unbusy("place"); }
+}
+async function makeGhost(tries){
+  if (ghostBusy) return;
+  ghostBusy = true;
+  const gb = document.getElementById("ghostB"); if (gb) gb.classList.add("on");
+  busy("ghost", `routing the ghost on one layer, ${tries} orderings`);
+  try { await makeGhostRun(tries); } finally { if (gb) gb.classList.remove("on"); unbusy("ghost"); }
+}
+async function makeGhostRun(tries){
+  toast(`routing the ghost on one layer (${tries} orderings)…`);
+  try{
+    const r = await (await fetch("/ghost?tries=" + tries, {method: "POST"})).json();
+    if (!r.ok){ toast("ghost: " + (r.note || "failed"), true); edgeOutcome("ghost", "bad"); return; }
+    const nb = await (await fetch("/board")).json();
+    B.auto = nb.auto; B.ghost = nb.ghost;
+    toast(r.note || "ghost made");
+    analyze(); renderSide(); ghostArrive();     // study: the proposal arrives (a fade of light); the edge stopped the frame it landed
+  }catch(e){ toast("ghost: " + (e && e.message ? e.message : e), true); edgeOutcome("ghost", "bad"); }
+  finally{ ghostBusy = false; }
+}
+/* The SMD rules live in verify.py (one source of truth with the converter);
+   the page asks the server after every save instead of re-implementing them. */
+let checksSeq = 0, checksRunning = 0;
+async function refreshChecks(){
+  // study: the checks are work on the board too: under edge the edge laps (blue), under none as before (silent)
+  const key = "checks:" + (++checksSeq), shown = document.documentElement.dataset.one !== "none";
+  checksRunning++;
+  if (shown) busy(key, "running the checks", true);   // a hairline only (the edge): the inspector never moves on a save
+  try{
+    const j = await (await fetch("/checks")).json();
+    smdChecks = j.smd || [];
+  }catch(e){ smdChecks = []; }
+  checksRunning--;
+  if (curView === "draw" || curView === "board"){ renderSide(); draw(); }
+  if (key === "checks:" + checksSeq){   // the latest checks speak for the board
+    const failed = conn && (conn.shorts.length + (conn.fusions ? conn.fusions.length : 0) > 0) || smdChecks.some(c => c.level === "FAIL");
+    if (failed) edgeOutcome(key, "bad");
+  }
+  if (shown) unbusy(key);
+}
+function faceOf(c){ return faces[c.name] || c.face_auto || c.face || "bare"; }
+
+/* ══ study: the strip, the scenes, the scripted hand. Not part of trilha. ══ */
+window.__trilha = () => ({outline: outlineNow(), pads: B.pads, strokes, holes: holesOwnedHere() ? boardHoles : B.holes, min_gap: B.min_gap});
+{ const sp = cv.setPointerCapture.bind(cv); cv.setPointerCapture = id => { try { sp(id); } catch (e) {} }; }   // the scripted pencil has no real pointer to capture
+const study = document.getElementById("study");
+new ResizeObserver(() => document.documentElement.style.setProperty("--study-h", study.offsetHeight + "px")).observe(study);
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const until = async (ok, ms) => { const t = Date.now(); while (!ok() && Date.now() - t < ms) await pause(50); };
+function resample(pts, step){
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++){
+    const [ax, ay] = pts[i-1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+    for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
+  }
+  return out;
+}
+// the hand, scripted: pointer events along a path in board mm, at the pace of a hand (the page cannot tell it from the Pencil)
+async function pencil(pts, ms){
+  const r = cv.getBoundingClientRect();
+  const at = q => { const [sx, sy] = W2S(q[0], q[1]); return {clientX: r.left + sx / DPR, clientY: r.top + sy / DPR}; };
+  const ev = (type, q) => cv.dispatchEvent(new PointerEvent(type, Object.assign({pointerId: 7, pointerType: "pen", isPrimary: true, bubbles: true, cancelable: true, pressure: .5, buttons: type === "pointerup" ? 0 : 1}, at(q))));
+  const path = resample(pts, 0.4);
+  ev("pointerdown", path[0]);
+  for (let i = 1; i < path.length; i++){ await pause(ms / path.length); ev("pointermove", path[i]); }
+  ev("pointerup", path[path.length - 1]);
+}
+function toDraw(){ if (burnOpen) setBurn(false); if (curView !== "draw") setView("draw"); setTool("draw"); if (!showAuto) document.getElementById("autoB").click(); }
+const SCENES = {
+  // the board opens: the inspector and the row construct
+  async open(){ toDraw(); busy("boot", "opening the board"); await pause(350); unbusy("boot"); fitView(); draw(); openBoard(); },
+  // a trace drawn along a ghost and let go: it commits at once (the surface never animates); the net's ✓ and the counts fade
+  async trace(){
+    toDraw();
+    let best = null;
+    for (const t of B.auto){ if (!t.net || t.net === B.pour_net || conn.netDone[t.net] || B.nets[t.net].length !== 2) continue;
+      const L = polyLen(t.pts); if (L > 5 && (!best || L < best.L)) best = {t, L}; }
+    if (!best){ toast("study: every two-pad net is drawn; reload for a fresh board"); return; }
+    await pencil(best.t.pts, Math.min(1400, Math.max(500, best.L / 40 * 1000)));
+  },
+  // a check fails, then clears: a stroke across two nets is a short. It is saved at once (the real page saves 2 s after the pen
+  // lifts), the checks run (edge: the edge laps), they land failing (the alert arrives; edge: the edge rests red); then undo,
+  // the hand moved (the red goes back to the rule), saved, the checks run again and land clean
+  async check(){
+    toDraw();
+    const P = B.pads.filter(p => p.net && p.net !== B.pour_net);
+    let best = null;
+    for (const a of P) for (const b of P){ if (a.net >= b.net || a.comp === b.comp) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 2.5 && (!best || d < best.d)) best = {a, b, d}; }
+    document.getElementById("alertSect").scrollIntoView({block: "nearest"});
+    await pencil([[best.a.x, best.a.y], [best.b.x, best.b.y]], 600);
+    await save(); await pause(50); await until(() => !checksRunning, 6000);
+    await pause(2600);
+    doUndo(); await save();
+  },
+  // the ghost: the old proposal goes (a cut), the router works (busy), the new proposal arrives (a fade); edge: the edge laps while the router works
+  async ghost(){ toDraw(); B.auto = []; B.ghost = {state: "stale"}; analyze(); draw(); await pause(500); makeGhost(6); },
+  // save: success says one faint word in the inspector's head; nothing else moves (failure would speak in the toast)
+  async save(){ dirty = true; await save(); },
+  // the job goes to raio: the burn screen arrives, the build lands (busy → ready, its sections arrive), send → ok
+  // (edge: the edge laps blue while the file builds and while it is sent, stops when the build lands, rests green when sent, fades)
+  async raio(){ MOCK.accept = true; if (!burnOpen) setBurn(true); else loadPreview(); await pause(100); await until(() => burnState !== "building", 9000); await pause(1500); document.getElementById("bsSend").click(); },
+  reload(){ location.href = location.pathname + "?one=" + document.documentElement.dataset.one; }
+};
+function setOne(v){
+  if (v !== document.documentElement.dataset.one) oneYield();
+  document.documentElement.dataset.one = v;
+  for (const b of document.querySelectorAll("#ones button")) b.classList.toggle("on", b.dataset.one === v);
+  history.replaceState(null, "", "?one=" + v);
+  waitPaint(); edgePaint();                 // the same jobs, carried by the edge or by the wait
+}
+document.getElementById("ones").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setOne(b.dataset.one); });
+document.getElementById("scenes").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const x of document.querySelectorAll("#scenes button")) x.classList.toggle("on", x === b);
+  if (b.dataset.scene !== "raio") MOCK.accept = false;
+  SCENES[b.dataset.scene]();
+});
+const qs = new URLSearchParams(location.search);
+if (["edge", "none"].includes(qs.get("one"))) setOne(qs.get("one"));   // before boot, so the first jobs know who carries them
+const booted = boot().then(() => { openBoard(); if (qs.get("scene") && SCENES[qs.get("scene")] && qs.get("scene") !== "reload") setTimeout(() => document.querySelector(`#scenes [data-scene="${qs.get("scene")}"]`).click(), 900); });
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" data-kind="board" data-face="sol" data-one="line-layers"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>forno · motion study</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<script src="motion.js"></script>
+<style>
+/* what is this thing? a STUDY, a copy of forno (the print board, a notice on the oven door: what goes in next, what is in the oven now,
+   and whether anything is wrong with it) with jeitinho's motion applied (MOTION.md). Nothing here talks to the printer: the state is a
+   mock inside this file (the sample json beside it, the frames in f/), the buttons move the mock, nothing is POSTed.
+   The real page is studio/equipment/tools/p2s/board/index.html, untouched.
+   board · sol · the six vessels · glanced at a few times an hour, so low volume: construction once, the catch-up on the bar, hues and words
+   fade, a section arrives when the world changes it (the next plate when the oven empties), alerts arrive and leave, the lift on taps.
+   Simplified for the study: the 3D bed (cravado's viewer on :8874) is replaced by the slicer's plate picture, the page's own fallback.
+   Hues follow the code (2026-10-22): printing = busy (the real page paints it ok), finished = ok, failed = bad, a flagged frame = warn.
+   THE ONE ELEMENT (revised 2026-10-23 after Edson's review): THE LINE, raio's hairline copied (MOTION.md "The line"), lit while the oven heats.
+     Which line: the 1px frame of the top picture of the oven's state, raio's own geometry (a frame around the picture of the work).
+       While it heats and prints: the Now card's edge (the plate's frame). Measured: on the iPad (1180×820) and the Mac (1440×800) the Now
+       card is the only picture above the fold; the camera picture below it starts at ≈1000 px, so a dash there would run unseen.
+       When the print ends, Now leaves (it becomes the Last line) and the top card is the NEXT job, so green there would speak of the wrong
+       part: the line rests on the bed picture instead ("bed after X: is it clear?", the photo of the finished part, right under GO, where
+       the go that fades it is given), or on the Last card's plate when nothing is next. The rule under Now was not taken: it leaves with Now.
+     heating (PREPARE) · the running red dash, one lap in 3 s, linear, exactly raio's · paused · the dash stops where it is (the world stopped)
+     printing · the same frame fills with the progress, in ink, two fills to compare (html[data-one]):
+       line-layers (recommended) · one segment per layer, stepping (a cut, no easing) when the printer reports the next layer
+       line-smooth · a smooth fill from the percent, with raio's catch-up
+     finished · rests green (ok, come and get it) while the part waits; failed · rests red. Both until the next go (no timer: "finished"
+       can last hours, so the green stays until the state changes, unlike raio's 60 s hold). The rest of the time: the 1px frame it was.
+     none · the page without it, for comparison. */
+main{max-width:860px;margin:0 auto;padding:16px var(--edge) 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:var(--hit)}
+header h1{margin:0;display:flex;align-items:center;gap:12px}
+header .grow{flex:1}
+.sigil{width:30px;height:30px;flex:none}
+.dev{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-meta);color:var(--quiet)}
+.ams{display:inline-flex;gap:10px;font-size:var(--fs-label);color:var(--quiet)}
+.ams span{display:inline-flex;align-items:center;gap:4px}
+.ams i{width:9px;height:9px;border-radius:50%;border:1px solid var(--rule-strong);display:inline-block}
+.ams .on{color:var(--fg)}
+.alerts:empty{display:none}
+.alerts p{margin:10px 0 0;padding:6px 0 6px 12px;border-left:1px solid var(--warn);font-size:var(--fs-meta)}
+.alerts p.bad{border-left-color:var(--bad)}
+section{margin-top:var(--gap)}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:var(--hit);padding:6px 0;border-bottom:1px solid var(--rule)}
+.line .name{font-size:var(--fs-body)}
+.line a{display:inline-flex;align-items:center;min-height:var(--hit);margin:-12px 0}
+.jobname{margin:4px 0 2px}
+.meta{font-size:var(--fs-meta);color:var(--quiet);margin:0 0 10px}
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
+.acts{display:flex;gap:10px;align-items:stretch}
+.acts button{min-height:56px;font-family:var(--serif);font-size:var(--fs-name);text-transform:none;letter-spacing:0;padding:0 24px}
+.acts .go{flex:1;color:var(--accent);border-color:var(--accent)}
+.acts .go:disabled{color:var(--faint);border-color:var(--rule)}
+.acts .small{font-family:var(--sans);font-size:var(--fs-meta);min-height:56px}
+.why{margin:6px 0 0;font-size:var(--fs-meta);color:var(--quiet)}
+.bedshot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+.bedshot img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+img{display:block;max-width:100%}
+@media (max-width:640px){.bedshot{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);margin:10px 0}
+.vw.none{display:none}
+.row .h:empty{display:none}
+.vw{position:relative}
+.ov{position:absolute;top:10px;left:12px;right:12px;pointer-events:none}
+.ov .label{margin:0 0 2px}
+.ov .jobname{font-size:20px;margin:0}   /* vow 5 broken on purpose in the real page: Edson asked for "a little smaller" (05:21) */
+.ov .meta{font-size:var(--fs-label);margin:2px 0 6px}
+.ov .kv{font-size:var(--fs-label);margin:0}
+.ov .pill{pointer-events:auto}
+.row figure{margin:0}.row figure:empty{display:none}
+.row figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+.row figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:3px}
+.plate{width:100%;aspect-ratio:16/10;object-fit:contain;border:1px solid var(--rule);display:block;background:var(--surface)}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.strip a{border:0;width:76px}
+.strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+.strip span{display:block;font-size:var(--fs-label);color:var(--faint)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-meta)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+td small{color:var(--faint);font-size:var(--fs-label)}
+h2.label{margin:16px 0 4px}
+.checks{list-style:none;padding:0;margin:0;font-size:var(--fs-meta)}
+.checks li{padding:5px 0;border-bottom:1px solid var(--rule)}
+details summary{cursor:pointer;color:var(--quiet);font-size:var(--fs-meta);padding:6px 0;list-style:none}
+.time{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet)}
+.empty{color:var(--quiet)}
+.runs td:first-child{color:var(--quiet);font-family:var(--mono);white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)} .pill.busy{color:var(--busy)}
+[hidden]{display:none!important}
+/* the lift on what the hand taps that is not a button: the frames, the photo links (button:active is studio.css) */
+a{transition:opacity var(--t-quick) var(--ease)} a:active{opacity:.6}
+
+/* the study strip: a console row above the page. Not part of forno. */
+.studywrap{max-width:860px;margin:0 auto;padding:8px var(--edge) 0}
+.study{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:0 0 6px;border-bottom:1px solid var(--rule);color:var(--quiet);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+.study b{font-weight:400;color:var(--fg)}
+.study .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px}
+.study .grp>span{margin-right:6px}
+.study button{min-height:var(--hit);padding:0 10px;border:1px solid transparent}
+.study button.on{color:var(--fg);border-color:var(--rule-strong)}
+
+/* ── THE ONE ELEMENT · the line: raio's hairline (studio/raio/board/index.html), copied, on the Now card's 1px frame, then the bed picture's (see the top comment).
+   Its reason: the heat coming up is the one thing the board cannot show; the dash laps the bed at raio's pace (one lap 3 s, linear: a
+   mechanism, not an easing) only while the printer reports PREPARE, then the same frame fills as the part grows, then it rests green or red.
+   Vow 7 and principle 7 broken on purpose: this is the page's one loop, and it loops only while the oven is really heating. */
+.bedv{position:relative}
+.bedv a{display:block}
+.bedv svg.pilot{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bedv svg.pilot rect{fill:none;stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+.bedv svg.one.framing rect{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+.bedv svg.one.framing.paused rect{animation-play-state:paused}   /* pause: the dash stops where it is */
+.bedv svg.one.filling rect{opacity:1;animation:none;stroke:var(--fg);stroke-dasharray:var(--p,0) 1000}   /* ink: the part laid (raio fills red: its beam is red) */
+html[data-one="line-layers"] .bedv svg.one.filling rect{transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease)}   /* layers step: no easing on the dashes */
+.bedv svg.one.done rect{opacity:1;animation:none;stroke:var(--ok);stroke-dasharray:1000 0}
+.bedv svg.one.failed rect{opacity:1;animation:none;stroke:var(--bad);stroke-dasharray:1000 0}
+.bedv svg.one.rest rect{opacity:0;animation:none;stroke-dasharray:1000 0}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){.bedv svg.one.framing rect{animation:none;stroke-dasharray:1000 0}}   /* the one rests: the whole frame simply red */
+html[data-one="none"] .bedv svg.pilot{display:none}
+html:not([data-one="none"]) .nowbar{display:none}   /* with the line, the frame is the progress; the bar returns with none */
+</style></head>
+<body>
+<div class="studywrap"><div class="study">
+  <span><b>study</b> · forno with motion</span>
+  <span class="grp" id="ones"><span>one element</span><button data-one="line-layers" class="on">line·layers</button><button data-one="line-smooth">line·smooth</button><button data-one="none">none</button></span>
+  <span class="grp" id="scenes"><span>scene</span><button data-scene="idle">idle</button><button data-scene="starting">starting</button><button data-scene="printing" class="on">printing</button><button data-scene="warning">warning</button><button data-scene="finished">finished</button><button data-scene="failed">failed</button><button data-scene="reload">reload</button></span>
+</div></div>
+<main id="main">
+<header>
+  <h1 class="name"><img class="sigil" src="icon-180.png" alt="">forno</h1>
+  <span id="state" class="pill fade"></span>
+  <span class="grow"></span>
+  <span id="dev" class="dev"></span>
+  <span id="ams" class="ams"></span>
+  <span class="stamp" id="upd"></span>
+</header>
+<div id="alerts" class="alerts"></div>
+<section id="nxt"></section>
+<section id="cur"></section>
+<section id="runs"></section>
+<section id="fits"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const f = p => p ? "f/" + encodeURI(String(p).split("/").pop()) : "";   // the study's frames live in f/ (the real page asks the board for /f/<path>)
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins = m => m == null ? "?" : m >= 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min`;
+const clock = d => d.toTimeString().slice(0, 5);
+const hm = s => String(s || "").slice(11, 16);
+const today = () => { const d = new Date(); return d.toISOString().slice(0, 10) + " " + clock(d); };
+const icon = {ok:"✔", warn:"⚠", fail:"✖"}, cls = {ok:"ok", warn:"warn", fail:"bad"};
+
+// ── the mock: the oven, moved by the study strip and the page's own buttons. No printer anywhere in this file. ──
+const LS = 0.7;                                                     // study: seconds per layer (real Ribbon-keys-v2: 26 min ÷ 31 layers ≈ 50 s)
+const BED = "2026-10-23_11-29-44.jpg";                              // the empty bed, from a real GO
+const FRAMES = [["11-36_layer1.jpg", 1], ["11-41_layer5.jpg", 5], ["11-46_layer15.jpg", 15], ["11-51_layer26.jpg", 26]];
+let RIB, FIT, HIST, AMS;
+const M = {cur: null, next: null, live: {}, history: [], dock: "go", busy: false, armed: null, given: null, msg: "", run: null, scene: "printing"};
+let timers = [], RUN = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const clearLater = () => { timers.forEach(clearTimeout); timers = []; };
+
+function base(){
+  M.live = {state: "IDLE", stage: "idle", percent: 0, layer: 0, layers: 0, remaining_min: null, nozzle: 28, bed: 26, snap: null, snap_time: "", alerts: [], ams: AMS, espia: null};
+  M.dock = "go"; M.busy = false; M.armed = null; M.given = null; M.msg = ""; M.run = null; pauseArmed = 0;
+}
+function startJob(job, next, {prepare = true, atLayer = 0} = {}){
+  M.cur = {...job, status: "printing", started: today(), ended: null, end_photo: null, run: ++RUN};   // run: each print is its own Now section
+  M.next = next; M.dock = "go"; M.armed = null; M.given = null; M.msg = "";
+  M.history = job.name === RIB.name ? HIST.slice(1) : M.history;
+  Object.assign(M.live, {layers: job.layers, layer: 0, percent: 0, alerts: [], espia: null, state: prepare ? "PREPARE" : "RUNNING", stage: prepare ? "heating bed" : "printing"});
+  const now = performance.now();
+  M.run = {prepUntil: prepare ? now + 9000 : 0, t0: now - atLayer * LS * 1000, held: 0, pausedAt: null};   // study: 9 s of heating (3 laps of the dash); real ≈ 2 min
+  if (!prepare){ M.live.nozzle = 220; M.live.bed = 55; }
+  else { M.live.snap = BED; M.live.snap_time = clock(new Date()); }   // the camera sees the empty bed while it heats: the frame the dash runs
+}
+function finish(status = "finished"){
+  const L = M.live, c = M.cur;
+  M.run = null; L.state = status === "finished" ? "FINISH" : "FAILED"; L.stage = "idle";
+  if (status === "finished"){ L.percent = 100; L.layer = L.layers; L.remaining_min = 0; }
+  c.status = status; c.ended = today(); c.end_photo = status === "finished" ? "end.jpg" : "11-46_layer15.jpg";
+  M.history = [{...c}, ...M.history];
+}
+function frameAt(layer){ const fs = FRAMES.filter(([, l]) => l <= layer); return fs; }
+
+const scenes = {
+  idle(){ base(); M.next = RIB; M.cur = {...HIST[1]}; M.history = HIST.slice(1); M.live.snap = BED; M.live.snap_time = "11:29"; },
+  starting(){ base(); M.history = HIST.slice(1); startJob(RIB, FIT); },
+  printing(){ base(); startJob(RIB, FIT, {prepare: false, atLayer: 3}); },
+  warning(){ base(); startJob(RIB, FIT, {prepare: false, atLayer: 16});
+    later(() => { M.live.espia = {why: "the top changed more than one layer should", change: 0.31, layer: M.live.layer}; }, 1500);   // a flagged frame: wants a look
+    later(() => { M.live.espia = {why: null, change: 0.09}; M.msg = "the session looked: the frame is fine"; later(() => { M.msg = ""; }, 4000); }, 9000); },
+  finished(){ base(); startJob(RIB, FIT, {prepare: false}); finish("finished"); M.live.nozzle = 208; M.live.bed = 53; },
+  failed(){ base(); startJob(RIB, FIT, {prepare: false, atLayer: 15}); M.live.layer = 15; M.live.percent = 46; finish("failed");
+    M.live.alerts = ["the print stopped at layer 15: the filament from A2 did not reach the nozzle (a study alert)"]; M.live.nozzle = 200; M.live.bed = 52; },
+};
+
+// the clock of the oven: four "polls" a second in the study (the real page polls every 5 s and a layer takes ≈ 50 s)
+function tick(){
+  const L = M.live, r = M.run, now = performance.now();
+  if (r && !r.pausedAt){                                            // paused: nothing advances, heating or printing
+    if (r.prepUntil && now < r.prepUntil){ L.state = "PREPARE"; L.stage = now < r.prepUntil - 4500 ? "heating bed" : "heating nozzle"; }
+    else {
+      if (r.prepUntil){ r.t0 = r.prepUntil; r.prepUntil = 0; }
+      const el = (now - r.t0 - r.held) / 1000, total = L.layers * LS;
+      L.state = "RUNNING"; L.stage = "printing";
+      L.layer = Math.min(L.layers, Math.floor(el / LS) + 1);
+      L.percent = Math.min(100, Math.floor(100 * el / total));
+      L.remaining_min = Math.max(0, Math.round(M.cur.minutes * (1 - el / total)));
+      if (el >= total) finish();
+    }
+  }
+  const fr = frameAt(L.layer);
+  if (M.cur && M.cur.status === "printing" && fr.length){ L.snap = fr[fr.length - 1][0]; L.snap_time = L.snap.slice(0, 5).replace("-", ":"); }
+  const [tn, tb] = {PREPARE: [220, 55], RUNNING: [220, 55], PAUSE: [175, 55], FINISH: [30, 28], FAILED: [30, 28], IDLE: [28, 26]}[L.state];
+  const k = tn > L.nozzle ? 0.12 : 0.03;                            // heating is quick, cooling slow (the real oven: ~2 min up, ~10 min down)
+  L.nozzle += (tn - L.nozzle) * k; L.bed += (tb - L.bed) * 0.04;
+  L.time = new Date().toTimeString().slice(0, 8);
+  render();
+}
+
+// ── the page: forno's render, with stable nodes so the register can act (nothing re-enters on a poll) ──
+function pill(el, word, hue){ for (const h of ["busy", "ok", "warn", "bad"]) el.classList.toggle(h, h === hue); motion.say(el, word); }   // the fade: hue and word
+function setHTML(el, html){ if (el._h !== html){ el._h = html; el.innerHTML = html; } }
+
+function header(){
+  const L = M.live;
+  const st = {RUNNING: ["printing", "busy"], PAUSE: ["paused", "warn"], PREPARE: ["starting", "busy"], FINISH: ["finished", "ok"], FAILED: ["failed", "bad"], IDLE: ["idle", ""]}[L.state];
+  pill($("state"), ...st);
+  setHTML($("dev"), `<i class="dot ok"></i>P2S`);
+  setHTML($("ams"), (L.ams || []).map(t => `<span class="${(M.next || {}).slot === t.slot ? "on" : ""}"><i style="background:#${/^[0-9a-f]{6}$/i.test(t.color) ? t.color : "000"}"></i>${t.slot} ${esc(t.type)}</span>`).join(""));
+}
+
+// alerts arrive and leave one by one (keyed by their text); a poll that says the same thing changes nothing
+function alerts(first){
+  const out = [], L = M.live, c = M.cur || {}, n = M.next || {};
+  if (c.status === "printing" || L.state === "FAILED") (L.alerts || []).forEach(a => out.push(["bad", a]));
+  if (c.status === "printing" && L.espia && L.espia.why) out.push(["warn", `espia woke the session at layer ${L.espia.layer}: ${L.espia.why}`]);   // the real page puts this only in the camera line
+  (n.checks || []).filter(x => x.level === "fail").forEach(x => out.push(["bad", x.text]));
+  const box = $("alerts"), keys = out.map(([k, t]) => k + "|" + t), live = [...box.children].filter(p => !p.classList.contains("leave"));
+  live.forEach(p => { if (!keys.includes(p.dataset.k)){ motion.hide(p); setTimeout(() => { if (p.hidden) p.remove(); }, 260); } });
+  out.forEach(([k, t]) => {
+    const key = k + "|" + t;
+    if (live.some(p => p.dataset.k === key)) return;
+    const p = document.createElement("p"); p.dataset.k = key; if (k === "bad") p.className = "bad"; p.textContent = t;
+    if (first){ box.appendChild(p); return; }
+    p.hidden = true; box.appendChild(p); motion.show(p);              // the arrival
+  });
+}
+
+// a section changes kind (full ↔ one line) only when the world does: then the old leaves and the new arrives, never both at once
+let tok = 0;
+function section(el, kind, build, fill){
+  if (el._kind === kind){ if (!el._turning && fill) fill(el); return; }
+  const first = el._kind == null; el._kind = kind;
+  if (first){ el.innerHTML = build(); fill && fill(el); return; }
+  const my = el._tok = ++tok; el._turning = true;
+  motion.hide(el);
+  setTimeout(() => { if (el._tok !== my) return; el.innerHTML = build(); el._turning = false; el._mode = null; fill && fill(el);
+    el.classList.remove("leave"); el.hidden = true; line(); motion.show(el); }, 160);
+}
+
+function setCam(fig, cam, cap, pilot = false){   // pilot: this bed picture carries the line (Next's, after a print)   // a new still loads first, then replaces the old one (the real page's way: the picture never blinks)
+  const key = (cam || "") + "|" + cap;
+  if (fig.dataset.key === key) return;
+  const im = fig.querySelector("img"); fig.dataset.key = key;
+  if (im && cam){ const n = new Image(); n.onload = () => { im.src = n.src; im.parentNode.href = n.src; fig.querySelector("figcaption").textContent = cap; }; n.src = f(cam); return; }
+  fig.innerHTML = cam ? camHTML(cam, cap, pilot) : "";
+}
+const PILOT = `<svg class="pilot one rest" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="1000"/></svg>`;
+const camHTML = (p, cap, pilot) => `<div class="bedv"><a href="${f(p)}" target="_blank"><img src="${f(p)}" alt=""></a>${pilot ? PILOT : ""}</div><figcaption>${esc(cap)}</figcaption>`;
+const own = p => !!p && (!String(p).includes("/") || String(p).includes("watch_2026-10-23_11-30/"));   // only the frames copied into f/ are linked
+const plate = x => x.plate_png ? `<img class="plate" src="${f(x.plate_png)}" alt="">` : "";
+
+function partsTable(n){
+  const ps = n.parts || [], ms = n.meshes || [];
+  if (!ps.length) return "";
+  return `<h2 class="label">Parts</h2><table>${ps.map((p, i) => { const m = ms[i] || {}, [name, size] = String(p).split(" · ");
+    return `<tr><td>${esc(name)}</td><td class="num">${esc(size || "")}</td><td class="num">${m.contact_mm2 ?? ""} <small>mm² on bed</small></td>
+      <td class="num">${m.slender != null ? m.slender + " <small>: 1</small>" : ""}</td><td class="num">${m.support_s ? Math.round(m.support_s / 60) + " <small>min support</small>" : ""}</td></tr>`; }).join("")}</table>`;
+}
+function checks(c){
+  if (!c || !c.length) return "";
+  const bad = c.filter(x => x.level !== "ok"), ok = c.filter(x => x.level === "ok");
+  const li = x => `<li><span class="${cls[x.level]}">${icon[x.level]}</span> ${esc(x.text)}</li>`;
+  return `<h2 class="label">Checks</h2><ul class="checks">${bad.map(li).join("")}</ul>
+    ${ok.length ? `<details><summary>✔ ${ok.length} pass</summary><ul class="checks">${ok.map(li).join("")}</ul></details>` : ""}`;
+}
+function timeLine(n){
+  const fs = n.features_s || {}, g = {walls: ["Outer wall", "Inner wall", "Overhang wall"], infill: ["Sparse infill", "Internal solid infill", "Top surface", "Bottom surface", "Bridge", "Gap infill"],
+    support: ["Support", "Support interface"], travel: ["Travel"], brim: ["Brim"]};
+  const parts = Object.entries(g).map(([k, ks]) => [k, ks.reduce((a, x) => a + (fs[x] || 0), 0)]).filter(([, v]) => v > 30);
+  return parts.length ? `<h2 class="label">Time</h2><p class="time">${parts.map(([k, v]) => `${k} ${Math.round(v / 60)}`).join(" · ")} min</p>` : "";
+}
+const shortSettings = s => String(s || "").split(", ").filter(x => !/circle_compensation|support_on_build_plate_only|support_type/.test(x)).join(" · ");
+
+// Next, full: the plate, GO, the bed as the camera last saw it. GO's three states share one place: the swap.
+function buildNextFull(){
+  const n = M.next;
+  return `<div class="row"><div class="vw"><div class="v">${plate(n)}</div><div class="ov">
+    <h2 class="label">Next · <span class="pill warn">${esc(n.waiting || "waiting for your go")}</span></h2>
+    <p class="name jobname">${esc(n.name)}</p><p class="meta">${esc(n.for || "")}${n.for ? " · " : ""}sliced ${esc(hm(n.sliced))}</p>
+    <dl class="kv"><dt>Time</dt><dd>${mins(n.minutes)}</dd><dt>Plastic</dt><dd>${esc(n.grams)} g ${esc(n.material)} · AMS ${esc(n.slot)}</dd></dl></div></div>
+    <div class="h"><div class="dock" id="dock">
+      <div class="d-go"><div class="acts"><button class="go fade" data-act="go">go</button></div><p class="why" data-w="go"></p></div>
+      <div class="d-armed" hidden><div class="acts"><button class="go" data-act="start">bed clear · start</button><button class="small" data-act="disarm">cancel</button></div>
+        <div class="bedshot"><img alt="" data-w="bed"><p class="why" data-w="bedwhy"></p></div></div>
+      <div class="d-given" hidden><div class="acts"><button class="go" disabled data-w="given"></button></div><p class="why">The session is starting it.</p></div>
+    </div></div><figure class="c"></figure></div>
+    <div class="t"><dl class="kv"><dt>Settings</dt><dd>${esc(shortSettings(n.settings))}</dd>
+      ${n.fit ? `<dt>Fit</dt><dd>${esc(n.fit.state === "off" ? "off" : `${n.filament} · ${n.fit.state === "measured" ? "tested " + n.fit.measured : "Bambu's factory correction"}`)}</dd>` : ""}</dl>
+    ${partsTable(n)}${checks(n.checks)}${timeLine(n)}</div>`;
+}
+function bedNow(){
+  const L = M.live, c = M.cur || {};
+  if (M.armed) return [M.armed.photo, "bed " + M.armed.time];
+  if (own(c.end_photo)) return [c.end_photo, "bed after " + (c.name || "the last print") + ": is it clear?"];
+  return L.snap ? [L.snap, "camera " + (L.snap_time || "")] : [null, ""];
+}
+function fillNextFull(el){
+  const n = M.next, printing = M.cur && M.cur.status === "printing";
+  const box = k => el.querySelector(".d-" + k), w = k => el.querySelector(`[data-w="${k}"]`);
+  if (el._mode !== M.dock){ const prev = el._mode; el._mode = M.dock;
+    if (prev) motion.swap(box(prev), box(M.dock)); else ["go", "armed", "given"].forEach(k => box(k).hidden = k !== M.dock); }
+  const fails = (n.checks || []).some(c => c.level === "fail");
+  const why = printing ? "Go wakes when the printer is free." : fails ? "Go wakes when no check fails." : "";
+  const go = el.querySelector('[data-act="go"]');
+  go.disabled = !!why || M.busy;
+  motion.say(go, M.busy ? "looking at the bed…" : "go");
+  motion.say(w("go"), M.msg || why || `${mins(n.minutes)} · ${n.grams} g ${n.material} from ${n.slot}.`);
+  if (M.armed){ if (w("bed").getAttribute("src") !== f(M.armed.photo)) w("bed").src = f(M.armed.photo); w("bedwhy").textContent = `The bed at ${M.armed.time}. Clear? Start within a minute.`; }
+  if (M.given) w("given").textContent = `go given ${M.given}`;
+  setCam(el.querySelector("figure.c"), ...bedNow(), true);
+}
+const buildNextLine = () => { const n = M.next;
+  return `<div class="line"><span class="label">Next</span>${n ? `<span class="name">${esc(n.name)}</span><span class="quiet">${mins(n.minutes)} · ${esc(n.grams)} g ${esc(n.material)} · waits for the printer</span>` : `<span class="empty">nothing waiting</span>`}</div>`; };
+
+// Now, full: built once per print; a poll only moves widths, numbers (snap) and words (the fade)
+function buildNow(){
+  const c = M.cur;
+  return `<div class="row"><div class="vw"><div class="v bedv">${plate(c)}${PILOT}</div><div class="ov">
+    <h2 class="label">Now · <span class="pill busy fade" data-w="pill">printing</span></h2>
+    <p class="name jobname">${esc(c.name)}</p><p class="meta">${esc(c.for || "")}</p>
+    <dl class="kv"><dt>Started</dt><dd>${esc(hm(c.started))}</dd><dt>Plan</dt><dd>${mins(c.minutes)} · ${esc(c.grams)} g ${esc(c.material)} · AMS ${esc(c.slot)}</dd></dl></div></div>
+    <div class="h"><div class="dock">
+      <div class="bar nowbar"><i data-w="bar" style="width:0"></i></div>
+      <div class="acts" style="margin-top:10px;align-items:center"><span class="grow" style="flex:1;font-size:var(--fs-meta)"><span data-w="pct"></span>% · layer <span data-w="layer"></span> · <span class="fade" data-w="stage"></span><span data-w="eta"></span></span>
+      <button class="small fade" data-act="pause">pause</button></div>
+      <p class="why fade" data-w="msg"></p></div>
+    <p class="why" data-w="camline"><span data-w="camt"></span><span class="fade" data-w="espia"></span><span data-w="chg"></span></p>
+    <div class="strip" data-w="frames"></div>
+    <dl class="kv" style="margin-top:10px"><dt>Temps</dt><dd data-w="temps"></dd><dt>Status from</dt><dd data-w="from"></dd></dl></div>
+    <figure class="c"></figure></div>`;
+}
+function fillNow(el){
+  const L = M.live, c = M.cur, w = k => el.querySelector(`[data-w="${k}"]`), paused = L.state === "PAUSE";
+  pill(w("pill"), paused ? "paused" : L.state === "PREPARE" ? "starting" : "printing", paused ? "warn" : "busy");
+  w("bar").style.width = (L.percent || 0) + "%";                                                    // the catch-up (studio.css .bar)
+  w("pct").textContent = L.percent ?? 0;                                                             // numbers snap
+  w("layer").textContent = `${L.layer ?? "?"}/${L.layers ?? "?"}`;
+  motion.say(w("stage"), L.stage || "");
+  w("eta").textContent = L.remaining_min != null && L.state !== "PREPARE" ? ` · done about ${clock(new Date(Date.now() + L.remaining_min * 60000))}` : "";
+  motion.say(el.querySelector('[data-act="pause"]'), paused ? "resume" : "pause");
+  motion.say(w("msg"), M.msg);
+  w("camt").textContent = L.snap ? `camera ${L.snap_time} · espia ` : "";
+  const why = L.espia && L.espia.why;
+  w("espia").classList.toggle("warn", !!why);
+  motion.say(w("espia"), L.snap ? (why ? `woke the session: ${why}` : "quiet") : "");
+  w("chg").textContent = L.snap && L.espia && L.espia.change != null ? ` · change ${L.espia.change}` : "";
+  const strip = w("frames"), have = new Set([...strip.children].map(a => a.dataset.k));
+  frameAt(L.layer).forEach(([p]) => { if (have.has(p)) return;                                       // a new frame arrives; the old ones stay still
+    const a = document.createElement("a"); a.dataset.k = p; a.href = f(p); a.target = "_blank";
+    a.innerHTML = `<img src="${f(p)}" alt=""><span>${p.slice(0, 5).replace("-", ":")}</span>`;
+    if (!strip._ready){ strip.appendChild(a); return; } a.hidden = true; strip.appendChild(a); motion.show(a); });
+  strip._ready = true;
+  w("temps").textContent = `nozzle ${Math.round(L.nozzle)} · bed ${Math.round(L.bed)} °C`;
+  w("from").textContent = L.time || "?";
+  setCam(el.querySelector("figure.c"), L.snap, "camera " + (L.snap_time || ""));
+}
+const lastHue = c => c.status === "failed" ? "bad" : (M.live.state === "FINISH" && c.status === "finished") ? "ok" : "";   // ok = come and get it, while it is on the bed
+function buildLastFull(){
+  const c = M.cur, h = lastHue(c);
+  return `<div class="row"><div class="vw"><div class="v bedv">${plate(c)}${PILOT}</div><div class="ov"><h2 class="label">Last · <span class="pill ${h}">${esc(c.status)}</span></h2><p class="name jobname">${esc(c.name)}</p><p class="meta">${esc(c.for || "")}</p>
+    <dl class="kv"><dt>Ran</dt><dd>${esc(hm(c.started))}–${esc(hm(c.ended))}</dd><dt>Plastic</dt><dd>${esc(c.grams)} g ${esc(c.material)} · AMS ${esc(c.slot)}</dd></dl></div></div>
+    <figure class="c">${own(c.end_photo) ? camHTML(c.end_photo, "end photo", false) : ""}</figure></div>`;
+}
+function buildLastLine(){
+  const c = M.cur; if (!c) return "";
+  const h = lastHue(c);
+  return `<div class="line"><span class="label">Last</span><span class="name">${esc(c.name)}</span><span class="${h || "quiet"}">${esc(c.status)} ${esc(hm(c.ended))}</span>${own(c.end_photo) ? `<a href="${f(c.end_photo)}" target="_blank">photo</a>` : ""}</div>`;
+}
+
+function runs(){
+  const h = M.history.slice(0, 5), box = $("runs"), key = h.map(r => r.name + r.started).join("|");
+  if (box._key === key) return;
+  const prev = box._first; box._key = key; box._first = h[0] ? h[0].name + h[0].ended : null;
+  box.innerHTML = h.length ? `<h2 class="label">Runs</h2><table class="runs">${h.map(r => `<tr><td>${esc(String(r.ended || r.started || "").slice(5, 16))}</td><td>${esc(r.name)}</td>
+    <td class="num">${mins(r.minutes)}</td><td class="num">${esc(r.grams)} g ${esc(r.material || "")}</td>
+    <td><span class="pill ${r.status === "finished" ? "" : "warn"}">${esc(r.status)}</span></td>
+    <td>${own(r.end_photo) ? `<a href="${f(r.end_photo)}" target="_blank">photo</a>` : ""}</td></tr>`).join("")}</table>` : "";
+  if (prev !== undefined && prev !== null && box._first !== prev && !M.jump){ const tr = box.querySelector("tr"); tr.classList.add("arrive"); setTimeout(() => tr.classList.remove("arrive"), 320); }   // the run just ended arrives at the top
+}
+function fits(){ setHTML($("fits"), `<h2 class="label">Fits</h2><p class="meta">No spool tested yet: every print uses Bambu's factory correction. The sizes and fit gaps are cravado's.</p>`); }
+
+// ── the one element, the line: one state from the mock (as the real page would read the printer), applied to whichever bed frame is mounted ──
+function lineState(){
+  const L = M.live, c = M.cur || {};
+  if (c.status === "printing"){
+    if (L.state === "PREPARE") return "framing";
+    if (L.state === "PAUSE") return M.run && M.run.prepUntil ? "framing paused" : "filling paused";   // paused while heating: the dash holds its place
+    return "filling";
+  }
+  if (M.busy || M.armed || M.given) return "rest";                   // the next go: the green (or red) fades to the frame. No timer on purpose:
+  if (L.state === "FINISH" && c.status === "finished") return "done"; // "finished" can last hours, the part waits on the bed until he comes
+  if (L.state === "FAILED" && c.status === "failed") return "failed";
+  return "rest";
+}
+const layerDash = (k, n) => { if (!n || k <= 0) return "0 1000"; const s = 1000 / n, g = Math.min(1.5, s * .25);   // one dash per laid layer, a hair between
+  return Array(Math.min(k, n)).fill(`${(s - g).toFixed(2)} ${g}`).join(" ") + " 0 1000"; };
+function line(){
+  const st = lineState(), L = M.live, layers = document.documentElement.dataset.one === "line-layers";
+  document.querySelectorAll("svg.pilot").forEach(svg => {
+    const cls = "pilot one " + st; if (svg.className.baseVal !== cls) svg.className.baseVal = cls;   // an svg: className.baseVal, never className
+    svg.style.setProperty("--p", (10 * (L.percent || 0)).toFixed(1));                                 // line-smooth: the percent, caught up
+    const r = svg.firstElementChild, da = layers && st.startsWith("filling") ? layerDash(L.layer, L.layers) : "";   // line-layers: steps
+    if (r.dataset.da !== da){ r.dataset.da = da; r.style.strokeDasharray = da; }
+  });
+}
+
+function render(first){
+  const n = M.next, c = M.cur, printing = c && c.status === "printing";
+  header(); alerts(first);
+  if (n && !printing) section($("nxt"), "full:" + n.name, buildNextFull, fillNextFull);
+  else section($("nxt"), "line:" + (n ? n.name : "-"), buildNextLine);
+  if (printing) section($("cur"), "now:" + c.name + c.run, buildNow, fillNow);
+  else if (c && !n) section($("cur"), "lastfull:" + c.name + c.status + lastHue(c), buildLastFull);
+  else section($("cur"), c ? "last:" + c.name + c.status + lastHue(c) : "none", buildLastLine);
+  runs(); fits(); line();
+  $("upd").textContent = "updated " + clock(new Date());
+  M.jump = false;
+}
+
+// ── the acts: the page answers the tap now and the mock "confirms" a moment later, as the board would ──
+let pauseArmed = 0;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const a = b.dataset.act, now = Date.now();
+  if (a === "go"){ M.busy = true; M.msg = ""; render();
+    later(() => { M.busy = false; M.armed = {photo: BED, time: clock(new Date()), until: now + 55000}; M.dock = "armed"; render(); }, 900); }
+  if (a === "disarm"){ M.armed = null; M.dock = "go"; render(); }
+  if (a === "start"){ M.armed = null; M.given = clock(new Date()); M.dock = "given"; render();
+    later(() => { const job = M.next; startJob(job, job.name === RIB.name ? FIT : null); render(); }, 1600); }
+  if (a === "pause"){
+    const what = M.live.state === "PAUSE" ? "resume" : "pause";
+    if (now - pauseArmed > 4000){ pauseArmed = now; M.msg = `tap ${what} again`; render(); return; }   // stop means pause, and pause takes two taps (the real page)
+    pauseArmed = 0; M.msg = `${what}…`; render();
+    later(() => { const r = M.run; if (!r) return; const t = performance.now();
+      if (what === "pause"){ r.pausedAt = t; M.live.state = "PAUSE"; M.live.stage = "paused"; M.msg = "paused: the nozzle parks, the bed stays warm"; }
+      else { const d = t - r.pausedAt; if (r.prepUntil) r.prepUntil += d; else r.held += d; r.pausedAt = null; M.live.state = r.prepUntil ? "PREPARE" : "RUNNING"; M.msg = "resumed"; }
+      render(); later(() => { M.msg = ""; }, 4000); }, 700);
+  }
+});
+
+// ── the study strip ──
+$("ones").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; document.documentElement.dataset.one = b.dataset.one; [...$("ones").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === b)); });
+function scene(sc){
+  if (sc === "reload"){ const q = new URLSearchParams({one: document.documentElement.dataset.one, scene: M.scene}); location.search = q.toString(); return; }
+  if (!scenes[sc]) return;
+  clearLater(); M.scene = sc; M.jump = true; scenes[sc]();
+  [...$("scenes").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x.dataset.scene === sc));
+}
+$("scenes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; scene(b.dataset.scene); if (b.dataset.scene !== "reload") render(); });
+
+Promise.all(["current", "next", "live", "history"].map(n => fetch(n + ".json").then(r => r.json()))).then(([cur, next, live, hist]) => {
+  const job = (x, layers) => { const j = {...x, layers}; delete j.bed_model; delete j.status; delete j.started; delete j.ended; delete j.end_photo; delete j.started_epoch; return j; };
+  RIB = job(cur, live.layers); FIT = job(next, Math.round(8 / 0.28));
+  HIST = hist; AMS = live.ams;
+  const q = new URLSearchParams(location.search);                   // ?one=line-layers|line-smooth|none · ?scene=idle|starting|printing|warning|finished|failed
+  if (q.get("one")) $("ones").querySelector(`[data-one="${q.get("one")}"]`)?.click();
+  scene(scenes[q.get("scene")] ? q.get("scene") : "printing");
+  render(true);
+  motion.construct($("main"));                                      // the construction: once per visit, then the page holds still
+  setInterval(tick, 250);
+});
+</script>
+</body></html>

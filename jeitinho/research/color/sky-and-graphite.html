@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" data-kind="console" data-face="nigredo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jeitinho · sky and graphite</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? a research sheet: the night face drawn from how space imagery is coloured, the day face drawn from coloured graphite, each candidate tried on a small board.
+   vow break (reason): a colour study must show literal hexes and the reference photographs. The page chrome stays on the elements. */
+main{max-width:1180px;margin:0 auto;padding:36px var(--edge) 120px}
+h1{font:400 34px/1.15 var(--serif);margin:0 0 6px}
+h2{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin:64px 0 18px;padding-top:18px;border-top:1px solid var(--rule)}
+h3{font:400 20px/1.3 var(--serif);margin:26px 0 8px}
+p,li{max-width:780px} .lead{color:var(--quiet)}
+.facebar{position:fixed;top:14px;right:16px;display:flex;gap:6px;z-index:5}
+/* references */
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--gap)}
+.ref{border:1px solid var(--rule);padding:12px}
+.ref img{display:block;width:100%;height:190px;object-fit:cover;border:1px solid var(--rule)}
+.ref .strip{display:flex;height:30px;margin:10px 0 6px}
+.ref .strip i{flex:1;position:relative}
+.ref .hx{display:flex;font:10px var(--mono);color:var(--faint)} .ref .hx span{flex:1;overflow:hidden}
+.ref p{font-size:var(--fs-meta);color:var(--quiet);margin:6px 0 0}
+/* candidates */
+.cand{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.2fr);gap:var(--gap);align-items:start}
+@media (max-width:820px){.cand{grid-template-columns:1fr}}
+.tok{border:1px solid var(--rule)}
+.tok .r{display:grid;grid-template-columns:40px 92px 74px 46px 1fr;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--rule);font-size:var(--fs-meta)}
+.tok .r:last-child{border:0}
+.tok .chip{height:22px;border:1px solid var(--rule-strong)}
+.tok .v{font-family:var(--mono);color:var(--quiet)} .tok .cr{font-family:var(--mono);color:var(--faint);text-align:right}
+.tok .w{color:var(--quiet)}
+/* the try-on board: it paints with the candidate's own variables, set inline on .demo */
+.demo{background:var(--bg);color:var(--fg);border:1px solid var(--rule-strong);padding:22px;font:var(--fs-body)/1.5 var(--sans)}
+.demo .top{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:14px}
+.demo .nm{font:400 var(--fs-name)/1.1 var(--serif)}
+.demo .lb{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+.demo .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo .cd{background:var(--surface);border:1px solid var(--rule);padding:12px 14px}
+.demo .row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta)}
+.demo .row:last-child{border:0}
+.demo .row .q{color:var(--quiet);margin-left:auto;font:var(--fs-label) var(--mono)}
+.demo .dt{width:7px;height:7px;border-radius:50%;flex:none}
+.demo .pl{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;padding:1px 7px;border:1px solid currentColor}
+.demo .bar{height:2px;background:var(--rule-strong);margin:10px 0 4px;position:relative}
+.demo .bar i{position:absolute;inset:0 auto 0 0;width:62%;background:var(--fg)}
+.demo .bt{display:inline-block;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border:1px solid var(--rule-strong);color:var(--quiet);margin:12px 8px 0 0}
+.demo .bt.go{color:var(--accent);border-color:var(--accent)}
+.demo .sel{box-shadow:inset 2px 0 0 var(--accent)}
+.demo .data{display:flex;height:10px;margin-top:12px;gap:2px} .demo .data i{flex:1}
+.demo .faint{color:var(--faint)} .demo .mono{font-family:var(--mono);font-size:var(--fs-meta)}
+/* data palettes */
+.dp{display:flex;height:44px;border:1px solid var(--rule);margin:8px 0 4px} .dp i{flex:1}
+.dpl{display:flex;font:10px var(--mono);color:var(--faint)} .dpl span{flex:1}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:400;font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
+.sw{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:6px;border:1px solid var(--rule-strong)}
+ol.q li{margin:0 0 12px}
+.src{font-size:var(--fs-meta);color:var(--quiet)} .src a{color:var(--quiet)}
+.depths{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--gap);align-items:start}
+.depth .tok{margin-top:10px} .depth .tok .r{grid-template-columns:34px 60px 70px 1fr;padding:5px 10px}
+.depth h3{margin:0 0 4px} .depth p{font-size:var(--fs-meta);color:var(--quiet);margin:4px 0 10px}
+.demo .pl.f{border-color:transparent}
+.stamp{margin-top:80px}
+</style>
+</head>
+<body>
+<div class="facebar"><button data-f="nigredo" class="on">night</button><button data-f="albedo">day</button></div>
+<main>
+
+<p class="label">jeitinho · research · color · 2 of 2 · <a href="./">1 · the survey</a></p>
+<h1>Sky and graphite</h1>
+<p class="lead">The night face is drawn from how astronomers colour the sky, and the day face from coloured graphite. Each one is tried on the same small board. Nothing is decided yet: these are candidates to argue with, and no tool has been changed.</p>
+
+<h2>1 · what colour means in a space image</h2>
+<p>Almost no deep-space picture shows colour the eye would see. Each colour is <b style="font-weight:500">assigned</b> to a wavelength the telescope recorded, and the assignment follows rules. Those rules are a ready-made grammar of meaning:</p>
+<table>
+<tr><th>rule</th><th>what it says</th><th>what it could give the studio</th></tr>
+<tr><td>chromatic ordering</td><td>The shortest wavelength is coloured blue and the longest red, with every filter placed in order between them. It's the default for Webb (STScI's Pagan and DePasquale) and for Hester and Scowen's Eagle Nebula. Higher energy reads blue, lower energy reads red.</td><td><b style="font-weight:500">Order becomes hue.</b> Data series (layers, nets, versions, days) take their colour from their place in a sequence: first = blue, last = red. That gives a meaning to a palette that today has none.</td></tr>
+<tr><td>the Hubble palette (SHO)</td><td>Ionized sulfur is red, hydrogen-alpha green, doubly ionized oxygen blue-teal. It's a convention, not what the eye sees; its purpose is to pull apart elements that would otherwise all look red.</td><td>A hue only exists to <b style="font-weight:500">separate</b> things that would otherwise blur together. That's the hue code's own logic: one hue, one meaning.</td></tr>
+<tr><td>the exception that is named</td><td>In Webb's Carina image, molecular hydrogen (F470N) was coloured yellow instead of red, so it would stand out. The deviation was written down along with its reason.</td><td>Vow 3 already works this way: a break is allowed, and its reason is written beside it.</td></tr>
+<tr><td>emission lines vs continuum</td><td>Narrow, bright lines are the signal. The broad, soft glow behind them is the field.</td><td><b style="font-weight:500">The status hues are the emission lines</b>: few, saturated, rare. <b style="font-weight:500">Data colours are the continuum</b>: softer and broader, and never as loud as a status hue.</td></tr>
+<tr><td>star temperature</td><td>Colour gives a star's temperature: O/B blue-white is hottest, G (the Sun) is white, K is orange and M is red-orange, the coolest. Blue is hot here, the opposite of how a kitchen tap labels it.</td><td>A caution. "Hot" (armed, recording) wants red in the studio's code but blue in the sky's. The studio code has to pick one.</td></tr>
+<tr><td>cosmic latte</td><td>The average colour of all the galaxies' light (Glazebrook and Baldry, 2002): a beige-white, <span class="mono">#FFF8E7</span>.</td><td>The night ink. The current bone, <span class="mono">#e8e4dc</span>, is already very close to it, so the night face's ink is the colour of the universe.</td></tr>
+</table>
+<p class="src">Sources: <a href="https://arxiv.org/pdf/2207.13067">JWST Early Release Observations (arXiv 2207.13067)</a> · <a href="https://www.astronomy.com/science/jwst-sees-light-invisible-to-the-eye-these-scientists-decide-how-to-color-it">Astronomy.com on Pagan</a> · <a href="https://petapixel.com/2023/08/11/how-scientists-bring-webbs-images-to-life-in-beautiful-color">PetaPixel on DePasquale and Pagan</a> · <a href="https://arxiv.org/pdf/1703.04183">Rector et al., Canvas and Cosmos (arXiv 1703.04183)</a> · <a href="https://www.highpointscientific.com/astronomy-hub/post/combining-narrowband-data-pixinsight">SHO mapping</a> · <a href="https://en.wikipedia.org/wiki/Cosmic_latte">Cosmic latte</a>. The star-temperature colours are from memory (Mitchell Charity's blackbody table) and haven't been checked against the source.</p>
+
+<h2>2 · the references, sampled</h2>
+<p class="quiet">Each strip is the median of the swatch the palette maker drew. The graphite strips are sampled from the wet wash, which is darker than the dry pencil.</p>
+<div class="refs" id="refs"></div>
+
+
+<h2>3 · night · the same black, under deepest</h2>
+<p>The base stays as it is: true black, the neutral ash and dust, the bone ink. Only the hues change, and they go deep and saturated, like the cosmos plates, the Carina teal, the galaxy crimson, the corona gold. How deep is the question, because depth costs legibility on black. Each depth then lives in a different place on the page:</p>
+<div class="depths" id="depths"></div>
+<p class="quiet">All of them are fields: a jewel plate with bone written on it, the way the palette cards are. Below deepest, a colour on black stops being seen as a dot or a line (abyss is about 1.5 to 2.6 against black, void about 1.2 to 1.6), so at these depths the hue can only be a ground. Small marks need their own answer: a dot can be a filled plate under its word, or the one place the hue comes up a step. The numbers are contrast, against black and against the bone ink.</p>
+<p class="faint" style="font-size:var(--fs-meta)">The first try (navy rules and ash, pastel hues) is saved beside this page as <span class="mono">sky-v1.html</span>, out of the way.</p>
+
+<h2>4 · day · candidate "graphite"</h2>
+<div class="cand"><div class="tok" id="t-graphite"></div><div id="d-graphite"></div></div>
+<p>The base is the current paper face as it is, cream paper, ash and graphite ink (the cooler graphite paper of the first try is set aside). The hues are the graphite tints taken almost down to graphite itself (your note at 17:26: darker, more graphite), each a breath of colour inside a dark grey: Ocean Blue for busy, Ivy for ok, an ochre between Meadow and Russet for warn, Port and Autumn Brown for bad. The accent tried here is Graphitint 06's violet; brass by day (<span class="mono">#8a6d2a</span>) is the other way, and keeps vow 3.</p>
+
+<h2>5 · data colour · chromatic ordering</h2>
+<p>A palette for series (layers, nets, versions, days) in place of the three palettes nobody chose. Its order carries meaning: the first item is blue, the last is red. By night the series are deep jewels, the same family as the hues; where they must sit beside a status, the series is a field and the status a point. A categorical set (no order) uses the same eight colours, with neighbours placed far apart.</p>
+<div id="dp"></div>
+
+<h2>6 · the hue code, in both faces</h2>
+<table id="hc"></table>
+
+<h2>7 · questions</h2>
+<ol class="q">
+<li>Which depth for night: deepest, abyss or void?</li>
+<li>Can the accent change between faces (starlight gold by night, graphite violet by day)?</li>
+<li>Should data series take their hue from their order (chromatic ordering)?</li>
+</ol>
+
+<p class="stamp">studio/jeitinho/research/color/sky-and-graphite.html · 2026-10-27 · candidates only, no tool edited</p>
+</main>
+<script>
+// the night base = nigredo as it is (Edson 17:25: black, white, grey; no navy). the depths change only the hues.
+const NB={bg:'#000000',surface:'#070707',fg:'#e8e4dc',quiet:'#8a867e',faint:'#4a4742',rule:'#1a1a1a','rule-strong':'#2a2a2a'};
+const DEPTHS=[
+ {k:'deepest',mode:'fill',why:'the last round\'s darkest',h:{accent:'#8a6420',busy:'#0f4f7a',ok:'#0b5c40',warn:'#8a5204',bad:'#7a1226'}},
+ {k:'deepest · chalk',mode:'fill',why:'deepest, with the yellow and the blue of cravado\'s drawing (#e3c27a, #8fb6e8; Edson 21:41, 21:42)',h:{accent:'#8a6420',busy:'#8fb6e8',ok:'#0b5c40',warn:'#e3c27a',bad:'#7a1226'}},
+ {k:'deepest · four chalks',mode:'fill',why:'green and red as chalk too, so words and dots read (Edson 21:47): green = cravado\'s chalk #9fe3b4, red = nigredo\'s #e07a6a (cravado draws no red)',h:{accent:'#8a6420',busy:'#8fb6e8',ok:'#9fe3b4',warn:'#e3c27a',bad:'#e07a6a'}},
+ {k:'abyss',mode:'fill',why:'deeper than deepest (Edson 17:34)',h:{accent:'#664a16',busy:'#0a3a5e',ok:'#074a32',warn:'#663c03',bad:'#5c0d1c'}},
+ {k:'void',mode:'fill',why:'deeper still: colour just under the black',h:{accent:'#3f2d0c',busy:'#062640',ok:'#042e20',warn:'#402502',bad:'#3a0812'}}];
+// the round before (17:25): deep #d9a441 #1f9fc4 #1fa878 #e8a20c #e0334f · deeper #c08a2e #1678a8 #13865c #c27c06 #b8233c, set aside on Edson's word (17:34)
+const FROM={accent:'corona gold',busy:'Carina teal · OIII',ok:'hydrogen green',warn:'eclipse amber',bad:'galaxy crimson · H-alpha'};
+const GR={bg:'#f5f2eb',surface:'#faf8f3',fg:'#211f24',quiet:'#86827c',faint:'#c9c4ba',rule:'#e6e2d9','rule-strong':'#c9c4ba',
+  accent:'#433c52',busy:'#5577a8',ok:'#334733',warn:'#5e4a17',bad:'#a8232b'}   // darker, more graphite (Edson 17:26);
+const GRW={bg:'albedo, as it is',surface:'',fg:'graphite',quiet:'ash',faint:'',rule:'','rule-strong':'',accent:'Graphitint XL 06, eyed',busy:'architect\'s blue lead, chalky (21:44); was Ocean Blue #3a5a6b',ok:'Ivy / Gansai olive',warn:'Meadow → Russet ochre',bad:'vivid red (21:44); was Port + Autumn Brown #6b2a2a'};
+const DATA={night:['#2e1f6e','#183a7a','#0a5560','#0c5a3c','#4f5a0c','#7a5a06','#6e2e10','#6a1424'],   // abyss-deep jewels (17:34); was #5a3fc0 … #b8233c
+            day:['#433c5e','#344766','#2b4f58','#34503c','#4d5428','#5e4f1c','#663c28','#5f3240']};
+const REFS=[
+ ['carina.jpg','Carina pillar · Hubble',['#f8d092','#38a48c','#159097','#1a5678','#25245d','#571c56'],'Starlight gold against OIII teal: the night accent and the busy hue.'],
+ ['galaxy.webp','M82 · the cigar galaxy',['#0a1f3a','#760f1e','#143769','#ca374d','#c3dde4'],'Navy void, red filaments (the galactic wind), ice-blue core: the bad hue and the rules.'],
+ ['eclipse.webp','Ring eclipse',['#000000','#051428','#540f1d','#a44321','#f9bc04'],'True black is part of the sky. The corona gives the warn hue.'],
+ ['planet.webp','A planet\'s limb',['#062b43','#044568','#5692a9','#9dcddc','#cdd7df'],'A ramp of one blue: quiet, faint, and the rules with sky in them.'],
+ ['graphitint-chart.webp','Derwent Graphitint · 23 swatched',['#bfa2a5','#8a868e','#91939a','#66808e','#889493','#b0ab64','#a3a375','#95694f','#9f6a5e','#828586'],'Port, Aubergine, Dark Indigo, Ocean Blue, Slate Green, Meadow, Ivy, Chestnut, Autumn Brown, Cool Grey (wet).'],
+ ['gansai-graphite.jpg','Kuretake Gansai Tambi · Graphite Colors',['#403932','#41452c','#333e3a','#3e403e','#3c3937','#4e463b'],'Six pans: red, olive, teal, blue, violet and brown graphites. Diluted strokes: #746464 #87876a #5d6b68 #637083 #676469 #7f7975.'],
+ [null,'Graphitint XL 06 · your photo',['#4f4862','#5b5470','#6c6585','#8a84a0','#b9b4c8'],'Eyed from the photo you sent (the file was gone before I could sample it). Graphite that turns violet in the stroke: the day ink and the candidate day accent.']];
+function L(h){const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const cr=(a,b)=>{const x=L(a),y=L(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};
+document.getElementById('refs').innerHTML=REFS.map(([img,n,c,w])=>`<div class="ref">${img?`<img src="refs/${img}" alt="${n}" loading="lazy">`:`<div style="height:190px;border:1px solid var(--rule);background:linear-gradient(90deg,${c.join(',')})"></div>`}
+ <div class="strip">${c.map(h=>`<i style="background:${h}"></i>`).join('')}</div>${c.length<=6?`<div class="hx">${c.map(h=>`<span>${h}</span>`).join('')}</div>`:`<p class="mono" style="font-size:10px;color:var(--faint)">${c.join(' ')}</p>`}
+ <p><span style="color:var(--fg)">${n}</span> · ${w}</p></div>`).join('');
+// one board, painted three ways. text: the hue writes. line: the hue marks, bone writes. fill: the hue is the ground, bone writes on it.
+function board(vars,mode,title,data){
+ const style=Object.entries(vars).map(([a,h])=>`--${a}:${h}`).join(';');
+ const st=(c,t,q)=>`<div class="row"><span class="dt" style="background:var(--${c})"></span><span${mode==='text'?` style="color:var(--${c})"`:''}>${t}</span><span class="q">${q}</span></div>`;
+ const ink=c=>parseFloat(cr(vars[c],vars.fg))<3?vars.bg:'var(--fg)';   // a light plate (the chalk yellow) takes black ink, not bone
+ const pl=c=>mode==='fill'?`<span class="pl f" style="background:var(--${c});color:${ink(c)}">${c}</span>`:mode==='line'?`<span class="pl" style="border-color:var(--${c});color:var(--fg)">${c}</span>`:`<span class="pl" style="color:var(--${c})">${c}</span>`;
+ const go=mode==='fill'?'style="background:var(--accent);border-color:var(--accent);color:var(--fg)"':mode==='line'?'style="border-color:var(--accent);color:var(--fg)"':'';
+ const bar=mode==='text'?'var(--fg)':'var(--busy)';
+ return `<div class="demo" style="${style}">
+  <div class="top"><span class="nm">forno</span><span class="lb">${title}</span></div>
+  <div class="cd"><div class="lb">now</div>${st('busy','printing · bracket v3','42%')}<div class="bar"><i style="background:${bar}"></i></div>${st('ok','fit test · done','come get it')}${st('warn','spool low','a look')}${st('bad','nozzle clog','stop')}</div>
+  <div class="cd" style="margin-top:12px"><div class="row sel" style="padding-left:8px">motor arm · the one in hand</div>
+   <div style="margin-top:10px">${['busy','ok','warn','bad'].map(pl).join(' ')}</div>
+   <span class="bt go" ${go}>go</span><span class="bt">later</span>
+   <div class="data">${data.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="lb" style="margin-top:4px">layers 1 → 8</div></div>
+  <p class="mono" style="color:var(--quiet);margin:14px 0 0">p2s · 0.20 mm · 214 g · <span style="color:var(--fg)">03:12 left</span></p></div>`}
+document.getElementById('depths').innerHTML=DEPTHS.map(d=>`<div class="depth"><h3>${d.k}</h3><p>${d.why}</p>
+ ${board({...NB,...d.h},d.mode,d.k+' · night',DATA.night)}
+ <div class="tok">${Object.entries(d.h).map(([a,h])=>`<div class="r"><div class="chip" style="background:${h}"></div><span>${a}</span><span class="v">${h}</span><span class="cr">${cr(h,'#000000')} on black · ${cr(h,NB.fg)} under bone</span></div>`).join('')}</div></div>`).join('');
+document.getElementById('t-graphite').innerHTML=Object.entries(GR).map(([a,h])=>`<div class="r"><div class="chip" style="background:${h}"></div><span>${a}</span><span class="v">${h}</span><span class="cr">${a==='bg'?'':cr(h,GR.bg)}</span><span class="w">${GRW[a]}</span></div>`).join('');
+document.getElementById('d-graphite').innerHTML=board(GR,'text','graphite · day',DATA.day);
+document.getElementById('dp').innerHTML=['night','day'].map(f=>`<p class="label" style="margin-top:18px">${f} · on ${f==='night'?'#000000':'#f5f2eb'}</p>
+ <div class="dp" style="background:${f==='night'?'#000':'#f5f2eb'};padding:6px;gap:4px">${DATA[f].map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+ <div class="dpl">${DATA[f].map((c,i)=>`<span>${i+1} ${c}</span>`).join('')}</div>`).join('')+
+ `<p class="quiet" style="margin-top:12px">Blue → red is short → long, early → late, first → last.</p>`;
+const cur={nigredo:['#000000','#e8e4dc','#d9c8a0','#8fb6e8','#9fe3b4','#e3c27a','#e07a6a']}, E=['bg','fg','accent','busy','ok','warn','bad'];
+const cell=h=>`<td><span class="sw" style="background:${h}"></span><span class="mono">${h}</span></td>`;
+document.getElementById('hc').innerHTML='<tr><th>element</th><th>nigredo now</th>'+DEPTHS.map(d=>`<th>${d.k}</th>`).join('')+'<th>graphite (day)</th></tr>'+E.map((e,i)=>`<tr><td>${e}</td>${cell(cur.nigredo[i])}${DEPTHS.map(d=>cell(d.h[e]||NB[e])).join('')}${cell(GR[e])}</tr>`).join('');
+document.querySelectorAll('.facebar button').forEach(b=>b.onclick=()=>{document.documentElement.dataset.face=b.dataset.f;document.querySelectorAll('.facebar button').forEach(x=>x.classList.toggle('on',x===b))});
+</script>
+</body>
+</html>

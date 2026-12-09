@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jeitinho · vows</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="jeitinho--vows">jeitinho · vows</h1>
+<p><em>jeitinho is the studio's design system. Its parts have alchemical
+names because the tools do: the sigils come from the</em> Alchemy
+<em>set, the faces are nigredo and albedo, the accent is aurum, the oven
+is forno.</em></p>
+<p><em>Ten vows, no more. Taking one means releasing one. A vow may be
+broken for a reason; write the reason in a comment beside the break, and
+Edson will say what he wants changed in that context. Nothing here is
+enforced by a machine.</em></p>
+<h2 id="the-naming-before-anything-is-drawn">The naming, before anything
+is drawn</h2>
+<p><strong>What is this thing?</strong> Rabisco is a sheet of paper, so
+it is paper and has no chrome. The hub is a wall of plaques, so it is
+black with a glyph. Trilha is Edson's own PCB software, a board under a
+lamp. Forno (the print board) is a notice on the oven door. The answer
+decides the face (nigredo or albedo), the density, whether there is a
+vessel at all, and which sigil the tool bears. The elements below then
+supply the words. The soul of the tool lives in the naming, not in the
+vows.</p>
+<h2 id="who-it-is-for">Who it is for</h2>
+<p>An advanced user, always Edson. Things can be small and need not be
+intuitive. <strong>Functional and absurdly clean beats
+intuitive.</strong> No tooltips, no onboarding, no labels that explain
+what a glyph already says.</p>
+<h2 id="the-ten-vows">The ten vows</h2>
+<ol type="1">
+<li><strong>Rules are 1px.</strong> Hairlines divide; nothing else does.
+No shadow, no gradient, no emoji in chrome.</li>
+<li><strong>Two faces: nigredo and albedo.</strong> Nigredo (#000) for
+tools and instruments. Albedo (#f5f2eb) when the thing is paper, and as
+the day side of boards and reading pages that follow the sun. No
+charcoal between them.</li>
+<li><strong>One accent, aurum, or none.</strong> Status hues mean one
+thing each and are never the accent. The code (Edson, 2026-10-22):
+<strong>plain</strong> = nothing needs him · <strong>busy</strong>
+(blue) = hands off, working · <strong>ok</strong> (green) = done, come
+and get it · <strong>warn</strong> (yellow) = wants a look, not now ·
+<strong>bad</strong> (red) = stop and look. A hue is a call and names
+what clears it. A tool with another state finds a word for it, never a
+fifth hue.</li>
+<li><strong>Sans never bold. Serif only to name a thing. Mono only for
+values.</strong> An uppercase letter-spaced label names a category; a
+lowercase word acts.</li>
+<li><strong>Four sizes.</strong> Label 11, meta 13, body 15, name 26.
+Reading pages may add body 16.</li>
+<li><strong>Every tool bears a sigil.</strong> One glyph from the
+<em>Alchemy</em> set (chinnan, The Noun Project), bone on black: on the
+home screen, on its hub tile, in its own corner. Sigils are part of the
+language, not decoration; a tool without one is not finished. The set
+and the register live in
+<code>studio/oraculo/icons/README.md</code>.</li>
+<li><strong>Quiet for what is not active, ink for what is.</strong> The
+active tool, the live value, the name: full ink. Everything else
+ash.</li>
+<li><strong>44px under a finger.</strong> On the iPad every target is at
+least 44px, extended invisibly if the glyph is small.</li>
+<li><strong>Feedback is a lift or a fade, never a flash.</strong> Motion
+is spent on arrivals and on what the machine does; the everyday surface
+is still. Each page may break this for one element, and says why beside
+it. (The chapter: <code>MOTION.md</code>. Reading pages have no
+motion.)</li>
+<li><strong>Boards may look alike. Instruments must not.</strong> The
+six vessels (card, key/value, bar, pill, dot, stamp) are for boards and
+consoles. An instrument draws what it needs from the elements and never
+borrows a vessel.</li>
+</ol>
+<h2 id="the-ceiling">The ceiling</h2>
+<p>Ten vows · thirty elements · six vessels. The numbers live here so
+growth is a decision.</p>
+<h2 id="the-moon">The moon</h2>
+<p>Once a month a short session reads every page, releases what no
+longer holds, and writes <code>MOON-&lt;date&gt;.md</code>. If the moon
+stops, delete jeitinho rather than obey a stale one.</p>
+<h2 id="the-lexicon">The lexicon</h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Is</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>jeitinho</td>
+<td>the system</td>
+<td><code>studio/jeitinho/</code></td>
+</tr>
+<tr>
+<td>the naming</td>
+<td>the question asked first</td>
+<td>here</td>
+</tr>
+<tr>
+<td>vows</td>
+<td>the ten rules</td>
+<td><code>VOWS.md</code></td>
+</tr>
+<tr>
+<td>elements</td>
+<td>the vocabulary of colour, type, space</td>
+<td><code>elements.json</code></td>
+</tr>
+<tr>
+<td>nigredo · albedo</td>
+<td>the black face · the paper face</td>
+<td><code>data-face</code></td>
+</tr>
+<tr>
+<td>sol</td>
+<td>a page that follows the sun (albedo by day, nigredo by night)</td>
+<td><code>data-face="sol"</code></td>
+</tr>
+<tr>
+<td>aurum</td>
+<td>the one accent, brass gold</td>
+<td><code>--accent</code></td>
+</tr>
+<tr>
+<td>the hues</td>
+<td>plain · busy · ok · warn · bad, one meaning each</td>
+<td><code>--busy --ok --warn --bad</code>, vow 3</td>
+</tr>
+<tr>
+<td>sigil</td>
+<td>a tool's glyph from the Alchemy set</td>
+<td><code>studio/oraculo/icons/</code></td>
+</tr>
+<tr>
+<td>vessels</td>
+<td>the six board pieces</td>
+<td>in <code>studio.css</code></td>
+</tr>
+<tr>
+<td>transmute</td>
+<td>elements → <code>studio.css</code></td>
+<td><code>transmute.py</code></td>
+</tr>
+<tr>
+<td>render</td>
+<td>markdown → a reading page, the one renderer</td>
+<td><code>render.py</code></td>
+</tr>
+<tr>
+<td>augury</td>
+<td>four questions about a page, read aloud, never blocking</td>
+<td><code>augury.py</code></td>
+</tr>
+<tr>
+<td>codex</td>
+<td>the living page: elements, vessels, sigils, vows</td>
+<td><code>index.html</code></td>
+</tr>
+<tr>
+<td>moon</td>
+<td>the monthly reading</td>
+<td><code>MOON-&lt;date&gt;.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>In CSS the elements keep plain names
+(<code>--bg --fg --quiet --rule --accent</code>) so a session can build
+without a glossary. The ritual names are for jeitinho's parts and for
+talking about it.</p>
+<h2 id="scope">Scope</h2>
+<p>jeitinho binds the studio's own tools: <code>studio/</code>,
+<code>system/</code>, the tools folders of the artworks. Commercial
+projects do not follow it; a client's tool has the client's face.</p>
+<h2 id="names">Names</h2>
+<p>Tools get clever Brazilian Portuguese names: rabisco, trilha,
+cravado, forno (a folder may keep an older name: rabisco lives in
+<code>studio/rascunho</code>). One word, lowercase on the page, a sigil
+beside it.</p>
+<p class="foot">VOWS.md</p>
+</main>
+</body>
+</html>

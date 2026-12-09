@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-kind="instrument" data-one="chalk" data-line="rest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>cravado · motion study</title>
+<!-- study: no manifest; the icon is a copy beside the page (cravado's icon-180.png) -->
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a STUDY, a copy of cravado 0.2 (studio/cravado/v2/) with jeitinho's motion applied (MOTION.md). The real page is
+     studio/cravado/v2/index.html (it belongs to the cravado session; chalk was ported there 2026-10-23). Nothing here talks to the Mac: every /api call is answered
+     by a mock inside this file (the script before the app), the models are copies of real STLs in mock/, rascunho's engine and the
+     viewer are copies beside it.
+     THE ONE ELEMENT: chalk (approved by Edson, 2026-10-23, and implemented on the real page studio/cravado/v2/). The strokes that became
+     the part fix once, from chalk to the model's ink (aurum), the moment it lands; while the session works, the register's wait runs.
+     The line candidate was dropped (Edson, 2026-10-23); its code below is left inert (never selected) as the record of the study.
+     cravado's own sentence follows. */
+  /* what is this thing? a blackboard at the bench: Edson draws the idea on the left half in chalk, the model it becomes
+     turns at the top right, and under it the conversation with the session and whatever the decision needs (a measure,
+     a list, a drawing). Everything starts on a drawing. cravado 0.2 · instrument · nigredo · no vessels. */
+  html,body{height:100%;overflow:hidden;background:var(--bg)}
+  /* an instrument, not a document: a long press with the Pencil or a finger must never start a text selection (iPad turned the board blue) */
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  input,textarea{-webkit-user-select:text;user-select:text}
+  body{display:grid;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  header{display:flex;align-items:center;gap:12px;padding:0 var(--edge);height:52px;border-bottom:1px solid var(--rule)}
+  header .logo{display:flex;align-items:center;gap:12px;border:0;min-height:var(--hit)}
+  header img{width:24px;height:24px;opacity:.9}
+  header .name{font-size:var(--fs-body)}
+  .crumbs{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden}
+  .crumbs a{border:0;color:var(--quiet);font-size:var(--fs-meta);padding:12px 6px;white-space:nowrap;min-height:var(--hit);display:flex;align-items:center}
+  .crumbs a:last-child{color:var(--fg)}
+  .crumbs i{font-style:normal;color:var(--faint)}
+  header .right{margin-left:auto;display:flex;gap:6px}
+  header button{min-height:var(--hit);min-width:var(--hit)}
+  /* four screens from Edson's map (2026-10-22 04:20), one grid, the cells each screen uses:
+     home    · a blank board (a new project starts on it: draw, name, +) | projects · studio parts   (Edson 04:34)
+     project · board | 3D over (chat | inspector: the parts)
+     part    · 3D over drawings | the part's sizes
+     new     · the dump | the chat   (a new studio part, from the + under studio parts) */
+  main{display:grid;min-height:0;position:relative}
+  .cell{display:none;position:relative;min-width:0;min-height:0}
+  main[data-screen=home]{grid-template-columns:1fr 1fr;grid-template-areas:"board lists"}
+  main[data-screen=product]{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"board q3d q3d" "board chat insp"}
+  main[data-screen=part]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"q3d insp" "drawings insp"}
+  main[data-screen=new]{grid-template-columns:1fr 1fr;grid-template-areas:"dump chat"}
+  main[data-screen=newpart]{grid-template-columns:1fr 1fr;grid-template-rows:3fr 2fr;grid-template-areas:"board dump" "board chat"}
+  main[data-screen=newpart] :is(.board,.dump){display:block} main[data-screen=newpart] .chat{display:flex;border-right:0;border-top:1px solid var(--rule)}
+  main[data-screen=home] :is(.board,.lists),main[data-screen=product] :is(.board,.q3d,.chat,.insp),main[data-screen=part] :is(.q3d,.drawings,.insp),main[data-screen=new] :is(.dump,.chat){display:block}
+  main[data-screen=product] .chat,main[data-screen=new] .chat{display:flex}
+  .board{grid-area:board;border-right:1px solid var(--rule);overflow:hidden}
+  .q3d{grid-area:q3d;border-bottom:1px solid var(--rule)}
+  .chat{grid-area:chat;flex-direction:column;border-right:1px solid var(--rule)}
+  main[data-screen=new] .chat{border-right:0;border-left:1px solid var(--rule)}
+  .insp{grid-area:insp;overflow:auto;padding:12px 14px 20px}
+  main[data-screen=part] .insp{border-left:1px solid var(--rule);padding:16px 22px 24px}
+  .hero{grid-area:hero;border-right:1px solid var(--rule);overflow:hidden}
+  .lists{grid-area:lists;overflow:auto;padding:18px 22px}
+  .drawings{grid-area:drawings;overflow:auto;padding:12px 14px}
+  .dump{grid-area:dump;overflow:auto;padding:16px 20px}
+  main:not([data-screen=product]) .seam{display:none}
+  /* home and a project's new part: the drawing is born on the board, the + (top right) makes it a project or a part; no name asked */
+  .newp{position:absolute;right:14px;top:12px;z-index:3;display:none;align-items:center;gap:6px}
+  main:is([data-screen=home],[data-screen=newpart]) .newp{display:flex}
+  .newp .plus{position:relative}
+  @media (max-width:820px){ body{overflow:auto} html,body{height:auto} main[data-screen]{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:none} .cell{min-height:50vh} .board{height:70vh} .seam{display:none} }
+  .seam{position:absolute;z-index:6;width:var(--hit);height:72px;padding:0;border:0;background:transparent;color:var(--fg);display:block;pointer-events:none;transition:transform var(--t) var(--ease),opacity var(--t) var(--ease)}
+  .seam svg{display:block;width:100%;height:100%}
+  .seam path{fill:var(--bg);stroke:currentColor;stroke-width:3;stroke-linejoin:miter;pointer-events:visiblePainted}   /* only the triangle covers what is under it (06:58: the black box hid the chat's text) */
+  .seam circle,.seam rect{pointer-events:none}
+  .seam circle,.seam rect{fill:currentColor}
+  .seam.freeze{left:calc(50% - var(--hit) / 2);top:calc(25% - 36px)}
+  .seam.send{left:calc(50% - var(--hit) / 2);top:calc(75% - 36px)}
+  .seam:disabled{color:var(--faint);cursor:default}
+  .seam[hidden]{display:none}
+  .seam:active,.seam.lift{opacity:.4}
+  /* the drawing's controls, over the board: rascunho's row on black (no boxes, words and glyphs, ink for the active) */
+  /* one line across the board, whatever its width (Edson 07:23: clear out, everything smaller). Targets go below 44 here on
+     purpose (vow 8 broken for a reason): it is a Pencil and mouse row, and the whole row must fit half an iPad */
+  .dtools{position:absolute;left:2px;right:6px;bottom:4px;display:flex;align-items:center;gap:0;z-index:2;flex-wrap:nowrap;overflow:hidden}
+  .dtools button{border:0;background:transparent;padding:0;margin:0;cursor:pointer;touch-action:none;flex:none}
+  .dtools .dgap{width:6px;flex:none}
+  .dctl{width:34px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--quiet);transition:opacity var(--t) var(--ease)}
+  .dctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .dctl.text{width:auto;min-width:34px;padding:0 5px;font-size:var(--fs-meta);letter-spacing:.02em;text-transform:none;color:var(--faint)}
+  .dctl.pressed{opacity:.45}
+  .dtool{position:relative;min-width:30px;height:40px;padding:0 5px !important;font-size:var(--fs-meta);letter-spacing:.02em;text-transform:none;color:var(--fg);opacity:.5;transition:opacity var(--t) var(--ease)}
+  .dtool::after{content:"";position:absolute;left:5px;right:5px;bottom:8px;height:1px;background:var(--fg);opacity:0;transform:scaleX(.6);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+  .dtool.on{opacity:1} .dtool.on::after{opacity:1;transform:none}
+  .dcol{width:30px;height:40px;display:flex;align-items:center;justify-content:center}
+  .dcol i{display:block;width:13px;height:13px;border-radius:50%;background:currentColor;transition:width var(--t) var(--ease),height var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+  .dcol.on i{width:17px;height:17px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}   /* rascunho's ring: a 1px rule round the chosen dot, not a shadow (vow 1 holds) */
+  .hint{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--faint);font-family:var(--serif);font-size:var(--fs-name);pointer-events:none;transition:opacity var(--t) var(--ease)}
+  .hint small{display:block;font-family:var(--sans);font-size:var(--fs-meta);margin-top:8px}
+  /* the four dots: every drawing of the project over the board, newest first */
+  .history{position:absolute;inset:0 0 56px 0;z-index:4;background:var(--bg);overflow:auto;padding:10px 16px 16px;opacity:0;pointer-events:none;transition:opacity var(--t) var(--ease)}
+  .history.on{opacity:1;pointer-events:auto}
+  .history .hhead{display:flex;align-items:center;justify-content:space-between}
+  .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
+  .hgrid button{padding:0;border:1px solid var(--rule);background:var(--bg);aspect-ratio:4/3;position:relative;overflow:hidden;cursor:pointer}
+  .hgrid button.now{border-color:var(--fg)}
+  .hgrid img{width:100%;height:100%;object-fit:contain}
+  .hgrid img.light{filter:invert(1);opacity:.8}
+  .hgrid span{position:absolute;left:6px;bottom:4px;font:var(--fs-label) var(--mono);color:var(--faint)}
+  .dctl svg.dots circle{fill:currentColor;stroke:none}
+  /* the 3D quarter */
+  #viz{position:absolute;inset:0}
+  .model{position:absolute;left:14px;right:14px;top:12px;z-index:3;font-size:var(--fs-meta);color:var(--quiet)}
+  .model a{border:0;color:var(--fg);font-family:var(--serif);font-size:var(--fs-body);display:inline-flex;align-items:center;min-height:var(--hit)}
+  .model .mono{color:var(--faint);margin-left:6px}
+  .empty3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:var(--fs-meta);pointer-events:none}
+  .flash{position:absolute;inset:0;background:var(--fg);opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+  /* the chat quarter */
+  .chat .head{display:flex;align-items:baseline;gap:8px;padding:10px 14px 6px 14px}
+  .chat .head .note{margin-left:auto;font-size:var(--fs-label);color:var(--faint);letter-spacing:.06em}
+  .msgs{flex:1;overflow:auto;padding:4px 14px 10px 14px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:92%;font-size:var(--fs-meta);line-height:1.45}
+  .m.me{align-self:flex-end;color:var(--fg)}
+  .m.it{align-self:flex-start;color:var(--quiet)}
+  .m .who{display:block;font-size:var(--fs-label);letter-spacing:.08em;color:var(--faint);margin-bottom:2px}
+  .m img{display:block;max-width:100%;max-height:180px;border:1px solid var(--rule-strong);cursor:zoom-in}
+  .m.voice{color:var(--fg)}   /* spoken words read as words (mono was heavy for long speech) */
+  .m.voice .who::after{content:" · voice"}
+  .compose{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 14px 14px 14px;border-top:1px solid var(--rule)}
+  .compose input{width:100%}
+  .compose input{flex:1;min-height:var(--hit);border:1px solid var(--rule-strong);padding:0 12px;font-size:var(--fs-meta);background:transparent}
+  .compose input:focus{outline:none;border-color:var(--quiet)}
+  .compose button{min-height:var(--hit);min-width:var(--hit)}
+  .mic{border-radius:50%;width:56px;height:56px;min-height:56px;padding:0;display:flex;align-items:center;justify-content:center}
+  .mic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .mic.on{color:var(--bad);border-color:var(--bad)}   /* study: was a 1.6 s breathing loop; a listening mic is a still red ring (armed), nothing loops but the wait and the one */
+  /* the inspector */
+  .insp .label{display:block;margin:6px 0 8px}
+  .insp h2{font-family:var(--serif);font-weight:400;font-size:var(--fs-name);line-height:1.15;margin:0 0 6px}
+  .insp p{margin:0 0 10px;font-size:var(--fs-meta);color:var(--quiet);line-height:1.5}
+  .row{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit);cursor:pointer}
+  .row:hover .nm{color:var(--accent)}
+  .row .nm{color:var(--fg)} .row .nm.serif{font-family:var(--serif);font-size:var(--fs-body)}
+  .row .n{font-family:var(--mono);color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .sub{grid-column:2/4;color:var(--quiet)} .row .sub i{font-style:normal;color:var(--faint)}
+  .row.static{cursor:default}
+  .sq{width:8px;height:8px;display:inline-block;background:var(--faint)}
+  .sq.red,.sq.low{background:var(--bad)} .sq.amber,.sq.check,.sq.medium,.sq.flag{background:var(--warn)} .sq.green,.sq.high{background:var(--ok)} .sq.measured{background:var(--ext)}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:4px 0 12px}
+  .thumbs button{padding:0;border:1px solid var(--rule-strong);aspect-ratio:4/3;overflow:hidden;background:var(--surface)}
+  .thumbs img{width:100%;height:100%;object-fit:cover}
+  .thumbs img.light{filter:invert(1);opacity:.85}
+  .act{display:block;width:100%;min-height:var(--hit);margin-top:10px;color:var(--fg);border-color:var(--quiet)}
+  .act:disabled{color:var(--faint);border-color:var(--rule)}
+  .field{display:flex;align-items:center;min-height:var(--hit);border:1px solid var(--rule-strong);padding:0 12px;margin-top:8px}
+  .field input{border:0;flex:1;padding:0;font-size:var(--fs-body);background:transparent}
+  .field input:focus{outline:none}
+  .field input:disabled{color:var(--faint)}
+  /* the ask (measure screen) */
+  .ask .val{font-family:var(--mono);font-size:var(--fs-name);text-align:right;border:1px solid var(--fg);min-height:var(--hit);padding:6px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
+  .ask .val.empty{color:var(--faint);border-color:var(--rule-strong)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .pad button{min-height:var(--hit);font:var(--fs-body) var(--mono);color:var(--fg);border-color:var(--rule);text-transform:none;letter-spacing:0}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .opts button{flex:1;min-height:var(--hit);text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta)}
+  .opts button.on{color:var(--fg);border-color:var(--fg)}
+  .kv2{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;font-size:var(--fs-meta);margin:8px 0}
+  .kv2 .k{font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
+  .kv2 .v{color:var(--quiet)}
+  .done{color:var(--ext);font-size:var(--fs-meta);margin:8px 0}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+  .lightbox img{max-width:94vw;max-height:90vh;border:1px solid var(--rule-strong)}
+  /* home */
+  .hero a{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;padding:40px;gap:16px}
+  .hero img{max-width:86%;max-height:70%;object-fit:contain}
+  .hero img.light{filter:invert(1)}
+  .hero .nm{font-family:var(--serif);font-size:var(--fs-name);color:var(--fg)}
+  .hero .meta{font-size:var(--fs-meta);color:var(--quiet)}
+  .plus{position:absolute;width:56px;height:56px;border:0;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:opacity var(--t) var(--ease)}
+  .plus svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:butt}   /* the Alchemy set's weight: a heavy even bar, square ends */
+  .plus.big{width:72px;height:72px} .plus.big svg{width:40px;height:40px}
+  .plus:disabled{opacity:.18;cursor:default}
+  .hero .plus{right:24px;bottom:20px}
+  .lists .cols{display:grid;grid-template-columns:2fr 1fr;gap:32px}
+  .lists .col{position:relative;padding-bottom:60px}
+  .lists .plus{left:-12px;bottom:0}
+  .lists .row .sub{grid-column:2/4}
+  /* product: assemblies across the top of the 3D, parts list with + */
+  .asms{position:relative;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+  .asms a{border:0;font-family:var(--serif);font-size:var(--fs-body);color:var(--quiet);min-height:var(--hit);display:inline-flex;align-items:center}
+  .asms a.on{color:var(--fg)} .asms .mono{color:var(--faint);font-size:var(--fs-label)}
+  .insp .plus{position:relative;left:-14px;margin-top:4px}
+  /* part */
+  .ptitle{font-family:var(--serif);font-size:var(--fs-name);line-height:1.15;margin:0 0 4px}
+  .dimsel{border-bottom:1px solid var(--rule);padding:10px 0 14px}
+  .dimsel .fig{display:block;width:118%;margin:-6% -9% 8px;max-height:62vh;object-fit:contain}   /* the figure carries its own margin: drawn past it so the part fills the column */
+  .dimsel .big{font:var(--fs-name) var(--mono);color:var(--fg);display:flex;align-items:baseline;justify-content:center;gap:10px}
+  .dimsel .note{text-align:center}
+  .dimsel .big .u{font-size:var(--fs-meta);color:var(--quiet)}
+  .dimsel .note{font-size:var(--fs-meta);color:var(--quiet);line-height:1.5;margin:6px 0}
+  .dimsel .nav{display:flex;justify-content:flex-end}
+  .dimsel .nav button{border:0;font-size:var(--fs-name);min-width:var(--hit);min-height:var(--hit);color:var(--fg);background:transparent}
+  .row.sel .nm{color:var(--accent)}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:6px}
+  .dgrid button{padding:0;border:1px solid var(--rule);background:var(--bg);aspect-ratio:1;overflow:hidden;cursor:pointer;position:relative}
+  .dgrid button.on{border-color:var(--fg)}
+  .dgrid img,.dgrid svg{width:100%;height:100%;object-fit:contain;display:block}
+  .dgrid img.light{filter:invert(1)}
+  .dgrid span{position:absolute;left:6px;bottom:4px;font:var(--fs-label) var(--mono);color:var(--faint)}
+  /* new: the dump */
+  .drop{border:1px dashed var(--rule-strong);min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--faint);font-size:var(--fs-meta);text-align:center;padding:18px;transition:border-color var(--t) var(--ease)}
+  .drop.over{border-color:var(--fg);color:var(--fg)}
+  .drop .big{font-family:var(--serif);font-size:var(--fs-name);color:var(--quiet)}
+  .dumped{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .dumped span{font:var(--fs-label) var(--mono);color:var(--quiet);border:1px solid var(--rule);padding:4px 8px}
+  .dump textarea{width:100%;min-height:70px;background:transparent;border:1px solid var(--rule-strong);color:var(--fg);font:var(--fs-meta) var(--sans);padding:10px;resize:vertical}
+  .dump .status{font-size:var(--fs-meta);color:var(--quiet);margin-top:8px}
+  .row .meas{border:0;background:transparent;color:var(--faint);font-size:var(--fs-label);letter-spacing:.02em;text-transform:none;min-height:var(--hit);min-width:var(--hit);padding:0 2px;cursor:pointer;opacity:.7}   /* way less prominent (Edson 05:01): a faint word */
+  .row .meas:hover,.row.lit .meas{color:var(--quiet);opacity:1}
+  .row.lit .nm{color:var(--accent)}
+  .row.solo .nm::after{content:' · alone';color:var(--quiet);font-size:var(--fs-label)}
+  .m.thinking{color:var(--quiet)}
+  .m.thinking .dots i{display:inline-block;width:4px;height:4px;margin:0 2px;border-radius:50%;background:var(--quiet);animation:think 1.2s var(--ease) infinite}
+  .m.thinking .dots i:nth-child(2){animation-delay:.2s} .m.thinking .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes think{0%,100%{opacity:.2}50%{opacity:1}}
+  /* the gestures, over the board (Edson 07:21): all twelve at once, fitted to the board; any tap closes them */
+  .signsov{position:absolute;inset:0 0 56px 0;z-index:5;background:var(--bg);padding:12px 14px;display:none;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px 12px;cursor:pointer}   /* 13 gestures: 5 x 3 */
+  .signsov.on{display:grid}
+  .signsov .sign{display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--rule);padding-top:6px}
+  .signsov .head{display:flex;align-items:baseline;gap:8px}
+  .signsov .nm{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg)}
+  .signsov .k{font-family:var(--mono);font-size:var(--fs-label);color:var(--faint)}
+  .signsov .board{flex:1;min-height:0;width:100%;margin:4px 0}
+  .signsov .says{display:none}
+  .signsov .does{font-size:var(--fs-label);color:var(--quiet);line-height:1.35}
+  .signsov .part path,.signsov .part line,.signsov .part circle,.signsov .part ellipse{fill:none;stroke:var(--fg);stroke-width:1.4;stroke-linejoin:round}
+  .signsov .part .face{fill:var(--surface);stroke:none}
+  .signsov .part .hid{stroke:var(--faint);stroke-dasharray:4 3}
+  .signsov .after path,.signsov .after circle,.signsov .after ellipse{fill:none;stroke:var(--ok);stroke-width:1.4;opacity:0;transition:opacity .6s var(--ease)}
+  .signsov .sign.done .after path,.signsov .sign.done .after circle,.signsov .sign.done .after ellipse{opacity:.9}
+  .signsov .chalk path,.signsov .chalk ellipse{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:url(#chalk)}
+  .signsov .chalk text{font-family:var(--sans);font-size:20px}
+  .signsov .white{stroke:var(--fg)} .signsov .yellow{stroke:var(--warn)} .signsov .green{stroke:var(--ok)} .signsov .blue{stroke:var(--ext)}
+  .signsov text.white{fill:var(--fg);stroke:none} .signsov text.yellow{fill:var(--warn);stroke:none} .signsov text.blue{fill:var(--ext);stroke:none} .signsov text.green{fill:var(--ok);stroke:none}
+  /* ═══ study: the register applied (MOTION.md). Overrides only; the page's face above is cravado's, unchanged. ═══ */
+  /* the strip: its own row above the page, 44px targets. Not part of cravado. */
+  body{grid-template-rows:auto auto 1fr}
+  .study{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 10px 0 var(--edge);border-bottom:1px solid var(--rule);color:var(--quiet);font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase}
+  .study b{font-weight:400;color:var(--fg)}
+  .study .grp{display:inline-flex;align-items:center;flex-wrap:wrap}
+  .study .grp>span{margin-right:4px}
+  .study button{position:relative;min-width:var(--hit);height:var(--hit);padding:0 10px;border:0;font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+  .study button.on{color:var(--fg)}
+  .study button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:9px;border-top:1px solid var(--fg)}
+  /* the construction: once per visit, the right half in reading order. The board is NOT in it: it is live and still from frame 0
+     (Edson 20:10: the Pencil seemed dead for a while after opening) */
+  .construct>.board,.construct>.board *{animation:none!important}
+  /* a screen change is a cut; the new quarters fade in over 120 ms and are usable at once (as trilha's views) */
+  @keyframes enter{from{opacity:0}to{opacity:1}}
+  .enter{animation:enter var(--t-quick) var(--ease) both}
+  /* a session message, a part that landed, the number that landed: the arrival (6 px up, --t, ease-out), once */
+  .msgs .m.arrive,.row.arrive,.dimsel .arrive{animation:arrive var(--t) var(--ease-out) both}
+  /* the lift, everywhere a finger lands (vow 9): .6 for 120 ms. Was .45/.4 held 160 ms on the tools and the seams */
+  .dctl.pressed,.seam:active,.seam.lift{opacity:.6;transition-duration:var(--t-quick)}
+  .row:not(.static):active,.crumbs a:active,.asms a:active,.model a:active,header .logo:active{opacity:.6}
+  .row,.crumbs a,.asms a,.model a,header .logo{transition:opacity var(--t-quick) var(--ease)}
+  /* the drawing's tools are tapped all day: a hue fade at --t-quick, no travel (the hairline under the active tool no longer grows from .6) */
+  .dctl,.dtool,.dtool::after{transition:opacity var(--t-quick) var(--ease)}
+  .dtool::after{transform:none}
+  .dcol i{transition:box-shadow var(--t-quick) var(--ease)}   /* the chosen dot's size snaps; its ring fades */
+  .seam{transition:opacity var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}   /* send wakes after a stroke: a fade */
+  .plus{transition:opacity var(--t-quick) var(--ease)}                                       /* the + wakes after the first stroke: a fade */
+  .hint{transition:opacity 160ms var(--ease-in)}                                              /* the hint leaves when the first stroke ends, never ahead of it */
+  /* the four dots: the history arrives over the board (6 px up, --t) and leaves quicker (160 ms, opacity only) */
+  .history{transform:translateY(6px);transition:opacity 160ms var(--ease-in),transform 0s linear 160ms}
+  .history.on{transform:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+  /* freeze: no white flash (vow 9: never a flash); the seam lifts and the frozen view is simply there on the board */
+  .flash{display:none}
+  /* every word or hue that changes in place */
+  .empty3d,.chat .head .note,.row .n,.row .nm,.sq,.dimsel .big,.done{transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+  /* the wait (the register): the session thinking. Three dots in busy blue (hands off, working), running only until the answer lands */
+  .m.thinking .who{color:var(--busy)}
+  .m.thinking .dots i{background:var(--busy)}
+  .m.thinking .st{display:block;transition:opacity var(--t-quick) var(--ease)}
+  html[data-busy] .m.thinking .dots i{animation:none;opacity:.6}   /* while the model's wait runs, the dots hold still: one loop at a time */
+  /* the register's wait on the model's quarter, used when the one element is NOT the line: trilha's sliding busy hairline along its top rule */
+  .waitbar{position:absolute;left:0;right:0;top:0;height:1px;z-index:4;pointer-events:none;opacity:0;transition:opacity var(--t-quick) var(--ease);
+    background:linear-gradient(90deg,transparent 0%,var(--busy) 50%,transparent 100%);background-size:34% 100%;background-repeat:no-repeat}
+  html[data-one="chalk"][data-busy] .waitbar{opacity:1;animation:busyslide 1.6s var(--ease) infinite}
+  @keyframes busyslide{0%{background-position:-34% 0}100%{background-position:134% 0}}
+
+  /* ── THE ONE ELEMENT · the line. raio's hairline (approved 2026-10-23), copied, not reinvented: pathLength 1000, a 70/930 dash,
+     one lap in 3 s, linear (a mechanism, not an easing), on the frame the model's quarter already has (the seam on its left, the
+     rules above and below it). lap = the session turns a drawing into a part, nothing to see yet (busy blue: it computes, nothing is
+     hot) · ok = the part landed in the 3D and the list: the drawing has become a thing (green, until the hand draws again or 60 s) ·
+     bad = the session could not make it (red, until the hand moves) · rest = the 1px rule it always was.
+     Breaks principle 7 on purpose: the page's one loop, and it loops only while the session is making the part. */
+  svg.one.line{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none;z-index:5}
+  svg.one.line rect{fill:none;stroke:var(--busy);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;stroke-dasharray:1000 0;
+    animation:lap 3s linear infinite paused;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+  html[data-one="line"][data-line="lap"] svg.one.line rect{opacity:1;stroke-dasharray:70 930;animation-play-state:running}
+  html[data-one="line"][data-line="ok"] svg.one.line rect{opacity:1;stroke:var(--ok)}
+  html[data-one="line"][data-line="bad"] svg.one.line rect{opacity:1;stroke:var(--bad)}
+  html[data-line="rest"] svg.one.line rect{transition:opacity var(--t) var(--ease),stroke 0s linear var(--t),stroke-dasharray 0s linear var(--t)}   /* the light fades in its own hue, then the rule is plain */
+  html:not([data-one="line"]) svg.one.line{display:none}
+  @keyframes lap{to{stroke-dashoffset:-1000}}
+  /* ── the alternative, chalk: the strokes that became the part fix once, chalk → the model's ink (aurum), the moment it lands, at the
+     pace of fixative settling on chalk (1.2 s, a breath out), and stay ink. A canvas over the board that never takes the Pencil
+     (no pointer events), dropped the moment the view moves. Breaks "the chalk never animates" once, after the hand has left. */
+  canvas.one.fixed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 1200ms var(--ease)}
+  canvas.one.fixed.on{opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    html[data-one="line"][data-line="lap"] svg.one.line rect{animation:none;stroke-dasharray:1000 0}   /* the one rests: the whole frame a still blue rule while the session works */
+    canvas.one.fixed{transition:none}
+    html[data-one="chalk"][data-busy] .waitbar{animation:none;background:var(--busy)}
+  }
+</style>
+</head>
+<body>
+<div class="study" id="study">
+  <span><b>study</b> · cravado with motion</span>
+  <span class="grp" id="ones"><span>one element</span><button data-one="chalk" class="on">chalk</button></span>
+  <span class="grp" id="scenes"><span>scene</span><button data-scene="open">open</button><button data-scene="draw">draw</button><button data-scene="part">part</button><button data-scene="ask">ask</button><button data-scene="measure">measure</button><button data-scene="undo">undo</button><button data-scene="reload">reload</button></span>
+</div>
+<header>
+  <a class="logo" href="#/" title="projects"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
+  <nav class="crumbs" id="crumbs"></nav>
+  <div class="right"><button id="lang">pt</button></div>
+</header>
+<main data-screen="home" class="construct">   <!-- study: the construction from the first frame (the board is out of it); app.js drops the class 700 ms after the first screen -->
+  <!-- the seam between the drawing and the rest (Edson 03:21): freeze takes the view into the drawing, send takes the drawing into the chat -->
+  <!-- Edson's pick, 03:35/03:36 (understand's eye, bare): two triangles centred on the seam, cutting it. Freeze = the sheet, pointing into the drawing; send = the eye, pointing into the chat -->
+  <button class="seam freeze" id="freeze" title="freeze"><svg viewBox="0 0 44 72" aria-hidden="true"><path d="M38 17V55L6 36Z"/><rect x="24" y="32" width="8" height="8"/></svg></button>
+  <button class="seam send" id="send" title="send" disabled><svg viewBox="0 0 44 72" aria-hidden="true"><path d="M6 17V55L38 36Z"/><circle cx="16" cy="36" r="3.6"/></svg></button>
+  <section class="cell board" id="left">
+    <div class="hint" id="hint"></div>
+    <div class="newp"><button class="plus big" id="pstart" disabled title="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M2.5 12h19"/></svg></button></div>
+    <div class="history" id="history"></div>
+    <div class="signsov" id="signsov"></div>
+    <div class="dtools" id="dtools"></div>
+  </section>
+  <section class="cell q3d" id="q3d"><div id="viz"></div><svg class="one line" id="line" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="1000"/></svg><div class="waitbar" id="waitbar"></div><div class="model" id="model"></div><div class="empty3d" id="empty3d"></div><div class="flash" id="flash"></div></section>
+  <section class="cell chat" id="chat"></section>
+  <section class="cell insp" id="insp"></section>
+  <section class="cell hero" id="hero"></section>
+  <section class="cell lists" id="lists"></section>
+  <section class="cell drawings" id="drawings"></section>
+  <section class="cell dump" id="dump"></section>
+</main>
+<script src="motion.js"></script>
+<script>
+/* ── study: THE MOCK. cravado's server (studio/cravado/server.py) answered inside the page: every fetch to /api/… is caught here and
+   never leaves the browser; everything else (the copies beside this page: models in mock/, the engine, the viewer) is fetched as it is.
+   The data is the real project "B6 · shield foot" (its assembly v1.6, the B6 shield from the shelf, Edson's 06:17 drawing), trimmed.
+   The session's latencies are made up so each moment can be seen: an answer in the chat ≈ 3.6 s (a status line at 1.2 s), a drawing
+   becoming a part ≈ 5 s (the page sees it on its own next poll), a measure 450 ms. Shapes follow server.py's do_GET / do_POST. */
+(() => {
+  const realFetch = window.fetch.bind(window);
+  const P_SHIELD = '/mock/p-shield/parts/cravado.json', P_BAND = '/mock/p-band/parts/cravado.json';
+  const hm = () => new Date().toTimeString().slice(0, 5);
+  const stamp = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const SHIELD = {
+    id: 'commarker-b6-shield', name: 'ComMarker B6 shield (escudo), the folded L guard', sku: 'B6 escudo', status: 'caliper-verified',
+    dims: [
+      { id: 'face_w', what: 'main face, width', value: 200, unit: 'mm', source: 'intent', confidence: 'high' },
+      { id: 'return_d', what: 'return (the short side), face to end', value: 62.3, unit: 'mm', source: 'measured', confidence: 'high' },
+      { id: 'height', what: 'height', value: 290, unit: 'mm', source: 'intent', confidence: 'high' },
+      { id: 'lip_d', what: 'lip at the free end of the main face', value: 10, unit: 'mm', source: 'intent', confidence: 'medium' },
+      { id: 'sheet_t', what: 'sheet thickness', value: 3, unit: 'mm', source: 'measured', confidence: 'high' },
+      { id: 'bend_ri', what: 'the fold’s bend, inside radius', value: 3, unit: 'mm', source: 'estimate', confidence: 'medium', note: 'read from the 06:56 photo: inside ≈ 3, outside ≈ 6' },
+    ],
+  };
+  const ASKS = [{ id: 'A1', part: SHIELD.id, dim: 'bend_ri', kind: 'number', unit: 'mm', ask: 'The fold’s bend, inside radius?', ask_pt: 'A dobra, raio interno?', why: 'the foot’s slot turns the corner on this bend', expect: { lo: 2, hi: 5 } }];
+  const FOOT = { name: 'foot', kind: 'part', file: 'foot.stl', url: 'mock/foot.stl', make: 'print', rows: ['R1'], row_status: { R1: 'green' }, status: 'green', stamped: true, color: '#e3c27a',
+    orient: 'flat on its base, the slot up: no support', print_file: 'foot.stl', note: 'v1.6: straight runs 3.05, the bend keeps its extra 0.2 a side; top filleted 1.4' };
+  const SHIELD_ITEM = { name: 'B6 shield', kind: 'studio', studio: SHIELD.id, url: 'mock/b6-shield.stl', color: '#9fe3b4', opacity: 0.55, places: [{ at: [0, 0, 0], rot: [0, 0, 0] }], shelf: { name: SHIELD.name, status: SHIELD.status, flag: false }, found: true };
+  const CORNER = { name: 'corner test', kind: 'part', file: 'corner_test.stl', url: null, solo_url: 'mock/corner_test.stl', visible: false, make: 'print', rows: ['R1'], row_status: { R1: 'green' }, status: 'green', color: '#e3c27a', orient: 'flat, slot up' };
+  const M = window.MOCK = {
+    projects: [
+      { name: 'B6 · shield foot', name_pt: 'B6 · pé do escudo', path: P_SHIELD },
+      { name: 'band-bench / two-drum', name_pt: 'band-bench / dois tambores', path: P_BAND },
+    ],
+    asm: {                                   // project path → its assemblies
+      [P_SHIELD]: [{ folder: 'shield-foot', name: 'B6 shield on its foot', version: 'v1.6', updated: '2026-10-22 08:26', items: [FOOT, SHIELD_ITEM, CORNER],
+        versions: [{ v: 'v1.5', at: '2026-10-22 08:26', note: 'the return measured 62.3 face to face' }, { v: 'v1.6', at: '2026-10-22 08:26', note: 'straight runs 3.05, the bend keeps its extra 0.2 a side' }] }],
+    },
+    sketches: { [P_SHIELD]: [{ name: 'board_2026-10-22_06-17-16.png', url: 'mock/board_2026-10-22_06-17-16.png', at: '2026-10-22 06:17', board: true }] },
+    chats: {
+      [P_SHIELD]: [
+        { who: 'me', kind: 'text', text: 'straight runs 3.05, keep the bend', at: '08:25' },
+        { who: 'it', kind: 'text', text: 'v1.6: the straight runs are 3.05, the bend keeps its extra 0.2 a side. Stamped; the printer can take it.', at: '08:26' },
+      ],
+    },
+    part: SHIELD,
+    latency: { get: 60, measure: 450, status: 1200, answer: 3600, part: 5000 },
+    timers: [],
+    reset() {                                // the scenes start from the same desk
+      for (const t of M.timers) clearTimeout(t); M.timers = [];
+      const d = SHIELD.dims.find((x) => x.id === 'bend_ri'); Object.assign(d, { value: 3, source: 'estimate', confidence: 'medium' }); delete d.prev; delete d.ref;
+    },
+    measured(v) { const d = SHIELD.dims.find((x) => x.id === 'bend_ri'); d.prev = { value: d.value, source: d.source, confidence: d.confidence }; Object.assign(d, { value: v, source: 'measured', confidence: 'high', ref: 'Edson ' + stamp() }); },
+  };
+  const later = (ms, fn) => { const t = setTimeout(fn, ms); M.timers.push(t); return t; };
+  const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const SOURCED = ['measured', 'extrapolated', 'intent'];
+  const asksOf = (path) => path === P_SHIELD ? ASKS.filter((a) => { const d = SHIELD.dims.find((x) => x.id === a.dim); return d && !SOURCED.includes(d.source); }) : [];
+  const worst = (items) => { const s = items.filter((i) => i.kind === 'part').map((i) => i.status); return s.includes('red') ? 'red' : s.includes('amber') ? 'amber' : s.length ? 'green' : ''; };
+  function assembly(path, folder) {
+    const a = (M.asm[path] || []).find((x) => x.folder === folder); if (!a) return null;
+    const items = a.items.map((i) => ({ ...i }));
+    return { ...a, items, path, counts: { studio: items.filter((i) => i.kind === 'studio').length, part: items.filter((i) => i.kind === 'part').length, drawn: 0 }, worst: worst(items) };
+  }
+  // a size's drawing (server: figures.py). This part has no shape in the ledger, so the real server answers 404; the study draws a
+  // schematic L in the figure's own classes (lines bone, the asked size .lit in yellow) so the measure screen can be seen whole.
+  function figure(dim) {
+    const lit = (id) => id === dim ? ' class="lit"' : '';
+    const t = 12, r = 22, x0 = 60, y0 = 300, W = 290, H = 150;  // schematic, not to scale: the face along x, the return up y, the fold rounded
+    const path = `M${x0} ${y0} H${x0 + W - r - t} A${r + t} ${r + t} 0 0 0 ${x0 + W} ${y0 - r - t} V${y0 - H} H${x0 + W - t} V${y0 - r - t} A${r} ${r} 0 0 1 ${x0 + W - r - t} ${y0 - t} H${x0} Z`;
+    return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><path d="${path}"/>
+      <line x1="${x0}" y1="${y0 + 26}" x2="${x0 + W}" y2="${y0 + 26}"${lit('face_w')}/><text x="${x0 + W / 2}" y="${y0 + 44}" text-anchor="middle"${lit('face_w')}>face 200</text>
+      <line x1="${x0 + W + 26}" y1="${y0}" x2="${x0 + W + 26}" y2="${y0 - H}"${lit('return_d')}/><text x="${x0 + W - 70}" y="${y0 - H + 10}"${lit('return_d')}>return</text>
+      <path d="M${x0 + W - r - t} ${y0 - t} A${r} ${r} 0 0 0 ${x0 + W - t} ${y0 - r - t}"${lit('bend_ri')}/><text x="${x0 + W - r - 70}" y="${y0 - r - 22}"${lit('bend_ri')}>R inside ?</text>
+      <line x1="${x0 + 40}" y1="${y0 - t}" x2="${x0 + 40}" y2="${y0}"${lit('sheet_t')}/><text x="${x0 + 30}" y="${y0 - t - 8}"${lit('sheet_t')}>t</text>
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - 34}"${lit('lip_d')}/><text x="${x0 - 6}" y="${y0 - 42}"${lit('lip_d')}>lip</text>
+      <text x="10" y="390" class="cap">B6 shield · top · schematic (study)</text></svg>`;
+  }
+  async function bodyOf(init) {
+    const b = init && init.body;
+    if (!b) return null;
+    if (typeof b === 'string') { try { return JSON.parse(b); } catch { return b; } }
+    return b;   // a Blob (a PNG from the board)
+  }
+  async function api(u, init) {
+    const q = u.searchParams, path = u.pathname.replace(/^.*\/api\//, '/api/'), method = (init && init.method || 'GET').toUpperCase();
+    const project = q.get('project'), space = q.get('space');
+    if (method === 'GET') {
+      await wait(M.latency.get);
+      if (path === '/api/job') {
+        if (project) { const asks = asksOf(project); return json({ open: asks.length, asks, rows: [] }); }
+        return json({ open: 0, asks: [], projects: M.projects, project_path: P_SHIELD });
+      }
+      if (path === '/api/assemblies') return json(Object.entries(M.asm).flatMap(([pp, list]) => list.map((a) => { const r = assembly(pp, a.folder); return { folder: r.folder, name: r.name, version: r.version, updated: r.updated, stale: false, worst: r.worst, counts: r.counts, project_path: pp }; })));
+      if (path === '/api/assembly') { const a = assembly(project, q.get('a')); return a ? json(a) : json({ error: 'not found' }, 404); }
+      if (path === '/api/sketches') return json(project ? (M.sketches[project] || []) : (M.sketches['space:' + space] || []));
+      if (path === '/api/parts') return json([{ id: SHIELD.id, sku: SHIELD.sku, name: SHIELD.name, reason: '', counts: { low: 0 } }, { id: 'bearing-6701zz', sku: '6701ZZ', name: 'bearing 6701ZZ', reason: '', counts: { low: 0 } }, { id: 'roller485-lite', sku: 'Roller485 Lite', name: 'M5Stack Roller485 Lite', reason: '', counts: { low: 1 } }]);
+      if (path === '/api/part') return q.get('id') === SHIELD.id ? json({ ...SHIELD, dims: SHIELD.dims.map((d) => ({ ...d })) }) : json({ error: 'no such part' }, 404);
+      if (path === '/api/figure') return q.get('part') === SHIELD.id ? new Response(figure(q.get('dim')), { headers: { 'Content-Type': 'image/svg+xml' } }) : new Response('', { status: 404 });
+      if (path === '/api/chat') {
+        const key = project || 'space:' + space, all = M.chats[key] || [], after = +(q.get('after') || 0);
+        return json({ n: all.length, messages: all.slice(after) });
+      }
+      return json({ error: 'not in the study' }, 404);
+    }
+    const body = await bodyOf(init);
+    if (path === '/api/board') {
+      const key = project || 'space:' + space, list = M.sketches[key] = M.sketches[key] || [];
+      const name = 'board_' + q.get('id') + '.png', url = URL.createObjectURL(body), i = list.findIndex((s) => s.name === name);
+      const s = { name, url, at: stamp(), board: true }; if (i >= 0) list[i] = s; else list.unshift(s);
+      return json({ ok: true, name });
+    }
+    if (path === '/api/chat') {
+      const key = project || 'space:' + space, list = M.chats[key] = M.chats[key] || [];
+      const msg = { who: 'me', kind: body.kind || 'text', text: body.text || '', at: hm() };
+      if (body.image) msg.src = body.image;
+      list.push(msg);
+      // the session reads it, says what it is doing (a status line), then answers
+      const answer = msg.kind === 'image' ? 'I see a ring round the slot’s corner and an arrow up: the slot moves up 2 mm there? Say yes and I rebuild the foot.'
+        : /slot|3\.|bend/i.test(msg.text) ? 'The slot is 3.05 on the straights and 3.45 round the bend (3.05 + 0.2 a side). 3.10 was v1.2, loose on the shield. Keep 3.05?'
+        : 'Noted, on the foot (v1.6). Nothing changes in the model until you say so.';
+      later(M.latency.status, () => list.push({ who: 'it', kind: 'status', text: msg.kind === 'image' ? 'reading the drawing…' : 'reading the foot, v1.6…', at: hm() }));
+      later(M.latency.answer, () => list.push({ who: 'it', kind: 'text', text: answer, at: hm() }));
+      return json({ ok: true, told: true, message: msg });
+    }
+    if (path === '/api/newproject') {
+      // a project born from the board: the drawing is its first sketch; the session names it and makes a first rough model
+      const id = q.get('id'), key = 'p-new-' + id.slice(11, 16).replace('-', ''), pp = `/mock/${key}/parts/cravado.json`;
+      const name = 'untitled · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + hm();
+      M.projects.unshift({ name, name_pt: name.replace('untitled', 'sem título'), path: pp });
+      M.sketches[pp] = [{ name: 'board_' + id + '.png', url: URL.createObjectURL(body), at: stamp(), board: true }];
+      M.chats[pp] = [];
+      later(M.latency.part, () => {
+        const p = M.projects.find((x) => x.path === pp); if (p) { p.name = 'corner foot'; p.name_pt = 'pé de canto'; }
+        M.asm[pp] = [{ folder: 'corner-foot', name: 'corner foot', version: 'v0', updated: stamp(), items: [{ name: 'corner foot', kind: 'part', file: 'corner_foot.stl', url: 'mock/corner_test.stl', make: 'print', rows: [], row_status: {}, status: 'none', color: '#e3c27a', orient: 'flat, slot up', note: 'first read of the drawing: sizes guessed' }],
+          versions: [{ v: 'v0', at: stamp(), note: 'first read of the drawing: an L foot round a sheet’s corner, sizes guessed' }] }];
+        M.chats[pp].push({ who: 'it', kind: 'text', text: 'I read an L foot that holds a sheet at its corner: a first rough model, 18.5 × 21.5 × 7, a 3.05 slot. Every size is a guess until you measure.', at: hm() });
+      });
+      return json({ ok: true, key, path: pp, name, told: true });
+    }
+    if (path === '/api/drawnpart') {
+      const id = q.get('id'), list = M.sketches[project] = M.sketches[project] || [];
+      list.unshift({ name: 'part_' + id + '.png', url: URL.createObjectURL(body), at: stamp(), board: false });
+      later(M.latency.part, () => {
+        const a = (M.asm[project] || [])[0]; if (!a) return;
+        a.items = a.items.concat([{ name: 'clip', kind: 'part', file: 'clip.stl', url: 'mock/corner_test.stl', at: [-20, -20, 0], make: 'print', rows: [], row_status: {}, status: 'none', color: '#e3c27a', note: 'from the drawing: sizes guessed' }]);
+        a.version = 'v1.7'; a.updated = stamp();
+        (M.chats[project] = M.chats[project] || []).push({ who: 'it', kind: 'text', text: 'A clip from your drawing, rough, beside the foot (v1.7). Sizes are guesses.', at: hm() });
+      });
+      return json({ ok: true, file: 'part_' + id + '.png', told: true });
+    }
+    if (path === '/api/measure') {
+      await wait(M.latency.measure);
+      const d = SHIELD.dims.find((x) => x.id === body.dim);
+      if (!d || body.part !== SHIELD.id) return json({ error: 'no such dim' }, 400);
+      if (typeof body.value !== 'number' || !isFinite(body.value)) return json({ error: 'no value' }, 400);
+      M.measured(body.value);
+      return json({ part: SHIELD, asks: asksOf(P_SHIELD), projects: M.projects });
+    }
+    if (path === '/api/undo') {
+      await wait(M.latency.measure);
+      const d = SHIELD.dims.find((x) => x.id === body.dim);
+      if (d && d.prev) { Object.assign(d, d.prev); delete d.prev; delete d.ref; }
+      return json({ ok: true });
+    }
+    if (['/api/newpart', '/api/drawing', '/api/solve', '/api/photo', '/api/project'].includes(path)) return json({ ok: true });
+    return json({ error: 'not in the study' }, 404);
+  }
+  window.fetch = (input, init) => {
+    const u = new URL(typeof input === 'string' ? input : input.url, location.href);
+    if (u.origin === location.origin && /\/api\//.test(u.pathname)) return api(u, init);
+    return realFetch(input, init);
+  };
+})();
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

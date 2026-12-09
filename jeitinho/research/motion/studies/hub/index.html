@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-one="warm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Oraculo · motion study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a STUDY, a copy of Oraculo's wall of plaques (one per tool, its sigil, its name, a sentence, a lamp in the hue code;
+     below, the services she keeps and the strays a session left running, each with links and a stop) with jeitinho's motion applied (MOTION.md).
+     Nothing here talks to the runner: /status is a mock inside this file, "polled" every 3 s like the real one; restart, stop and forget move the mock.
+     The real page is studio/oraculo/index.html, untouched. instrument · nigredo.
+     The register: the construction once per visit (plaques in reading order, 40 ms apart) · the fade on every lamp and every word · the arrival and
+     the leaving of service and stray rows · the lift on a plaque, a link, a button. The wall is seen all day, so nothing else moves on its own.
+     THE ONE ELEMENT · the lamps (two candidates, switchable in the strip; html[data-one]):
+       warm (recommended) · the lamp of the tool that just changed state warms like a filament: its glow swells over ~1 s and settles over ~1.5 s, once.
+       lit · on arrival the wall is lit lamp by lamp, a lamplighter walking it, the ones that call first (bad, warn, ok, busy, then plain).
+     Its reason: the lamps are the thing this wall is for; a lamp is the one object here that has a real rate of its own (a filament warming). */
+  :root{--card2:#0d0d0d}   /* the plaque pressed: a hair lighter than the surface (hub face, not an element) */
+  *{margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{font-size:16px}
+  body{padding:max(36px,env(safe-area-inset-top)) 28px 48px;position:relative;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(232,228,220,.07),transparent 60%)}   /* the real page's glow, kept as its face */
+  header,main,footer,#banner,#study{position:relative;z-index:1;max-width:1040px;margin-left:auto;margin-right:auto}
+  /* the study strip, top: not part of Oraculo */
+  #study{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:0 0 8px;margin-bottom:28px;border-bottom:1px solid var(--rule);
+    color:var(--quiet);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+  #study b{font-weight:400;color:var(--fg)}
+  #study .grp{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:center}
+  #study button{min-height:var(--hit);padding:0 10px;border:1px solid transparent}
+  #study button.on{color:var(--fg);border-color:var(--rule-strong)}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:40px}
+  h1{font:400 13px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet);padding-left:.42em}
+  #mac{font:var(--fs-label) var(--mono);letter-spacing:.08em;color:var(--faint)}
+  #banner{display:none;margin-bottom:28px;padding:14px 18px;border:1px solid var(--rule-strong);background:var(--surface);
+    color:var(--warn);font-size:var(--fs-meta);line-height:1.5}
+  #banner.show{display:block}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+  /* the plaque: still. Its press is the lift (scale .98, --t-quick); its hues are fades. The real page's own rise (.7 s, 80 ms apart) is replaced by the construction. */
+  a.tile{display:flex;flex-direction:column;position:relative;background:var(--surface);border:1px solid var(--rule);
+    padding:30px 28px 24px;color:inherit;text-decoration:none;min-height:250px;
+    transition:border-color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),transform var(--t-quick) var(--ease)}
+  a.tile:active{transform:scale(.98);background:var(--card2)}   /* the lift */
+  /* the construction has six steps in studio.css; this wall has eleven plaques, so 8–11 continue the 40 ms walk (last lands at 640 ms, under the 700 ms drop) */
+  #tiles.construct>*:nth-child(8){animation-delay:280ms}#tiles.construct>*:nth-child(9){animation-delay:320ms}
+  #tiles.construct>*:nth-child(10){animation-delay:360ms}#tiles.construct>*:nth-child(n+11){animation-delay:400ms}
+  .glyph,.name{transition:opacity var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+  a.tile.off .glyph{opacity:.3}
+  a.tile.off .name{color:var(--quiet)}
+  .glyph{width:64px;height:64px;margin-bottom:26px;display:flex;align-items:center;justify-content:center}
+  .glyph img{width:64px;height:64px;object-fit:contain;filter:invert(1) brightness(.92);opacity:.95}
+  .glyph span{font-size:44px;   /* an emoji fallback drawn at glyph size, not type */line-height:1;filter:grayscale(1) brightness(1.4)}
+  .name{margin-bottom:10px}
+  .what{color:var(--quiet);font-size:var(--fs-body);line-height:1.5;flex:1}
+  .foot{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:12px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint)}
+  /* the lamp: a hue change is the fade (light does not bounce) */
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--bad);flex:none;box-shadow:0 0 10px var(--bad);--hue:var(--bad);
+    transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}
+  .dot.busy{background:var(--busy);box-shadow:0 0 10px var(--busy);--hue:var(--busy)}
+  .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok);--hue:var(--ok)}
+  .dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn);--hue:var(--warn)}
+  .dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad);--hue:var(--bad)}
+  .dot.plain{background:var(--quiet);box-shadow:none;--hue:var(--quiet)}  /* hue code 2026-10-22: up and by-hand are plain, nothing to do */
+  .url{font:11px var(--mono);letter-spacing:.04em;color:var(--faint);margin-left:auto;text-transform:none}
+  button.restart{position:absolute;top:22px;right:22px;min-height:var(--hit);color:var(--faint);opacity:.75}   /* 44px tall now (the real one reaches 44 by an invisible ::before) */
+  button.restart:active{opacity:.45}   /* the lift, from the button's own resting .75 */
+  .rows{margin-top:40px;display:grid;gap:10px}
+  .rows:empty{display:none}
+  .row{display:flex;align-items:center;gap:12px;padding:0;min-height:var(--hit);border-top:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet)}
+  .row .dot{margin:0}
+  .row .n{color:var(--fg)}
+  .row a.n{display:inline-flex;align-items:center;min-height:var(--hit);text-decoration:none;border:0;color:var(--fg);transition:opacity var(--t-quick) var(--ease)}   /* a reachable server: the name opens it */
+  .row a.n::after{content:"›";color:var(--faint);margin-left:8px}
+  .row a.n:active{opacity:.6}   /* the lift (was a colour change) */
+  .row .m{font:11px var(--mono);letter-spacing:.04em;color:var(--faint)}
+  .row .of{color:var(--faint)}
+  .row button{margin-left:auto;min-height:var(--hit);color:var(--faint)}
+  .grp{display:grid;gap:0}
+  .row.sub{padding-left:28px;border-top:1px dashed var(--rule)}   /* a link handed from the server above it */
+  .row.sub .n{font-size:var(--fs-meta)}
+  .row.gone .n{color:var(--quiet)}
+  .rows h2 a{color:var(--faint);text-decoration:none;border:0;font:inherit;letter-spacing:inherit;margin-left:14px;display:inline-flex;align-items:center;min-height:var(--hit)}
+  .rows h2{font:400 11px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--faint);margin:28px 0 4px;display:flex;align-items:center;min-height:var(--hit)}
+  .rows.arrive{animation-delay:400ms}   /* on first load the lists arrive after the plaques, as one block each (reading order) */
+  footer{margin-top:48px;color:var(--faint);font-size:12px;line-height:1.7;letter-spacing:.02em;max-width:720px}
+  footer a{color:var(--quiet)}
+  footer .credit{display:block;margin-top:10px;font-size:11px}
+
+  /* ── THE ONE ELEMENT · the lamps. Principle 5 (light does not bounce) and 7 (nothing moves on its own) are broken here and only here. ── */
+  /* warm: a lamp whose state just changed swells like a filament heating (~1 s, the rate of a real lamp), then settles over ~1.5 s, once.
+     Legible at every frame: the hue is already the new one from the first frame; only its glow grows and returns. A new change restarts it. */
+  @keyframes warm{40%{box-shadow:0 0 22px 4px var(--hue)}}
+  html[data-one="warm"] .dot.one.warm{animation:warm 2400ms var(--ease) 1}
+  /* lit: on arrival the lamps start dark and are lit one by one, 90 ms apart, each kindling in 600 ms, the ones that call him first
+     (bad, warn, ok, busy, then plain, each in reading order). Once per visit. A state change while unlit lights that lamp at once (it yields). */
+  @keyframes kindle{from{background-color:var(--faint);box-shadow:0 0 0 0 transparent}}
+  html[data-one="lit"] .dot.one.unlit{background:var(--faint);box-shadow:none;transition:none}
+  html[data-one="lit"] .dot.one.kindle{animation:kindle 600ms var(--ease-out) 1}
+  html:not([data-one="lit"]) .dot.one.unlit{background:var(--hue)}   /* switching away mid-walk never leaves a lamp dark */
+  html:not([data-one="lit"]) .dot.one.unlit.plain{background:var(--quiet)}
+</style>
+</head>
+<body>
+<div id="study">
+  <span><b>study</b> · Oraculo with motion</span>
+  <span class="grp" id="ones"><span style="margin-right:6px">one element</span><button data-one="warm" class="on">warm</button><button data-one="lit">lit</button><button data-one="none">none</button></span>
+  <span class="grp" id="scenes"><span style="margin-right:6px">scene</span><button data-scene="rest">rest</button><button data-scene="restart">restart</button><button data-scene="done">done</button><button data-scene="down">down</button><button data-scene="stray">stray</button><button data-scene="stop">stop</button><button data-scene="reload">reload</button></span>
+</div>
+<header><h1>Oraculo</h1><div id="mac">…</div></header>
+<div id="banner"></div>
+<main id="tiles"></main>
+<section class="rows" id="services"></section>
+<section class="rows" id="strays"></section>
+<footer>Tap a tile to open the tool. Share › Add to Home Screen on a tool gives it its own icon. The lamp: ash, nothing to do · blue, busy · green, done · yellow, wants a look · red, stop and look. “hand”: started by a session. Services are the servers Oraculo keeps for a tool; strays are servers a session left running (plain, like any other server; 2026-10-22), each with the links sessions handed you from it (the Stop hook posts them; forget drops one, stop ends the server). The <a class="ledger" href="#">ledger</a> remembers every stray ever seen: the ones that keep coming back become tools. A name with › opens it from here; a stray that only listens on the Mac (127.0.0.1) is bridged by the runner on the same port, so it opens all the same (2026-10-23). “mac only” marks the ones that stay on the Mac on purpose. In this study the status is a mock.
+<span class="credit">Glyphs: <em>Alchemy</em> by chinnan, The Noun Project (CC BY 3.0).</span></footer>
+<script src="motion.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const host = location.hostname;
+const tiles = $('tiles'), banner = $('banner'), mac = $('mac');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WALL = `${location.protocol}//${host}:8888/`;   // the real wall, for the ledger links
+document.querySelectorAll('a.ledger').forEach(a => a.href = WALL + 'ledger.html');
+let known = null, first = true;
+
+// ── the mock runner: /status as supervisor.py builds it, the real tools of tools.json. No fetch anywhere in this file. ──
+const now = () => Date.now() / 1000;
+const T = (id, name, port, icon, what, extra = {}) => ({id, name, kind: 'page', port, path: '/', icon: 'icons/' + icon + '.png', what, state: 'up', up: true, oraculo: null, last_exit: null, error: null, bind: 'all', ...extra});
+function initial(){
+  return {access: 'ok', folder: '~/Library/CloudStorage/Dropbox/0000 AI/studio/oraculo', config_error: null, host: 'edsons-macbook-pro.local', hub_port: 8888, time: now(),
+    tools: [
+      T('rascunho', 'Rabisco', 8880, 'strategy', 'Graphite on the iPad. Pencil draws, a finger smudges, two fingers pan. Send a sheet to a Claude Code session by name.'),
+      T('trilha', 'Trilha', 8481, 'understand', 'Route a circuit board by hand with the Pencil and export one LightBurn file for the B6. Opens the board a session last set.',
+        {state: 'down', up: false, last_exit: {code: 1, time: now() - 40, uptime: 2}}),
+      T('cravado', 'Cravado', 8874, 'integrity', 'The studio CAD tool, drawn: draw the idea on the board, it becomes a project with a 3D; freeze the view and draw on it with the gestures; talk to cravado in the chat; measure parts on their own screen; every part stamped before it prints.'),
+      T('biscoito', 'Biscoito', 8801, 'problem', 'Every photo of the works on one light table. Stars, hearts, rejects, tags; sort them into envelopes for the press kit, the grants, the sites.', {state: 'external'}),
+      T('borogodo', 'Borogodo', 8802, 'drinking', 'The grant hunt. Monday’s crawl in rows; decide each one in a keystroke: go, later, no.', {oraculo: {hue: 'warn', why: '12 to decide'}}),
+      T('forno', 'Forno', 8871, 'enemy', 'The oven door. What the P2S is printing now, what goes in next, and whether anything is wrong with it.', {oraculo: {hue: 'busy', why: 'printing 42%'}}),
+      T('raio', 'Raio', 8877, 'best', 'The laser’s bench in the dark. The job on screen, frame and fire, its layers in run order; while it frames or cuts: the camera and the progress, pause and cancel.'),
+      T('ninhada', 'Ninhada', 8876, 'explore', 'The litters. One job each: every candidate the machines and the designer agents bred for it, beside the hand-made one, under one judge. Tap a litter, open its table.', {path: '/ninhada/'}),
+      T('prumo', 'Prumo', 8810, 'path', 'The plumb line against the year: the 2026 OKRs, every key result a bar with a tick where today is. Off plumb shows at a glance.'),
+      T('dtmf', 'DtMF', 8881, 'dtmf', 'Debi tirar mas fotos. The iPhone’s shutter on an agent: tap, a photo; hold, a clip; it lands in the session named on the bar, in the model’s format. The phone keeps nothing.', {scheme: 'https'}),
+      T('jeitinho', 'jeitinho', 8875, 'harmony', 'The design system behind every tool: the elements, the six vessels, the sigils, the ten vows. The codex.', {path: '/jeitinho/'}),
+      {...T('eye', 'The eye', 8878, 'best', 'The laser’s bed camera.'), kind: 'service', of: 'raio'},
+      {...T('voicebox', 'Voicebox', 17493, 'user-experience', 'Her voice.'), kind: 'service', of: 'oraculo', path: '/health', bind: 'local'},
+    ],
+    strays: [
+      {port: 5173, pid: 48211, dir: 'av/birth-of-a-temple', reach: 'direct'},
+      {port: 8090, pid: 51022, dir: 'artworks/orbital-temple/tools', reach: 'bridge'},
+    ],
+    hands: [
+      {url: `http://${host}:8090/sky.html`, label: 'sky over the temple', project: 'orbital-temple', time: now() - 1800},
+    ]};
+}
+let MOCK = initial();
+const tool = id => MOCK.tools.find(t => t.id === id);
+const later = (ms, fn) => setTimeout(fn, ms);
+const runner = {   // what the real POSTs would make the runner do, a moment later, seen on the next "poll"
+  restart(id){ const t = tool(id); if (!t) return;
+    later(300, () => { t.state = 'starting'; t.up = true; t.last_exit = null; poll(); });
+    later(2300, () => { t.state = 'up'; t.up = true; poll(); }); },
+  stop(port){ later(900, () => { MOCK.strays = MOCK.strays.filter(x => x.port !== port); poll(); }); },
+  forget(url){ later(600, () => { MOCK.hands = MOCK.hands.filter(h => h.url !== url); poll(); }); },
+};
+function poll(){ render(JSON.parse(JSON.stringify(MOCK))); }
+
+function urlFor(t){ return `${t.scheme ? t.scheme + ':' : location.protocol}//${host}:${t.port}${t.path || '/'}`; }   // a tool may be https (DtMF)
+
+// ── the one element ──
+function warm(dot){
+  if (document.documentElement.dataset.one !== 'warm' || REDUCED) return;
+  dot.classList.remove('warm'); void dot.offsetWidth; dot.classList.add('warm');   // a second change restarts it: interruptible
+  clearTimeout(dot._w); dot._w = setTimeout(() => dot.classList.remove('warm'), 2500);
+}
+let lighting = [];
+function lightWall(){
+  lighting.forEach(clearTimeout); lighting = [];
+  const dots = [...tiles.querySelectorAll('.dot.one')];
+  dots.forEach(d => d.classList.remove('kindle', 'unlit'));
+  if (document.documentElement.dataset.one !== 'lit' || REDUCED) return;
+  const order = dots.map((d, i) => [d, i]).sort((a, b) => (RANK[hueClass(b[0])] - RANK[hueClass(a[0])]) || a[1] - b[1]);
+  order.forEach(([d], k) => {
+    d.classList.add('unlit');
+    lighting.push(setTimeout(() => kindle(d), 450 + k * 90));   // the plaques land first (construction), then the lamplighter walks
+  });
+}
+function kindle(d){ if (!d.classList.contains('unlit')) return; d.classList.remove('unlit'); d.classList.add('kindle'); setTimeout(() => d.classList.remove('kindle'), 650); }
+const hueClass = d => ['bad', 'warn', 'ok', 'busy', 'plain'].find(h => d.classList.contains(h)) || 'plain';
+
+// ── the wall ──
+function render(s){
+  mac.textContent = s.host || host;
+  if (s.access !== 'ok') { banner.className = 'show'; banner.textContent = `Folder ${s.access}: ${s.folder}`; }
+  else if (s.config_error) { banner.className = 'show'; banner.textContent = 'tools.json: ' + s.config_error; }
+  else banner.className = '';
+  const pages = s.tools.filter(t => (t.kind || 'page') === 'page');
+  const ids = pages.map(t => t.id + ':' + (t.icon || '')).join(',');
+  const built = known !== ids;
+  if (built) {
+    tiles.innerHTML = '';
+    for (const t of pages) {
+      const a = document.createElement('a');
+      a.className = 'tile'; a.id = 'tile-' + t.id; a.href = urlFor(t);
+      const glyph = t.icon ? `<img src="${t.icon}" alt="">` : `<span>${t.emoji || '◇'}</span>`;
+      a.innerHTML = `<div class="glyph">${glyph}</div><div class="name">${t.name}</div>
+        <div class="what">${t.what || ''}</div>
+        <div class="foot"><span class="dot one"></span><span class="state fade"></span><span class="url">:${t.port}</span></div>
+        <button class="restart fade" type="button">restart</button>`;
+      a.querySelector('button').addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        runner.restart(t.id);                                     // the real page: fetch('/restart?id=…', {method: 'POST'})
+        motion.say(ev.target, 'restarting…');
+        clearTimeout(ev.target._r); ev.target._r = setTimeout(() => motion.say(ev.target, 'restart'), 4000);
+      });
+      tiles.appendChild(a);
+    }
+    known = ids;
+    motion.construct(tiles);                                      // the construction: once per visit (and on a reload), never on a poll
+  }
+  for (const t of pages) {
+    const a = $('tile-' + t.id); if (!a) continue;
+    a.href = urlFor(t);
+    a.classList.toggle('off', !t.up);
+    const [hue, why] = hueOf(t, s.tools);
+    const dot = a.querySelector('.dot');
+    const was = dot.dataset.hue;
+    if (was !== hue) {
+      ['plain', 'busy', 'ok', 'warn', 'bad'].forEach(h => dot.classList.toggle(h, h === hue));   // the fade (transition on .dot)
+      dot.dataset.hue = hue;
+      if (was && !built) { kindle(dot); warm(dot); }            // a change seen on a poll: an unlit lamp lights at once; the one element warms it
+    }
+    let txt = {up: 'running', starting: 'starting…', external: 'hand · running', down: 'down'}[t.state] || t.state;
+    if (why) txt = why + ' · ' + txt;
+    if (t.state === 'down' && t.error) txt += ' · ' + t.error;
+    else if (t.state === 'down' && t.last_exit) txt += ` · exited ${t.last_exit.code}, retrying`;
+    const st = a.querySelector('.state');
+    if (built) st.textContent = txt; else motion.say(st, txt);    // a word changing: the fade
+  }
+  if (built) lightWall();
+  rows($('services'), 'Services', s.tools.filter(t => t.kind === 'service').map(t => {
+    const [hue, why] = hueOf(t, []);
+    const local = t.bind === 'local';   // 127.0.0.1 only (Voicebox, on purpose): no link, the row says so
+    return {key: t.id, hue, name: t.name, href: (t.up && !local) ? urlFor(t) : null,
+            meta: `:${t.port} · ${t.state}` + (why ? ' · ' + why : '') + (local ? ' · mac only' : ''),
+            of: t.of ? 'for ' + t.of : '', act: 'restart', run: () => runner.restart(t.id)};
+  }));
+  strayGroups(s);
+  if (first) {   // on first load the two lists arrive as blocks after the plaques; from then on, row by row
+    first = false;
+    for (const el of [$('services'), $('strays')]) if (el.children.length) { el.classList.add('arrive'); setTimeout(() => el.classList.remove('arrive'), 700); }
+  }
+  quiet = false;
+}
+
+const RANK = {plain: 0, busy: 1, ok: 2, warn: 3, bad: 4};
+// The hue code (jeitinho): the tool's own word first; else from how it runs. A service's state folds into the tool it is for. (Unchanged from the real page.)
+function hueOf(t, all){
+  let hue = t.state === 'starting' ? 'warn' : t.up ? 'plain' : 'bad';
+  let why = '';
+  if (t.oraculo && RANK[t.oraculo.hue] > RANK[hue]) { hue = t.oraculo.hue; why = t.oraculo.why || ''; }
+  for (const s of all) {
+    if (s.of !== t.id || s.kind !== 'service') continue;
+    const [sh, sw] = hueOf(s, []);
+    const h = s.up ? sh : 'warn', w = s.up ? sw : (s.name.toLowerCase() + ' down');
+    if (RANK[h] > RANK[hue]) { hue = h; why = w; }
+  }
+  return [hue, why];
+}
+
+// ── the lists, keyed: a row that stays is updated in place (fades); a new one arrives; a gone one leaves. Nothing re-enters on a poll.
+// (The real page rebuilds innerHTML when its key changes; that cannot arrive or leave, so the study diffs by key.)
+let quiet = true;   // the first render builds without arrivals: the section arrives as one block
+function sync(box, items, make, update, anchor = null){
+  const have = new Map([...box.children].filter(e => e.dataset.k && !e._gone && e !== anchor).map(e => [e.dataset.k, e]));
+  let prev = anchor || box.querySelector(':scope > h2');
+  for (const it of items) {
+    let el = have.get(it.key);
+    if (!el) {
+      el = make(it); el.dataset.k = it.key;
+      if (prev) prev.after(el); else box.prepend(el);
+      update(el, it, true);
+      if (!quiet) { el.hidden = true; motion.show(el); }       // the arrival
+    } else update(el, it, false);
+    have.delete(it.key); prev = el;
+  }
+  for (const el of have.values()) gone(el);                    // the leaving
+}
+function gone(el){ el._gone = true; motion.hide(el); setTimeout(() => el.remove(), 260); }
+function head(box, title, n, extra = ''){
+  let h = box.querySelector(':scope > h2:not(.leave)');
+  if (n && !h) { h = document.createElement('h2'); h.innerHTML = title + extra; box.prepend(h); if (!quiet) { h.hidden = true; motion.show(h); } }
+  if (!n && h) { h._gone = true; motion.hide(h); setTimeout(() => h.remove(), 260); }
+}
+function setDot(dot, hue){ ['plain', 'busy', 'ok', 'warn', 'bad'].forEach(h => dot.classList.toggle(h, h === hue)); }
+function rowHTML(i){ return `<span class="dot"></span><span class="nm"></span><span class="m fade"></span><span class="of"></span>` + (i.act ? `<button type="button" class="fade">${i.act}</button>` : ''); }
+function fillRow(d, i, fresh){
+  setDot(d.querySelector('.dot'), i.hue);
+  const nm = d.querySelector('.nm');
+  const want = i.href ? `<a class="n" href="${i.href}">${i.name}</a>` : `<span class="n">${i.name}</span>`;
+  if (nm.innerHTML !== want) nm.innerHTML = want;
+  const m = d.querySelector('.m'); if (fresh) m.textContent = i.meta; else motion.say(m, i.meta);
+  d.querySelector('.of').textContent = i.of || '';
+  d._act = i;
+}
+function actOn(d, b){ const i = d._act; if (!i || !i.run) return; i.run(); motion.say(b, i.act + '…'); clearTimeout(b._r); b._r = setTimeout(() => motion.say(b, i.act), 4000); }
+function rows(el, title, items){
+  head(el, title, items.length);
+  sync(el, items, i => { const d = document.createElement('div'); d.className = 'row'; d.innerHTML = rowHTML(i);
+      d.querySelector('button')?.addEventListener('click', ev => actOn(d, ev.currentTarget)); return d; }, fillRow);
+}
+
+// The strays, grouped by the server (one group per port): the server's row with its stop, then under it every link a session handed
+// Edson from that port, newest first, each with a forget. A group (the server and its links) arrives and leaves as one.
+function strayGroups(s){
+  const el = $('strays');
+  const hands = s.hands || [], strays = s.strays || [];
+  const portOf = u => { try { return +new URL(u).port || 80; } catch (e) { return 0; } };
+  const pathOf = u => { try { return new URL(u).pathname; } catch (e) { return u; } };
+  const when = t => { const d = new Date(t * 1000);
+    return new Date().toDateString() === d.toDateString() ? d.toTimeString().slice(0, 5) : d.toISOString().slice(5, 10).replace('-', '·'); };
+  const groups = [];
+  for (const x of strays) groups.push({key: 'stray' + x.port, port: x.port, hue: 'plain', name: x.dir,
+      href: x.reach === 'none' ? null : `${location.protocol}//${host}:${x.port}/`,
+      meta: `:${x.port} · pid ${x.pid}` + ({bridge: ' · bridged', none: ' · mac only, 127.0.0.1'}[x.reach] || ''),
+      act: 'stop', run: () => runner.stop(x.port), links: []});
+  for (const h of hands) {
+    const port = portOf(h.url);
+    let g = groups.find(g => g.port === port);
+    if (!g) {
+      const t = s.tools.find(t => t.port === port);
+      g = t ? {key: 'tool' + port, port, hue: 'plain', name: t.name, href: urlFor(t), meta: `:${port} · tool`, links: []}
+            : {key: 'gone' + port, port, hue: 'plain', gone: true, name: `:${port}`, href: null, meta: 'no server on this port now', links: []};
+      groups.push(g);
+    }
+    g.links.push({key: h.url, hue: null, name: h.label || pathOf(h.url), href: h.url, meta: `${pathOf(h.url)} · ${when(h.time)}`, of: h.project || '',
+                  act: 'forget', run: () => runner.forget(h.url)});
+  }
+  head(el, 'Strays', groups.length, `<a class="ledger" href="${WALL}ledger.html">ledger ›</a>`);
+  sync(el, groups, g => {
+    const w = document.createElement('div'); w.className = 'grp';
+    const d = document.createElement('div'); d.className = 'row head'; d.innerHTML = rowHTML(g);
+    d.querySelector('button')?.addEventListener('click', ev => actOn(d, ev.currentTarget));
+    w.append(d); return w;
+  }, (w, g, fresh) => {
+    const d = w.querySelector('.row.head'); d.classList.toggle('gone', !!g.gone); fillRow(d, g, fresh);
+    sync(w, g.links, l => { const r = document.createElement('div'); r.className = 'row sub';
+        r.innerHTML = `<span class="nm"></span><span class="m fade"></span><span class="of"></span><button type="button" class="fade">forget</button>`;
+        r.querySelector('button').addEventListener('click', ev => actOn(r, ev.currentTarget)); return r; },
+      (r, l, f) => { r.querySelector('.nm').innerHTML = `<a class="n" href="${l.href}">${l.name}</a>`;
+        const m = r.querySelector('.m'); if (f) m.textContent = l.meta; else motion.say(m, l.meta); r.querySelector('.of').textContent = l.of; r._act = l; }, d);
+  });
+}
+
+// ── the study strip ──
+const SCENES = {
+  rest(){ MOCK = initial(); poll(); },
+  restart(){ $('tile-raio').querySelector('button.restart').click(); },                       // the hand taps restart on Raio: warn, then plain
+  done(){ tool('forno').oraculo = {hue: 'ok', why: 'printed · take it out'}; poll(); },         // forno's own word: busy → ok
+  down(){ const t = tool('cravado'); t.state = 'down'; t.up = false; t.last_exit = {code: 1, time: now(), uptime: 812}; poll(); },   // plain → bad
+  stray(){ if (!MOCK.strays.some(x => x.port === 8642)) MOCK.strays.push({port: 8642, pid: 60417, dir: 'studio/jeitinho/research', reach: 'bridge'}); poll(); },
+  stop(){
+    if (!MOCK.strays.some(x => x.port === 8642)) { SCENES.stray(); setTimeout(() => SCENES.stop(), 1200); return; }
+    const g = [...$('strays').querySelectorAll('.grp')].find(w => w.dataset.k === 'stray8642');
+    g?.querySelector('.row.head button').click();                                             // the hand taps stop: the word, then the row leaves
+  },
+  reload(){ lighting.forEach(clearTimeout); known = null; first = true; quiet = true;          // in-page, so ?scene=reload never loops
+    for (const el of [$('services'), $('strays')]) el.innerHTML = '';
+    tiles.innerHTML = ''; poll(); },
+};
+$('ones').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.documentElement.dataset.one = b.dataset.one; [...$('ones').querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b));
+  if (b.dataset.one !== 'lit') { lighting.forEach(clearTimeout); tiles.querySelectorAll('.dot.one').forEach(d => d.classList.remove('unlit', 'kindle')); } });
+$('scenes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  [...$('scenes').querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b)); SCENES[b.dataset.scene]?.(); });
+
+const q = new URLSearchParams(location.search);                 // ?one=warm|lit|none · ?scene=rest|restart|done|down|stray|stop|reload
+if (q.get('one')) $('ones').querySelector(`[data-one="${q.get('one')}"]`)?.click();
+poll(); setInterval(poll, 3000);                                 // the mock poll, at the real rate: proves nothing re-enters
+if (q.get('scene')) setTimeout(() => $('scenes').querySelector(`[data-scene="${q.get('scene')}"]`)?.click(), 900);   // after the construction
+</script>
+</body>
+</html>

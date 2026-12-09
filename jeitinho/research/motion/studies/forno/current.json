@@ -1,0 +1,105 @@
+{
+ "name": "Ribbon-keys-v2",
+ "file": "slices/2026-10-23_11-06-05_Ribbon-keys-v2_PLA/Ribbon-keys-v2.gcode.3mf",
+ "minutes": 26,
+ "grams": 12.5,
+ "material": "PLA",
+ "slot": "A2",
+ "settings": "draft: layer_height=0.28, wall_loops=2, sparse_infill_density=10%, top_shell_layers=3, bottom_shell_layers=3, enable_support=0, enable_circle_compensation=0, brim_type=outer_only, brim_width=3",
+ "fit": {
+  "state": "off"
+ },
+ "filament": "Bambu PLA Basic @BBL P2S",
+ "for": "cravado (Edson 11:03)",
+ "parts": [
+  "key-v2-set \u00b7 56.1\u00d764\u00d78.5 mm"
+ ],
+ "plate_png": "slices/2026-10-23_11-06-05_Ribbon-keys-v2_PLA/plate-110606.png",
+ "checks": [
+  {
+   "level": "ok",
+   "text": "cravado: key-v2-set.stl is not in any assembly (not a project part)"
+  },
+  {
+   "level": "warn",
+   "text": "fit: off (holes and pins print with the printer's own error)"
+  },
+  {
+   "level": "ok",
+   "text": "gate: P2S start G-code, Textured PEI, AMS load"
+  },
+  {
+   "level": "ok",
+   "text": "one plate: all 1 parts fit on plate 1"
+  },
+  {
+   "level": "ok",
+   "text": "key-v2-set: prints with no supports"
+  },
+  {
+   "level": "warn",
+   "text": "gap fill 17% of the extrusion time: some walls are not whole multiples of the 0.42 mm line (make them 0.84, 1.26 or 1.68 mm)"
+  },
+  {
+   "level": "warn",
+   "text": "budget: none set (26 min)"
+  }
+ ],
+ "features_s": {
+  "Brim": 152,
+  "Custom": 404,
+  "Flush": 26,
+  "Gap infill": 153,
+  "Inner wall": 240,
+  "Internal solid infill": 16,
+  "Outer wall": 311,
+  "Top surface": 37,
+  "Travel": 221,
+  "Undefined": 214
+ },
+ "walls_share": 0.61,
+ "slowest": "outer wall 5 min, inner wall 4 min, travel 4 min, gap infill 3 min",
+ "sliced": "2026-10-23 11:06",
+ "slice_s": 2,
+ "meshes": [
+  {
+   "watertight": true,
+   "size": [
+    56.1,
+    64.0,
+    8.5
+   ],
+   "fits": true,
+   "contact_mm2": 1194,
+   "narrow_mm": 56.1,
+   "slender": 0.2,
+   "overhangs": [],
+   "overhang_mm2": 0,
+   "support_s": 0,
+   "file": "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/artworks/sunrise-sunset/band-bench/parts/key-v2/key-v2-set.stl",
+   "copies": 1
+  }
+ ],
+ "models": [
+  "artworks/sunrise-sunset/band-bench/parts/key-v2/key-v2-set.stl"
+ ],
+ "bed_model": "studio/equipment/tools/p2s/slices/2026-10-23_11-06-05_Ribbon-keys-v2_PLA/bed.stl",
+ "bed_box": [
+  [
+   99.9,
+   96.0,
+   0.0
+  ],
+  [
+   156.1,
+   160.0,
+   8.5
+  ]
+ ],
+ "waiting": "waiting for your go",
+ "status": "finished",
+ "started": "2026-10-23 11:30",
+ "started_epoch": 1792769401.3624582,
+ "ended": "2026-10-23 11:55",
+ "end_photo": "snaps/watch_2026-10-23_11-30/end.jpg"
+}
