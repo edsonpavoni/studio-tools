@@ -22,7 +22,7 @@ VIRTUAL_ENV=$HOME/.venvs/pt-transcriber uv pip install mlx-whisper
 Export a chat from WhatsApp with "Attach Media", unzip it, then point the script at the unzipped folder:
 
 ```bash
-cd "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/tools/PT-Transcriber"
+cd "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/PT-Transcriber"
 ~/.venvs/pt-transcriber/bin/python transcribe.py "/path/to/WhatsApp Chat - Someone"
 ```
 
@@ -93,6 +93,37 @@ For casual transcription where accuracy matters less, `mlx-community/whisper-lar
 ```bash
 ~/.venvs/pt-transcriber/bin/python transcribe.py "/path/to/folder" --model mlx-community/whisper-large-v3-turbo
 ```
+
+## Loose recordings: `session.py` (meetings, working sessions, field-recorder WAVs)
+
+**Use when:** you have one or more audio files that are *not* a WhatsApp export — a DJI mic's WAVs, a phone memo, a meeting. Several files are treated as **one session in the order given**, with timecodes running continuously across them.
+
+```bash
+cd "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/PT-Transcriber"
+~/.venvs/pt-transcriber/bin/python session.py A.WAV B.WAV C.WAV \
+  --out-dir "/folder/next/to/the/project" \
+  --title "What this session was" \
+  --vocab "names, places, jargon, comma-separated"
+```
+
+**It cleans the audio before Whisper hears it** (added 2026-09-27, after a DJI session came in at −43 LUFS, far too quiet for Whisper):
+
+| Step | Why |
+|---|---|
+| highpass 80 Hz | rumble (handling, HVAC) inflates level and carries no speech |
+| lowpass 8 kHz | Whisper works at 16 kHz; nothing above 8 kHz survives anyway |
+| afftdn (gentle denoise) | room hiss, fans |
+| dynaudnorm | brings a near voice and a far voice toward each other — the big win with one mic and two people |
+| loudnorm −16 LUFS | quiet audio is where Whisper drops words and hallucinates |
+| 16 kHz mono PCM | what Whisper consumes |
+
+The chain lives in one constant, `PREP_FILTERS`, at the top of `session.py`. Tune it there.
+
+**Output in `--out-dir`:** `TRANSCRIPT.md` (timecoded, a table of loudness before → after per file) · `TRANSCRIPT.vtt` · `<name>.m4a` per file — the **cleaned** audio as AAC 64 kb/s mono, ~30 MB/hour instead of ~500 MB for a 48 kHz/24-bit WAV, so it can live in Dropbox · `.cache/` with one JSON per file (re-runs skip done files; `--force` redoes them). The 16 kHz working WAVs are deleted unless `--keep-wav`.
+
+**Frees the card (added 2026-09-27, Edson's rule):** when a source file sits on an **SD card or external drive**, the original is deleted after the run, but only once its transcript is cached and its cleaned `.m4a` checks out at the same length. Files on the Mac's own disk (Desktop, Dropbox, anywhere) are **never** deleted. Detection compares devices, not names, so `/Volumes/Macintosh HD` counts as internal. `--keep-originals` turns it off. Every source is also copied to a temp folder first, so a card that unmounts mid-run fails nothing.
+
+`--language pt` (default) handles Brazilian Portuguese with English mixed in: English words come through as spoken. Speakers are **not** separated (see the next section).
 
 ## Not included
 
