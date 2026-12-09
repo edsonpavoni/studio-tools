@@ -1,0 +1,658 @@
+# borogodo blocklist: calls we have checked and will not look at again.
+# Matched (case-insensitive regex) against the item's title + url + snippet.
+# `until` = the date after which the match is allowed back (a new cycle). Omit for never.
+# Claude appends to this file at the end of every /borogodo pass (one line per ❌).
+#
+# Seeded 2026-10-12 from the Oct 8 scan, the Oct 12 check, and the tracker's closed list.
+
+block:
+  # eligibility: citizenship / green card
+  - match: 'rome prize|american academy in rome'
+    reason: US citizenship
+  - match: 'guggenheim fellowship'
+    reason: US/Canada citizenship or permanent residency
+  - match: 'bronx museum.*aim|aim fellowship'
+    reason: green card
+  - match: 'smack mellon.*studio'
+    reason: green card
+  - match: 'paul (&|and) daisy soros'
+    reason: green card, age 30 or under, graduate school
+  # eligibility: region
+  - match: 'emap|european media art platform'
+    reason: EU only
+  - match: 'cnes|observatoire de l.espace'
+    reason: "France/EU: the research residency is for French or EU nationals and unpaid (dossier PDF, read Oct 13); the themed creation calls (EUR 2,500–3,500) take all nationalities but French is imperative and the file must be in French"
+  - match: 'i light singapore'
+    reason: 2026 call was "Open Call for Asian Artists"; locked per edition, not permanently (the 2025 call was international)
+    until: 2027-06-01
+  - match: 'mutek montr'
+    reason: region
+  - match: 'supporting act foundation'
+    reason: Europe/UK based only; 2–10 yrs
+  - match: 'critical path|experimental choreographic program'
+    reason: Australia/NZ based only
+  - match: 'ars biologica'
+    reason: EU work rights; closed Sep 28, 2026
+    until: 2027-06-01
+  # eligibility: career stage / discipline / person
+  - match: 'jerome hill'
+    reason: 2–10 yrs practice
+  - match: 'queens museum.*jerome|qm.jerome'
+    reason: 2–10 yrs practice
+  - match: 'gottlieb foundation'
+    reason: 20+ yrs painting only
+  - match: 'studio museum.*residen'
+    reason: artists of African / Afro-Latinx descent
+  - match: 'anonymous was a woman'
+    reason: women/trans/GNC only
+  - match: 'leonard a\. lauder'
+    reason: PhD scholars, not artists
+  - match: 'garcia family foundation'
+    reason: college students
+  - match: 'creative arts collective'
+    reason: faith-tied work; contradicts the temple
+  # nomination only
+  - match: 'fca grants to artists|foundation for contemporary arts.*grants to artists'
+    reason: nomination
+  - match: 'united states artists fellowship'
+    reason: nomination
+  - match: 'joan mitchell'
+    reason: nomination
+  - match: 'tiffany foundation'
+    reason: nomination
+  - match: 'socrates sculpture park.*fellow'
+    reason: nomination
+  - match: 'colene brown'
+    reason: nomination
+  - match: 'monument lab'
+    reason: nomination
+  - match: 'knight arts.*tech'
+    reason: nomination; geography
+  # not a grant
+  - match: 'speedrun|a16z'
+    reason: startup accelerator, 10% equity, SF
+  - match: 'cullman center'
+    reason: book project; closed Sep 25, 2026
+    until: 2027-08-01
+  # closed this cycle (come back next year)
+  - match: 'mad artist studios|museum of arts and design.*studio'
+    reason: closed Sep 10, 2026
+    until: 2027-07-01
+  - match: 'art omi'
+    reason: closed Sep 14 / Oct 1, 2026
+    until: 2027-07-01
+  - match: 'lighthouse works'
+    reason: closed Oct 1, 2026
+    until: 2027-08-01
+  - match: 'cold spring harbor'
+    reason: closed Oct 1, 2026
+    until: 2027-08-01
+  - match: 'abrons.*airspace'
+    reason: closed Oct 4, 2026
+    until: 2027-08-01
+  - match: 'dora maar'
+    reason: Oct 15, 2026 missed (BAC weekend); $25 fee
+    until: 2027-08-01
+  - match: 'culture push'
+    reason: Oct 15, 2026 missed
+    until: 2027-08-01
+  - match: 'pollock.krasner'
+    reason: applied Jul 2, 2026; one per 24 months
+    until: 2028-07-02
+  # weak fit, decided
+  - match: 'banff.*leighton'
+    reason: $65 fee, no prize
+  - match: 'loewe.*craft prize'
+    reason: craft objects
+  - match: 'whitley'
+    reason: conservation
+  - match: 'arch enemy arts'
+    reason: figurative pop-surreal
+  - match: 'asian cultural council'
+    reason: US–Asia exchange only
+  - match: 'w\. eugene smith'
+    reason: photojournalism
+  - match: 'nantucket.*environmental'
+    reason: maybe; coastal-ecology theme, decided Oct 12 as low priority
+    until: 2027-01-01
+  # added by the 2026-10-12 hunt (verified on official pages)
+  - match: 'forecast public art'
+    reason: Minnesota residents only
+  - match: 'stage ix|stage-ix'
+    reason: Netherlands legal address required
+  - match: 'deep space performance|nacl\b'
+    reason: theatre rehearsal week, no stipend
+  - match: 'hawai.i volcanoes'
+    reason: Oct 2027 clashes with the Brooklyn show
+    until: 2027-11-01
+  - match: 'art-science undisciplined'
+    reason: unpaid playbook contribution
+  - match: 'meridian award'
+    reason: $25 lottery for $1,000
+  - match: 'material works art award'
+    reason: $40 fee to sell a work for $2,500
+  - match: 'seven house gallery'
+    reason: $20-fee group show
+  - match: 'gather center'
+    reason: no money, spiritual register
+  - match: 'kennel club|monochrome awards|fine art photography awards|cewe photo|anthology photography|women photography awards|nyc4pa'
+    reason: photography contests
+  - match: 'aviário|aviario|pigprints|printmaking residency'
+    reason: printmaking/ceramics residencies
+  - match: 'yosemite renaissance|crowns of princeton|access arts support'
+    reason: fee shows / 2D-only
+  - match: 'mono no aware|iterculture|teatri riflessi'
+    reason: film festival / short performance competition
+  - match: 'sheridan college science center'
+    reason: Mountain West residents only
+
+  # ══ added 2026-10-12 night from the regional scouts (scouting/*.md, "Dead ends"). One rule per program. ══
+  # A rule names the PROGRAM, not the funder: aggregator snippets say "supported by X", and a blocked item never comes back.
+  # Brazil
+  - match: 'pr[eê]mio pipa'
+    reason: nomination only; within 15 years of the first institutional show
+  - match: 'pr[eê]mio foco|foco artrio'
+    reason: Brazilians residing in Brazil; up to 15 years of career
+  - match: 'pr[eê]mio claraboia'
+    reason: up to 15 years of career
+  - match: 'pr[eê]mio fio\b'
+    reason: residence in Brazil (Museu do Amanhã)
+  - match: 'sele[cç][aã]o petrobras cultural|petrobras cultural[^\n]{0,30}(edital|inscri|chamada)'
+    reason: CNPJ only, no individuals
+  - match: '(chamada|edital)[^\n]{0,30}instituto cultural vale|instituto cultural vale[^\n]{0,30}(chamada|edital)'
+    reason: CNPJ seated in Brazil + a Rouanet project
+  - match: 'labverde'
+    reason: pay-to-attend; the funded places are for artists living in Brazil
+  - match: 'resid[eê]ncia art[ií]stica faap'
+    reason: pay-to-attend (application fee + R$ 700 a month, no grants)
+  # Spanish-speaking Latin America
+  - match: 'sistema de apoyos a la creaci[oó]n|j[oó]venes creadores'
+    reason: Mexican nationality or 15 years of legal residence in Mexico
+  - match: 'patronato de arte contempor[aá]neo[^\n]{0,60}(convocatoria|apoyos?|beca)|(convocatoria|apoyos?)[^\n]{0,40}patronato de arte contempor[aá]neo'
+    reason: Mexicans residing in Mexico, or 2 years of residence
+  - match: 'becas leonardo'
+    reason: residence in Mexico (BBVA México) or in Spain, ages 30–45 (BBVA Spain)
+  - match: 'mutek[ .]?mx|mutek m[eé]xico'
+    reason: Mexican nationality or residence in Mexico
+  - match: '(becas?|concurso)[^\n]{0,60}(fondo nacional de las artes|\bfna\b)|fondo nacional de las artes[^\n]{0,40}(becas?|concurso)'
+    reason: Argentines or foreigners with legal residence in Argentina
+  - match: 'premio klemm'
+    reason: Argentina, foreigners need 2+ years of residence
+  - match: 'premio azcuy'
+    reason: Argentine artists only
+  - match: 'fundaci[oó]n williams[^\n]{0,60}(premio|concurso|beca|convocatoria)'
+    reason: 10 years of legal residence in Argentina
+  - match: '\bfondart\b[^\n]{0,40}(convocatoria|concurso|postulaci)|(convocatoria|concurso)[^\n]{0,40}\bfondart\b'
+    reason: Chileans or foreigners with permanent residence in Chile
+  - match: 'programa nacional de est[ií]mulos'
+    reason: Colombia, five continuous years of residence
+  - match: 'premio luis caballero'
+    reason: residents in Colombia
+  - match: 'mariano aguilera'
+    reason: Ecuadorians or 4 years of residence in Ecuador
+  - match: 'bienal de arte paiz'
+    reason: Guatemalans or 5 years of residence in Guatemala
+  - match: 'iberescena[^\n]{0,40}(convocatoria|ayudas)|(convocatoria|ayudas)[^\n]{0,40}iberescena'
+    reason: institutions only; creators cannot apply directly
+  - match: 'cifo grants (&|and) commissions|cifo[^\n]{0,20}ars electronica'
+    reason: invitation / nomination only
+  - match: 'prince claus (seed|impact) awards?|prince claus fellows'
+    reason: Seed and Fellows need you to live and work in an eligible country (he lives in the US); Impact is by nomination
+  - match: 'cobertizo[^\n]{0,40}residencia internacional'
+    reason: pay-to-stay (USD 2,050); Cobertizo's "Desde Otro Suelo" is the one we watch
+  - match: 'r\.a\.r\.o\.|residencias? (micro )?raro\b'
+    reason: pay-to-stay residency network
+  - match: 'la wayaka'
+    reason: pay-to-stay
+  - match: 'cultivamos cultura'
+    reason: pay-to-stay (€150–250 a week)
+  # Spain and Portugal
+  - match: '(convocatoria|ayudas?)[^\n]{0,60}carasso|carasso[^\n]{0,60}(convocatoria|terracultura|ayudas?)'
+    reason: accredited residence in Spain
+  - match: 'la caixa[^\n]{0,60}apoyo a la creaci|apoyo a la creaci[^\n]{0,60}la caixa'
+    reason: Spanish or Portuguese nationality or residence
+  - match: 'bilbaoarte[^\n]{0,80}ayudas a la producci|ayudas a la producci[^\n]{0,80}bilbaoarte'
+    reason: must live around Bilbao for 10 months and register as self-employed in Spain
+  - match: 'ac/e pice|\bpice (movilidad|visitantes|residencias)'
+    reason: organisations only, for Spain-resident creators
+  - match: 'gulbenkian[^\n]{0,60}apoio [àa] cria'
+    reason: foreigners need a tax domicile in Portugal
+  - match: '(funda[cç][aã]o luso-americana|\bflad\b)[^\n]{0,40}(bolsa|grant|concurso|pr[eé]mio)'
+    reason: Portuguese nationals or 5 years of residence in Portugal
+  - match: 'edp novos artistas'
+    reason: Portuguese or living in Portugal; early career
+  # Europe
+  - match: 'villa aurora|thomas mann house'
+    reason: centre of life must be in Germany; visual arts by invitation
+  - match: 'pro helvetia[^\n]{0,12}residenc'
+    reason: applicant must be based in a Pro Helvetia liaison-office region (he is in the US)
+  - match: 'pax art award'
+    reason: Swiss artists, jury nomination
+  - match: 'krull stiftung'
+    reason: Berlin/Brandenburg residents
+  - match: '\biaspis\b[^\n]{0,30}(residenc|studio grant)'
+    reason: the international places are by invitation
+  # Japan and Korea
+  - match: 'civic creative base tokyo|ccbt[^\n]{0,40}(incubation|fellow)'
+    reason: must live in Japan
+  - match: 'arcus research'
+    reason: self-funded, the participant pays JPY 270,000 a month (the funded ARCUS AIR is watched)
+  - match: 'artist[- ]in[- ]residence kobe|\bairk\b'
+    reason: pay-to-stay (JPY 120,000 per 4 weeks)
+  - match: 'sado island[^\n]{0,40}residenc'
+    reason: own funding + facility fee
+  - match: 'space department[^\n]{0,40}residence'
+    reason: residency fee + JPY 70,000 deposit (Nara; "space" is place, not outer space)
+  - match: '6okken'
+    reason: pay-to-stay
+  - match: 'moya creative residence'
+    reason: pay-to-stay
+  - match: 'kaganhotel'
+    reason: pay-to-stay
+  - match: 'acc next|emerging asian artists international'
+    reason: nationals of an Asian country only, born 1987 or later
+  - match: 'geumcheon art factory|금천예술공장'
+    reason: Korean nationality
+  - match: 'nam june paik art center prize'
+    reason: nomination committee, no application
+  - match: 'seoullo media canvas'
+    reason: Korean nationals
+  # China, Hong Kong, Macau, Taiwan, Southeast Asia
+  - match: '(china national arts fund|国家艺术基金)[^\n]{0,40}(申报|指南|application|guide)'
+    reason: mainland hukou or Chinese citizenship
+  - match: 'hyundai blue prize'
+    reason: curators only
+  - match: '\bvh award'
+    reason: Asia tie required; single-channel video only
+  - match: 'liu shiming[^\n]{0,60}grant'
+    reason: 2–10 years of practice
+  - match: 'sovereign asian art prize'
+    reason: nomination only
+  - match: '(hkadc|hong kong arts development council)[^\n]{0,60}(grant|scheme)'
+    reason: Hong Kong identity card or HK-registered organisation
+  - match: 'maca[uo] city fringe'
+    reason: Macau resident identity card
+  - match: 'c-lab creators|創作.研發支持計畫'
+    reason: ROC (Taiwan) nationality
+  - match: '空總限動光廊|kong-zong-in-motion'
+    reason: applicant or lead must be an ROC national
+  - match: 'clab\.org\.tw\S*ircam|ircam工作坊|ircam聲鬥陣'
+    reason: training and exchange programmes for Taiwanese creators
+  - match: '明維藝新獎'
+    reason: under 38 only
+  - match: 'mobility first!|asef[^\n]{0,30}mobility first|mobility first[^\n]{0,30}asef'
+    reason: ASEF grant, citizens of ASEM (Asia/Europe) countries only
+  - match: 'ubah rumah'
+    reason: artists from or based in Southeast Asia only
+  - match: 'rimbun dahan'
+    reason: funded residency is ASEAN nationals only; the open residency is paid by the artist (RM 5,000–7,000 a month)
+  - match: 'connections through culture'
+    reason: British Council UK–Asia grant, region-locked
+  - match: '100\+ asia art season'
+    reason: Asia-Pacific artists only; overseas artists pay RMB 2,500
+  - match: 'making space residency'
+    reason: artists based in the Netherlands only
+  - match: 'inside-out art museum'
+    reason: pay-to-stay (RMB 3,000 a month)
+  - match: 'art macao[^\n]{0,80}(parallel exhibition|local curatorial)'
+    reason: Macau residents only in the 2025 edition; locked per edition
+    until: 2027-03-01
+  - match: 'bangkok art biennale[^\n]{0,60}open call'
+    reason: the 2026 call was for Southeast Asian performance artists only; locked per edition
+    until: 2027-10-01
+  # Gulf and Middle East
+  - match: 'art here[^\n]{0,40}(louvre|richard mille)|(louvre abu dhabi|richard mille)[^\n]{0,60}art here'
+    reason: 2026 edition was GCC + India only; the geography changes every edition
+    until: 2027-02-01
+  - match: 'misk art grant'
+    reason: MENA artists and Saudi nationals only
+  - match: 'hayy studios'
+    reason: Makkah-region residents only, and the artist pays rent
+  - match: 'villa hegra'
+    reason: Saudi artists or France-resident artists only
+  - match: '(\bafac\b|arab fund for arts and culture)[^\n]{0,40}(grant|programme|program)'
+    reason: Arab applicants only
+  - match: 'mophradat[^\n]{0,40}(art time|grants? for artists|residenc)'
+    reason: artists from the Arab world
+  - match: 'mawred[^\n]{0,60}production[- ]awards|production awards[^\n]{0,60}mawred'
+    reason: Arab region only, under 35 for the Production Awards
+  - match: 'art jameel research and practice'
+    reason: UAE national or long-term resident with an Emirates ID
+  - match: '\badmaf\b[^\n]{0,60}(award|grant)'
+    reason: Emirati nationals and UAE residents with an Emirates ID
+  - match: 'sharjah[^\n]{0,60}corniche \d|open call: corniche'
+    reason: GCC-based comic artists only
+  - match: 'artists intensive study program'
+    reason: Fire Station Doha, emerging visual artists only
+  - match: 'design doha prize'
+    reason: Middle East, North Africa and South Asia designers only
+  - match: 'darat al funun[^\n]{0,60}(lab|fellowship|open call|residenc)'
+    reason: applications from Palestine and Jordan only; residencies by invitation
+  - match: 'national pavilion uae[^\n]{0,80}internship|venice internship'
+    reason: Emiratis and long-term UAE residents; students and young professionals
+  - match: 'world art dubai'
+    reason: pay-to-show fair; its prize is for emerging artists
+  # India, Africa, Canada, Oceania
+  - match: 'quantum film commission|entangled ecosystems grant'
+    reason: Science Gallery Bengaluru grants, Indian citizens only
+  - match: 'project nexus[^\n]{0,60}(supported|residenc)'
+    reason: G.A.S. funded residencies are for artists living in Nigeria or of its diaspora
+  - match: 'concours d.art public [ée]ph[ée]m[èe]re'
+    reason: Conseil des arts de Montréal, Canadian citizen or permanent resident living on the island for a year
+  - match: 'fondation grantham[^\n]{0,60}r[ée]sidence'
+    reason: Québec creators only
+  # United States
+  - match: 'new mexico arts[^\n]{0,60}(art in public places|aipp|public art)'
+    reason: New Mexico or Southwest-state artists only
+  - match: 'fermilab[^\n]{0,60}(artist|composer)'
+    reason: US citizens based in the Midwest
+  - match: 'harpo foundation[^\n]{0,40}(grant|fellowship)'
+    reason: US citizen or legal permanent resident
+  - match: 'nancy graves (foundation )?grants?'
+    reason: nomination only
+  - match: 'soros arts fellowship'
+    reason: nomination only
+  - match: 'green-wood[^\n]{0,60}residenc'
+    reason: emerging artists living in NYC (skip rule 3), though the fit is exact
+  - match: 'processing foundation fellowship'
+    reason: early-career / educator tracks only
+  - match: 'clare weiss'
+    reason: emerging artists only
+  # scout X records from state/classified.json (added 2026-10-12)
+  - match: 'espace brownstone'
+    reason: "Paris residency for Latin American artists: he pays the flight and his living; 2026 call closed Oct 15, 2026"
+    until: 2027-08-01
+  - match: 'd[ée]cio noviello'
+    reason: "Fundação Clóvis Salgado prize: edital closed Oct 11, 2026 (the Oct 18 extension could not be confirmed)"
+    until: 2027-07-01
+  - match: 'difc art nights'
+    reason: "unpaid four-evening show in Dubai; he pays shipping, travel and install"
+  - match: 'neuwerk lake residency|lakeresidency\.org'
+    reason: "Konstanz: he pays travel, living and insurance (FAQ); May–June 2027 is inside Eyebeam"
+  - match: 'donatela park'
+    reason: "Avondale AZ: full proposal, built and installed by February 2027"
+  - match: 'k[üu]nstler:?innenhaus lauenburg|kuenstlerhaus-lauenburg'
+    reason: "mid-May to mid-September 2027 collides with Eyebeam and the Brooklyn show build-up; €1,000 a month, €10 fee"
+    until: 2027-09-01
+  - match: 'sounding like a mountain'
+    reason: "Banff visual arts residency: pay-to-attend after the scholarship, CAD 65 fee; dates inside Eyebeam"
+  - match: 'embodied making: performance art'
+    reason: "Banff visual arts residency: pay-to-attend after the scholarship, CAD 65 fee; July–August 2027 is the build month before the Brooklyn show"
+  - match: 'saco ?1\.3|tr[óo]pico de la llama|convocatoria-muelle-saco'
+    reason: "Bienal SACO 1.3 Muelle Histórico: no electricity of any kind, light-based work inadmissible"
+  - match: 'keelung ciao|基隆潮藝術'
+    reason: "Keelung incubation: must attend in Keelung from December through the Sep–Oct 2027 show; collides with Eyebeam and the Brooklyn show"
+    until: 2027-09-01
+  - match: 'g\.?a\.?s\.? foundation[^\n]{0,60}international research and creative residency|gas-international-research-and'
+    reason: "G.A.S. Foundation Lagos international residency: he pays to attend"
+  - match: 'shangyuan art museum[^\n]{0,60}(国际创作计划|international creat)|上苑[^\n]{0,20}国际创作计划|syartmuseum\.com'
+    reason: "Beijing, seven months, no stipend, preference for young and mainland artists; covers both Eyebeam and the Brooklyn show"
+  - match: 'swell sculpture festival'
+    reason: "Sep 9–19, 2027 is the Brooklyn show; shipping sculpture to Queensland is his cost"
+    until: 2027-10-01
+  - match: '竹東客家文化大禾埕|zhudong hakka culture plaza'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '臺中檢察分署暨臺灣臺中地方檢察|taichung prosecutors.{0,3} office complex'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '斗南跨站式站房|dounan railway station'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '南門國民小學曁西門國民小學|nanmen and ximen elementary'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '龍海國民小學|longhai elementary school'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '東勢稽徵所|dongshi tax office'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '東螺溪水綠廊道|dongluo river green corridor'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: '鳳山區忠孝國小|zhongxiao elementary school, kaohsiung'
+    reason: "Taiwan public-art open selection: proposal in Chinese on paper, finalists present in Taiwan with a model, fixed-price fabrication contract there; not realistic from New York without a Taiwanese producer"
+  - match: 'design trust[^\n]{0,40}seed grant|designtrust\.hk/grants/dtgrants'
+    reason: "project must be about Hong Kong / the Greater Bay Area; budget, timeline and two recommendation letters"
+  - match: 'beyti beytak|what is home to you'
+    reason: "Qatar Museums participatory digital archive: not a commission, unpaid"
+  - match: '\b(ras al khaimah|rak) art[^\n]{0,80}(workshop|masterclass)'
+    reason: "RAK Art workshop/masterclass call: no deadline, no pay; the target is next year's artwork call (not blocked)"
+  - match: 'ekoiztu[^\n]{0,40}estudio'
+    reason: "Centro Huarte Ekoiztu, Modalidad Estudio only: six months on site in Navarra for €3,000, no housing"
+  - match: 'bethanien[^\n]{0,80}letter of interest|bethanien\.de/en/application'
+    reason: "not a call: Bethanien hosts artists whose own country's funder pays the studio; no Brazilian or US partner programme"
+
+  # ── Biennials (scouting/biennials.md, 2026-10-12) ──
+  # pay-to-play: never pay to show (a small handling fee to a real institution, like Setouchi's JPY 1,500, is fine)
+  - match: 'florence biennale|florencebiennale'
+    reason: "pay-to-play: artists pay for their space (named by the brief; cost not on the public pages read Oct 12)"
+  - match: 'london (art )?biennale|londonbiennale'
+    reason: "pay-to-play: £36 per artwork to enter (official page)"
+  - match: 'biennale (di )?chianciano|chianciano[^\n]{0,20}biennale'
+    reason: "pay-to-play (named by the brief; domain did not resolve, not verified)"
+  - match: 'personal structures|european cultural centre'
+    reason: "paid participation in Venice; not a Biennale collateral event (agent knowledge, not verified Oct 12)"
+  # eligibility / discipline
+  - match: '\beva international|\beva\b[^\n]{0,40}platform commission'
+    reason: "EVA International Platform Commissions: artists based in Ireland only (guidelines PDF); the rest is curated"
+  - match: 'border biennial|bienal fronteriza'
+    reason: "must live within 300 miles of El Paso / Ciudad Juárez"
+  - match: 'invitaciones\.scrd\.gov\.co|(bog27|bienal internacional de arte y ciudad)[^\n]{0,80}(convocatoria|beca|est[ií]mulo|open call)|bogot[aá] in[eé]dita'
+    reason: "BOG27 open lines: Colombians or residents of Colombia only. The biennial itself is a curator route (watch.yaml: bog27-bogota), so its news is NOT blocked"
+  - match: 'lagos biennial[^\n]{0,40}offish|\boffish\b'
+    reason: "Lagos Biennial OFFish: institutions only; closed Jan 30, 2026"
+  - match: 'glasgow international[^\n]{0,60}open (call|programme|program|submission)'
+    reason: "Glasgow-based artists only"
+  - match: 'the london open|whitechapel[^\n]{0,40}london open'
+    reason: "London-based artists only"
+  - match: 'bamako encounters|rencontres de bamako'
+    reason: "photography; Africa and diaspora"
+  - match: '\bcontextile\b'
+    reason: "textile art only"
+  - match: 'mediterranea[^\n]{0,40}young|\bbjcem\b'
+    reason: "under 35"
+  - match: 'karachi biennale'
+    reason: "KB27 cancelled (official site)"
+    until: 2028-01-01
+  - match: 'tokyo biennale|social dive'
+    reason: "Tokyo Biennale Social Dive open call closed Sep 30, 2026; next ~Jul 2028 (watch.yaml: tokyo-biennale)"
+    until: 2028-06-01
+  - match: 'festival (der|of) regionen|festival of regions'
+    reason: "closed Apr 30, 2026; next call ~Mar 2028 (watch.yaml: festival-der-regionen)"
+    until: 2028-02-01
+  # from the Oct 12 triage
+  - match: 'brooks international fellowship'
+    reason: "2027 edition = two unpaid six-month curatorial research posts at Tate Britain (not artist fellowships); topics change every year"
+    until: 2027-09-01
+  - match: '\ble sabord\b'
+    reason: "requires an address of residence in Québec or Canada"
+  # second scouting pass, Oct 13 (scouting/usa-labs.md, turkey-caucasus-central-asia.md, new-leads.md, france.md, uk-ireland.md, india-south-asia.md)
+  # United States, science institutions
+  - match: 'arts\.mit\.edu/cast|\bmit\b[^\n]{0,30}\bcast\b[^\n]{0,40}visiting artist'
+    reason: "MIT CAST Visiting Artists: no self-nominations; an MIT department, lab or center must sponsor the artist"
+  - match: 'princeton arts fellowship'
+    reason: "Princeton Arts Fellowship: 'Applicants should be early career' (the Hodder Fellowship is the open one: watch.yaml princeton-hodder)"
+  - match: 'space generation advisory council|\bsgac\b'
+    reason: "SGAC art residency: 'strictly open to young professionals and students between the ages of 18 and 35'"
+  # Turkey, the Caucasus, Central Asia
+  - match: 'asa[sş]sanat|al[uü]minyum heykel yar[ıi][sş]mas[ıi]'
+    reason: "ASAŞSANAT aluminium sculpture competition: national, graduates of a fine-arts sculpture department only, maquette delivered in Istanbul"
+  - match: 'saha s[uü]rd[uü]r[uü]lebilirlik|saha sustainability fund'
+    reason: "SAHA Sürdürülebilirlik Fonu: independent initiatives in Turkey only"
+  - match: 'gen[cç] sanat[cç][ıi] fonu|t[uü]rkiye at[oö]lyesi|\bortakla[sş]a\b'
+    reason: "İKSV programmes: artists from Turkey (Paris Cité atelier, Genç Sanatçı Fonu) or Turkish municipalities and NGOs with EU partners (Ortaklaşa)"
+  - match: 'kulturakademie tarabya|tarabya cultural academy'
+    reason: "Kulturakademie Tarabya (Istanbul): artists based in Germany"
+  - match: '\bculture civic\b'
+    reason: "Culture Civic: artists living in Turkey, aged 25–45"
+  - match: 'hitay (vakf[ıi]|foundation)'
+    reason: "Hitay Vakfı competition: students of eight listed countries"
+  - match: 'goethe[^\n]{0,60}visual arts project fund|visual arts project fund|projektfonds bildende kunst'
+    reason: "Goethe-Institut Visual Arts Project Fund (up to EUR 25,000): needs a partner based in Germany"
+  - match: '\btamyr\b'
+    reason: "Tamyr Central Asia Art Lab (and Bulbul × Tamyr): citizens of Kazakhstan, Kyrgyzstan, Uzbekistan, Tajikistan"
+  - match: 'bulbul art[- ]residenc'
+    reason: "Bulbul Art-Residence (Bishkek): pay-to-stay, EUR 20 a day"
+  - match: 'shine of our eyes|today art initiative'
+    reason: "Armenia, Creative Europe money (Typography Collective, Today Art Initiative OASis): legal residence in a Creative Europe country; OASis also charges EUR 1,300"
+  - match: 'ria keburia|aqtushetii'
+    reason: "fee-paying residencies in Georgia (Ria Keburia EUR 600 for 3 weeks, Aqtushetii EUR 1,120+)"
+  # Taiwan, Japan, Latin America (new leads)
+  - match: '\bx-site\b[^\n]{0,80}(tfam|taipei|臺北|台北|20\d\d)|(tfam|taipei fine arts)[^\n]{0,80}\bx-site\b'
+    reason: "TFAM X-site: the team lead must hold ROC (Taiwan) nationality and attach an ID card (rules PDF, section 2); open to him only inside a Taiwanese-led team"
+  - match: '\bking car\b[^\n]{0,40}(art|cultur|foundation|open call)|金車(文藝|文教)'
+    reason: "King Car Cultural & Art Center: exhibition call for artists aged 20–45 ('emerging artists in Taiwan'); the residency needs ROC nationality or a Taiwan residence/work permit"
+  - match: 'arte en mayo|rozas[- ]botr[aá]n'
+    reason: "Arte en Mayo (Fundación Rozas-Botrán, Guatemala): a selling exhibition, the foundation keeps 50% (40% marble/bronze) and the works must be handed over in Guatemala; no money, no transport"
+  - match: 'faap[^\n]{0,60}resid|resid[eê]nc[^\n]{0,40}faap|edif[ií]cio lutetia'
+    reason: "FAAP residency (São Paulo): pay-to-stay (R$200 application + R$350 administrative fee + R$700 a month + R$1,000 deposit; 'Não há fundos ou bolsas')"
+  - match: 'lumi[eè]re sur la rel[eè]ve'
+    reason: "Quartier des Spectacles 'Lumière sur la relève en vidéoprojection': Montréal/Québec artists with at most 5 years of practice"
+  - match: 'queens arts fund'
+    reason: "Queens Arts Fund (NYFA): Queens residents; he lives in Brooklyn"
+  - match: 'singapore art week[^\n]{0,60}open call|open call[^\n]{0,60}singapore art week'
+    reason: "Singapore Art Week open call: the lead applicant must be a Singapore citizen or PR"
+  - match: 'ny公募展|mission world tour'
+    reason: "pay-to-show (Art Incubation 'NY公募展', Mission World Tour Seoul)"
+  # France and French-speaking Europe (the CNES line near the top of this file is the research residency: French or EU nationals;
+  # its themed creation calls are open to all nationalities but 'la maîtrise de la langue française est impérative': scouting/france.md)
+  - match: 'le fresnoy[^\n]{0,80}(concours|admission|candidat|s[eé]lection|appel|open call|application)|(concours|admission|candidat|appel)[^\n]{0,60}le fresnoy'
+    reason: "Le Fresnoy: 35 or under on Jan 1 of the competition year; a two-year school with annual fees"
+  - match: 'prix maif'
+    reason: "Prix MAIF Métamorphoses (ex Prix MAIF pour la sculpture, EUR 20,000): French tax residence required"
+  - match: '[àa] ciel ouvert[^\n]{0,80}lausanne|lausanne[^\n]{0,80}[àa] ciel ouvert'
+    reason: "Lausanne 'À ciel ouvert' (CHF 12,000 façade commission): professionals from Switzerland or active in Switzerland"
+  - match: 'kultur ?\|? ?lx|kulturlx'
+    reason: "Kultur | lx (Arts Council Luxembourg): every call needs a Luxembourg tie"
+  - match: 'squatfabrik'
+    reason: "Squatfabrik (Kulturfabrik, Esch): Luxembourg residents or nationals; the international half is for artists based in another European country"
+  - match: 'city to city[^\n]{0,80}(media arts|arts num[eé]riques|unesco|enghien)'
+    reason: "City to City (UNESCO media-arts cities, via Enghien): artists born or residing in France"
+  - match: 'bps22[^\n]{0,80}(appel|call|prix|candidat)'
+    reason: "BPS22 (Charleroi): its call is for a Belgian French-speaking artist"
+  - match: 'fondation etrillard|prix arts num[eé]riques[^\n]{0,60}acad[eé]mie des beaux-arts'
+    reason: "Prix Arts numériques (Fondation Etrillard × Académie des beaux-arts, EUR 20,000): artists residing in Europe"
+  - match: 'cam[eé]ra libre'
+    reason: "Caméra libre: film (CNC)"
+  # United Kingdom and Ireland
+  - match: 'cryptic nights'
+    reason: "Cryptic Nights: emerging artists based in Scotland"
+  - match: 'cove park[^\n]{0,60}creative exchange|creative exchange[^\n]{0,60}cove park'
+    reason: "Cove Park Creative Exchange: Scotland-based musicians"
+  - match: 'costar[^\n]{0,80}(creative intelligence|southbank)|creative intelligence award'
+    reason: "CoSTAR × Southbank Centre Creative Intelligence Award: companies registered in the UK only"
+  - match: '\bfact together\b|jerwood ?[x×] ?fact\b|\bfact\b[^\n]{0,30}digital artist residenc'
+    reason: "FACT Liverpool programmes: North West England / North Wales / North of England, or emerging"
+  - match: 'illumine 2\b'
+    reason: "Light Up the North ILLUMINE 2 commission: Black and POC artists, UK-based (aggregator)"
+  - match: 'international residency for light artists and curators'
+    reason: "Light Up the North International Residency: light artists based in Europe excluding the UK; closed Jul 6, 2026"
+  - match: 'lightpool lightlab'
+    reason: "Lightpool Lightlab: artists living or working in the Blackpool area"
+  - match: 'rhs glow'
+    reason: "RHS Glow × Light Night Leeds commission: 'Yorkshire connected artists'"
+  - match: 'digital arts studios[^\n]{0,60}belfast|belfast[^\n]{0,60}digital arts studios|digitalartsstudios\.com'
+    reason: "Digital Arts Studios, Belfast: 'open to artists across Ireland and the UK'"
+  # India and South Asia
+  - match: 'serendipity arts'
+    reason: "Serendipity Arts Foundation (residency, public art programme and grant, festival calls): Indian citizens living in India; the residency also caps age at 35"
+  - match: 'hampi art labs'
+    reason: "Hampi Art Labs (JSW Foundation): practising Indian visual artists aged 28–50 (their Instagram); domestic airfare only"
+  - match: 'india art fair[^\n]{0,80}(sculpture commission|public sculpture)'
+    reason: "India Art Fair Temporary Public Sculpture Commission: based in India, primarily emerging artists"
+  - match: 'bengal biennale'
+    reason: "Bengal Biennale: its call is an 'Open Call for Emerging Artists'"
+  - match: 'rembrandt residency'
+    reason: "Rembrandt Residency in India (Netherlands Embassy): artists based in the Netherlands only"
+  - match: '\binlaks\b'
+    reason: "Inlaks Shivdasani Foundation: young Indians only"
+  - match: 'samdani art award'
+    reason: "Samdani Art Award: Bangladeshi artists (Dhaka Art Summit commissions are by invitation)"
+  - match: 'round them oranges|\bfarm studio\b[^\n]{0,60}(india|rajasthan)|wolf studio jaipur'
+    reason: "pay-to-stay residencies in India (Round Them Oranges, Ladakh: EUR 1,500; Farm Studio, Rajasthan: USD 800; Wolf Studio Jaipur)"
+  - match: 'connecting threads[^\n]{0,60}(artcore|space studio)|space studio baroda'
+    reason: "Space Studio Baroda 'Connecting Threads' (with Artcore): two UK-based artists"
+  - match: 'sandbox collective[^\n]{0,80}gender bender|gender bender[^\n]{0,80}(sandbox|bengaluru|open call)'
+    reason: "Sandbox Collective 'Gender Bender' (Bengaluru): theme is gender, no budget for travel, lodging or production (read on the official page Oct 13)"
+    until: 2027-08-01
+  # Edson's "no" in the Decide view, handed off 2026-10-13 (`until` = about nine months after this cycle's deadline; none = a one-off call or a rule)
+  - match: 'immigrant artist mentoring program'
+    reason: "Edson: no (Oct 13, 2026). 2027 cycle closed Oct 12, 2026; 8 mandatory Wednesday evenings Jan 6 – Jun 9, 2027, no cash"
+    until: 2027-07-01
+  - match: 'aesthetica art prize'
+    reason: "Edson: no (Oct 13, 2026). Cold, high-volume prize with an entry fee; all five 2026 rejections were cold"
+    until: 2027-07-01
+  - match: '\bnave\b[^\n]{0,60}(residencias|santiago de chile)|residencias nave\b|nave\.io/convocatoria'
+    reason: "Edson: no (Oct 13, 2026). NAVE Santiago residencies 2027: no fee and no flight, two weeks in Santiago; live-arts centre"
+    until: 2027-07-01
+  - match: 'sacramento[^\n]{0,80}(martin luther king|\bmlk\b)[^\n]{0,40}library|(martin luther king|\bmlk\b)[^\n]{0,40}library[^\n]{0,80}sacramento'
+    reason: "Edson: no (Oct 13, 2026). Sacramento MLK Jr. Library RFQ: asks a connection to the Sacramento Valley he does not have; no built public commission"
+  - match: 'setouchi (triennale|art festival|artfest)[^\n]{0,80}(open call|proposal|公募)|瀬戸内国際芸術祭[^\n]{0,40}公募'
+    reason: "Edson: no (Oct 13, 2026). Setouchi Triennale 2028 open call: subsidy up to about JPY 2,500,000 (~$16K), travel and lodging are his, must be a site work made with islanders"
+    until: 2029-06-01
+  - match: 'brc honorari|black rock city honorari|burning man[^\n]{0,40}honorari'
+    reason: "Edson: no (Oct 13, 2026). Burning Man BRC Honoraria 2027 letter of intent (due Oct 29, 2026): funds 40–60% of a build, over $20K is rare"
+    until: 2027-08-01
+  - match: 'fairport[- ]perinton|fairport[^\n]{0,40}art trail|fairportart\.org'
+    reason: "Edson: no (Oct 13, 2026). Fairport-Perinton Art Trail RFQ: $30,000 is thin for a permanent outdoor kinetic piece"
+  - match: 'south salt lake[^\n]{0,80}water tower|water[- ]tower[- ]plaza'
+    reason: "Edson: no (Oct 13, 2026). South Salt Lake Water Tower Plaza RFQ: a functional shade canopy, closer to architecture; no built public commission"
+  - match: 'existential hope[^\n]{0,20}meme'
+    reason: "Edson: no (Oct 13, 2026). A meme contest, not an art prize"
+  - match: 'lendhauer|lendhafen[^\n]{0,60}open call|lendhafen\.at/open-call'
+    reason: "Edson: no (Oct 13, 2026). Lendhauer Klagenfurt open call 2027: a new outdoor site piece in Austria on €4,000 (~$4,500), between Eyebeam and the Brooklyn show; small institution"
+    until: 2027-08-01
+  - match: 'tuwaiq sculpture'
+    reason: "Edson: no (Oct 13, 2026). Live sculpture symposium (23 working days on site in January, stone/metal): does not fit motors"
+    until: 2027-08-01
+  - match: 'governors island[^\n]{0,80}ice sculpture|ice sculpture show'
+    reason: "Edson: no (Oct 13, 2026). Governors Island Ice Sculpture Show: ice, a one-day piece, not the main work"
+    until: 2027-08-01
+  - match: 'desy[^\n]{0,80}kunst am bau|kunst am bau[^\n]{0,80}desy|684636-2026'
+    reason: "Edson: no (Oct 13, 2026). DESY Kunst am Bau, Hamburg: German-only tender, Kunst am Bau usually asks for built references he lacks"
+  - match: '(rtpi|roger tory peterson)[^\n]{0,80}dark skies|dark skies[^\n]{0,80}(rtpi|roger tory peterson|jamestown|lomberg)'
+    reason: "Edson: no (Oct 13, 2026). RTPI 'Dark Skies' juried show: small prizes, a work shipped to Jamestown for four months"
+  - match: 'sixi museum|siximuseum\.com'
+    reason: "Edson: no (Oct 13, 2026). Sixi Museum Nanjing residency 2027: both slots collide (Eyebeam spring, Brooklyn show autumn); launched 'to support emerging artists'; terms only in poster images"
+    until: 2027-08-01
+  - match: 'ruskin prize'
+    reason: "Edson: no (Oct 13, 2026). John Ruskin Prize 2027: cold prize with little New York value; the artist ships the work to London and back himself"
+    until: 2027-08-01
+  - match: 'yamanashi media arts? award|やまなしメディア芸術アワード|y-artaward\.jp'
+    reason: "Edson: no (Oct 13, 2026). Yamanashi Media Arts Award: the entrant must live in Japan (or enter through a collaborator in Japan); Japanese only"
+  - match: 'horizons[^\n]{0,30}arts[- ]nature|arts[- ]nature[^\n]{0,30}sancy|horizons[^\n]{0,30}sancy'
+    reason: "Edson: no (Oct 13, 2026). Horizons Arts-Nature en Sancy 2027: 8,000 € (~$8,900) all-in, unguarded mountain site rules out motors and mains power, install May 24 – Jun 13 collides with Eyebeam"
+    until: 2027-08-01
+  - match: 'beam camp'
+    reason: "Edson: no (Oct 13, 2026). Beam Camp Project 2027: a new proposal, bi-weekly meetings for 6 months and summer 2027 on site in NH, next to the BAF show"
+    until: 2027-08-01
+  - match: 'bogliasco'
+    reason: "Edson: no (Oct 13, 2026). Bogliasco Fellowship: housing and meals, no cash stated; Fall 2027 collides with the BAF show"
+    until: 2027-08-01
+  - match: 'kiruna ?2029|kiruna\.se/2029'
+    reason: "Edson: no (Oct 13, 2026). Kiruna 2029 open call: Test an Idea pays nothing and promises nothing; the funded track needs an organisation and 50% match money"
+    until: 2027-03-01
+  - match: 'saltonstall[^\n]{0,60}(residenc|fellowship)|saltonstall\.org'
+    reason: "Edson: no (Oct 13, 2026). Saltonstall residency 2027 (Ithaca): free stay + $100/week"
+    until: 2027-08-01
+  - match: 'haggerty gallery|beatrice m\.? haggerty'
+    reason: "Edson: no (Oct 13, 2026). Beatrice M. Haggerty Gallery (U. Dallas) exhibition proposals: a free university-gallery slot in Texas, no honorarium, the artist pays shipping and travel"
+
+  # added by the 2026-10-27 hunt (verified on official pages)
+  - match: 'smack mellon.*(summer|group|muestra)'
+    reason: "Smack Mellon summer group show: an Emerging Artists exhibition (rule 3); the 2027 curator call closed Aug 15"
+    until: "2027-09-01"
+  - match: 'leitrim.*(technical development|tdr)|technical development research residenc'
+    reason: "Leitrim Sculpture Centre TDR residencies: places for Leitrim- and Ireland-based artists only (the Exhibition Residencies are open internationally and stay in)"
+  - match: 'daad.*(visual|bildende)'
+    reason: "DAAD Artists-in-Berlin, visual arts: jury nomination only (rule 4); music & sound is the open strand, kept as a C record"
+  - match: 'lewisham arthouse graduate'
+    reason: "Lewisham Arthouse Graduate Studio Award: recent graduates, London (rules 2-3)"
+
+# DO NOT LINK: domains the scouts found hijacked or serving spam on 2026-10-12. Never cite them in a brief.
+#   queenscouncilarts.org   (Queens Council on the Arts: Vietnamese gambling spam)
+#   latamuda.com            (no longer an art-calls site: news template with casino links)
+#   transitio_mx's domain   (spam)
+#   arte-sur.org            (gambling links)
+#   residenciasenred.org    (Japanese spam)
+#   artsopportunities.org   (roofing / lawyer spam posts)
+#   artmap.xyz              (hijacked)
+#   k11artfoundation.org    (casino content)
+#   bienal centroamericana's old domain (gambling site); hart-haus.com is an unrelated business, not HART Haus Hong Kong
+#   kunsthalletbilisi.com   (hijacked: adult spam on 2026-10-13, found by the turkey-caucasus-central-asia scout)
+#   thelighthouseworks.com (The Lighthouse Works, Fishers Island: World of Warcraft gold spam on 2026-10-12; lighthouseworks.org is a call centre)

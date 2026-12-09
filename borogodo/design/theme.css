@@ -1,0 +1,117 @@
+/* borogodo · face. Linked by index.html after studio.css (never pasted: a pasted theme drifts, this one held badly once).
+   what is this thing? the hunt's desk: a rail of queues, a list of grants in rows, a drawer for the one in hand, decided in a keystroke.
+   instrument for the desk · sol (it follows the sun: nigredo at night, albedo by day) · UI-DESIGN.md §9 rules still hold:
+   one accent (aurum, now), each hue means one thing, four sizes only, the title cell never narrower than 240 px.
+   On the Work since 2026-10-21 (was grantHunter's Figma-grey theme, 2026-10-12). */
+
+/* ── 1. The old names, each an element now ──────────────────── */
+:root{
+  --panel:var(--surface); --panel2:var(--surface); --line:var(--rule); --text:var(--fg); --dim:var(--quiet);
+  --go:var(--ok);      /* green  · go, S effort */
+  --later:var(--quiet);  /* ash · later: not now, elsewhere. Was blue; blue is busy since the hue code of 2026-10-22 */
+  --no:var(--bad);     /* red    · no, past deadline, save error */
+  /* --warn stays the element: deadline ≤ 10 d, not verified, L effort, reopen */
+  --sel:var(--surface); --on-accent:var(--bg);
+  /* layout */
+  --head:44px; --row:32px; --rail:200px; --drawer:clamp(320px,34vw,440px);
+  --c-dl:76px; --c-m:88px; --c-eff:22px; --c-net:44px;
+  /* type: the four sizes, on the Work's scale. rows read at 13 (a dense list for one advanced reader). */
+  --fs-title:var(--fs-body); --fs-body:var(--fs-meta);
+  /* aliases for v1 names */
+  --mut:var(--dim); --acc:var(--accent); --card:var(--panel);
+}
+
+/* ── 2. Base ───────────────────────────────────────────────── */
+html,body{height:100%}
+body{font-size:var(--fs-body);line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.label{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 3. Header: one line, never wraps ──────────────────────── */
+header{height:var(--head);padding:0 14px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-width:0}
+header h1{font:400 var(--fs-label)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet);margin:0;white-space:nowrap;padding-left:.42em;display:flex;align-items:center;gap:10px}
+header h1 img{width:20px;height:20px;filter:invert(1) brightness(.92)}
+html[data-face="albedo"] header h1 img{filter:none}
+@media (prefers-color-scheme:light){html[data-face="sol"] header h1 img{filter:none}}
+header .meta{flex:1;min-width:0;color:var(--quiet);font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .meta b{color:var(--fg);font-weight:400}
+header .meta .warn{color:var(--warn)}
+header input{width:160px;padding:4px 2px;border:0;border-bottom:1px solid var(--rule-strong);border-radius:0;background:transparent;color:var(--fg)}
+header input:focus{outline:none;border-bottom-color:var(--fg)}
+nav{display:flex;gap:2px}
+nav button{padding:4px 9px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--quiet);cursor:pointer;white-space:nowrap;letter-spacing:.06em;font-size:var(--fs-label);text-transform:uppercase}
+nav button:hover{color:var(--fg);border-color:transparent}
+nav button.on{color:var(--fg);border-bottom-color:var(--fg);background:transparent}
+nav button small{opacity:.6;margin-right:4px;font-size:var(--fs-label);font-family:var(--mono)}
+nav button.on small{opacity:.8}
+header .runs{color:var(--quiet);font-size:var(--fs-label);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:0;white-space:nowrap}
+header .runs:hover{color:var(--fg)}
+#saved{color:var(--faint);font:var(--fs-label) var(--mono);min-width:84px;text-align:right;white-space:nowrap}
+#saved.ok{color:var(--ok)} #saved.err{color:var(--bad)} #saved.queued{color:var(--warn)}
+
+/* ── 4. Body grid + the narrow-pane rule ───────────────────── */
+/* Rule: the title cell is never narrower than 240 px. To keep that, in order:
+   1) money leaves the row (< 1100), 2) the drawer shrinks, 3) the rail becomes a strip (< 900). */
+#body{flex:1;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--drawer);min-height:0}
+aside,#list,#drawer{overflow:auto;min-height:0;min-width:0}
+@media (max-width:1099px){
+  :root{--rail:160px;--drawer:clamp(300px,38vw,380px)}
+  .row{grid-template-columns:var(--c-dl) minmax(0,1fr) var(--c-eff) var(--c-net)}
+  .row .m{display:none}
+}
+@media (max-width:899px){
+  :root{--drawer:clamp(300px,42vw,380px)}
+  #body{grid-template-columns:minmax(0,1fr) var(--drawer);grid-template-rows:auto minmax(0,1fr)}
+  aside{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--rule);padding:6px 12px;display:flex;gap:14px;align-items:center;overflow-x:auto;overflow-y:hidden}
+  aside h4{display:none}
+  aside .q{padding:2px 6px;gap:6px}
+  aside .filters{display:flex;gap:8px;align-items:center}
+  aside select{width:auto}
+  aside .keys{display:none}
+  header .meta{font-size:var(--fs-label)}
+  header input{width:120px}
+  nav button{padding:4px 7px}
+}
+@media (min-width:1400px){ :root{--rail:220px} }
+
+/* ── 5. Rail ───────────────────────────────────────────────── */
+aside{border-right:1px solid var(--rule);padding:10px 12px}
+aside h4{margin:14px 0 4px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400}
+aside h4:first-child{margin-top:4px}
+aside .q{display:flex;justify-content:space-between;align-items:baseline;padding:4px 6px;cursor:pointer;color:var(--quiet);border-left:1px solid transparent}
+aside .q b{color:var(--fg);font-weight:400;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+aside .q:hover{color:var(--fg)}
+aside .q.on{color:var(--fg);border-left-color:var(--accent)}
+aside .q .k{display:inline-block;width:14px;font-size:var(--fs-label);font-family:var(--mono)}
+aside .q .k.A{color:var(--ok)} aside .q .k.B{color:var(--warn)} aside .q .k.C{color:var(--ext)} aside .q .k.X{color:var(--faint)}
+aside label{display:block;padding:2px 0;font-size:var(--fs-meta);color:var(--fg)}
+aside input[type=checkbox]{accent-color:var(--fg)}
+aside select{width:100%;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--rule-strong);border-radius:0;padding:3px 0;font-size:var(--fs-meta)}
+aside .keys{color:var(--faint);font:var(--fs-label) var(--mono);margin-top:16px;line-height:1.9;border-top:1px solid var(--rule);padding-top:8px}
+
+/* ── 6. Rows ───────────────────────────────────────────────── */
+#list{padding:6px 0 60px}
+.sec{display:flex;align-items:baseline;gap:8px;padding:12px 12px 4px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border-top:1px solid var(--rule);margin-top:6px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:6px}
+.sec .n{color:var(--faint);font-family:var(--mono);letter-spacing:0}
+.sec .sum{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--quiet)}
+.row{display:grid;grid-template-columns:var(--c-dl) minmax(0,1fr) var(--c-m) var(--c-eff) var(--c-net);gap:8px;
+  min-height:var(--row);padding:0 12px;align-items:center;cursor:pointer;box-shadow:inset 1px 0 0 transparent;font-size:var(--fs-body);line-height:1.3}
+.row:hover{background:var(--surface)}
+.row.sel{background:var(--surface);box-shadow:inset 1px 0 0 var(--accent)}
+.row>*{min-width:0}
+.row .dl{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg);font-family:var(--mono);font-size:var(--fs-label)}
+.row .dl small{color:var(--faint);font-size:var(--fs-label);margin-left:4px}
+.row .dl.soon,.row .dl.soon small{color:var(--warn)}
+.row .dl.past,.row .dl.past small{color:var(--bad)}
+.row .dl.none{color:var(--faint)}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.row .t .title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{color:var(--quiet);font:var(--fs-label) var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.row .m.none{color:var(--faint)}
+.row .dup{color:var(--faint);font-size:var(--fs-label);flex:none}
+.row.dim{opacity:.55}
+.row.dim:hover,.row.dim.sel{opacity:.85}
+.row .v{font-size:var(--fs-label);text-transform:uppercase;letter-spacing:.08em;flex:none;width:38px}
+.v.go{color:var(--ok)} .v.later{color:var(--ext)} .v.no{color:var(--bad)} .v.reopen{color:var(--warn)}

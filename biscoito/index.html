@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>biscoito</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="biscoito"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<script src="motion.js"></script>
+<style>
+/* biscoito (Edson, 2026-10-21 01:59; was biscoito, briefly biscoito). what is this thing? a light table: every photograph of the works laid out in rows, stars and hearts pencilled on the sleeves,
+   sorted into envelopes for the press kit, the grants, the sites. instrument for the desk · nigredo · the photographs are the only colour.
+   aurum marks the one in hand (the current card, the stars); bone marks what is chosen (selection, hearts, chips on).
+   On jeitinho since 2026-10-21 (before: charcoal, gold + teal accents).
+   motion: the register only; no one element (Edson, 2026-10-23: none). */
+:root{
+  --size:200px; --topH:44px;
+  /* the old names, kept for the markup and the script (29 inline styles, 21 script uses). Each is an element now. */
+  --panel:var(--surface); --panel2:var(--surface); --line:var(--rule); --text:var(--fg); --dim:var(--quiet);
+  --accent2:var(--fg); --heart:var(--fg); --danger:var(--bad);
+}
+html,body{height:100%;font-size:var(--fs-meta);line-height:1.4}
+button{padding:4px 9px;letter-spacing:.06em;font-size:var(--fs-label)}
+button.on{color:var(--fg);border-color:var(--fg)}
+button.danger{color:var(--bad)}
+button.small{padding:1px 7px}
+input[type=text],input[type=number],textarea,select{background:transparent;border:0;border-bottom:1px solid var(--rule-strong);border-radius:0;padding:4px 2px;font-size:var(--fs-meta)}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--fg)}
+#app{display:grid;grid-template-columns:316px minmax(0,1fr);grid-template-rows:46px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--rule);min-width:0}
+header h1{font:400 var(--fs-label)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet);margin:0;white-space:nowrap;padding-left:.42em}
+header .sp{flex:1}
+header label{color:var(--faint);font-size:var(--fs-label);letter-spacing:.06em;white-space:nowrap}
+#saved{color:var(--faint);font-size:var(--fs-label);white-space:nowrap;font-family:var(--mono)}
+#saved.err{color:var(--bad)} #saved.ok{color:var(--ok)}
+#buildinfo{color:var(--faint);font-size:var(--fs-label);white-space:nowrap;font-family:var(--mono)}
+#menuBtn{display:none}
+aside{overflow:auto;border-right:1px solid var(--rule);padding:10px 12px 60px}
+aside h2{font-size:var(--fs-label);text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin:16px 0 5px;font-weight:400;display:flex;align-items:center;gap:6px}
+aside h2 .sp{flex:1}
+.row{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:3px 0}
+.row .lab{color:var(--quiet);width:46px;font-size:var(--fs-label)}
+.opt{padding:2px 6px;font-size:var(--fs-label)}
+.opt .c{color:var(--faint);font-size:var(--fs-label);margin-left:3px}
+.opt.on .c{color:var(--quiet)}
+.opt:disabled{opacity:.35}
+.item{display:flex;gap:6px;align-items:baseline;padding:4px 6px;cursor:pointer;border-left:1px solid transparent}
+.item:hover{background:var(--surface)}
+.item.sel{border-left-color:var(--fg);background:var(--surface)}
+.item .n{margin-left:auto;color:var(--quiet);font-variant-numeric:tabular-nums;font-size:var(--fs-label);white-space:nowrap;font-family:var(--mono)}
+.item .n.over{color:var(--bad)}
+.item .sub{display:block;color:var(--quiet);font-size:var(--fs-label)}
+.item .ed{visibility:hidden;color:var(--quiet);border:none;background:none;padding:0 3px}
+.item:hover .ed{visibility:visible}
+.item input[type=checkbox]{margin:0;accent-color:var(--fg)}
+.key{font:var(--fs-label) var(--mono);color:var(--quiet);border:1px solid var(--rule-strong);padding:0 4px;min-width:16px;text-align:center}
+.srcl{font-size:var(--fs-label);color:var(--faint);margin:8px 0 2px 6px;display:flex;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--rule-strong);padding:1px 8px;font-size:var(--fs-label);cursor:pointer;color:var(--quiet)}
+.chip.on{color:var(--fg);border-color:var(--fg)}
+.chip .c{color:var(--faint);font-size:var(--fs-label);margin-left:3px}
+.chip.on .c{color:var(--quiet)}
+.chip .x{margin-left:4px;color:var(--quiet);cursor:pointer}
+#stats{border-top:1px solid var(--rule);padding:8px 0 0;margin-top:10px;font-size:var(--fs-label);color:var(--quiet);line-height:1.7}
+#stats b{color:var(--fg);font-weight:400}
+#stats .st{color:var(--accent)}
+.facet{max-height:180px;overflow:auto}
+main{overflow:auto;position:relative}
+#top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+#bar{padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bar .title{font:400 var(--fs-body)/1.2 var(--serif)}
+#bar .meta{color:var(--quiet)}
+#bulk{display:none;padding:6px 14px 8px;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--rule)}
+#bulk.show{display:flex}
+#bulk .grp{display:flex;gap:3px;align-items:center;padding-right:8px;border-right:1px solid var(--rule)}
+#bulk input{width:110px}
+#momentHead{padding:10px 14px;border-bottom:1px solid var(--rule);display:none;gap:10px;flex-wrap:wrap;align-items:flex-start}
+#momentHead.show{display:flex}
+#momentHead input[type=text]{min-width:240px;font-family:var(--serif);font-size:var(--fs-body)}
+#momentHead textarea{flex:1;min-width:240px;height:34px;resize:vertical}
+#grid{padding:4px 14px 80px}
+.gh{position:sticky;top:var(--topH);z-index:4;background:color-mix(in srgb,var(--bg) 95%,transparent);margin:0 -14px;padding:8px 14px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);cursor:pointer;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--rule)}
+.gh .n{color:var(--faint);letter-spacing:0;text-transform:none;font-family:var(--mono)}
+.gh .tw{display:inline-block;width:12px;color:var(--faint)}
+.gh .gsel{margin-left:auto;letter-spacing:.06em;color:var(--faint)}
+.gh .gsel:hover{color:var(--fg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--size),1fr));gap:8px;padding:8px 0 14px}
+.card{position:relative;background:var(--surface);overflow:hidden;aspect-ratio:3/2;cursor:pointer;outline:1px solid transparent;outline-offset:1px;user-select:none;border:0;padding:0}
+.card img{width:100%;height:100%;object-fit:contain;display:block;background:var(--surface);pointer-events:none}
+.card.rej img{opacity:.22;filter:grayscale(1)}
+.card:hover{outline-color:var(--rule-strong)}
+.card.sel{outline-color:var(--fg)}
+.card.cur{outline-color:var(--accent)}
+/* the sleeve's foot: a gradient is the one way to keep the marks legible over any photograph (vow 1, broken for a reason) */
+.card .ov{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.78));display:flex;gap:4px;align-items:flex-end;font-size:var(--fs-label);pointer-events:none}
+.card .stars{color:var(--accent);letter-spacing:1px}
+.card .hrt{color:var(--fg);font-size:var(--fs-meta)}
+.card .tg{color:var(--quiet)}
+.card .wk{display:flex;gap:2px;flex-wrap:wrap}
+.wkb{color:var(--fg);border:1px solid rgba(232,228,220,.4);padding:0 3px;font:var(--fs-label) var(--mono);letter-spacing:.02em}
+.card .badges{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.badge{color:var(--bg);background:var(--fg);padding:0 4px;font:var(--fs-label) var(--mono)}
+.card .rx{position:absolute;top:4px;left:4px;color:var(--bad);font-size:var(--fs-label);font-family:var(--mono)}
+.card .ord{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.7);padding:0 5px;font-family:var(--mono)}
+.card .ck{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(232,228,220,.65);background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;font-size:var(--fs-label)}
+.card:hover .ck,.card.sel .ck,body.selecting .card .ck{display:flex}
+.card.sel .ck{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card .rm{position:absolute;top:4px;right:28px;display:none;background:rgba(0,0,0,.7);border:none;color:var(--bad);padding:0 6px}
+.card:hover .rm{display:block}
+.card.drag{opacity:.4}
+.card.dropl{box-shadow:inset 2px 0 0 var(--accent)}
+.empty{color:var(--quiet);padding:40px 0}
+/* overlays */
+.ovl{position:fixed;inset:0;background:var(--bg);z-index:50;display:none}
+.ovl.show{display:flex}
+#lb{flex-direction:row}
+#lbImgWrap,#cullImgWrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0}
+#lbImg{max-width:100%;max-height:100vh;object-fit:contain}
+.nav{position:absolute;top:50%;transform:translateY(-50%);background:transparent;border:none;font-size:26px;padding:10px 14px;color:var(--quiet);width:auto;height:auto}   /* arrows drawn at glyph size */
+.nav:hover{color:var(--fg)}
+.navL{left:6px} .navR{right:6px}
+#lbSide{width:340px;border-left:1px solid var(--rule);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+#lbSide .fn{font-family:var(--serif);font-size:var(--fs-body);word-break:break-all}
+#lbSide .path{color:var(--faint);font:var(--fs-label) var(--mono);word-break:break-all;user-select:all}
+#lbSide .credit{color:var(--quiet)}
+.bigstars span{font-size:22px;cursor:pointer;color:var(--rule-strong);padding-right:2px}   /* stars drawn at glyph size */
+.bigstars span.on{color:var(--accent)}
+.heartBtn{font-size:15px;line-height:1;padding:3px 10px}
+.heartBtn.on{color:var(--fg);border-color:var(--fg)}
+#lbMoments .mi{display:flex;gap:6px;align-items:center;padding:3px 4px;cursor:pointer}
+#lbMoments .mi:hover{background:var(--surface)}
+#lbMoments.picking{outline:1px solid var(--fg);padding:4px}
+#lbNote{width:100%;min-height:54px;resize:vertical}
+#lbTagIn{width:100%}
+#lbWorks.picking{outline:1px solid var(--accent);padding:4px}
+.chip.wkc .key{margin-right:4px}
+#emptyBox{padding:30px 0;color:var(--quiet)}
+#emptyBox .chips{margin:10px 0}
+#emptyBox .chip{font-size:var(--fs-meta);padding:4px 10px}
+.legend{color:var(--faint);font-size:var(--fs-label);line-height:1.7;margin-top:auto;border-top:1px solid var(--rule);padding-top:8px}
+kbd{border:1px solid var(--rule-strong);padding:0 4px;font:var(--fs-label) var(--mono);color:var(--fg);background:transparent}
+#cmp{flex-direction:column}
+.obar{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+#cmpRow{flex:1;display:flex;gap:6px;padding:6px;min-height:0}
+#cmpRow .cc{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surface)}
+#cmpRow .iw{flex:1;min-height:0;position:relative}
+#cmpRow .iw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cmpRow .ci{padding:6px 8px;font-size:var(--fs-label);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cmpRow .ci .fn{color:var(--quiet);word-break:break-all}
+#cull{flex-direction:column}
+#cullImgWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cullProg{font:var(--fs-body) var(--mono);font-variant-numeric:tabular-nums}
+#cullBarFill{height:1px;background:var(--accent);width:0}
+#cullInfo{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:1px solid var(--rule);flex-wrap:wrap}
+#cullInfo .bigstars span{font-size:26px}
+#cullHeart{font-size:24px;color:var(--rule-strong)} #cullHeart.on{color:var(--fg)}
+#cullRej{color:var(--bad);font-family:var(--mono);display:none} #cullRej.on{display:inline}
+#cullFlash{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:64px;color:var(--accent);opacity:0;transition:opacity 160ms var(--ease-in);pointer-events:none}   /* a mark, drawn at glyph size; it comes at once (the key) and goes by the leaving */
+#cullDone{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:var(--fs-name) var(--serif)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:none;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal .box{background:var(--bg);border:1px solid var(--rule-strong);padding:16px;width:min(820px,94vw);max-height:90vh;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.modal textarea{width:100%;height:50vh;font:var(--fs-label) var(--mono);border:1px solid var(--rule)}
+#help table{border-collapse:collapse;width:100%}
+#help td{padding:3px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+#help td:first-child{white-space:nowrap;width:150px}
+#help h3{margin:10px 0 2px;font-size:var(--fs-label);color:var(--quiet);text-transform:uppercase;letter-spacing:.12em;font-weight:400}
+#toast{position:fixed;bottom:16px;left:0;right:0;margin:0 auto;width:max-content;color:var(--fg);padding:8px 14px;z-index:90;pointer-events:none}   /* a caption, not a box; centred by margin so the arrival may use transform */
+#toast[hidden]{display:none}
+
+/* ── motion: the register (MOTION.md). The grid is looked at for hours, so it holds still; a poll, a typed search or a key moves nothing. ── */
+/* the lift: a tap on a list item, a chip, a group head, a sleeve (opacity on the words, a breath of scale on the photograph) */
+.item:active,.opt:active,.chip:active,#lbMoments .mi:active,.gh:active{opacity:.6;transition:opacity var(--t-quick) var(--ease)}
+.card{transition:transform var(--t-quick) var(--ease)}
+.card:active{transform:scale(.98)}
+/* the fade on a mark the hand pencilled: the sleeve is redrawn, so the new mark is a new node and fades in by a keyframe */
+@keyframes mark{from{opacity:0}}
+.mk{animation:mark var(--t-quick) var(--ease) both}
+/* a sleeve that comes onto the table in a re-flow, where nothing was: the arrival without travel */
+@keyframes enter{from{opacity:0}}
+.card.enter{animation:enter var(--t) var(--ease-out) both}
+/* the keyboard never animates: inside the large view a key changes things at once */
+html[data-input="key"] #lb *,html[data-input="key"] #lb{transition:none!important;animation:none!important}
+html[data-input="key"] .mk{animation:none}
+@media (max-width:760px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  header{grid-column:1;gap:6px;padding:0 8px;overflow-x:auto}
+  aside{position:fixed;top:46px;left:0;bottom:0;width:88vw;max-width:330px;z-index:20;transform:translateX(-100%);transition:transform var(--t) var(--ease);background:var(--bg)}
+  aside.open{transform:none}
+  #menuBtn{display:inline-block}
+  :root{--size:140px}
+  #lb{flex-direction:column}
+  #lbSide{width:100%;max-height:45vh;border-left:none;border-top:1px solid var(--rule)}
+  #lbImg{max-height:55vh}
+  #cmpRow{flex-direction:column}
+  #cmpRow .cc{min-height:30vh}
+  .hidesm,#buildinfo,header h1{display:none}
+  header label{font-size:0}
+  header select{font-size:var(--fs-label);max-width:84px;padding:3px 4px}
+  #cullBtn{padding:4px 6px}
+  #helpBtn{display:none}
+}
+</style>
+</head>
+<body>
+<datalist id="tagList"></datalist>
+<div id="app">
+  <header>
+    <button id="menuBtn" title="Filters">☰</button>
+    <img src="icon-180.png" alt="" style="width:26px;height:26px;flex:none"><h1>biscoito</h1>
+    <span id="buildinfo"></span>
+    <span class="sp"></span>
+    <label>group <select id="groupSel">
+      <option value="none">none</option><option value="event">event</option><option value="work">work</option><option value="photographer">photographer</option>
+      <option value="collection">collection</option><option value="month">month</option><option value="stars">stars</option>
+    </select></label>
+    <label>sort <select id="sortSel">
+      <option value="date-asc">date ↑</option><option value="date-desc">date ↓</option><option value="stars">stars</option>
+      <option value="fav">favorites first</option><option value="name">filename</option><option value="recent">recently rated</option>
+    </select></label>
+    <label class="hidesm">size <input id="sizeR" type="range" min="110" max="440" value="200" style="vertical-align:middle;width:80px"></label>
+    <button id="cullBtn" title="Rate one photo at a time (unrated, not rejected, in the current view)">Rate unrated</button>
+    <button id="helpBtn" title="Keyboard shortcuts (?)">?</button>
+    <span id="saved">loading…</span>
+  </header>
+  <aside id="side">
+    <input id="search" type="text" placeholder="Search filename / folder / credit / tag" style="width:100%">
+    <div id="stats"></div>
+    <div class="row" style="margin-top:8px"><button id="clearF" class="small">Clear filters</button><span id="nActive" style="color:var(--dim);font-size:12px"></span></div>
+    <div id="filters"></div>
+    <h2>Moments <span class="sp"></span><button id="newMoment" class="small" title="New moment">+</button></h2>
+    <div id="momentList"></div>
+    <h2>Collections <span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">✎ = set event</span></h2>
+    <div id="collList"></div>
+  </aside>
+  <main id="main">
+    <div id="top">
+      <div id="bar"><span class="title" id="viewTitle">All photos</span><span class="meta" id="viewMeta"></span><span style="flex:1"></span><button id="selAllBtn" class="small">Select all visible</button></div>
+      <div id="bulk">
+        <b id="bulkN"></b>
+        <span class="grp"><button class="small" data-b="clear">Clear (Esc)</button></span>
+        <span class="grp">★ <button class="small" data-b="s0">0</button><button class="small" data-b="s1">1</button><button class="small" data-b="s2">2</button><button class="small" data-b="s3">3</button><button class="small" data-b="s4">4</button><button class="small" data-b="s5">5</button></span>
+        <span class="grp"><button class="small" data-b="fav1">♥ fav</button><button class="small" data-b="fav0">♡ unfav</button></span>
+        <span class="grp"><button class="small" data-b="rej1">Reject</button><button class="small" data-b="rej0">Unreject</button></span>
+        <span class="grp"><select id="bulkWork"></select><button class="small" data-b="wk1">+ work</button><button class="small" data-b="wk0">− work</button></span>
+        <span class="grp"><input id="bulkTag" type="text" list="tagList" placeholder="tag"><button class="small" data-b="tag1">+ tag</button><button class="small" data-b="tag0">− tag</button></span>
+        <span class="grp"><select id="bulkMom"></select><button class="small" data-b="mom1">+ add</button><button class="small" data-b="mom0">− remove</button></span>
+        <button class="small" data-b="cmp" id="bulkCmp">Compare</button>
+      </div>
+    </div>
+    <div id="momentHead">
+      <input type="text" id="mName" title="Moment name">
+      <textarea id="mDesc" placeholder="Description (what it is for)"></textarea>
+      <label style="color:var(--dim)">max <input type="number" id="mMax" min="0" style="width:64px"></label>
+      <button id="mExport">Export</button>
+      <button id="mDelete" class="danger">Delete moment</button>
+      <span style="color:var(--faint);font-size:11px;width:100%">Drag to reorder · × removes from this moment · filters and grouping are not applied in a moment</span>
+    </div>
+    <div id="grid"></div>
+  </main>
+</div>
+
+<div class="ovl" id="lb">
+  <div id="lbImgWrap">
+    <img id="lbImg" alt="">
+    <button class="nav navL" id="lbPrev">‹</button><button class="nav navR" id="lbNext">›</button>
+  </div>
+  <div id="lbSide">
+    <div style="display:flex;gap:8px;align-items:center"><span id="lbPos" style="color:var(--dim)"></span><span style="flex:1"></span><button id="lbClose">Close (Esc)</button></div>
+    <div class="fn" id="lbName"></div>
+    <div class="credit" id="lbCredit"></div>
+    <div id="lbInfo" style="color:var(--dim)"></div>
+    <div class="path" id="lbPath"></div>
+    <div><a id="lbOrig" target="_blank" style="color:var(--accent2)">Open original</a></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="bigstars" id="lbStars"></span><button id="lbFav" class="heartBtn" title="Favorite (F)">♥</button><button id="lbRej">Reject (X)</button></div>
+    <div><div style="color:var(--faint);font-size:11px;margin-bottom:4px" id="lbWkHint">Works (W, then the number)</div><div class="chips" id="lbWorks"></div></div>
+    <div><div class="chips" id="lbTags"></div><input id="lbTagIn" type="text" list="tagList" placeholder="add tag (T), Enter" style="margin-top:5px"></div>
+    <div><div style="color:var(--faint);font-size:11px;margin-bottom:4px" id="lbMomHint">Moments (M, then the key)</div><div id="lbMoments"></div></div>
+    <textarea id="lbNote" placeholder="Note (N)"></textarea>
+    <div class="legend">
+      <kbd>←</kbd><kbd>→</kbd> navigate · <kbd>1</kbd>–<kbd>5</kbd> stars · <kbd>0</kbd> clear · <kbd>F</kbd> favorite<br>
+      <kbd>X</kbd> reject · <kbd>T</kbd> tag · <kbd>W</kbd> works, then number<br><kbd>M</kbd> moments, then key · <kbd>N</kbd> note<br>
+      <kbd>S</kbd> select · <kbd>Esc</kbd> close · <kbd>?</kbd> all keys
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="cull">
+  <div class="obar"><b>Rate</b><span id="cullProg"></span><span id="cullSess" style="color:var(--dim)"></span><span style="flex:1"></span>
+    <span style="color:var(--faint);font-size:12px"><kbd>1</kbd>–<kbd>5</kbd> rate + next · <kbd>X</kbd> reject + next · <kbd>F</kbd> ♥ · <kbd>0</kbd> clear · <kbd>←</kbd><kbd>→</kbd> · <kbd>Z</kbd> undo · <kbd>Esc</kbd> exit</span>
+    <button id="cullClose">Exit (Esc)</button></div>
+  <div id="cullBarFill"></div>
+  <div id="cullImgWrap"><img id="cullImg" alt=""><div id="cullFlash"></div>
+    <button class="nav navL" id="cullPrev">‹</button><button class="nav navR" id="cullNext">›</button>
+    <div id="cullDone"><div>All photos in this pass are done.</div><div><button id="cullDoneBtn">Back to the grid</button></div></div>
+  </div>
+  <div id="cullInfo"><span class="bigstars" id="cullStars"></span><span id="cullHeart">♥</span><span id="cullRej">REJECTED</span><span id="cullName" style="color:var(--dim)"></span><span id="cullCredit" style="color:var(--accent2)"></span></div>
+</div>
+
+<div class="ovl" id="cmp">
+  <div class="obar"><b>Compare</b><span style="color:var(--dim)">rate each with its stars</span><span style="flex:1"></span><button id="cmpClose">Close (Esc)</button></div>
+  <div id="cmpRow"></div>
+</div>
+
+<div class="modal" id="exportModal"><div class="box">
+  <div style="display:flex;gap:8px;align-items:center"><b id="exTitle">Export</b><span style="flex:1"></span><button id="exCopy">Copy</button><button id="exClose">Close</button></div>
+  <div class="fade" id="exFile"></div>
+  <textarea id="exText" readonly></textarea>
+</div></div>
+
+<div class="modal" id="help"><div class="box">
+  <div style="display:flex;align-items:center"><b>Keyboard</b><span style="flex:1"></span><button id="helpClose">Close (Esc)</button></div>
+  <h3>Grid</h3><table>
+    <tr><td>click</td><td>open the photo</td></tr>
+    <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click, or the circle</td><td>select / unselect</td></tr>
+    <tr><td><kbd>Shift</kbd>-click</td><td>select a range (from the last selected)</td></tr>
+    <tr><td><kbd>⌘</kbd><kbd>A</kbd></td><td>select all visible</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>clear the selection</td></tr>
+    <tr><td><kbd>R</kbd></td><td>start "Rate unrated"</td></tr>
+    <tr><td><kbd>/</kbd></td><td>search</td></tr>
+    <tr><td><kbd>?</kbd></td><td>this help</td></tr>
+  </table>
+  <h3>Photo (lightbox)</h3><table>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>5</kbd>, <kbd>0</kbd></td><td>stars, clear stars</td></tr>
+    <tr><td><kbd>F</kbd></td><td>favorite ♥</td></tr>
+    <tr><td><kbd>X</kbd></td><td>reject</td></tr>
+    <tr><td><kbd>T</kbd></td><td>add a tag (type, Enter; Esc to leave)</td></tr>
+    <tr><td><kbd>W</kbd>, then number</td><td>toggle works (artworks shown in the photo; a photo can show several)</td></tr>
+    <tr><td><kbd>M</kbd>, then key</td><td>toggle moments (keys shown next to each moment)</td></tr>
+    <tr><td><kbd>N</kbd></td><td>note</td></tr>
+    <tr><td><kbd>S</kbd></td><td>select / unselect (for bulk and compare)</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>close</td></tr>
+  </table>
+  <h3>Rate unrated (cull)</h3><table>
+    <tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>rate and go to the next</td></tr>
+    <tr><td><kbd>X</kbd></td><td>reject and go to the next</td></tr>
+    <tr><td><kbd>F</kbd> · <kbd>0</kbd></td><td>favorite · clear stars</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>move without rating</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>undo the last action</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>back to the grid</td></tr>
+  </table>
+  <h3>Selection bar</h3><table><tr><td colspan="2">With photos selected: set stars, ♥ / unfavorite, reject / unreject, add / remove a work, add / remove a tag, add to / remove from a moment, Compare (2 to 4).</td></tr></table>
+</div></div>
+
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEYS = "123456789abdeghijklopquvy"; // moment picker keys (not c f m n r s t w x z)
+const DEF_FILT = {q:"", fav:false, smin:0, seq:0, rated:"any", rej:"hide", mom:"any", note:false, ev:[], wk:[], ph:[], yr:[], tag:[], ori:"any"};
+const clone = o => JSON.parse(JSON.stringify(o));
+
+
+/* ── motion: the register (MOTION.md). No one element (Edson, 2026-10-23: none). ── */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* the hand and the key: motion follows the hand; the keyboard never animates */
+let INPUT = "none";
+const hand = () => INPUT === "pointer";
+function input(kind){ INPUT = kind; document.documentElement.dataset.input = kind; }
+addEventListener("pointerdown", () => input("pointer"), true);
+addEventListener("keydown", () => input("key"), true);
+function pulse(el, cls, ms){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el["_" + cls]); el["_" + cls] = setTimeout(() => el.classList.remove(cls), ms); }
+// a word changes: motion.say when the hand caused it, at once otherwise; a guard so a say pending while the word goes back never lands late
+function word(el, t){ el._want = t; if (el.textContent !== t){ if (hand()) motion.say(el, t); else { el.textContent = t; el.style.opacity = ""; } }
+  setTimeout(() => { if (el._want === t && el.textContent !== t){ el.textContent = t; el.style.opacity = ""; } }, 140); }
+// overlays: the arrival when the hand opens one, the leaving when the hand closes it; by a key, at once (a cut)
+function openOv(el, inner){ const was = el.classList.contains("show") && !el.classList.contains("leave"); el.classList.remove("leave"); el.classList.add("show"); if (!was && hand()) pulse(inner || el, "arrive", 320); }
+function closeOv(el){
+  if (!el.classList.contains("show")) return;
+  if (!hand()){ el.classList.remove("show", "leave"); return; }
+  el.classList.add("leave"); clearTimeout(el._c); el._c = setTimeout(() => { if (el.classList.contains("leave")) el.classList.remove("show", "leave"); }, 170);
+}
+// marks pencilled by the hand: what the sleeve carried before, so the new mark (and only it) fades in
+const FRESH = new Map();
+function fresh(id){ if (!hand() || FRESH.has(id)) return; const s = ps(id); FRESH.set(id, {stars:s.stars || 0, fav:!!s.fav, nm:momentsOf(id).length}); clearTimeout(fresh.t); fresh.t = setTimeout(() => FRESH.clear(), 400); }
+// the re-flow: the sleeves on screen before travel from where they were; a sleeve new to the screen arrives by a fade; more than ~160 moving = a cut
+function snapRects(){
+  const M = $("#main").getBoundingClientRect(), r = new Map();
+  for (const c of $("#grid").querySelectorAll(".card")){ if (r.has(c.dataset.id)) continue; const b = c.getBoundingClientRect(); if (b.bottom < M.top || b.top > M.bottom) continue; r.set(c.dataset.id, b); }
+  return r;
+}
+function flip(before){
+  if (!before) return;
+  const M = $("#main").getBoundingClientRect(), seen = new Set(), moves = [];
+  for (const c of $("#grid").querySelectorAll(".card")){
+    const id = c.dataset.id; if (seen.has(id)) continue; seen.add(id);
+    const b = c.getBoundingClientRect(); if (b.bottom < M.top || b.top > M.bottom) continue;
+    const a = before.get(id);
+    if (!a){ c.classList.add("enter"); setTimeout(() => c.classList.remove("enter"), 300); continue; }
+    const dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    moves.push([c, dx, dy]);
+  }
+  if (moves.length > 160) return;                          // a whole table changing at once: no travel, it simply is there
+  for (const [c, dx, dy] of moves){ c.style.transition = "none"; c.style.transform = `translate(${dx}px,${dy}px)`; }
+  void $("#grid").offsetWidth;
+  for (const [c] of moves){ c.style.transition = "transform var(--t) var(--ease-out)"; c.style.transform = ""; c.classList.add("flipping"); }
+  clearTimeout(flip.t); flip.t = setTimeout(() => { for (const c of document.querySelectorAll("#grid .card.flipping")){ c.style.transition = ""; c.classList.remove("flipping"); } }, 320);
+}
+function renderFlip(after){
+  const b = hand() && !REDUCED && !$("#app").classList.contains("construct") ? snapRects() : null;
+  render(); if (after) after(); flip(b);
+}
+// a sleeve leaves the table (rejected, or taken out of an envelope): the leaving, then the rows close up
+function leaveThen(ids, fn){
+  if (!hand()){ fn(); return; }
+  for (const id of ids) document.querySelectorAll(`#grid .card[data-id="${id}"]`).forEach(c => c.classList.add("leave"));
+  clearTimeout(leaveThen.t); leaveThen.t = setTimeout(fn, 160);
+}
+
+let BASE = "", PHOTOS = [], BYID = {}, STATE = null;
+let view = {type:"all", id:null};
+let filt = clone(DEF_FILT);
+let ui = {group:"none", sort:"date-asc", size:200};
+let collapsed = new Set();
+let list = [];
+let lbIdx = -1, picking = false, wpicking = false;
+let sel = new Set(), lastSel = null;
+let saveTimer = null, saving = false, dirty = false;
+let cull = null;
+
+function ps(id){ return STATE.photos[id] || {stars:0,reject:false,note:"",fav:false,tags:[],moments:[]}; }
+function psw(id){ const s = STATE.photos[id] || (STATE.photos[id] = {stars:0,reject:false,note:"",fav:false,tags:[],moments:[]}); s.tags ||= []; s.moments ||= []; return s; }
+function touch(id){ psw(id).rated_at = new Date().toISOString(); }
+function moment(id){ return STATE.moments.find(m => m.id === id); }
+function momentsOf(id){ return STATE.moments.filter(m => m.photos.includes(id)); }
+function evOf(p){ return (STATE.events && STATE.events[p.collection]) || p.event_default || p.work; }
+function worksOf(p){ const s = STATE.photos[p.id]; return (s && Array.isArray(s.works)) ? s.works : (p.works_default || []); }
+function worksList(){ return STATE.works_list || []; }
+const WK_ABBR = {"Orbital Witnesses":"OW","Orbital Temple":"OT","Birth of a Temple":"BoT","Memorial Inumeráveis":"MI","O.K.":"OK","Space is our environment":"SE"};
+function wkAbbr(w){ return WK_ABBR[w] || w.split(/\s+/).filter(x => /^[A-Z0-9]/.test(x)).map(x => x[0]).join("").slice(0,3) || w.slice(0,2); }
+function setWorks(id, arr){ psw(id).works = [...new Set(arr)]; for (const w of arr) if (!worksList().includes(w)) STATE.works_list.push(w); touch(id); }
+function toggleWork(id, w){ fresh(id); const cur = worksOf(BYID[id]); setWorks(id, cur.includes(w) ? cur.filter(x => x !== w) : [...cur, w]); changed(); softRefresh([id]); }
+function newWork(){ const w = (prompt("Name of the new work (artwork)") || "").replace(/\s+/g," ").trim(); if (!w) return null; STATE.works_list ||= []; if (!STATE.works_list.includes(w)){ STATE.works_list.push(w); changed(); } return w; }
+function yearOf(p){ return p.date ? p.date.slice(0,4) : "undated"; }
+function toast(t){ const e=$("#toast"); e.textContent=t; if (e.hidden){ if (hand()) motion.show(e); else e.hidden=false; } clearTimeout(toast.t); toast.t=setTimeout(()=>motion.hide(e),1800); }
+function allTags(){ const c = {}; for (const s of Object.values(STATE.photos)) for (const t of (s.tags||[])) c[t]=(c[t]||0)+1; return c; }
+function refreshTagList(){ $("#tagList").innerHTML = Object.keys(allTags()).sort().map(t => `<option value="${esc(t)}">`).join(""); }
+function cleanTag(t){ return String(t||"").replace(/\s+/g," ").trim().toLowerCase().slice(0,40); }
+
+/* ---------------- save ---------------- */
+function setSaved(txt, cls){ const e=$("#saved"); e.className="fade "+(cls||""); word(e, txt); }   // the word fades; its hue cross-fades
+function changed(){
+  dirty = true; setSaved("saving…");
+  try { localStorage.setItem("pp-pending", JSON.stringify({base: STATE.updated_at, state: STATE})); } catch(e){}
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 300);
+}
+async function save(){
+  if (saving){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 200); return; }
+  saving = true; dirty = false;
+  try {
+    const r = await fetch("/api/state", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(STATE)});
+    if (r.status === 409){ setSaved("this page is outdated: reload the tab", "err"); return; }
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); STATE.updated_at = j.updated_at;
+    if (!dirty){ try{ localStorage.removeItem("pp-pending"); }catch(e){} }
+    setSaved("saved " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}), "ok");
+  } catch(e){
+    setSaved("offline: kept locally, will retry", "err");
+    dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(save, 5000);
+  } finally { saving = false; }
+}
+async function flushSave(){ for (let i = 0; i < 50 && (dirty || saving); i++){ if (!saving){ clearTimeout(saveTimer); await save(); } else await new Promise(r => setTimeout(r, 100)); } }
+window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* ---------------- load ---------------- */
+async function load(){
+  const [pr, sr] = await Promise.all([fetch("/api/photos"), fetch("/api/state")]);
+  if (!sr.ok) throw new Error("state " + sr.status);
+  const pj = await pr.json(); STATE = await sr.json();
+  if (!Array.isArray(STATE.moments)) throw new Error("bad state");
+  BASE = pj.base; PHOTOS = pj.photos; BYID = Object.fromEntries(PHOTOS.map(p => [p.id, p]));
+  STATE.photos ||= {}; STATE.events ||= {}; STATE.works_list ||= [];
+  try {
+    const pend = JSON.parse(localStorage.getItem("pp-pending") || "null");
+    if (pend && pend.state && pend.base === STATE.updated_at && Array.isArray(pend.state.moments) && pend.state.version === STATE.version){ STATE = pend.state; STATE.events ||= {}; STATE.works_list ||= []; changed(); toast("Restored unsaved changes"); }
+    else localStorage.removeItem("pp-pending");
+  } catch(e){}
+  try { collapsed = new Set(JSON.parse(localStorage.getItem("pp-collapsed") || "[]")); } catch(e){}
+  setSaved(STATE.updated_at ? "saved " + STATE.updated_at.slice(11,19) : "", "ok");
+  const startHash = location.hash.slice(1);
+  readView(); applyUI(); refreshTagList(); render(); openFromHash(startHash); pollBuild();
+}
+
+/* ---------------- view <-> URL hash + localStorage ---------------- */
+function viewParams(){
+  const h = new URLSearchParams();
+  if (view.type !== "all"){ h.set("v", view.type); h.set("id", view.id); }
+  if (ui.group !== "none") h.set("g", ui.group);
+  if (ui.sort !== "date-asc") h.set("s", ui.sort);
+  if (ui.size !== 200) h.set("z", ui.size);
+  for (const [k, d] of Object.entries(DEF_FILT)){
+    const v = filt[k];
+    if (Array.isArray(d)){ if (v.length) h.set(k, v.join("|")); }
+    else if (v !== d) h.set(k, typeof v === "boolean" ? "1" : v);
+  }
+  return h;
+}
+function writeView(extra){
+  const h = viewParams();
+  if (extra) for (const [k,v] of Object.entries(extra)) h.set(k, v);
+  history.replaceState(null, "", "#" + h.toString());
+  try { localStorage.setItem("pp-view", viewParams().toString()); } catch(e){}
+}
+function readView(){
+  let src = location.hash.slice(1);
+  if (!src){ try { src = localStorage.getItem("pp-view") || ""; } catch(e){} }
+  const h = new URLSearchParams(src);
+  // legacy hashes: #moment=id, #collection=x
+  if (h.get("moment")){ h.set("v","moment"); h.set("id",h.get("moment")); }
+  if (h.get("collection")){ h.set("v","collection"); h.set("id",h.get("collection")); }
+  const v = h.get("v");
+  if (v === "moment" && moment(h.get("id"))) view = {type:"moment", id:h.get("id")};
+  else if (v === "collection" && PHOTOS.some(p => p.collection === h.get("id"))) view = {type:"collection", id:h.get("id")};
+  ui.group = h.get("g") || "none"; ui.sort = h.get("s") || "date-asc"; ui.size = +h.get("z") || 200;
+  filt = clone(DEF_FILT);
+  for (const [k, d] of Object.entries(DEF_FILT)){
+    if (!h.has(k)) continue; const v = h.get(k);
+    if (Array.isArray(d)) filt[k] = v ? v.split("|") : [];
+    else if (typeof d === "boolean") filt[k] = v === "1";
+    else if (typeof d === "number") filt[k] = +v || 0;
+    else filt[k] = v;
+  }
+}
+function openFromHash(src){
+  const h = new URLSearchParams(src);
+  const ph = h.get("photo"), cmp = h.get("compare");
+  if (ph && BYID[ph]){ let i = list.indexOf(ph); if (i < 0){ view={type:"all",id:null}; filt=clone(DEF_FILT); render(); i = list.indexOf(ph); } if (i>=0) openLB(i); }
+  if (cmp){ sel = new Set(cmp.split(",").filter(id => BYID[id]).slice(0,4)); render(); openCompare(); }
+  if (h.get("sel")){ sel = new Set(h.get("sel").split(",").filter(id => BYID[id])); render(); }
+  if (h.get("cull")) startCull();
+}
+function applyUI(){
+  $("#groupSel").value = ui.group; $("#sortSel").value = ui.sort; $("#sizeR").value = ui.size;
+  if (!(ui.size === 200 && innerWidth < 760)) document.documentElement.style.setProperty("--size", ui.size + "px");
+  $("#search").value = filt.q;
+}
+
+/* ---------------- filters ---------------- */
+function inBase(p){ return view.type !== "collection" || p.collection === view.id; }
+function passes(p, skip){
+  const s = ps(p.id);
+  if (skip !== "rej"){ if (filt.rej === "hide" && s.reject) return false; if (filt.rej === "only" && !s.reject) return false; }
+  if (skip !== "fav" && filt.fav && !s.fav) return false;
+  if (skip !== "smin" && filt.smin && s.stars < filt.smin) return false;
+  if (skip !== "seq" && filt.seq && s.stars !== filt.seq) return false;
+  if (skip !== "rated"){ if (filt.rated === "unrated" && s.stars) return false; if (filt.rated === "rated" && !s.stars) return false; }
+  if (skip !== "mom" && filt.mom !== "any"){
+    const ms = s.moments || [];
+    if (filt.mom === "in" && !ms.length) return false;
+    else if (filt.mom === "none" && ms.length) return false;
+    else if (filt.mom !== "in" && filt.mom !== "none" && !ms.includes(filt.mom)) return false;
+  }
+  if (skip !== "note" && filt.note && !s.note) return false;
+  if (skip !== "ev" && filt.ev.length && !filt.ev.includes(evOf(p))) return false;
+  if (skip !== "wk" && filt.wk.length && !filt.wk.some(w => w === "(no work)" ? !worksOf(p).length : worksOf(p).includes(w))) return false;
+  if (skip !== "ph" && filt.ph.length && !filt.ph.includes(p.photographer)) return false;
+  if (skip !== "yr" && filt.yr.length && !filt.yr.includes(yearOf(p))) return false;
+  if (skip !== "tag" && filt.tag.length && !filt.tag.some(t => (s.tags||[]).includes(t))) return false;
+  if (skip !== "ori" && filt.ori !== "any" && p.orientation !== filt.ori) return false;
+  if (skip !== "q" && filt.q){
+    const hay = (p.path + " " + p.photographer + " " + evOf(p) + " " + worksOf(p).join(" ") + " " + (s.tags||[]).join(" ") + " " + (s.note||"")).toLowerCase();
+    if (!filt.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+function facet(skip, keyFn){
+  const c = new Map();
+  for (const p of PHOTOS){ if (!inBase(p) || !passes(p, skip)) continue;
+    const k = keyFn(p); for (const x of (Array.isArray(k) ? k : [k])) c.set(x, (c.get(x)||0)+1); }
+  return c;
+}
+function nActive(){ let n = 0; for (const [k,d] of Object.entries(DEF_FILT)){ const v = filt[k]; if (Array.isArray(d) ? v.length : v !== d) n++; } return n; }
+function setF(k, v){ filt[k] = v; if (view.type === "moment") view = {type:"all", id:null}; renderFlip(); }   // renderFlip moves only for the hand
+
+function optBtn(k, v, label, count, on){
+  return `<button class="opt ${on?"on":""}" data-f="${k}" data-v="${esc(v)}" ${count===0 && !on ? "disabled":""}>${esc(label)}${count!==undefined?`<span class="c">${count}</span>`:""}</button>`;
+}
+function renderFilters(){
+  const st = s => ps(s.id);
+  const cS = facet("smin", p => st(p).stars), cE = facet("seq", p => st(p).stars);
+  const ge = n => { let t = 0; for (const [k,v] of cS) if (k >= n) t += v; return t; };
+  const cR = facet("rated", p => st(p).stars ? "rated" : "unrated");
+  const cJ = facet("rej", p => st(p).reject ? "rej" : "ok");
+  const cF = facet("fav", p => st(p).fav ? "fav" : "no");
+  const cN = facet("note", p => st(p).note ? "note" : "no");
+  const cM = facet("mom", p => { const ms = st(p).moments || []; return ms.length ? ["in", ...ms] : ["none"]; });
+  const cO = facet("ori", p => p.orientation || "unknown");
+  const cEv = facet("ev", evOf), cPh = facet("ph", p => p.photographer || "Unknown"), cY = facet("yr", yearOf);
+  const cT = facet("tag", p => st(p).tags || []);
+  const allT = Object.keys(allTags()).sort();
+  let h = "";
+  h += `<h2>Rating</h2>`;
+  h += `<div class="row"><span class="lab">favorite</span>${optBtn("fav","1","♥ only",cF.get("fav")||0,filt.fav)}</div>`;
+  h += `<div class="row"><span class="lab" title="click again to turn off">stars ≥</span>${[1,2,3,4,5].map(n=>optBtn("smin",n,n+"★",ge(n),filt.smin===n)).join("")}</div>`;
+  h += `<div class="row"><span class="lab" title="click again to turn off">exactly</span>${[1,2,3,4,5].map(n=>optBtn("seq",n,n+"★",cE.get(n)||0,filt.seq===n)).join("")}</div>`;
+  h += `<div class="row"><span class="lab">rated</span>${optBtn("rated","any","all",undefined,filt.rated==="any")}${optBtn("rated","unrated","unrated",cR.get("unrated")||0,filt.rated==="unrated")}${optBtn("rated","rated","rated",cR.get("rated")||0,filt.rated==="rated")}</div>`;
+  h += `<div class="row"><span class="lab">rejects</span>${optBtn("rej","hide","hide",undefined,filt.rej==="hide")}${optBtn("rej","show","show",undefined,filt.rej==="show")}${optBtn("rej","only","only",cJ.get("rej")||0,filt.rej==="only")}</div>`;
+  h += `<div class="row"><span class="lab">note</span>${optBtn("note","1","has note",cN.get("note")||0,filt.note)}</div>`;
+  h += `<div class="row"><span class="lab">shape</span>${optBtn("ori","any","all",undefined,filt.ori==="any")}${[["landscape","land"],["portrait","port"],["square","sq"]].map(([v,l])=>optBtn("ori",v,l,cO.get(v)||0,filt.ori===v)).join("")}</div>`;
+  h += `<div class="row"><span class="lab">moment</span><select id="fMom" style="flex:1;min-width:0"><option value="any">any</option><option value="in">in any moment (${cM.get("in")||0})</option><option value="none">in no moment (${cM.get("none")||0})</option>${STATE.moments.map(m=>`<option value="${esc(m.id)}">in: ${esc(m.name)} (${cM.get(m.id)||0})</option>`).join("")}</select></div>`;
+  h += `<h2>Tags</h2><div class="chips">${allT.length ? allT.map(t=>`<span class="chip ${filt.tag.includes(t)?"on":""}" data-arr="tag" data-v="${esc(t)}">${esc(t)}<span class="c">${cT.get(t)||0}</span></span>`).join("") : '<span style="color:var(--faint);font-size:12px">none yet: press T on a photo</span>'}</div>`;
+  const listFacet = (title, key, counts, keys, editable) => {
+    let s = `<h2>${title}</h2><div class="facet">`;
+    for (const k of keys){
+      const on = filt[key].includes(k), n = counts.get(k) || 0;
+      s += `<div class="item" data-arr="${key}" data-v="${esc(k)}"><input type="checkbox" ${on?"checked":""} tabindex="-1"><span>${esc(k)}</span>${editable?`<button class="ed" data-evren="${esc(k)}" title="Rename / merge this event">✎</button>`:""}<span class="n">${n}</span></div>`;
+    }
+    return s + `</div>`;
+  };
+  const cWk = facet("wk", p => worksOf(p).length ? worksOf(p) : ["(no work)"]);
+  const wkeys = [...worksList()]; if (cWk.get("(no work)")) wkeys.push("(no work)");
+  h += listFacet("Works <span class='sp'></span><button class='small' id='newWorkBtn' title='Add a work'>+</button>", "wk", cWk, wkeys, false);
+  const evs = [...new Set(PHOTOS.map(evOf))].sort((a,b) => minDate(a).localeCompare(minDate(b)));
+  h += listFacet("Event", "ev", cEv, evs, true);
+  h += listFacet("Photographer", "ph", cPh, [...new Set(PHOTOS.map(p=>p.photographer||"Unknown"))].sort(), false);
+  h += listFacet("Year", "yr", cY, [...new Set(PHOTOS.map(yearOf))].sort().reverse(), false);
+  $("#filters").innerHTML = h;
+  $("#fMom").value = filt.mom;
+  $("#newWorkBtn").onclick = e => { e.stopPropagation(); if (newWork()) render(); };
+  $("#fMom").onchange = e => setF("mom", e.target.value);
+  const n = nActive(); $("#nActive").textContent = n ? `${n} active` : "";
+  $("#clearF").disabled = !n;
+}
+const _md = {};
+function minDate(ev){ if (_md[ev] !== undefined) return _md[ev]; let m = "9999"; for (const p of PHOTOS) if (evOf(p) === ev && p.date && p.date < m) m = p.date; return m; }
+function resetMinDate(){ for (const k in _md) delete _md[k]; }
+
+$("#side").addEventListener("click", e => {
+  const ren = e.target.closest("[data-evren]");
+  if (ren){ e.stopPropagation(); renameEvent(ren.dataset.evren); return; }
+  const ce = e.target.closest("[data-colev]");
+  if (ce){ e.stopPropagation(); setCollectionEvent(ce.dataset.colev); return; }
+  const b = e.target.closest("[data-f]");
+  if (b){ const k = b.dataset.f, d = DEF_FILT[k]; let v = b.dataset.v;
+    if (typeof d === "boolean") v = !filt[k]; else if (typeof d === "number") v = (+v === filt[k] ? 0 : +v);
+    setF(k, v); return; }
+  const a = e.target.closest("[data-arr]");
+  if (a){ e.preventDefault(); const k = a.dataset.arr, v = a.dataset.v; const arr = filt[k];
+    filt[k] = arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]; setF(k, filt[k]); return; }
+});
+$("#clearF").onclick = () => { filt = clone(DEF_FILT); $("#search").value = ""; renderFlip(); };
+
+/* ---------------- events (rename / merge) ---------------- */
+function renameEvent(old){
+  const others = [...new Set(PHOTOS.map(evOf))].filter(x => x !== old).join(", ");
+  const nu = (prompt(`Rename the event "${old}".\nType an existing name to merge into it:\n${others}`, old) || "").trim();
+  if (!nu || nu === old) return;
+  for (const c of new Set(PHOTOS.filter(p => evOf(p) === old).map(p => p.collection))) setEv(c, nu);
+  filt.ev = filt.ev.map(x => x === old ? nu : x).filter((x,i,a) => a.indexOf(x) === i);
+  resetMinDate(); changed(); render(); toast(`Event: ${old} → ${nu}`);
+}
+function setCollectionEvent(c){
+  const p0 = PHOTOS.find(p => p.collection === c);
+  const others = [...new Set(PHOTOS.map(evOf))].join(", ");
+  const nu = (prompt(`Event for ${c}\n(existing: ${others})\nEmpty = back to "${p0.event_default}"`, evOf(p0)) ?? null);
+  if (nu === null) return;
+  setEv(c, nu.trim() || p0.event_default); resetMinDate(); changed(); render();
+}
+function setEv(c, name){
+  const p0 = PHOTOS.find(p => p.collection === c);
+  if (!name || name === p0.event_default) delete STATE.events[c]; else STATE.events[c] = name;
+}
+
+/* ---------------- sidebar ---------------- */
+function renderStats(){
+  // over the current view, ignoring the reject filter so rejected can be counted
+  let tot=0, rated=0, fav=0, rej=0; const per=[0,0,0,0,0,0];
+  for (const p of PHOTOS){ if (!inBase(p) || !passes(p, "rej")) continue; const s = ps(p.id);
+    if (s.reject){ rej++; if (filt.rej === "hide") continue; } else if (filt.rej === "only") continue;
+    tot++; if (s.stars) rated++; if (s.fav) fav++; per[s.stars]++; }
+  if (view.type === "moment"){ const m = moment(view.id); const ids = m.photos; tot = ids.length; rated = ids.filter(i=>ps(i).stars).length; fav = ids.filter(i=>ps(i).fav).length; rej = ids.filter(i=>ps(i).reject).length; per.fill(0); ids.forEach(i => per[ps(i).stars]++); }
+  $("#stats").innerHTML = `<b>${tot}</b> shown · <b>${rated}</b> rated · <b style="color:var(--heart)">♥ ${fav}</b> · <b style="color:var(--danger)">${rej}</b> rejected<br>`
+    + [5,4,3,2,1].map(n => `<span class="st">${n}★</span> ${per[n]}`).join(" · ") + ` · unrated ${per[0]}`
+    + ` <span style="color:var(--faint)">(of ${PHOTOS.length})</span>`;
+}
+function renderSide(){
+  renderStats(); renderFilters();
+  const ml = $("#momentList"); ml.innerHTML = "";
+  STATE.moments.forEach((m, i) => {
+    const d = document.createElement("div");
+    d.className = "item" + (view.type==="moment" && view.id===m.id ? " sel":"");
+    const over = m.max && m.photos.length > m.max;
+    d.innerHTML = `<span class="key">${esc(KEYS[i]||"")}</span><span>${esc(m.name)}</span><span class="n ${over?"over":""}">${m.photos.length}${m.max?" / "+m.max:""}</span>`;
+    d.onclick = () => go({type:"moment", id:m.id});
+    ml.appendChild(d);
+  });
+  const cl = $("#collList"); cl.innerHTML = "";
+  const all = document.createElement("div");
+  all.className = "item" + (view.type==="all" ? " sel":"");
+  all.innerHTML = `<span>All photos</span><span class="n">${PHOTOS.length}</span>`;
+  all.onclick = () => go({type:"all"}); cl.appendChild(all);
+  const groups = {};
+  for (const p of PHOTOS){ (groups[evOf(p)] ||= {}); (groups[evOf(p)][p.collection] ||= []).push(p); }
+  for (const ev of Object.keys(groups).sort((a,b) => minDate(a).localeCompare(minDate(b)))){
+    const h = document.createElement("div"); h.className="srcl"; h.textContent = ev; cl.appendChild(h);
+    for (const [c, arr] of Object.entries(groups[ev]).sort()){
+      const p0 = arr[0];
+      const d = document.createElement("div");
+      d.className = "item" + (view.type==="collection" && view.id===c ? " sel":"");
+      d.innerHTML = `<span>${esc(p0.date)} ${esc(p0.work)}<span class="sub">${esc(p0.photographer)}</span></span><button class="ed" data-colev="${esc(c)}" title="Set the event of this collection">✎</button><span class="n">${arr.length}</span>`;
+      d.title = c;
+      d.onclick = () => go({type:"collection", id:c});
+      cl.appendChild(d);
+    }
+  }
+  const keepW = $("#bulkWork").value, keepM = $("#bulkMom").value;
+  $("#bulkWork").innerHTML = worksList().map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("") + `<option value="__new">+ new work…</option>`;
+  $("#bulkMom").innerHTML = STATE.moments.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+  if (keepW && keepW !== "__new" && worksList().includes(keepW)) $("#bulkWork").value = keepW;
+  if (keepM && moment(keepM)) $("#bulkMom").value = keepM;
+}
+
+/* ---------------- sort + group ---------------- */
+function sortFn(){
+  const d = (a,b) => (a.date||"").localeCompare(b.date||"") || a.collection.localeCompare(b.collection) || a.name.localeCompare(b.name, undefined, {numeric:true});
+  switch (ui.sort){
+    case "date-desc": return (a,b) => -d(a,b);
+    case "stars": return (a,b) => ps(b.id).stars - ps(a.id).stars || d(a,b);
+    case "fav": return (a,b) => (ps(b.id).fav?1:0) - (ps(a.id).fav?1:0) || d(a,b);
+    case "name": return (a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}) || d(a,b);
+    case "recent": return (a,b) => (ps(b.id).rated_at||"").localeCompare(ps(a.id).rated_at||"") || d(a,b);
+    default: return d;
+  }
+}
+function groupOf(p){
+  const s = ps(p.id);
+  switch (ui.group){
+    case "event": return [evOf(p), evOf(p), minDate(evOf(p))];
+    case "work": { const ws = worksOf(p); if (!ws.length) return [["(no work)","(no work)","~"]]; return ws.map(w => [w, w, String(worksList().indexOf(w) < 0 ? 99 : worksList().indexOf(w)).padStart(3,"0")]); }
+    case "photographer": return [p.photographer, p.photographer || "Unknown", p.photographer];
+    case "collection": return [p.collection, `${p.date} · ${p.work} · ${p.photographer}`, p.collection];
+    case "month": { const m = p.date ? p.date.slice(0,7) : "undated"; return [m, m, m]; }
+    case "stars": { if (s.reject) return ["rej", "Rejected", "z"]; return [String(s.stars), s.stars ? "★".repeat(s.stars) : "Unrated", String(9 - s.stars)]; }
+  }
+  return ["all", "", ""];
+}
+function computeGroups(){
+  if (view.type === "moment"){ const m = moment(view.id); return [{key:"all", label:"", ids: m ? m.photos.filter(id => BYID[id]) : []}]; }
+  const arr = PHOTOS.filter(p => inBase(p) && passes(p)).sort(sortFn());
+  if (ui.group === "none") return [{key:"all", label:"", ids: arr.map(p => p.id)}];
+  const g = new Map();
+  for (const p of arr){ let r = groupOf(p); if (!Array.isArray(r[0])) r = [r];
+    for (const [k, label, ord] of r){ if (!g.has(k)) g.set(k, {key:k, label, ord, ids:[]}); g.get(k).ids.push(p.id); } }
+  const out = [...g.values()];
+  const desc = ui.sort === "date-desc" && ["event","collection","month"].includes(ui.group);
+  out.sort((a,b) => desc ? b.ord.localeCompare(a.ord) : a.ord.localeCompare(b.ord));
+  return out;
+}
+
+/* ---------------- grid ---------------- */
+function badgeHTML(id){ return momentsOf(id).map(m => `<span class="badge" title="${esc(m.name)}">${esc(KEYS[STATE.moments.indexOf(m)]||"•")}</span>`).join(""); }
+function cardInner(id, i){
+  const s = ps(id), inMoment = view.type==="moment", f = FRESH.get(id);
+  return `<img loading="lazy" decoding="async" src="/thumb/${id}" alt="">`
+    + (inMoment ? `<span class="ord">${i+1}</span><button class="rm" title="Remove from moment">×</button>` : (s.reject ? `<span class="rx">REJECT</span>` : ""))
+    + `<span class="ck" title="Select (⌘-click)">${sel.has(id) ? "✓" : ""}</span>`
+    + `<div class="ov">${s.fav?`<span class="hrt${f && !f.fav ? " mk" : ""}">♥</span>`:""}<span class="stars${f && s.stars > f.stars ? " mk" : ""}">${"★".repeat(s.stars)}</span>${s.tags&&s.tags.length?`<span class="tg" title="${esc(s.tags.join(", "))}">#${s.tags.length}</span>`:""}${s.note?'<span title="'+esc(s.note)+'">✎</span>':""}<span class="wk">${worksOf(BYID[id]).map(w => `<span class="wkb" title="${esc(w)}">${esc(wkAbbr(w))}</span>`).join("")}</span><span class="badges${f && momentsOf(id).length > f.nm ? " mk" : ""}">${badgeHTML(id)}</span></div>`;
+}
+function cardClass(id){ const inMoment = view.type==="moment"; return "card" + (ps(id).reject && !inMoment ? " rej":"") + (sel.has(id)?" sel":""); }
+function render(){
+  renderSide();
+  const groups = computeGroups();
+  list = []; for (const g of groups) if (!collapsed.has(ui.group + ":" + g.key) || ui.group === "none" || view.type === "moment") list.push(...g.ids);
+  const total = groups.reduce((n,g) => n + g.ids.length, 0);
+  const g = $("#grid"); g.innerHTML = "";
+  const inMoment = view.type==="moment";
+  const m = inMoment ? moment(view.id) : null;
+  if (inMoment){
+    word($("#viewTitle"), m.name);
+    word($("#viewMeta"), `${m.photos.length} photo(s)` + (m.max ? ` of max ${m.max}` : "") + (m.max && m.photos.length > m.max ? " · over the max" : ""));
+    if (!$("#momentHead").classList.contains("show")){ $("#momentHead").classList.add("show"); if (hand()) pulse($("#momentHead"), "arrive", 320); }
+    $("#mName").value = m.name; $("#mDesc").value = m.description || ""; $("#mMax").value = m.max || "";
+  } else {
+    $("#momentHead").classList.remove("show");
+    if (view.type==="collection"){ const p0 = PHOTOS.find(p=>p.collection===view.id); word($("#viewTitle"), `${p0.date} · ${p0.work} · ${p0.photographer}`); }
+    else word($("#viewTitle"), "All photos");
+    word($("#viewMeta"), `${total} shown` + (ui.group !== "none" ? ` in ${groups.length} group(s)` : ""));
+  }
+  if (!total){ if (inMoment) g.innerHTML = `<div class="empty">No photos in this moment yet. Open a photo and press M, then this moment's key.</div>`; else renderEmpty(g); }
+  let idx = 0;
+  const frag = document.createDocumentFragment();
+  for (const grp of groups){
+    const ck = ui.group + ":" + grp.key, isCol = ui.group !== "none" && !inMoment && collapsed.has(ck);
+    if (ui.group !== "none" && !inMoment){
+      const h = document.createElement("div"); h.className = "gh"; h.dataset.g = ck;
+      h.innerHTML = `<span class="tw">${isCol?"▸":"▾"}</span><span>${esc(grp.label)}</span><span class="n">${grp.ids.length}</span><span class="gsel" data-gsel="${esc(grp.key)}">select group</span>`;
+      frag.appendChild(h);
+    }
+    if (isCol) continue;
+    const box = document.createElement("div"); box.className = "cards";
+    for (const id of grp.ids){
+      const d = document.createElement("div");
+      d.className = cardClass(id); d.dataset.id = id; d.dataset.i = idx;
+      d.innerHTML = cardInner(id, idx); d.title = BYID[id].name;
+      if (inMoment) d.draggable = true;
+      box.appendChild(d); idx++;
+    }
+    frag.appendChild(box);
+  }
+  g.appendChild(frag);
+  updateBulk();
+  writeView();
+}
+function activeChips(){
+  const out = [], L = {fav:"♥ favorites only", note:"has note", q:"search", smin:"stars ≥", seq:"exactly", rated:"", rej:"rejects", mom:"moment", ori:"shape"};
+  for (const [k, d] of Object.entries(DEF_FILT)){
+    const v = filt[k];
+    if (Array.isArray(d)){ for (const x of v) out.push({k, v:x, label: ({ev:"event",wk:"work",ph:"photographer",yr:"year",tag:"#"}[k]) + (k==="tag"?"":": ") + x}); }
+    else if (v !== d){
+      let label = k==="q" ? `search “${v}”` : k==="smin" ? `≥ ${v}★` : k==="seq" ? `exactly ${v}★` : k==="rated" ? v : k==="rej" ? `rejects: ${v}` : k==="mom" ? `moment: ${v==="in"?"in any":v==="none"?"in none":(moment(v)||{}).name||v}` : k==="ori" ? v : L[k];
+      out.push({k, label});
+    }
+  }
+  return out;
+}
+function withoutChip(c){ const f = clone(filt); if (c.v !== undefined) f[c.k] = f[c.k].filter(x => x !== c.v); else f[c.k] = clone(DEF_FILT[c.k]); return f; }
+function renderEmpty(g){
+  const chips = activeChips();
+  if (!chips.length){ g.innerHTML = `<div class="empty">No photos here.</div>`; return; }
+  const save = filt;
+  const rows = chips.map((c, i) => { filt = withoutChip(c); const n = PHOTOS.filter(p => inBase(p) && passes(p)).length; filt = save;
+    return `<span class="chip on" data-rm="${i}" title="Remove this filter">${esc(c.label)} ×<span class="c">→ ${n}</span></span>`; }).join("");
+  g.innerHTML = `<div id="emptyBox"><b style="color:var(--text)">No photos match these filters.</b> Click a filter to remove it (the number is how many photos you would see without it):<div class="chips">${rows}</div><button id="emptyClear">Clear all filters</button></div>`;
+  g.querySelectorAll("[data-rm]").forEach(el => el.onclick = () => { filt = withoutChip(chips[+el.dataset.rm]); $("#search").value = filt.q; renderFlip(); });
+  $("#emptyClear").onclick = () => { filt = clone(DEF_FILT); $("#search").value = ""; renderFlip(); };
+}
+function refreshCard(id){
+  const d = $(`#grid .card[data-id="${id}"]`); if (!d) return;
+  d.className = cardClass(id) + (d.classList.contains("cur") ? " cur" : "");
+  d.innerHTML = cardInner(id, +d.dataset.i);
+}
+let sideTimer = null;
+function softRefresh(ids){ ids.forEach(refreshCard); clearTimeout(sideTimer); sideTimer = setTimeout(renderSide, 150); }
+
+$("#grid").addEventListener("click", e => {
+  const gh = e.target.closest(".gh");
+  if (gh){
+    if (e.target.dataset.gsel !== undefined){ const grp = computeGroups().find(x => x.key === e.target.dataset.gsel); if (grp){ grp.ids.forEach(id => sel.add(id)); render(); } return; }
+    const k = gh.dataset.g; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k);
+    try { localStorage.setItem("pp-collapsed", JSON.stringify([...collapsed])); } catch(_){}
+    renderFlip(); return;
+  }
+  const card = e.target.closest(".card"); if (!card) return;
+  const id = card.dataset.id;
+  if (e.target.closest(".rm")){ removeFromMoment(view.id, id); return; }
+  if (e.shiftKey && lastSel && list.includes(lastSel)){
+    const a = list.indexOf(lastSel), b = list.indexOf(id);
+    for (let i = Math.min(a,b); i <= Math.max(a,b); i++) sel.add(list[i]);
+    lastSel = id; list.forEach(refreshCard); updateBulk(); return;
+  }
+  if (e.target.closest(".ck") || e.metaKey || e.ctrlKey || e.shiftKey){ toggleSel(id); return; }
+  openLB(+card.dataset.i);
+});
+function toggleSel(id){ sel.has(id) ? sel.delete(id) : sel.add(id); lastSel = id; refreshCard(id); updateBulk(); }
+function clearSel(){ const old = [...sel]; sel.clear(); old.forEach(refreshCard); updateBulk(); }
+function updateBulk(){
+  const n = sel.size;
+  const wasBulk = $("#bulk").classList.contains("show");
+  $("#bulk").classList.toggle("show", n > 0);
+  if (n > 0 && !wasBulk && hand()) pulse($("#bulk"), "arrive", 320);
+  document.body.classList.toggle("selecting", n > 0);
+  word($("#bulkN"), `${n} selected`);
+  $("#bulkCmp").disabled = n < 2 || n > 4;
+  $("#bulkCmp").textContent = n >= 2 && n <= 4 ? `Compare ${n}` : "Compare (2–4)";
+  requestAnimationFrame(() => document.documentElement.style.setProperty("--topH", $("#top").offsetHeight + "px"));
+}
+$("#selAllBtn").onclick = () => { list.forEach(id => sel.add(id)); render(); toast(`${sel.size} selected`); };
+
+/* bulk actions */
+$("#bulk").addEventListener("click", e => {
+  const b = e.target.closest("[data-b]"); if (!b) return;
+  const act = b.dataset.b, ids = [...sel];
+  if (act === "clear") return clearSel();
+  if (act === "cmp") return openCompare();
+  if (!ids.length) return;
+  ids.forEach(fresh);
+  if (act[0] === "s"){ const n = +act.slice(1); ids.forEach(id => { psw(id).stars = n; touch(id); }); toast(`${ids.length} → ${n}★`); }
+  else if (act === "fav1" || act === "fav0"){ ids.forEach(id => { psw(id).fav = act === "fav1"; touch(id); }); toast(`${ids.length} ${act==="fav1"?"♥ favorited":"unfavorited"}`); }
+  else if (act === "rej1" || act === "rej0"){ ids.forEach(id => { psw(id).reject = act === "rej1"; touch(id); }); toast(`${ids.length} ${act==="rej1"?"rejected":"unrejected"}`); }
+  else if (act === "wk1" || act === "wk0"){
+    let w = $("#bulkWork").value; if (w === "__new"){ w = newWork(); if (!w) return; renderSide(); $("#bulkWork").value = w; }
+    ids.forEach(id => { const cur = worksOf(BYID[id]); setWorks(id, act === "wk1" ? [...cur, w] : cur.filter(x => x !== w)); });
+    toast(`${act==="wk1"?"+":"−"} ${w} on ${ids.length}`);
+  }
+  else if (act === "tag1" || act === "tag0"){
+    const t = cleanTag($("#bulkTag").value); if (!t){ toast("Type a tag first"); return; }
+    ids.forEach(id => { const s = psw(id); if (act === "tag1"){ if (!s.tags.includes(t)) s.tags.push(t); } else s.tags = s.tags.filter(x => x !== t); touch(id); });
+    refreshTagList(); toast(`${act==="tag1"?"+":"−"} #${t} on ${ids.length}`);
+  }
+  else if (act === "mom1" || act === "mom0"){
+    const m = moment($("#bulkMom").value); if (!m) return;
+    if (act === "mom1") ids.forEach(id => { if (!m.photos.includes(id)) m.photos.push(id); });
+    else m.photos = m.photos.filter(id => !sel.has(id));
+    syncPhotoMoments(); toast(`${act==="mom1"?"Added to":"Removed from"} ${m.name}: now ${m.photos.length}${m.max?" / "+m.max:""}`);
+  }
+  changed();
+  const tail = () => { renderFlip(); for (const id of [...sel]) if (!list.includes(id)) sel.delete(id); updateBulk(); };
+  if (act === "rej1" && filt.rej === "hide" && view.type !== "moment") leaveThen(ids, tail);   // the rejected leave the table, then the rows close up
+  else tail();
+});
+
+/* drag to reorder (moment view) */
+let dragId = null;
+$("#grid").addEventListener("dragstart", e => { const c = e.target.closest(".card"); if (!c) return; dragId = c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed="move"; });
+$("#grid").addEventListener("dragend", () => { document.querySelectorAll(".card.drag,.card.dropl").forEach(c => c.classList.remove("drag","dropl")); dragId=null; });
+$("#grid").addEventListener("dragover", e => { if (!dragId) return; e.preventDefault(); const c = e.target.closest(".card"); document.querySelectorAll(".card.dropl").forEach(x=>x.classList.remove("dropl")); if (c && c.dataset.id!==dragId) c.classList.add("dropl"); });
+$("#grid").addEventListener("drop", e => {
+  if (!dragId) return; e.preventDefault();
+  const c = e.target.closest(".card"); const m = moment(view.id); if (!m) return;
+  m.photos.splice(m.photos.indexOf(dragId), 1);
+  let to = c ? m.photos.indexOf(c.dataset.id) : m.photos.length; if (to < 0) to = m.photos.length;
+  m.photos.splice(to, 0, dragId); changed(); renderFlip();
+});
+
+/* ---------------- state ops ---------------- */
+function setStars(id, n){ fresh(id); psw(id).stars = n; touch(id); changed(); softRefresh([id]); }
+function toggleReject(id){ const s = psw(id); s.reject = !s.reject; touch(id); changed(); softRefresh([id]); }
+function toggleFav(id){ fresh(id); const s = psw(id); s.fav = !s.fav; touch(id); changed(); softRefresh([id]); }
+function addTag(id, t){ t = cleanTag(t); if (!t) return; const s = psw(id); if (!s.tags.includes(t)){ s.tags.push(t); touch(id); changed(); refreshTagList(); softRefresh([id]); } }
+function removeTag(id, t){ const s = psw(id); s.tags = s.tags.filter(x => x !== t); changed(); softRefresh([id]); }
+function toggleMoment(mid, id){
+  fresh(id); const m = moment(mid); if (!m) return;
+  const i = m.photos.indexOf(id);
+  if (i >= 0) m.photos.splice(i, 1);
+  else { m.photos.push(id); if (m.max && m.photos.length > m.max) toast(`${m.name}: ${m.photos.length} / max ${m.max}`); }
+  syncPhotoMoments(); changed(); softRefresh([id]);
+}
+function removeFromMoment(mid, id){ const m = moment(mid); m.photos = m.photos.filter(x => x!==id); syncPhotoMoments(); changed(); leaveThen([id], () => renderFlip()); }
+function syncPhotoMoments(){
+  for (const s of Object.values(STATE.photos)) s.moments = [];
+  for (const m of STATE.moments) for (const id of m.photos) psw(id).moments.push(m.id);
+}
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "moment"; }
+$("#newMoment").onclick = () => {
+  const name = prompt("Name of the new moment (e.g. 'Grant X work samples')"); if (!name) return;
+  let id = slug(name), k = 2; while (moment(id)) id = slug(name) + "-" + (k++);
+  STATE.moments.push({id, name, description:"", max:null, photos:[]}); changed(); go({type:"moment", id});
+};
+$("#mName").onchange = e => { const m = moment(view.id); m.name = e.target.value.trim() || m.name; changed(); render(); };
+$("#mDesc").onchange = e => { moment(view.id).description = e.target.value; changed(); };
+$("#mMax").onchange = e => { const v = parseInt(e.target.value); moment(view.id).max = v > 0 ? v : null; changed(); render(); };
+$("#mDelete").onclick = () => {
+  const m = moment(view.id);
+  if (!confirm(`Delete the moment "${m.name}"? Its ${m.photos.length} photo(s) stay rated; only the selection is removed.`)) return;
+  STATE.moments = STATE.moments.filter(x => x !== m); syncPhotoMoments(); changed(); go({type:"all"});
+};
+$("#mExport").onclick = async () => {
+  const b = $("#mExport"), by = hand(); b.classList.add("fade", "busy"); word(b, "Exporting…");
+  await flushSave();
+  const r = await fetch("/api/export", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({moment_id: view.id})});
+  const j = await r.json();
+  b.classList.remove("busy"); word(b, "Export");
+  $("#exTitle").textContent = "Export: " + moment(view.id).name;
+  $("#exFile").className = "fade " + (j.file ? "ok" : "bad");    // ok: done, come and get it
+  $("#exFile").textContent = j.file ? "Written to " + j.file + " · one line per photo: full path <TAB> credit" : (j.error||"error");
+  $("#exText").value = j.text || ""; if (by) input("pointer"); openOv($("#exportModal"), $("#exportModal .box"));
+};
+$("#exCopy").onclick = async () => { const t = $("#exText"); try { await navigator.clipboard.writeText(t.value); } catch(e){ t.select(); document.execCommand("copy"); } toast("Copied"); };
+$("#exClose").onclick = () => closeOv($("#exportModal"));
+
+/* ---------------- lightbox ---------------- */
+function openLB(i){ lbIdx = i; picking = false; wpicking = false; openOv($("#lb")); drawLB(); }
+function closeLB(){ closeOv($("#lb")); lbIdx = -1; picking=false; wpicking=false; document.activeElement.blur(); writeView(); }
+function drawLB(){
+  const id = list[lbIdx]; if (!id) return closeLB();
+  const p = BYID[id], s = ps(id), f = FRESH.get(id);
+  $("#lbImg").src = "/large/" + id;
+  $("#lbPos").textContent = `${lbIdx+1} / ${list.length}` + (sel.has(id) ? " · selected" : "");
+  $("#lbName").textContent = p.name;
+  $("#lbCredit").textContent = p.photographer ? "Photo: " + p.photographer : "";
+  $("#lbInfo").textContent = [p.date, evOf(p), p.width ? `${p.width} × ${p.height}` : "", p.orientation||"", (p.size/1e6).toFixed(1)+" MB"].filter(Boolean).join(" · ");
+  $("#lbPath").textContent = BASE + "/" + p.path;
+  $("#lbOrig").href = "/orig/" + id;
+  $("#lbStars").innerHTML = [1,2,3,4,5].map(n => `<span data-n="${n}" class="${n<=s.stars?"on":""}${f && n<=s.stars && n>f.stars?" mk":""}">★</span>`).join("");
+  $("#lbFav").classList.toggle("on", !!s.fav);
+  $("#lbRej").classList.toggle("on", s.reject); $("#lbRej").textContent = s.reject ? "Rejected (X)" : "Reject (X)";
+  $("#lbTags").innerHTML = (s.tags||[]).map(t => `<span class="chip">#${esc(t)}<span class="x" data-t="${esc(t)}" title="remove">×</span></span>`).join("") || '<span style="color:var(--faint);font-size:12px">no tags</span>';
+  const ws = worksOf(p);
+  $("#lbWorks").className = "chips" + (wpicking ? " picking" : "");
+  $("#lbWkHint").textContent = wpicking ? "Press a number to toggle a work · W or Esc to stop" : "Works (W, then the number)";
+  $("#lbWorks").innerHTML = worksList().map((w,i) => `<span class="chip wkc ${ws.includes(w)?"on":""}" data-w="${esc(w)}">${i<9?`<span class="key">${i+1}</span>`:""}${esc(w)}</span>`).join("") + `<span class="chip" data-neww="1">+ work</span>`;
+  $("#lbMoments").className = picking ? "picking" : "";
+  $("#lbMomHint").textContent = picking ? "Press a key to toggle · M or Esc to stop" : "Moments (M, then the key)";
+  $("#lbMoments").innerHTML = STATE.moments.map((m,i) => `<div class="mi" data-m="${esc(m.id)}"><span class="key">${esc(KEYS[i]||"")}</span><input type="checkbox" ${m.photos.includes(id)?"checked":""}> <span>${esc(m.name)}</span><span style="margin-left:auto;color:var(--dim);font-size:11px">${m.photos.length}${m.max?"/"+m.max:""}</span></div>`).join("");
+  if (document.activeElement !== $("#lbNote")) $("#lbNote").value = s.note || "";
+  document.querySelectorAll(".card.cur").forEach(c=>c.classList.remove("cur"));
+  const c = $(`#grid .card[data-id="${id}"]`); if (c){ c.classList.add("cur"); c.scrollIntoView({block:"nearest"}); }
+  writeView({photo:id});
+  [lbIdx+1, lbIdx-1].forEach(j => { if (list[j]) new Image().src = "/large/" + list[j]; });
+}
+function lbMove(d){ if (lbIdx < 0) return; lbIdx = Math.max(0, Math.min(list.length-1, lbIdx + d)); drawLB(); }
+$("#lbPrev").onclick = () => lbMove(-1); $("#lbNext").onclick = () => lbMove(1);
+$("#lbClose").onclick = closeLB;
+$("#lbStars").onclick = e => { const n = +e.target.dataset.n; if (!n) return; const id = list[lbIdx]; setStars(id, ps(id).stars === n ? 0 : n); drawLB(); };
+$("#lbFav").onclick = () => { toggleFav(list[lbIdx]); drawLB(); };
+$("#lbRej").onclick = () => { toggleReject(list[lbIdx]); drawLB(); };
+$("#lbWorks").onclick = e => { const c = e.target.closest("[data-w],[data-neww]"); if (!c) return; const id = list[lbIdx];
+  if (c.dataset.neww){ const w = newWork(); if (w) toggleWork(id, w); } else toggleWork(id, c.dataset.w); drawLB(); };
+$("#lbTags").onclick = e => { const t = e.target.dataset.t; if (t){ removeTag(list[lbIdx], t); drawLB(); } };
+$("#lbTagIn").onkeydown = e => {
+  if (e.key === "Enter"){ e.preventDefault(); const v = e.target.value; v.split(",").forEach(t => addTag(list[lbIdx], t)); e.target.value = ""; drawLB(); }
+  else if (e.key === "Escape"){ e.preventDefault(); e.target.value = ""; e.target.blur(); }
+  e.stopPropagation();
+};
+$("#lbMoments").onclick = e => { const r = e.target.closest(".mi"); if (!r) return; e.preventDefault(); toggleMoment(r.dataset.m, list[lbIdx]); drawLB(); };
+$("#lbNote").oninput = e => { const id = list[lbIdx]; psw(id).note = e.target.value; changed(); };
+$("#lbNote").onblur = () => { if (lbIdx>=0) softRefresh([list[lbIdx]]); };
+
+/* ---------------- compare ---------------- */
+function openCompare(){
+  const ids = [...sel];
+  if (ids.length < 2 || ids.length > 4){ toast("Select 2 to 4 photos to compare (⌘-click or the circle)"); return; }
+  $("#cmpRow").innerHTML = ids.map(id => { const p = BYID[id], s = ps(id); return `<div class="cc" data-id="${id}"><div class="iw"><img src="/large/${id}" alt=""></div><div class="ci"><span class="bigstars">${[1,2,3,4,5].map(n=>`<span data-n="${n}" class="${n<=s.stars?"on":""}" style="font-size:16px">★</span>`).join("")}</span><button class="small heartBtn ${s.fav?"on":""}" data-act="fav">♥</button><span class="fn">${esc(p.name)} · ${esc(p.photographer)}</span><span style="flex:1"></span><button class="small" data-act="rm">remove</button></div></div>`; }).join("");
+  openOv($("#cmp"));
+  writeView({compare: ids.join(",")});
+}
+$("#cmpRow").onclick = e => {
+  const cc = e.target.closest(".cc"); if (!cc) return; const id = cc.dataset.id;
+  if (e.target.dataset.n){ const n = +e.target.dataset.n; setStars(id, ps(id).stars===n?0:n); openCompare(); }
+  if (e.target.dataset.act === "fav"){ toggleFav(id); openCompare(); }
+  if (e.target.dataset.act === "rm"){ toggleSel(id); sel.size>=2 ? openCompare() : closeCompare(); }
+};
+function closeCompare(){ closeOv($("#cmp")); writeView(); }
+$("#cmpClose").onclick = closeCompare;
+
+/* ---------------- cull mode ---------------- */
+function startCull(){
+  const uniq = [...new Set(list)];
+  let ids = uniq.filter(id => !ps(id).stars && !ps(id).reject);
+  if (!ids.length){
+    if (!list.length){ toast("Nothing in this view"); return; }
+    if (!confirm("Everything in this view is already rated or rejected. Go through all of it again?")) return;
+    ids = uniq;
+  }
+  cull = {ids, i:0, undo:[], done:0, scope: nActive() ? `${nActive()} filter(s) active` : "all photos in view"};
+  openOv($("#cull")); drawCull();
+}
+function drawCull(){
+  const c = cull, id = c.ids[c.i];
+  $("#cullDone").style.display = c.i >= c.ids.length ? "flex" : "none";
+  $("#cullProg").textContent = `${Math.min(c.i+1, c.ids.length)} / ${c.ids.length}`;
+  $("#cullSess").textContent = `${c.done} rated this pass · ${c.scope}`;
+  $("#cullBarFill").style.width = (100 * c.i / c.ids.length) + "%";
+  if (!id){ $("#cullImg").removeAttribute("src"); return; }
+  const p = BYID[id], s = ps(id);
+  $("#cullImg").src = "/large/" + id;
+  $("#cullStars").innerHTML = [1,2,3,4,5].map(n => `<span data-n="${n}" class="${n<=s.stars?"on":""}">★</span>`).join("");
+  $("#cullHeart").classList.toggle("on", !!s.fav);
+  $("#cullRej").classList.toggle("on", s.reject);
+  $("#cullName").textContent = `${p.name} · ${evOf(p)} · ${p.date} · works: ${worksOf(p).join(", ") || "none"}`;
+  $("#cullCredit").textContent = p.photographer ? "Photo: " + p.photographer : "";
+  for (const j of [c.i+1, c.i+2]) if (c.ids[j]) new Image().src = "/large/" + c.ids[j];
+}
+function cullFlash(t){ const f = $("#cullFlash"); f.textContent = t; f.style.transition = "none"; f.style.opacity = 1; void f.offsetWidth; f.style.transition = ""; clearTimeout(cullFlash.t); cullFlash.t = setTimeout(() => f.style.opacity = 0, 350); }
+function cullSnap(id){ const s = ps(id); cull.undo.push({id, i: cull.i, stars:s.stars, fav:!!s.fav, reject:!!s.reject, rated_at:s.rated_at, done:cull.done}); }
+function cullAct(k){
+  const c = cull, id = c.ids[c.i];
+  if (k === "escape"){ endCull(); return true; }
+  if (k === "z"){ const u = c.undo.pop(); if (!u){ toast("Nothing to undo"); return true; }
+    const s = psw(u.id); s.stars = u.stars; s.fav = u.fav; s.reject = u.reject; if (u.rated_at) s.rated_at = u.rated_at; else delete s.rated_at;
+    c.i = u.i; c.done = u.done; changed(); cullFlash("↶"); drawCull(); return true; }
+  if (k === "arrowright"){ c.i = Math.min(c.ids.length, c.i + 1); drawCull(); return true; }
+  if (k === "arrowleft"){ c.i = Math.max(0, c.i - 1); drawCull(); return true; }
+  if (!id) return false;
+  if (/^[1-5]$/.test(k)){ cullSnap(id); psw(id).stars = +k; touch(id); c.done++; changed(); cullFlash("★".repeat(+k)); c.i++; drawCull(); return true; }
+  if (k === "0"){ cullSnap(id); psw(id).stars = 0; touch(id); changed(); drawCull(); return true; }
+  if (k === "f"){ cullSnap(id); const s = psw(id); s.fav = !s.fav; touch(id); changed(); cullFlash(s.fav ? "♥" : "♡"); drawCull(); return true; }
+  if (k === "x"){ cullSnap(id); const s = psw(id); s.reject = !s.reject; touch(id); changed(); cullFlash(s.reject ? "✕" : "○");
+    if (s.reject){ c.done++; c.i++; } drawCull(); return true; }
+  return false;
+}
+function endCull(){ closeOv($("#cull")); cull = null; render(); }
+$("#cullBtn").onclick = startCull; $("#cullClose").onclick = endCull; $("#cullDoneBtn").onclick = endCull;
+$("#cullPrev").onclick = () => cullAct("arrowleft"); $("#cullNext").onclick = () => cullAct("arrowright");
+$("#cullStars").onclick = e => { const n = e.target.dataset.n; if (n) cullAct(n); };
+$("#cullHeart").onclick = () => cullAct("f");
+
+/* ---------------- keyboard ---------------- */
+function anyModal(){ return $("#exportModal").classList.contains("show") || $("#help").classList.contains("show"); }
+$("#helpBtn").onclick = () => openOv($("#help"), $("#help .box"));
+$("#helpClose").onclick = () => closeOv($("#help"));
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (anyModal()){ if (k === "escape"){ closeOv($("#exportModal")); closeOv($("#help")); } return; }
+  const inField = ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName);
+  if (inField){ if (k === "escape"){ document.activeElement.blur(); e.preventDefault(); } return; }
+  if (e.key === "?"){ openOv($("#help")); e.preventDefault(); return; }
+  if (cull){ if (!e.metaKey && !e.ctrlKey && cullAct(k)) e.preventDefault(); return; }
+  if ($("#cmp").classList.contains("show")){ if (k === "escape") closeCompare(); return; }
+  if (lbIdx < 0){
+    if ((e.metaKey || e.ctrlKey) && k === "a"){ e.preventDefault(); $("#selAllBtn").click(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === "escape" && sel.size){ clearSel(); e.preventDefault(); }
+    else if (k === "r"){ startCull(); e.preventDefault(); }
+    else if (k === "/"){ $("#search").focus(); e.preventDefault(); }
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const id = list[lbIdx];
+  if (wpicking){
+    if (k === "escape" || k === "w"){ wpicking = false; drawLB(); e.preventDefault(); return; }
+    if (/^[1-9]$/.test(k) && worksList()[+k-1]){ toggleWork(id, worksList()[+k-1]); drawLB(); e.preventDefault(); return; }
+    if (k !== "arrowleft" && k !== "arrowright") return;
+  }
+  if (picking){
+    if (k === "escape" || k === "m"){ picking = false; drawLB(); e.preventDefault(); return; }
+    const mi = KEYS.indexOf(k);
+    if (mi >= 0 && STATE.moments[mi]){ toggleMoment(STATE.moments[mi].id, id); drawLB(); e.preventDefault(); return; }
+    if (k !== "arrowleft" && k !== "arrowright") return;
+  }
+  if (k === "escape") closeLB();
+  else if (k === "arrowright") lbMove(1);
+  else if (k === "arrowleft") lbMove(-1);
+  else if (/^[0-5]$/.test(k)){ setStars(id, +k); drawLB(); }
+  else if (k === "x"){ toggleReject(id); drawLB(); }
+  else if (k === "f"){ toggleFav(id); drawLB(); }
+  else if (k === "t"){ $("#lbTagIn").focus(); }
+  else if (k === "m"){ picking = true; wpicking = false; drawLB(); }
+  else if (k === "w"){ wpicking = true; picking = false; drawLB(); }
+  else if (k === "n"){ $("#lbNote").focus(); }
+  else if (k === "s" || k === "c"){ toggleSel(id); drawLB(); toast(sel.has(id) ? `Selected (${sel.size})` : "Unselected"); }
+  else return;
+  e.preventDefault();
+});
+
+/* ---------------- routing ---------------- */
+function go(v){ view = {type:v.type, id:v.id ?? null}; $("#lb").classList.remove("show", "leave"); lbIdx=-1; picking=false; renderFlip(() => { $("#main").scrollTop = 0; }); $("#side").classList.remove("open"); }
+$("#menuBtn").onclick = () => $("#side").classList.toggle("open");
+$("#groupSel").onchange = e => { ui.group = e.target.value; renderFlip(); };
+$("#sortSel").onchange = e => { ui.sort = e.target.value; renderFlip(); };
+$("#sizeR").oninput = e => { ui.size = +e.target.value; document.documentElement.style.setProperty("--size", ui.size+"px"); writeView(); };
+let qTimer = null;
+$("#search").oninput = e => { clearTimeout(qTimer); qTimer = setTimeout(() => setF("q", e.target.value.trim()), 180); };
+new ResizeObserver(() => document.documentElement.style.setProperty("--topH", $("#top").offsetHeight + "px")).observe($("#top"));
+
+/* ---------------- thumbnail build progress ---------------- */
+async function pollBuild(){
+  try {
+    const b = await (await fetch("/api/build")).json();
+    const el = $("#buildinfo");
+    if (b.running){ el.textContent = `building previews ${b.done + b.failed} / ${b.todo}…`; setTimeout(pollBuild, 3000); pollBuild.wasRunning = true; return; }
+    if (pollBuild.wasRunning){ pollBuild.wasRunning = false;
+      const pj = await (await fetch("/api/photos")).json(); PHOTOS = pj.photos; BYID = Object.fromEntries(PHOTOS.map(p => [p.id, p])); render(); }
+    const miss = PHOTOS.filter(p => !p.cached).length;
+    el.innerHTML = `${PHOTOS.length} photos` + (miss ? ` · ${miss} previews not built <button id="buildBtn" class="small">Build</button>` : "");
+    const bb = $("#buildBtn"); if (bb) bb.onclick = async () => { await fetch("/api/build", {method:"POST"}); setTimeout(pollBuild, 800); };
+  } catch(e){ setTimeout(pollBuild, 10000); }
+}
+
+load().then(() => {
+  motion.construct($("#app"));                                                 // header, the sidebar, the table: 40 ms apart
+  document.querySelectorAll("#grid .cards").forEach(b => motion.construct(b));   // then the sleeves in reading order, done within --t-slow
+}).catch(e => { setSaved("cannot reach the server", "err"); console.error(e); });
+</script>
+</body>
+</html>

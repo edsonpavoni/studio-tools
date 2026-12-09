@@ -1,0 +1,587 @@
+# borogodo sources. One entry per listing page we read every Monday.
+#
+#   name:          short id, used in the digest and in state/seen.json
+#   url / urls:    listing page(s) to read
+#   type:          listing  = items are links on the page (default)
+#                  roundup  = the page lists posts; each NEW post is fetched and parsed for items
+#                  json     = an API read with urllib (no browser): items_path (dotted path to the list), title_key,
+#                             url_key or url_template ('https://…/{id}', filled from the row), deadline_key,
+#                             snippet_keys, where ({key: value} rows must match). No item regex, never followed.
+#                  html     = one GET with urllib (no browser); every match of `card` (a regex over the raw HTML) is one item:
+#                             its first href, its title attribute or first text line, and its text. For listings whose
+#                             cards the browser's markdown drops (Ars Electronica). Single `url` only.
+#   item:          regex an href must match to count as an item link
+#   exclude:       regex; links matching it are ignored (nav, tags, images…)
+#   roundup_item:  (roundup only) regex for item links INSIDE a post
+#   drop_if:       regex; items whose title/snippet match are ignored (jobs on a mixed board)
+#   title_from_slug: true = take the title from the URL slug (when the link text is a whole card);
+#                  strict = the same, and a later, longer link to the same URL never replaces it
+#   title_link:    true = each item is linked more than once and the first link is an image (no text): the first link
+#                  that has a text gives the title, even when it is shorter than the slug fallback (IGBK)
+#   text_before:   true = the item's text sits above its link, not below (Telegram posts)
+#   follow:        fetch each NEW item's own page and save it under runs/<date>/pages/ (default true)
+#   engine:        crawl4ai (default) | firecrawl (key in system/secrets/firecrawl.txt; without the key file the source is
+#                  skipped and listed in the digest as "needs the Firecrawl key", it does not count as a failed source)
+#   country:       (firecrawl only) ISO code of the exit to use, e.g. FR: CNAP only answers from France. Also used for
+#                  the source's item pages.
+#   note:          anything the Monday reader should know about this source
+#
+# Add a source: copy a block, run `./run.sh --only <name>`, check runs/<date>/digest.md.
+
+sources:
+
+  # ── General aggregators ───────────────────────────────────────────────────
+  - name: artconnect
+    urls:
+      - https://www.artconnect.com/opportunities/grant-or-stipend
+      - https://www.artconnect.com/opportunities/grant-or-stipend?page=2
+      - https://www.artconnect.com/opportunities/grant-or-stipend?page=3
+      - https://www.artconnect.com/opportunities/residency
+      - https://www.artconnect.com/opportunities/residency?page=2
+      - https://www.artconnect.com/opportunities/open-call
+      - https://www.artconnect.com/opportunities/open-call?page=2
+    item: 'artconnect\.com/opportunity/[A-Za-z0-9_-]+$'
+    note: cards show title, org, deadline, fee (12 per page, newest first). Many pay-to-enter calls; the fee is in the snippet.
+
+  - name: deadlinecalls
+    urls:
+      - https://deadlinecalls.com/calls/
+      - https://deadlinecalls.com/calls/page/2/
+      - https://deadlinecalls.com/calls/page/3/
+    item: 'deadlinecalls\.com/calls/[a-z0-9-]+/$'
+    exclude: 'calls/page/'
+    note: the whole card (category, place, fee, days left, blurb) is inside the link text.
+
+  - name: colossal
+    type: roundup
+    url: https://www.thisiscolossal.com/category/opportunities/
+    item: 'thisiscolossal\.com/\d{4}/\d{2}/[a-z0-9-]*(opportunit|open-call|grant|residenc)[a-z0-9-]*/$'
+    roundup_item: '^https?://(?!www\.thisiscolossal\.com)'
+    note: monthly roundup posts; items are bold external links followed by a Deadline line.
+
+  - name: nyfa
+    urls:
+      - https://www.nyfa.org/opportunities/
+      - https://www.nyfa.org/opportunities/?_page=2
+      - https://www.nyfa.org/opportunities/?_page=3
+    item: 'nyfa\.org/opportunities/opportunity-info\?'
+    note: 'NYC-heavy. Deadline and "Posted" date sit right under the title. Oct 13: with the local browser ?_page=2 and ?_page=3 are NOT pages 2 and 3. Every URL renders page 1 (the same ~21 newest items) plus 2-3 rotating featured slots on top, so three reads give 25–26 items where one gives 23, of "51 Results". The pager is a script button. Newest first, so enough for a weekly delta; the older half is never read.'
+
+  - name: eflux
+    url: https://www.e-flux.com/announcements/
+    item: 'e-flux\.com/announcements/\d+/'
+    follow: false
+    date_fallback: false   # the dates on the listing are post dates, not deadlines
+    note: mostly exhibition news; only titles with open call / grant / prize / residency / fellowship are kept (filter below).
+    keep_if_title: '(?i)open call|call for|grant|prize|award|residenc|fellowship|commission|application'
+
+  - name: aaartsalliance
+    url: https://www.aaartsalliance.org/opportunities
+    item: 'aaartsalliance\.org/opportunities/[a-z0-9-]+$'
+    title_from_slug: true
+    drop_if: '(?i)\bjobs?\b|internship|volunteer|looking for look alikes'   # it is a mixed board; we want calls, not jobs
+    note: Asian American Arts Alliance board, NYC-wide calls (it is where Silver Art Projects posts its open call; silverart.com itself blocks headless browsers).
+
+  - name: contemporaryperformance
+    url: https://contemporaryperformance.com/category/opportunities/
+    item: 'contemporaryperformance\.com/202[6-9]/\d{2}/\d{2}/[a-z0-9-]+/$'
+    note: performance-world calls, the source of the Met mix-up on Oct 12; verify every money figure.
+
+  - name: artrabbit
+    url: https://www.artrabbit.com/artist-opportunities
+    item: 'artrabbit\.com/artist-opportunities/\d{4}/[a-z]+/[a-z0-9-]+$'
+    date_fallback: false   # the listing date is the posting date
+
+  - name: onthemove
+    url: https://on-the-move.org/news
+    item: 'on-the-move\.org/news/[a-z0-9-]+$'
+    exclude: 'news/deadlines$'
+    title_from_slug: true   # the link text is a format tag ("In-person"); the slug carries the title
+    note: mobility funding worldwide; EU-heavy.
+
+  - name: hyperallergic
+    url: https://hyperallergic.com/tag/opportunities/
+    item: 'hyperallergic\.com/[a-z0-9-]+/$'
+    exclude: 'hyperallergic\.com/(about|advertise|contact|donate|how-to-pitch|member-faq|membership|newsletters|privacy-policy|tag|author)/'
+    title_from_slug: true   # the link text is the whole card ("Sponsored Announcement … Oct 9, 2026")
+    date_fallback: false    # the date on the card is the post date
+    note: two kinds of post. "Opportunities in <Month> <Year>" is the monthly roundup (NYC-heavy, LMCC, Pioneer Works, Smithsonian…) and its saved page is the thing to read; the rest are sponsored announcements, one call each. Reads the whole tag archive (~160 posts) on the first run.
+
+  # submittable: tested Oct 12 and dropped. manager.submittable.com/opportunities/discover renders (~100 newest
+  # calls) but has no URL filter (the Tags filter is JS-only) and is 95% literary magazines; with an art-only
+  # keep/drop filter 4 of 100 survived, 2 of them relevant (NYFA IAP, Verdant Fund). Revisit if a search
+  # parameter appears. Block that worked, for reference:
+  #   item: 'manager\.submittable\.com/opportunities/discover/\d+$'
+  #   keep_if_title: '(?i)\b(artists?|visual arts?|sculpt\w*|residenc\w*|fellowship|grants?|public art|installation|new media|exhibition)\b'
+  #   drop_if: '(?i)poetry|poem|fiction|chapbook|manuscript|literary|magazine|zine|anthology|24.hour|emerging|debut'
+
+  # ── NYC boroughs ──────────────────────────────────────────────────────────
+  - name: bronxarts
+    urls:
+      - https://www.bronxarts.org/opportunities/call-for-artists
+      - https://www.bronxarts.org/opportunities/residencies-grants
+      - https://www.bronxarts.org/opportunities/fellowships-scholarships
+    item: 'bronxarts\.org/opportunities/(call-for-artists|residencies-grants|fellowships-scholarships)/[a-z0-9-]+\.html$'
+    title_from_slug: true   # the link texts are "more" / "Continue Reading" / an image
+    note: Bronx Council on the Arts board, NYC-wide (it carried Culture Push's Fellowship for Utopian Practice and the Bronx Museum AIM on Oct 12). Jobs and studio rentals are on other tabs and are not read. Small, 5–10 items.
+
+  # ── Public art commissions ────────────────────────────────────────────────
+  - name: creativewest
+    urls:
+      - https://opportunities.wearecreativewest.org/search?opportunity_type=COMMISSION&status=OPEN&sort=open_date
+      - https://opportunities.wearecreativewest.org/new-opportunities?status=OPEN&sort=open_date
+    item: 'wearecreativewest\.org/opportunity/\d+'
+    follow: false   # ⚠️ every URL ends in /CAFE, so the slug title is "Cafe" for all of them and followed pages would overwrite each other; the card (type, title, city, fee, deadline) is the snippet
+    note: CaFÉ (callforentry.org) now lives here as the Creative West opportunities portal; the first URL is every open public-art COMMISSION (40 per page, fee usually $0), the second the newest listings of any type (exhibitions with fees, read the fee). Titles show as "Cafe"; read the snippet.
+
+  # ── Brazil ────────────────────────────────────────────────────────────────
+  - name: funarte
+    url: https://www.gov.br/funarte/pt-br/editais/editais-abertos
+    item: 'gov\.br/funarte/pt-br/editais/20\d\d/[a-z0-9-]+$'
+    date_fallback: false
+    note: federal editais (Funarte + Ibero-American programmes Ibermúsicas/Ibercena, Conexões Internacionais, residências). The page's side menu lists every edital since 2024, so the first run dumps ~20; after that only new ones. Brazilian citizens abroad are usually eligible; check each edital's "residência no Brasil" clause.
+
+  - name: mapacultural
+    url: https://mapa.cultura.gov.br/oportunidades/
+    item: 'mapa\.cultura\.gov\.br/oportunidade/\d+/?$'
+    drop_if: '(?i)TIPO: (curso|abaixo-assinado|oportunidade de trabalho|encontro|vagas?|workshop|oficina|seminário|formação)|vagas? de|consultoria|contrarraz|audiovisual|credenciamento|quadrilhas|você é uma marca|antologia|locação|formação para'
+    note: Mapa Cultural (MinC), every oportunidade anyone registers, municipal to federal; noisy, Portuguese, ~20 newest on the page, the card says "TIPO:" (Edital, Mostra, Prêmio…) and the closing date. Prosas needs a login; this is the open alternative.
+
+  # ── Residency directories (Edson, Oct 12: noisy but sometimes the one) ────
+  - name: resartis
+    url: https://resartis.org/open-calls/
+    item: 'resartis\.org/open-call/[a-z0-9-]+/$'
+    date_fallback: false   # the listing shows a filter date, not the deadline; the item page has it
+
+  # transartists: dropped Oct 12, its calls list renders as navigation only (JS app). Revisit if needed.
+
+  - name: artistcommunities
+    url: https://artistcommunities.org/directory/open-calls
+    item: 'artistcommunities\.org/directory/open-calls/[a-z0-9-]+$'
+    note: Artist Communities Alliance. Mostly residencies, US-heavy; the fee and stipend are on the item page.
+
+  # ── Art + science / space (Edson, Oct 12) ─────────────────────────────────
+  - name: leonardo
+    url: https://leonardo.info/opportunities
+    item: 'leonardo\.info/(opportunities|opportunity)/[a-z0-9-]+'
+    exclude: 'opportunities/?$'
+
+  - name: arselectronica
+    type: html
+    url: https://ars.electronica.art/news/en/opencalls/   # /open-calls/ is dead since Oct 12, 2026
+    card: "(?s)<div id='\\d+' class='card-container.*?</a>\\s*</div>"
+    item: '^https?://'
+    note: "Ars Electronica's own list of calls it runs or relays (Prix, EMAP, residencies), a handful at a time. The cards are in the server's HTML, each one a single link that leaves the page, and the local browser's markdown drops them (2,137 chars of menu), so since Oct 13 the page is read with urllib and the `card` regex (type: html). The deadline is on the card."
+
+  # ── Biennials (scouting/biennials.md) ─────────────────────────────────────
+  - name: biennialfoundation
+    url: https://biennialfoundation.org/news/
+    item: 'biennialfoundation\.org/20\d\d/\d\d/[a-z0-9-]+/$'
+    follow: false
+    date_fallback: false   # the dates on the listing are post dates, not deadlines
+    keep_if_title: '(?i)open call|call for|artistic director|curator|appointed|announces'
+    note: "the trigger feed for curated biennials: when an artistic director or curator is named, act within 60 days (one page, one image, one sentence). Members' open calls appear here too. About 3 posts a month."
+
+  # sciart: dropped Oct 12, the magazine has no opportunities page any more (404).
+
+  # kosmica: a watch page (watch.yaml), not a listing; its links are navigation.
+
+  # ══ Added Oct 12 night from the regional scouts (scouting/*.md). Each was dry-run before it stayed. ══
+
+  # ── Brazil + Latin America + Iberia ───────────────────────────────────────
+  - name: contemporaryand
+    url: https://contemporaryand.com/en/opportunities
+    item: 'contemporaryand\.com/en/opportunities/[a-z0-9_-]+$'
+    note: C& (Contemporary And), EN with PT/ES items. ~29 curated calls for artists of Africa, Latin America and the diaspora (Pivô, FAAP, Tomie Ohtake, Gasworks, Solitude); his exact case. Noise = Africa-only and closed calls. The same list is at /ptbr/opportunities (not wired, it would double every item).
+
+  - name: artvsm
+    url: https://artvsm.substack.com/archive
+    item: 'artvsm\.substack\.com/p/[a-z0-9-]+$'
+    title_from_slug: strict   # each post is linked three times (title, subtitle, "Inscrições até…"); the slug is the steady title
+    drop_if: '(?i)grafite|graffiti|mural|oficina|formação|vagas|exclusivo para assinantes|hip-hop'
+    note: Art VSM newsletter archive, Portuguese. One post per Brazilian edital for visual artists (~2 a day, 12 newest on the page); "Inscrições até dd/mm/aaaa" is in the card. Noisy (municipal salons); most need residence in Brazil or a state, read the clause.
+
+  - name: hipermedula
+    url: https://hipermedula.org/convocatorias/
+    item: 'hipermedula\.org/20\d\d/\d\d/[a-z0-9-]+/$'
+    date_fallback: false   # the date on the card is the post date
+    note: Hipermédula, Spanish. Ibero-American visual-arts calls (Argentina, Spain, Uruguay, pan-LatAm) (becas, residencias, salones, media art). Many salones need residence in Argentina; a few news posts share the URL shape.
+
+  - name: recursosculturales
+    url: https://www.recursosculturales.com/secciones/residencias-y-movilidad/
+    item: 'recursosculturales\.com/[a-z0-9-]+/$'
+    exclude: 'politica-de-privacidad|formulario-|publicitar-|sobre-recursos|contacto|suscripcion-|convocatorias-y-oportunidades|convocatorias-populares|aviso-legal|cookies|quienes-somos'
+    note: Recursos Culturales, Spanish. International residencies and mobility for Spanish speakers (~20 a page). Items live at the site root, so the exclude list is what keeps the menu out; photo and writing residencies are mixed in. The "concursos-premios" section is not wired (literature, theatre).
+
+  - name: pac
+    url: https://www.plataformadeartecontemporaneo.com/pac/category/convocatorias/
+    item: 'plataformadeartecontemporaneo\.com/pac/[a-z0-9-]*(convocatoria|premio|beca|residencia|ayudas|certamen|open-call)[a-z0-9-]*/$'
+    date_fallback: false
+    note: PAC (Plataforma de Arte Contemporáneo), Spanish. Spain's contemporary-art calls (la Caixa, BilbaoArte, CAAC, residencies); the keyword in the slug is what separates calls from the sidebar's news. Most Spanish public money needs residence in Spain.
+
+  - name: arteinformado
+    url: https://www.arteinformado.com/agenda/premios
+    item: 'arteinformado\.com/agenda/f/[a-z0-9-]+-\d{6}$'
+    note: Arteinformado premios, Spanish. Prizes, calls and residencies in Spain and Latin America (12 on page 1). Photo and painting prizes mixed in; a couple of sidebar exhibitions match.
+
+  - name: mesh
+    url: https://themesh.art/convocatorias/
+    item: 'themesh\.art/convocatorias/[a-z0-9-]+/$'
+    date_fallback: false
+    note: mesh (Mexico), Spanish/English. The only Mexican listing that reads; posted by a bot account, overlaps with the US sources.
+
+  # ── Europe ────────────────────────────────────────────────────────────────
+  - name: visarte
+    url: https://visarte.ch/de/dienstleistungen/ausschreibungen/
+    item: 'visarte\.ch/de/ausschreibungen/[a-z0-9-]+/$'
+    drop_if: '(?i)mitglieder|inserat|atelier zu vermieten|zu vermieten|untermiete|stellen|job'
+    note: visarte.ch, German/French/English. Swiss residencies, Kunst am Bau and open calls, some international (it surfaced TRACES, Schlossmediale, the Nobel Peace Center call). Member offers and Swiss-only competitions share the URL shape.
+
+  - name: kunsten
+    url: https://www.kunsten.be/en/calls/?upcoming=true
+    item: 'kunsten\.be/en/calls/[a-z0-9-]+/$'
+    drop_if: '(?i)concours|ensemble|orchestra|choir|composer|vacature|job\b'
+    note: Flanders Arts Institute board, English. ~20 upcoming calls, all disciplines, many international, deadline on each card. Music and performing arts mixed in; some are Belgium-based only.
+
+  - name: curatorspace
+    url: https://www.curatorspace.com/opportunities
+    item: 'curatorspace\.com/opportunities/detail/[^/]+/\d+$'
+    drop_if: '(?i)submission fee|entry fee|hanging fee|art fair|stall|vacancy|volunteer|trustee'
+    note: CuratorSpace, English, UK-centred. Exhibitions, commissions, residencies (13 a page). Fee shows and small UK calls; read the fee.
+
+  - name: artquest
+    url: https://artquest.org.uk/opportunities/
+    item: 'artquest\.org\.uk/opportunity/[a-z0-9-]+/$'
+    title_from_slug: strict   # some cards link only a "Find out more"
+    note: Artquest (UAL London), English. Small, curated, vetted for fair pay. Many are UK-based only.
+
+  - name: visualartists-ie
+    urls:
+      - https://visualartists.ie/jobsops/jobs-opportunities
+      - https://visualartists.ie/jobsops/jobs-opportunities-commissions
+      - https://visualartists.ie/jobsops/funding-and-awards
+    item: 'visualartists\.ie/advert/[a-z0-9-]+$'
+    drop_if: '(?i)vacanc|workshop|\bjobs?\b|tutor|technician|course|webinar|studio (space|to let)|for sale'
+    note: Visual Artists Ireland, English. The board plus its commissions and funding sub-lists; titles start with the kind ("Open Call |", "Commission |"); vacancies and workshops are dropped. Irish Per Cent for Art commissions are often open internationally; grants are usually Ireland-resident.
+
+  - name: exibart
+    url: https://www.exibart.com/categoria/bandi-e-concorsi/
+    item: 'exibart\.com/bandi-e-concorsi/[a-z0-9-]+/$'
+    date_fallback: false
+    note: Exibart bandi e concorsi, Italian. Editorial posts on Italian bandi, prizes and calls (~9 a page). Articles, not raw calls; some are emerging/under-35 only.
+
+  - name: artinfoland
+    url: https://artinfoland.com/opportunities/
+    item: 'artinfoland\.com/opportunities/(?!page/)[a-z0-9-]+/$'
+    note: ArtInfoLand, English, artist-run aggregator (Melbourne), worldwide. The one board that reliably picks up light-festival calls (Canary Wharf Winter Lights, Copenhagen Light Festival) and Asia-Pacific calls. Some members-only, emerging and fee calls.
+
+  # Firecrawl sources (scouting/firecrawl-tests.md, Oct 12). Item counts are from that test, by hand; none has been
+  # through a dry run with the key yet: do `./run.sh --only igbk bbk-berlin cnap akimbo --dry` first, read the titles.
+  - name: igbk
+    url: https://www.igbk.de/de/service/ausschreibungen
+    item: 'igbk\.de/de/service/ausschreibungen/(?:[a-z-]+/)?\d{4}-[a-z0-9-]+$'
+    title_link: true
+    engine: firecrawl
+    note: 'German artists'' association, pre-selected international calls (DE + EN). 26 matched on Oct 13 (dry run with the key). Each card has organiser / country, "Einreichungsfrist" and category (the date is dd-Mon-yyyy with German months, so the deadline guess is often empty: read the snippet). Every item is linked up to three times (image, title, "Weiterlesen ..."); `title_link` makes the title link win over the slug of the image link (checked Oct 13: 26 of 26 real titles). The two link-collection pages (ids 93, 105) are excluded by the 4-digit id. Also a watch page (igbk-ausschreibungen).'
+
+  - name: bbk-berlin
+    url: https://www.bbk-berlin.de/open-calls
+    item: 'bbk-berlin\.de/ausschreibungen/[a-z0-9-]+$'
+    drop_if: 'Job-, Stellen- und Praktikumsangebote'
+    engine: firecrawl
+    note: 'Berlin artists'' association board, German. 25 matched on Oct 12 (1 job). "Örtliche Begrenzung" says who can apply (international / keine / Deutschland / Bundesland, Berlin): skip the last two. Strong on Kunst am Bau competitions. /ausschreibungen redirects here.'
+
+  - name: cnap
+    urls:
+      - https://www.cnap.fr/annonces?f%5B0%5D=annonce_type%3A163658   # Résidence d'artiste
+      - https://www.cnap.fr/annonces?f%5B0%5D=annonce_type%3A163659   # Bourse, Prix
+      - https://www.cnap.fr/annonces?f%5B0%5D=annonce_type%3A165180   # Appel à projets
+      - https://www.cnap.fr/annonces?f%5B0%5D=annonce_type%3A163657   # 1% artistique
+    item: 'cnap\.fr/annonces/[a-z0-9-]+$'
+    engine: firecrawl
+    country: FR
+    note: the French national listing (184 announcements on Oct 12). Unfiltered, page 1 is training courses, so read by type. Card shows place, "Date limite de dépôt" and amount. Reachable only from a French address (country FR). Only the residency filter was tested (14 matched); the other three type ids come from the page's own filter links. 4 credits a week, plus 1 per new item page.
+
+  # ── Japan, Taiwan, Asia (Korea: see watch.yaml) ───────────────────────────
+  - name: culture360
+    urls:
+      - https://culture360.asef.org/opportunities/
+      - https://culture360.asef.org/opportunities/?page=2
+    item: 'culture360\.asef\.org/opportunities/[a-z0-9-]+/?$'
+    note: ASEF culture360, English. Best pan-Asia board (Japan, Korea, Singapore, SE Asia + Europe), curated, deadline on each card, 16 a page. Anyone can apply to what it lists; only ASEF's own grants are locked to ASEM (Asia/Europe) passports. Some Asia-nationals-only items.
+
+  - name: airj
+    url: https://air-j.info/en/program/
+    item: 'air-j\.info/en/program/[a-z0-9-]+/$'
+    note: AIR_J (Kyoto Art Center's database), English. Every residency in Japan with an open window (~10). Most are self-funded or pay-to-stay; the card's "Travel support / Production budget" tags say which are funded.
+
+  - name: jdn-art
+    url: https://compe.japandesign.ne.jp/category/art/
+    item: 'compe\.japandesign\.ne\.jp/[a-z0-9-]+-20\d\d/$'
+    exclude: 'wp-content|/category/|/tag/'
+    drop_if: '限定|絵画|こども|小学生|高校生|年賀状|絵本'
+    note: 登竜門 (JDN) art category, Japanese. Japan's main competition board; festival and prefectural calls surface here first (Setouchi Triennale 2028, Yamanashi Media Arts Award). High noise (painting societies, children's contests); many need residence in Japan.
+
+  - name: taiwan-publicart
+    type: json
+    url: https://publicartap.moc.gov.tw/data/api/artPlanAnnouncement?size=50&page=0&lang=zh-tw&typeId=1&sort=start_datetime,desc&order=desc
+    items_path: rows
+    where: {pickType: 1}        # 1 = open selection; 2/4/5 are invited competitions and result notices
+    title_key: title
+    url_template: 'https://publicart.moc.gov.tw/home/zh-tw/ann/{id}'
+    deadline_key: endDatetime
+    snippet_keys: [orgName, content]
+    follow: false
+    note: Taiwan Ministry of Culture public-art portal (JSON API, Chinese). Every open public-art selection in Taiwan; the snippet carries the commissioning body, budget and deadline text. The link is the human page (JS, read it in a browser); briefs are PDFs there. Check each brief for a Taiwan-registration requirement.
+
+  - name: artres-tw
+    url: https://artres.moc.gov.tw/zh/calls/list
+    item: 'artres\.moc\.gov\.tw/zh/calls/content/[0-9a-f]{32}'
+    follow: false   # 4 parallel requests to this host trip Cloudflare (403)
+    note: Arts Residency Network Taiwan (MOC), Chinese. Residency calls in Taiwan; about half are calls abroad or outbound programmes for Taiwanese only. Quiet weeks are normal.
+
+  - name: clab
+    url: https://clab.org.tw/zh/news/category/open-calls
+    item: 'clab\.org\.tw/zh/news/(?!category/)[a-z0-9_-]+'
+    drop_if: '結果公告|獲選|決選|入選|名單'   # result notices
+    note: C-LAB (Taiwan Contemporary Culture Lab) open calls, Chinese, ~30 a year (result notices are dropped; 4 calls on the page on Oct 12). Most need ROC nationality; the Future Vision Lab DOME call does not (also watch.yaml `clab-dome`).
+
+  - name: artscience-telegram
+    url: https://t.me/s/artscienceopencalls
+    item: '^https://t\.me/artscienceopencalls/\d+$'
+    text_before: true   # the permalink closes each post: the text ABOVE it is the item (its first line is the title)
+    follow: false
+    note: Art&Science Open Calls (public Telegram channel), English. One post per art+science / art+tech call, Europe-heavy; the official link is inside the post.
+
+  # ── Gulf, Africa, Canada ──────────────────────────────────────────────────
+  - name: sharjah
+    url: https://www.sharjahart.org/en/open-calls
+    item: 'sharjahart\.org/en/open-calls/details/[a-z0-9-]+/?$'
+    date_fallback: false
+    note: Sharjah Art Foundation open calls, English. Two kinds of post, SAF's own calls (residency, production, film) and the monthly "Open calls and opportunities" roundup (6–12 Gulf/MENA calls, many Arab-only or UAE-resident-only), whose saved page is the thing to read. The index carries the whole archive (60 posts), all marked seen on Oct 12. Tried as `type roundup` first; the roundup's entries are bold titles with the link elsewhere, so the parser mis-titled them.
+
+  - name: rcaaq
+    urls:
+      - https://reseauartactuel.org/offres-et-appels/appels-de-dossiers/
+      - https://reseauartactuel.org/offres-et-appels/offres-de-residences/
+    item: 'reseauartactuel\.org/offre/[^/]+/$'
+    note: RCAAQ (Réseau art actuel, Québec), French. Best Canadian source that reads. Many calls need Québec/Canada residency and the item page does not say so; check the official page.
+
+  - name: culturefundingwatch
+    urls:
+      - https://culturefundingwatch.com/opportunities/
+      - https://culturefundingwatch.com/opportunities/page/2/
+      - https://culturefundingwatch.com/opportunities/page/3/
+    item: 'culturefundingwatch\.com/opportunities/[a-z0-9-]+/$'
+    exclude: 'opportunities/page/'
+    title_from_slug: true
+    note: Culture Funding Watch, English. Africa/MENA-leaning funding board; organisations, curators, photo and comics prizes mixed in.
+
+  - name: akimbo
+    url: https://akimbo.ca/listings/?fwp_listing_type=calls
+    item: 'akimbo\.ca/listings/[a-z0-9-]+/$'
+    engine: firecrawl
+    note: the Canadian board (Firecrawl, see the note above igbk). 20 matched on Oct 13 in a dry run with the key, real call titles and deadlines (first page only; the rest is behind "Load more"). Deadline and city on each card. Many calls are for Canadian residents; international public-art EOIs do appear (Guelph, Pickering, Winter Stations).
+
+  # ── US public art + art-tech boards ───────────────────────────────────────
+  - name: utah-publicart
+    url: https://artsandmuseums.utah.gov/public-art-opportunities/
+    item: '^https?://(?![^/]*utah\.gov)'
+    note: Utah Division of Arts & Museums' hand-curated public-art RFQ list, three blocks (Utah, in/near Utah, National/International); every link that leaves utah.gov is a call. The title is the commissioning agency; budget and deadline are in the snippet. $2K to $800K, usually "artists living in the US". About half are CaFÉ links the creativewest source already has.
+
+  - name: azarts
+    urls:
+      - https://azarts.gov/arts-op/
+      - https://azarts.gov/arts-op/page/2/
+    item: 'azarts\.gov/arts-op/(?!page/)[a-z0-9-]+/$'
+    date_fallback: false   # the card date is "Posted …"
+    note: Arizona Commission on the Arts opportunity board, 8 a page; carries city RFQs open nationally (Avondale $100K) next to Arizona-only calls.
+
+  - name: txarts
+    url: https://www.arts.texas.gov/resources/opportunities/
+    item: 'arts\.texas\.gov/jobs/[a-z0-9-]+'
+    drop_if: '(?i)vendors?|market|literary|magazine|\bdance\b|poetry|job opening|hiring|internship|photograph'
+    note: Texas Commission on the Arts board. Calls, grants, residencies, public-art RFQs (it carried the Texas A&M one); art markets, literary and dance calls are dropped.
+
+  - name: rhizome-community
+    url: https://rhizome.org/community/?type=opportunity
+    item: 'rhizome\.org/community/\d+'
+    note: Rhizome community board filtered to opportunities. Art + tech calls, residencies, festivals; self-posted, some paid.
+
+  - name: codaworx
+    url: https://www.codaworx.com/directories/opencalls
+    item: 'codaworx\.com/rfp/rfp-detail/[a-z0-9-]+$'
+    follow: false   # the call's own page renders 1 char to the local browser (Oct 13); the card has budget, deadline, eligibility
+    note: 'public-art RFQs/RFPs, mostly US + Canada. 44 on one page (Oct 13, local browser, all matched; the links are relative and hunt.py resolves them since Oct 13). Each card has budget, deadline and an "Eligibility Requirements" line (US Only / United States / International / Worldwide / a state): filter on it. The deadline guess can be a day early (it is computed from "N days left"); the "Closes …" date in the snippet is the real one. /rfps/ is a soft 404. Some calls also sit on utah-publicart and akimbo.'
+
+  # ── Second scouting pass, Oct 13 (scouting/france.md, uk-ireland.md, new-leads.md, turkey-caucasus-central-asia.md) ──
+  - name: radartes
+    type: json
+    url: https://www.radartes.org/api/opportunities/listing
+    items_path: pages
+    title_key: nombre
+    url_template: 'https://www.radartes.org/opportunity/{id}'
+    deadline_key: fecha_de_cierre
+    snippet_keys: [transferencia, inscripcion, categoria, disciplina, pais, entidad]
+    where: {inscripcion: Sin cargo}
+    drop_if: '(?m)Sin dotación directa|^(Literatura|Cine|Danza|Teatro|Música, (Composición|Interpretación)|Diseño, (Gráfico|Moda))|^Visuales, (Fotografía|Pintura|Cerámica|Grabado|Ilustración|Muralismo)$'
+    note: "Radartes (Spanish): the site's own open JSON endpoint, 850 active calls worldwide on Oct 13 (residencies, prizes, exhibitions, grants). Kept: free to enter (`inscripcion: Sin cargo`) and with money (`transferencia` is 'Financia integral' or 'Financia parcial'; 'Sin dotación directa' is dropped), and not literature-, film-, dance-, theatre-, composition- or design-led, nor photography-, painting-, ceramics- or print-only (the discipline line). 342 of 850 passed the first two filters on Oct 13. The snippet is money / fee / category / discipline / country / organiser. The link is Radartes' page; the official link is one call deeper (/api/opportunity/{id} → base_url). It is their internal API, not a published one: it can change without notice."
+
+  - name: cipac
+    url: https://cipac.net/annonces/appels
+    item: 'cipac\.net/annonces/appels/[a-z0-9-]+$'
+    note: CIPAC (federation of French contemporary-art professionals), French. Residencies, prizes, 1% and public commissions; the posting date is in the slug. 23 items on Oct 13; the deadline is on the card. Regional residencies and a few curator jobs mixed in.
+
+  - name: alternatif-art
+    url: https://www.alternatif-art.com/appels-a-candidatures/
+    item: 'alternatif-art\.com/appel-a-candidature/[a-z0-9-]+/$'
+    exclude: 'payant'
+    drop_if: '(?i)payant'
+    note: alternatif-art (French association's board). Residencies, prizes, commissions. Pay-to-enter calls carry `-payant` in the slug or '(Payant)' in the title and are dropped. 15 items on Oct 13. Many "résidence-mission" calls are regional.
+
+  - name: devenir-art
+    url: https://devenir.art/appels/
+    item: 'devenir\.art/appel/[^/]+/$'
+    text_before: true   # the card (Limite dd.mm.yyyy, ### title, organiser, type, blurb) sits above its one link, '→ Intégralité de l'Appel'
+    note: "devenir.art calls board, French. About 10 calls, sorted by deadline, low noise; it is where the Atelier Calder call showed up. The title is the card's first line over 30 characters, so for a short title the organiser shows instead (2 of 11 on Oct 13): the snippet's second line is always the real title and its first line the deadline ('Limite dd.mm.yyyy', which the date guess does not read). The soonest-closing card is skipped (text_before)."
+
+  - name: culture-be
+    url: https://www.culture.be/vous-cherchez/appels-a-projetcandidature/
+    item: 'culture\.be/vous-cherchez/appels-a-projetcandidature/detail/\?.*tt_news%5D=\d+'
+    follow: false   # item pages answer "Requête non autorisée" to Firecrawl; do not let a failed local read fall back to it
+    note: Fédération Wallonie-Bruxelles official board, French, 7 a page, deadline in the card. 7 items on Oct 13. Mostly Belgium-based calls and auditions; it surfaced the Mons en Lumières call and a Luxembourg public-art commission.
+
+  - name: lightupthenorth
+    url: https://lightupthenorth.com/opportunities/
+    item: 'lightupthenorth\.com/opportunity/[a-z0-9-]+/?$'
+    note: Light Up the North, the network of ~20 light festivals in the North of England (Lightpool, Light Night Leeds, Lightwaves, River of Light). Commissions, residencies, bursaries; posts May–August. 6 posts on Oct 13 (since May 2026). Most calls carry a regional or identity rule (read it), a few do not.
+
+  - name: performingartsforum-ie
+    url: https://www.performingartsforum.ie/opportunities/
+    item: 'performingartsforum\.ie/opportunity/[a-z0-9-]+/$'
+    drop_if: '(?i)technician|survey|events & deadlines|paf connects|taking charge of your|safe to create'
+    note: Performing Arts Forum (Ireland) board. Mirrors county-council Per Cent for Art commissions with the full terms in the body (the Sligo calls surfaced here); briefs say "based in Ireland and internationally". Jobs, training and fringe-festival calls mixed in (technician jobs, surveys and PAF's own events are dropped). The title starts with the closing date.
+
+  - name: art-it
+    url: https://www.art-it.asia/opencall/
+    item: 'art-it\.asia/opencall/\d+/$'
+    engine: firecrawl
+    follow: false
+    note: "ART iT open calls, Japanese (Firecrawl: the local browser fails on the listing; 1 credit a week). Japan's contemporary-art magazine: grants, AIR, open calls and overseas dispatch, sorted by deadline, 212 on page 1 (page 2 is ?oc_page=2, not read). The snippet is title / organiser / deadline (– yyyy.mm.dd) / days left / category. Most are Japanese foundations for Japan-based artists; international ones do appear (Kyoto Art Center AIR, ACC, NCAR × AWARE). Overlaps airj for residencies."
+
+  # ── Second pass (Oct 13), tested and NOT wired (reason first; the block that was tried follows) ──
+  # art-geco (France): 100 items, but the same call sits under several hashes (Bourse Mécène & Loire ×3 on page 1) and the
+  #   titles end in the hash; canonical URLs cannot merge them. Reposts CIPAC, CNAP and the Cité des arts, which are wired.
+  #     url: https://www.art-geco.com/appels-projets   item: 'art-geco\.com/appels-projets/[a-z0-9-]+-[0-9a-f]{6}$'
+  # culture-gouv-appels (French Ministry of Culture catalogue): 9 items, 7 of them closed months ago or heritage-expert
+  #   registers; "Terminé" sits past the first 200 chars of the card, so drop_if cannot see it. → watch.yaml `culture-gouv-appels`.
+  #     url: https://www.culture.gouv.fr/catalogue-des-demarches-et-subventions/appels-a-projets-candidatures
+  #     item: 'culture\.gouv\.fr/catalogue-des-demarches-et-subventions/appels-a-proje(ts-candidatures|t-partenaires)/[a-z0-9-]+$'
+  # hd-magazine (Uzbekistan culture news, mag.humodoc.com/en/news): 12 items, all theatre and concert news, no call among
+  #   them, titles glued to the post date. The Tashkent Biennale call is watched on the organiser's feed (watch.yaml `tashkent-biennale`).
+  #     item: 'mag\.humodoc\.com/(en|ru)/20\d\d/\d\d/\d\d/news/news/[a-z0-9-]+'
+  # ips-events (International Planetarium Society calendar; scout's MAYBE): 15 items, 4 fulldome festival deadlines among
+  #   conferences, "International Museums Day" and a solar eclipse. Useful only if dome work becomes a line.
+  #     url: https://www.ips-planetarium.org/events/event_list.asp   item: 'ips-planetarium\.org/events/EventDetails\.aspx\?id=\d+'
+  # artequemoraaqui (Brazil; scout's MAYBE): 22 items, half are articles (Bowie at auction, Miró, obituaries).
+  #     url: https://artequemoraaqui.com.br/   item: 'artequemoraaqui\.com\.br/[a-z0-9-]{30,}/$'
+  # npaf-parks (National Parks Arts Foundation): the "items" are seven fixed park pages, never new after the first run.
+  #   → watch.yaml `npaf-home` (the home page shows the one open call and its deadline).
+  # Scouts' verdict "watch, not wire", now in watch.yaml: izmir.art blog (the category filter is ignored for the crawler),
+  #   art-academy.uz news, almaty.art news, The Space roundup (one page, outbound links only), Science Gallery network hub
+  #   (dormant), Sligo and Roscommon public-art pages (PDF briefs), Cove Park (posts share the site root), Hospitalfield,
+  #   destination-residences.com (cards link to #fragments), Villa Fatumbi, artsenresidence.fr (PDF calls).
+  # Scouts' other MAYBE or SKIP rows of Oct 13, not dry-run (reasons in scouting/*.md): xhbt.org (rewritten summaries, high noise),
+  #   reviewedbyartists (links behind buttons), sound-and-music and journalofmusic.com (composers, UK/Irish regions),
+  #   parallax-sn (247 items, film/literature, redundant), culture.lu (bot check; Luxembourg tie), ellesfontla (stale entries),
+  #   vagabondart, opencallradar France, La Maison des Artistes (pay-to-show), caap/fraap (last batch Jul 2026), kulturlx,
+  #   reseau-tras (script), radardeeditais (Brazil/DF residents, typos in dates), kingcarart, artistryofgood (11 posts in 15 months),
+  #   pikselbulten, artuzel, ewert.ru, easteast.world (stale), tamyrart (Central Asian citizens), mixerarts (2019),
+  #   creative-europe.culture.gr, artistsnow (ex a-n: 10 lines, no item links), artsadmin e-digest, galwayculturecompany (dead),
+  #   artsjobs, vasw, serendipityarts.org (Indian citizens), abirpothi (stale), fundsforngos, kolkatacentreforcreativity,
+  #   inlaks, indiaartfair.in/noticeboard (cards load by script: 0 items), khojstudios.org/opportunities (HTTP 522 on Oct 12–13: retry).
+  #   Hijacked: kunsthalletbilisi.com (adult spam), DO NOT LINK.
+
+  # ── Scouted Oct 12 night, dry-run, and NOT wired (reason first; the block that was tried follows) ──
+  # publicartist.org: the home page prints every open call (title + budget) as text but links ONE, so 1 item.
+  #   → watch.yaml `publicartist-org` (the text diff shows new calls). Item pages are sequential:
+  #   publicartist.org/call.cfm?id=NNNN (open ones were 7383–7418 on Oct 12).
+  #     item: 'publicartist\.org/call\.cfm\?id=\d+'
+  # afta-pan (Americans for the Arts Public Art Network board): entries are inline blocks (## title, Deadline, Budget)
+  #   with no link of their own; an external-link regex returned 24 menu links. → watch.yaml `afta-pan-opps`.
+  #     url: https://www.americansforthearts.org/by-program/networks-and-councils/public-art-network/opportunities
+  # forecast (Forecast Public Art national list): links sit inside paragraphs; 55 external links came out, a third of
+  #   them resources ("Subscribe", "Browse the full RFQ", jobs). → watch.yaml `forecast-artist-opps`.
+  #     url: https://forecastpublicart.org/artist-support/artist-opportunities/
+  #     item: '^https?://(?!(www\.)?forecastpublicart\.org)'
+  # creativecapital-opps: the crawler only sees the "Rolling deadline" block (5 static items; dated ones are behind JS
+  #   filters). → watch.yaml `creative-capital-opps`.
+  #     url: https://creative-capital.org/artist-resources/artist-opportunities/
+  #     item: 'creative-capital\.org/opportunities/[a-z0-9-]+'
+  # designinglocal: 3 calls, under the 4-item bar. → watch.yaml `designing-local`.
+  #     url: https://www.designinglocal.com/artist-calls      item: 'designinglocal\.com/artist-calls/[a-z0-9-]+$'
+  # qatarmuseums: 3 items (a photo competition, two "What is Home to You?" calls). → watch.yaml `qatar-museums-open-calls`.
+  #     url: https://qm.org.qa/en/calendar/?event_type=open-call   item: 'qm\.org\.qa/en/calendar/[a-z0-9-]*open-call[a-z0-9-]*/$'
+  # acc-gwangju (National Asian Culture Center English notices): 12 posts, but 9 are shortlists, results, recruitment and a
+  #   donations notice; 3 real calls (ACC CREATORS, ACC Theater Residency, ACC NEXT). → watch.yaml `acc-gwangju-notices`.
+  #     url: https://www.acc.go.kr/en/board/board.do?PID=1001&boardID=NOTICE
+  #     item: 'acc\.go\.kr/en/board/board\.do\?PID=1001&boardID=NOTICE&action=Read&idx=\d+'
+  # gmap (Gwangju Media Art Platform notices): after dropping hiring, results and the webzine, 4 posts = the Project Lab call
+  #   three times + a video contest. → watch.yaml `gmap-notices`.
+  #     url: https://gmap.gwangju.go.kr/bbs/board.php?bo_table=notice
+  #     item: 'gmap\.gwangju\.go\.kr/bbs/board\.php\?bo_table=notice&wr_id=\d+$'   drop_if: '채용|기간제|합격자|서포터즈|웹진'
+  # dubaiculture: 2 items with the keep filter, both Emirati / UAE-based only.
+  #     url: https://dubaiculture.gov.ae/en/events   item: 'dubaiculture\.gov\.ae/en/events/[A-Za-z0-9-]+$'
+  #     keep_if_title: '(?i)open call|invites|applications|competition'
+  # artinthemiddle (monthly UAE roundups): 2 posts match (slugs change every month) and inside a post the link texts are
+  #   handles ("dubaidesignweek", "burjkhalifa.ae"); nearly all UAE-based only.
+  #     url: https://artinthemiddle.com/feature   item: 'artinthemiddle\.com/feature/[a-z0-9-]*open-calls[a-z0-9-]*$'
+  # masdearte (Spain): works with a slug filter but keeps 4 of 20 (rapid-painting and photo certámenes) and the snippets
+  #   are shifted by one card. PAC and Arteinformado cover Spain.
+  #     url: https://masdearte.com/convocatorias/
+  #     item: 'masdearte\.com/convocatorias/[a-z0-9-]*(beca|premio|certamen|convocatoria|residencia|ayudas)[a-z0-9-]*/$'
+  # culturaemercado (Brazil): reads well (10 items) but every one needs a CNPJ or a Rouanet project (Petrobras, Vale,
+  #   Shell, Kinross, PROMAC, PNAB). Un-comment if a CNPJ ever exists.
+  #     url: https://www.culturaemercado.com.br/category/editais/
+  #     item: 'culturaemercado\.com\.br/[a-z0-9-]{20,}/$'
+  #     keep_if_title: '(?i)edita[li]s?|chamada|pr[eê]mio|inscri|seleç|patroc|convocat|resid[eê]ncia|bolsa'
+  # artisttrust (Washington State): scout's MAYBE; contests and pay-to-show (it is where the blocked Meridian Award came from).
+  #     url: https://artisttrust.org/opportunities/   item: 'artisttrust\.org/opportunities/[a-z0-9-]+/$'
+  # springboard (Minnesota): 5 items, Minnesota-based artists except the Minneapolis RFQs, which utah-publicart carries.
+  #     url: https://springboardforthearts.org/resources/opportunities/   item: 'springboardforthearts\.org/opportunity/[a-z0-9-]+'
+  # wooloo: 10 items, mostly pay-to-enter competitions (Innovate Grant, "ALL Colors").
+  #     url: https://www.wooloo.org/searchindex/homerecent   item: 'wooloo\.org/r\.php\?d=i&oid=\d+'
+  # Scouts' other MAYBE rows, not dry-run (reasons in scouting/*.md): GRAF Catalonia (102 agenda links, Catalonia-resident),
+  #   Xarxaprod (3 items), DGArtes notícias (entities in Portugal), Recursos Culturales concursos-premios (literature),
+  #   artribune jobs (jobs), bbk-sachsenanhalt, bkinformatie (generic titles, paywall?), echogonewrong (weak regex),
+  #   登竜門 sculpture subcategory (subset of jdn-art), AIR_J news (program page is the feed), For9a (Arab youth),
+  #   MANA manamana.net (exhibitions), ICM Macau news (Macau residents), ARTouch search (not by date), Arts Republic SG,
+  #   Villa Hegra (Saudi/French only), 421 (MENASA only), az /arts-op pages 3–6 (old).
+  # Cannot be read by the local browser: IGBK, bbk berlin, CNAP and akimbo.ca are wired with `engine: firecrawl` since Oct 13.
+  #   Tested through Firecrawl on Oct 12 (scouting/firecrawl-tests.md) and not wired: Coffeepaste (reads; jobs and castings),
+  #   Creative Scotland (reads; Scottish jobs and workshops), Bandadas (403 even there), SP Cultura and artscienceexhibits.com
+  #   (all engines failed). Not tested: e-artnow (403), Arte por Excelencias, mophradat (JS shell),
+  #   Taoyuan Museum of Fine Arts (HTTP 428), state Mapas Culturais CE/PE (500 / timeout), rumositaucultural.org.br (403).
+  # Hijacked or spam domains found by the scouts, DO NOT LINK: queenscouncilarts.org, arte-sur.org, residenciasenred.org,
+  #   artsopportunities.org, artmap.xyz, k11artfoundation.org, transitio_mx, bienal centroamericana; hart-haus.com is an
+  #   unrelated business. (Also listed in blocklist.yaml.)
+
+  # ── Tested Oct 12 and NOT wired (so nobody re-tests them next month) ─────
+  # NYC: Creative Capital, LMCC, Pioneer Works, Socrates, Wave Hill, Culture Push, Brooklyn Arts Council: none has a
+  #   listing page (404s; their own calls are watch.yaml pages). BAC /events?category=Grants is an empty calendar.
+  #   Queens Council on the Arts: queenscouncilarts.org is HIJACKED (serves Vietnamese gambling spam, Oct 12); tell Edson.
+  #   Residency Unlimited /opportunities/ is navigation only. NYFA ?category=grants = page 1 minus 3 items, not worth a URL.
+  # Art+science: SciArt Initiative has no opportunities page (404); Science Gallery /open-calls is a 2020 archive;
+  #   Eyebeam, NEW INC, Rhizome, SETI, CERN are single application pages (watch.yaml); Gray Area lists jobs only;
+  #   Processing Foundation fellowship is "emerging" (skip rule 3); starts.eu/calls/ renders but holds ONE call
+  #   (Trust Me I'm an AI-rtist 2026): a watch candidate, not a source; Creative Europe calls page 404 and EU-only anyway;
+  #   artscienceexhibits.com 403 (Firecrawl candidate, low value).
+  # Public art: Americans for the Arts PAN calls need a member login; CODAworx /rfps/ is a soft 404
+  #   (the list is /directories/opencalls, wired as `codaworx` on Oct 13); lightartcollection.com is a parked domain.
+  # Performance: Dance/USA has no classifieds any more (a funding-resources page); NEFA /grants is anti-bot (403-ish shell)
+  #   and New England-only anyway.
+  # Brazil: Prosas needs a login; Itaú Cultural and Sesc SP have no editais page (404); spcultura.prefeitura.sp.gov.br
+  #   times out after 60 s (Firecrawl candidate); gov.br/cultura "inscrições abertas" had 3 editais, all for Pontos de
+  #   Cultura / organisations; Salic is a project registry, not a listing.
+  # Hyperallergic monthly roundups were tried as a `roundup` source: the external links are bit.ly after the title, so the
+  #   roundup parser would mis-title every item; the monthly post is read as one followed page instead (see hyperallergic).

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-kind="instrument" data-face="sol" data-one="tally">
+<head>
+<meta charset="utf-8">
+<title>borogodo</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="borogodo"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="design/theme.css">
+<style>
+/* what is this thing? borogodo is the hunt's desk: Monday's crawl in rows, each one decided in a keystroke (go, later, no).
+   motion (MOTION.md, study approved 2026-10-23): every key is a cut; the page constructs once, the week's end arrives, and the one element is the tally under the header. */
+/* borogodo: the page's own pieces on top of design/theme.css (its face) and studio.css (jeitinho). Naming and vows in theme.css. */
+
+/* ── 7. Small components ───────────────────────────────────── */
+.fit{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font:var(--fs-label)/1 var(--mono);color:var(--quiet);border:1px solid var(--rule-strong)}
+.fit.A{color:var(--ok);border-color:var(--ok)} .fit.B{color:var(--warn)} .fit.C{color:var(--quiet)} .fit.X{color:var(--faint)}
+/* NEW: aurum, the loudest thing in a row, and the only aurum word on the list */
+.new{flex:none;font-size:var(--fs-label);letter-spacing:.12em;line-height:14px;padding:0 4px;color:var(--accent);border:1px solid var(--accent)}
+.pill{display:inline-block;width:var(--c-eff);text-align:center;font:var(--fs-label)/18px var(--mono);border:1px solid var(--rule-strong);color:var(--quiet);background:transparent;padding:0;letter-spacing:0;text-transform:none}
+.pill.S{color:var(--ok)} .pill.L{color:var(--warn);border-color:var(--warn)}
+.pill.none{color:var(--faint)}
+.net{display:inline-flex;gap:3px;align-items:center;height:var(--row)}
+.net i{width:5px;height:5px;border-radius:50%;background:var(--rule-strong);display:block}
+.net i.on{background:var(--fg)}
+.net.glyph{font-size:9px;letter-spacing:1px;color:var(--fg)} .net.glyph .off{color:var(--rule-strong)}
+
+/* ── 8. Drawer ─────────────────────────────────────────────── */
+#drawer{border-left:1px solid var(--rule);padding:14px 16px 40px}
+#drawer h2{font:400 20px/1.3 var(--serif);margin:0 0 6px}   /* the grant's name, in serif; 20 not 26, a drawer is narrow (vow 5, for a reason) */
+#drawer .line{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:10px;line-height:1.6}
+#drawer .line b{color:var(--fg);font-weight:400}
+#drawer .line .warn{color:var(--warn)} #drawer .line .past{color:var(--bad)}
+#drawer h5{margin:16px 0 4px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400;display:flex;gap:6px;align-items:baseline}
+#drawer h5 kbd{font-weight:400}
+#drawer h5 a{text-transform:none;letter-spacing:0;margin-left:auto;color:var(--accent);border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+#drawer .box{border-top:1px solid var(--rule);padding:8px 0;font-size:var(--fs-body);line-height:1.5}
+#drawer .box.q{border-top-color:var(--warn)}
+#drawer .box.none{color:var(--faint)}
+#drawer .btns{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+#drawer .btns button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid var(--rule-strong);background:transparent;color:var(--quiet);cursor:pointer;letter-spacing:.06em;font-size:var(--fs-label);text-transform:uppercase}
+#drawer .btns button kbd{background:transparent;border-color:var(--rule-strong)}
+#drawer .btns button.go{color:var(--ok);border-color:var(--ok)} #drawer .btns button.later{color:var(--quiet);border-color:var(--quiet)} #drawer .btns button.no{color:var(--bad);border-color:var(--bad)}
+#drawer .btns button:hover{color:var(--fg)}
+#drawer .btns button.go.on,#drawer .btns button.later.on,#drawer .btns button.no.on{background:currentColor}
+#drawer .btns button.go.on kbd,#drawer .btns button.go.on span,#drawer .btns button.on{color:inherit}
+#drawer .btns button.go.on{color:var(--ok)} #drawer .btns button.later.on{color:var(--quiet)} #drawer .btns button.no.on{color:var(--bad)}
+#drawer .btns button.on>*{color:var(--bg)} #drawer .btns button.on{-webkit-text-fill-color:var(--bg)}
+#drawer .btns button.open{margin-left:auto}
+#drawer .btns button.clear{color:var(--faint)}
+#drawer input#note{width:100%;padding:5px 2px;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--rule-strong);border-radius:0;font-size:var(--fs-body)}
+#drawer input#note:focus{outline:none;border-bottom-color:var(--fg)}
+#pagetext{font-size:var(--fs-meta);max-height:60vh;overflow:auto;white-space:pre-wrap;color:var(--quiet)}
+#pagetext p{margin:0 0 8px}
+#drawer .empty{color:var(--faint);padding:24px 0}
+
+/* ── 9. Empty states ───────────────────────────────────────── */
+.empty{color:var(--quiet);padding:28px 16px;font-size:var(--fs-body);line-height:1.7}
+.empty b{color:var(--fg);font-weight:400}
+.empty .next{display:block;color:var(--faint);font-size:var(--fs-meta)}
+
+/* ── 10. Calendar / Watch / Audit ──────────────────────────── */
+.cal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);height:100%;overflow-x:auto}
+.cal .col{border-right:1px solid var(--rule);padding:8px 10px}
+.cal .col.past{opacity:.5}
+.cal h3{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:4px 0 8px;font-weight:400}
+.cal h3 .n{margin-left:6px;font-family:var(--mono);letter-spacing:0}
+.cal .it{padding:4px 6px 4px 8px;cursor:pointer;font-size:var(--fs-body);box-shadow:inset 1px 0 0 var(--rule-strong);margin-bottom:2px}
+.cal .it:hover{background:var(--surface)} .cal .it.sel{background:var(--surface)}
+.cal .it.go{box-shadow:inset 1px 0 0 var(--ok)}
+.cal .it.later{box-shadow:inset 1px 0 0 var(--quiet)}
+.cal .it.C{box-shadow:inset 1px 0 0 var(--faint)}
+.cal .it small{color:var(--quiet);display:block;font-size:var(--fs-label)}
+.watch{padding:12px 14px}
+.watch .summary{color:var(--quiet);font-size:var(--fs-meta);margin:0 0 10px}
+.watch h3{font:400 var(--fs-body)/1.4 var(--serif);margin:14px 0 4px}
+.watch h3 a{color:var(--fg);text-decoration:none;border:0} .watch h3 a:hover{color:var(--accent)}
+.watch h3 .why{color:var(--quiet);font-family:var(--sans);font-size:var(--fs-meta);margin-left:6px}
+.watch ul{margin:0;padding-left:16px}
+.watch li{margin:3px 0;font-size:var(--fs-body)}
+.watch .add{color:var(--ok)} .watch .rem{color:var(--faint);text-decoration:line-through}
+.watch mark{background:transparent;color:var(--warn)}
+.watch .failed{margin-top:18px;padding-top:10px;border-top:1px solid var(--rule)}
+.watch .failed li{font-size:var(--fs-meta);color:var(--quiet)}
+.watch .failed li a{color:var(--fg);border:0}
+.watch .failed .err{color:var(--faint);margin-left:6px}
+.audit .sec{text-transform:none;letter-spacing:0;font-size:var(--fs-meta);color:var(--quiet)}
+.audit .sec b{color:var(--fg);font-weight:400}
+.row.X .dl,.row.X .m{color:var(--faint)}
+
+/* ── 11. Help overlay ──────────────────────────────────────── */
+.help{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9}
+.help.show{display:flex}
+.help>div{background:var(--bg);border:1px solid var(--rule-strong);padding:18px 22px;width:min(560px,92vw);line-height:1.8}
+.help h3{margin:10px 0 2px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);font-weight:400}
+.help h3:first-child{margin-top:0}
+.help table{border-collapse:collapse;width:100%}
+.help td{padding:2px 8px 2px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-size:var(--fs-body)}
+.help td:first-child{white-space:nowrap;width:120px}
+.help .close{color:var(--faint);font-size:var(--fs-meta);margin-top:10px}
+
+/* ── 12. Toast: a caption, not a box ───────────────────────── */
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);color:var(--fg);padding:6px 12px;font-size:var(--fs-meta);z-index:90;pointer-events:none}
+#toast[hidden]{display:none}   /* appears as a cut (it answers a key), leaves by the leaving (the clock ends it, not the hand) */
+
+/* ── 13. Deltas ────────────────────────────────────────────── */
+#list{container-type:inline-size}
+@media (max-width:1099px){.row{grid-template-columns:var(--c-dl) minmax(0,1fr) var(--c-eff) var(--c-net)}}
+@media (max-width:899px){
+  aside{padding:6px 12px}
+  aside .q,aside label{white-space:nowrap;flex:none}
+  aside .filters{display:flex;gap:8px;align-items:center;flex:none}
+  aside .filters h4{display:none}
+  aside .filters label{padding:0}
+  aside .filters select{width:auto}
+  header .meta{flex:1 1 120px}
+  header .meta .run{display:none}
+}
+.row .dl .v{width:auto}
+.row .t .date{color:var(--faint);font-size:var(--fs-label);flex:none;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.sec.tog{cursor:pointer}.sec.tog:hover{color:var(--fg)}.sec.tog .ar{display:inline-block;width:10px;color:var(--faint)}
+#drawer h5 .sw{cursor:pointer}#drawer h5 .sw:hover{color:var(--fg)}
+#drawer .links{font-size:var(--fs-meta);color:var(--faint);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawer .links a{border:0}
+#pagetext h1,#pagetext h2,#pagetext h3{font-size:var(--fs-body);margin:10px 0 4px;color:var(--fg);font-family:var(--sans)}
+.cal .it{overflow:hidden}.cal .it small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:640px){.cal{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;height:auto}.cal .col{border-right:0;border-bottom:1px solid var(--rule)}}
+.watch h3 button{font-size:var(--fs-label);margin-left:8px;padding:1px 7px;border:1px solid var(--ok);background:transparent;color:var(--ok);cursor:pointer;font-family:var(--sans)}
+.watch li{overflow-wrap:anywhere}
+.watch a{text-decoration:none;border:0}.watch a:hover{text-decoration:underline}
+.audit .hint{color:var(--quiet);font-size:var(--fs-meta);padding:6px 12px 0}
+button:focus,select:focus{outline:none}
+
+/* ── 14. Motion (MOTION.md): every key is a cut; the lift is .lift on rows, calendar items and queue lines (buttons lift in studio.css) ── */
+nav button,#drawer .btns button,.watch h3 button{position:relative}
+nav button::after,#drawer .btns button::after,.watch h3 button::after{content:"";position:absolute;inset:-12px 0}   /* vow 8: 44px under a finger, extended invisibly; the face keeps its small buttons */
+.row.dim.lift:active{opacity:.33}   /* the lift on a decided (dimmed, .55) row: theme.css's .row.dim would otherwise hold it still */
+#meta #wq.warn{color:var(--warn)}
+[hidden]{display:none!important}
+
+/* ── THE ONE ELEMENT: the tally (html[data-one="tally"]) ──
+   Why: borogodo is a hunt that closes once a week; the only thing that happens to the page once is that Monday's crawl gets fully answered.
+   The hairline under the header is the share answered since the last hand-off (verdicts not yet handed_off ÷ those + A/B still open).
+   It SNAPS on every key (Kowalski holds even here: a verdict is never animated). When the last verdict lands it sings once:
+   the line takes ok (green = done, come and get it: /borogodo hands it off) in --t-slow and one ink stroke runs it end to end in 900 ms,
+   a pen drawn under a finished list. Then it rests green. Undo puts it back, as a cut. Principle 7 and vow 9 broken here, once a week.
+   Reduced motion: no song, the line just rests green. */
+header{position:relative}
+#tally{position:absolute;left:0;bottom:-1px;height:1px;width:calc(var(--f,0) * 100%);background:var(--quiet);overflow:hidden;pointer-events:none}
+#tally.done{background:var(--ok);transition:background-color var(--t-slow) var(--ease)}
+#tally.sing::after{content:"";position:absolute;top:0;bottom:0;left:-14%;width:14%;background:var(--fg);animation:pen 900ms var(--ease-out) forwards}
+@keyframes pen{to{left:100%}}
+@media (prefers-reduced-motion:reduce){#tally::after{animation:none!important;transition:none!important}}   /* the one rests: the line shows its value, nothing runs */
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="icon-180.png" alt="">borogodo</h1>
+  <span class="meta" id="meta"><span id="mc">reading state…</span><span id="wq"></span></span>
+  <input id="q" placeholder="/ search">
+  <nav>
+    <button data-v="decide" class="on"><small>1</small>Decide</button>
+    <button data-v="calendar"><small>2</small>Calendar</button>
+    <button data-v="watch"><small>3</small>Watch</button>
+    <button data-v="audit"><small>4</small>Audit</button>
+  </nav>
+  <a class="runs" id="runs" href="runs-overview.html" target="_blank">runs ↗</a>
+  <span id="saved"></span>
+  <i id="tally" class="one" aria-hidden="true"></i>
+</header>
+<div id="body">
+  <aside id="rail"></aside>
+  <div id="list"></div>
+  <div id="drawer"><p class="empty">Pick a row · <kbd>j</kbd> <kbd>k</kbd> move</p></div>
+</div>
+<div class="help" id="help"><div>
+<h3>Move</h3><table><tr><td><kbd>j</kbd> <kbd>k</kbd> <kbd>↓</kbd> <kbd>↑</kbd></td><td>next / previous row</td></tr></table>
+<h3>Verdict</h3><table>
+<tr><td><kbd>g</kbd></td><td>go — writes, advances, adds hours</td></tr>
+<tr><td><kbd>l</kbd></td><td>later — stays, lands on the Calendar</td></tr>
+<tr><td><kbd>n</kbd></td><td>no — writes, Claude blocklists it</td></tr>
+<tr><td><kbd>u</kbd></td><td>undo last verdict</td></tr>
+<tr><td><kbd>r</kbd></td><td>reopen (Audit only) — Claude re-classifies</td></tr></table>
+<h3>This item</h3><table>
+<tr><td><kbd>o</kbd></td><td>open the official page</td></tr>
+<tr><td><kbd>p</kbd></td><td>snippet ↔ page text</td></tr>
+<tr><td><kbd>e</kbd></td><td>edit the note (Esc leaves)</td></tr></table>
+<h3>Views</h3><table>
+<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Decide · Calendar · Watch · Audit</td></tr>
+<tr><td><kbd>/</kbd></td><td>search · Esc clears</td></tr>
+<tr><td><kbd>?</kbd></td><td>this card</td></tr></table>
+<div class="close">click anywhere or Esc to close</div>
+</div></div>
+<div id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" defer></script>  <!-- deferred: offline, the page must not wait on the CDN (2026-10-23) -->
+<script src="motion.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HOURS={S:1,M:3,L:6};
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const VIEWS=['decide','calendar','watch','audit'];
+let firstLoad=true, justDecided=false, watchKnown=null;   // motion: construct once per visit; "queue empty" arrives only when a verdict empties it; a watched page arrives once
+let S={}, recs=[], view='decide', sel=null, selBy={}, undo=[], showPage=false, open_=new Set(), filt={newOnly:false,hideDone:false,type:'',effort:'',source:'',queue:''};
+const today=new Date();today.setHours(0,0,0,0);
+
+function parseDate(s){ if(!s) return null; s=String(s).trim();
+  let m=s.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return new Date(+m[1],+m[2]-1,+m[3]);
+  m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],+m[1]-1,+m[2]);
+  m=s.match(/([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i); if(m&&MON[m[1].slice(0,3).toLowerCase()]!=null) return new Date(+m[3],MON[m[1].slice(0,3).toLowerCase()],+m[2]);
+  m=s.match(/(\d{1,2})\s+([a-z]+)\.?,?\s+(\d{4})/i); if(m&&MON[m[2].slice(0,3).toLowerCase()]!=null) return new Date(+m[3],MON[m[2].slice(0,3).toLowerCase()],+m[1]);
+  return null; }
+function parseMonth(s){ const m=String(s||'').match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})/i); return m?new Date(+m[2],MON[m[1].slice(0,3).toLowerCase()],1):null; }
+const days=d=>d?Math.round((d-today)/864e5):null;
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmtW=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
+const fmtIso=s=>{ const d=parseDate(s); return d?fmt(d):esc(s); };
+// duplicate key: same fit, first two significant words of the title (three when undated) + the deadline → Hopper ×3, Beam Camp ×2
+const STOP=/\b(the|a|an|for|of|and|in|at|to|fall|spring|open|call|calls|listing|copy|artrabbit|colossal|nyfa|deadlinecalls|artconnect|20\d\d)\b/g;
+function dupKey(r){ const w=String(r.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(STOP,' ').trim().split(/\s+/).filter(Boolean); const n=r.d?2:3;
+  return w.length>=n?r.fit+'|'+w.slice(0,n).join(' ')+'|'+(r.d?r.d.toISOString().slice(0,10):'?'):r.key; }
+// money, short: "$10K" "€1–5K" "$4.5K+" ; "" when nothing usable (fees skipped when a real amount exists)
+const CUR={'$':'$','€':'€','£':'£',usd:'$',eur:'€',gbp:'£'};
+function moneyShort(s){ s=String(s||'').replace(/\s*\(~\$[^)]*\)/g,'').trim(); if(!s||/^(unclear|none|not stated|no money|n\/a|—)/i.test(s)) return '';
+  const re=/([$€£])\s?(\d[\d,]*(?:\.\d+)?)\s?(k|m)?\b|(\d[\d,]*(?:\.\d+)?)\s?(k)?\s?(usd|eur|gbp)\b/gi;
+  let ms=[...s.matchAll(re)].map(m=>{let n=parseFloat((m[2]||m[4]).replace(/,/g,'')); const k=(m[3]||m[5]||'').toLowerCase(); if(k==='k')n*=1e3; if(k==='m')n*=1e6;
+    return {c:CUR[(m[1]||m[6]).toLowerCase()],n,i:m.index,e:m.index+m[0].length,fee:/\bfee/i.test(s.slice(Math.max(0,m.index-14),m.index+m[0].length+10))}; });
+  if(!ms.length) return '';
+  const real=ms.filter(m=>!m.fee); if(real.length) ms=real;
+  const f=n=>n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e3?+(n/1e3).toFixed(1)+'K':String(n);
+  const a=ms[0]; let out=a.c+f(a.n), rest=ms.length-1;
+  if(ms[1]&&/^\s*[–\-—to]+\s*$/.test(s.slice(a.e,ms[1].i))&&ms[1].c===a.c){ out=a.c+f(a.n).replace(/[KM]$/,'')+'–'+f(ms[1].n); rest--; }
+  return out+(rest>0||/\+/.test(s)?'+':''); }
+
+function load(){
+  return fetch('/api/state').then(r=>r.json()).then(st=>{ S=st;
+    const by={};
+    for(const r of Object.values(S.classified)){
+      r.d=parseDate(r.deadline); r.approx=false; if(!r.d){ const m=parseMonth(r.deadline); if(m){ r.d=m; r.approx=true; } }  // "~January 2027 (not announced)" sorts by its month
+      r.mo=parseMonth(r.next); r.isNew=r.classified===S.latest; r.$=moneyShort(r.money);
+      const k=dupKey(r);
+      if(by[k]){ const p=by[k]; if(r.verified&&!p.verified){ r.dups=(p.dups||[]).concat([p]); delete p.dups; by[k]=r; } else p.dups=(p.dups||[]).concat([r]); }
+      else by[k]=r;
+    }
+    recs=Object.values(by);
+    $('#runs').href='runs-overview.html#'+(S.latest||'');
+    if(!sel||!rec(sel)){ const q=queue(); sel=q[0]?q[0].key:null; }
+    if(firstLoad){ firstLoad=false; motion.construct($('#list')); }   // the construction, once per visit
+    render(); if(!watchKnown) watchKnown=new Set((S.watch||[]).filter(w=>w.status==='changed').map(w=>w.name)); flush(); })
+  .catch(()=>{ $('#mc').innerHTML='<span style="color:var(--no)">server down — ./serve.sh</span>'; $('#wq').textContent=''; delete $('#wq').dataset.t; });
+}
+const rec=k=>recs.find(r=>r.key===k)||Object.values(S.classified||{}).find(r=>r.key===k);
+function matches(r){
+  const q=$('#q').value.trim().toLowerCase();
+  if(q&&!(`${r.title} ${r.why} ${r.source} ${r.money} ${r.type} ${r.next}`.toLowerCase().includes(q))) return false;
+  if(filt.newOnly&&!r.isNew) return false;
+  if(filt.type&&r.type!==filt.type) return false;
+  if(filt.effort&&r.effort!==filt.effort) return false;
+  if(filt.source&&r.source!==filt.source) return false;
+  return true;
+}
+const byDeadline=(a,b)=>((a.d||1e14)-(b.d||1e14))||(b.isNew-a.isNew);
+function queue(f){ return recs.filter(r=>'AB'.includes(r.fit)&&!r.decided&&matches(r)&&(!filt.queue||r.fit===filt.queue)&&(!f||r.fit===f)).sort((a,b)=>(a.fit>b.fit)-(a.fit<b.fit)||byDeadline(a,b)); }
+function decidedRecs(){ return recs.filter(r=>r.decided&&r.decided!=='reopen'&&matches(r)).sort((a,b)=>(b.decided_at||'').localeCompare(a.decided_at||'')); }
+function audits(){ return recs.filter(r=>r.fit==='X'&&matches(r)); }
+function hours(){ return recs.filter(r=>r.decided==='go').reduce((s,r)=>s+(HOURS[r.effort]||3),0); }
+// audit reason: "rule N" wins, then a coarse family, then the first clause of why
+function reason(r){ const w=r.why||''; let m=w.match(/rule\s*\d+/i); if(m) return m[0].toLowerCase().replace(/\s+/,' ');
+  if(/pay[- ]to[- ]|paid |\bfee\b|pay residency|pay retreat|tuition|checkout/i.test(w)) return 'pay to play / fee';
+  if(/region|only\b|residents? of|citizens?|based artists|nationals/i.test(w)) return 'region-locked';
+  if(/photograph|film|documentar|fiction|writer|poet|music|choral|fashion|crafts|painting|dance|theat|ceramic|textile|jewel|wrong medium/i.test(w)) return 'wrong medium';
+  if(/subpage|navigation|scraper|social link|membership|news|winner|funnel|admissions|casting|noise|not a call|not an open call|job|volunteer/i.test(w)) return 'not a call';
+  if(/deadline (is )?today|closed|past|expired/i.test(w)) return 'deadline passed';
+  const c=w.split(/[;:,(.]/)[0].trim().slice(0,40); return c?c[0].toUpperCase()+c.slice(1):'(no reason)'; }
+
+// filters + view + selection live in the hash, so a reload keeps them
+function readHash(){ const p=new URLSearchParams(location.hash.slice(1));
+  if(VIEWS.includes(p.get('v'))) view=p.get('v');
+  $('#q').value=p.get('q')||''; filt.newOnly=p.get('new')==='1'; filt.hideDone=p.get('done')==='1';
+  filt.type=p.get('type')||''; filt.effort=p.get('eff')||''; filt.source=p.get('src')||''; filt.queue=p.get('queue')||''; sel=p.get('k')||null; }
+function writeHash(){ const p=new URLSearchParams(); p.set('v',view); const q=$('#q').value.trim(); if(q) p.set('q',q);
+  if(filt.newOnly) p.set('new','1'); if(filt.hideDone) p.set('done','1'); if(filt.type) p.set('type',filt.type); if(filt.effort) p.set('eff',filt.effort); if(filt.source) p.set('src',filt.source); if(filt.queue) p.set('queue',filt.queue); if(sel) p.set('k',sel);
+  history.replaceState(null,'','#'+p.toString()); }
+function setView(v){ if(v===view) return; selBy[view]=sel; view=v; sel=selBy[v]||null; render(); }
+
+function render(){
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const q=queue(), nNew=recs.filter(r=>r.isNew&&'ABC'.includes(r.fit)).length;
+  const moved=(S.watch||[]).filter(w=>w.status==='changed').length, rd=parseDate(S.latest), stale=rd&&days(rd)<-7;
+  $('#mc').innerHTML=`<span class="run">run ${rd?`<span class="${stale?'warn':''}">${fmtW(rd)}${stale?' (stale)':''}</span>`:esc(S.latest||'?')} · </span><b>${nNew}</b> new · <b>${q.length}</b> to decide · <b>${hours()} h</b> committed · `;
+  sayWatch(moved); tally();
+  renderRail();
+  if(view==='decide') renderDecide();
+  else if(view==='calendar') renderCalendar();
+  else if(view==='watch') renderWatch();
+  else if(view==='audit') renderAudit();
+  renderDrawer(); writeHash();
+}
+function renderRail(){
+  const A=recs.filter(r=>r.fit==='A'&&!r.decided).length, B=recs.filter(r=>r.fit==='B'&&!r.decided).length, C=recs.filter(r=>r.fit==='C').length, X=recs.filter(r=>r.fit==='X').length, D=recs.filter(r=>r.decided).length;
+  const opts=(arr,cur)=>['<option value="">all</option>'].concat([...new Set(arr)].filter(Boolean).sort().map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`)).join('');
+  $('#rail').innerHTML=`<h4>Queue</h4>
+   <div class="q lift ${filt.queue==='A'?'on':''}" data-q="A"><span><span class="k A">A</span> to do</span><b>${A}</b></div>
+   <div class="q lift ${filt.queue==='B'?'on':''}" data-q="B"><span><span class="k B">B</span> maybe</span><b>${B}</b></div>
+   <div class="q lift ${view==='calendar'?'on':''}" data-v="calendar"><span><span class="k C">C</span> calendar</span><b>${C}</b></div>
+   <div class="q lift ${view==='audit'?'on':''}" data-v="audit"><span><span class="k X">X</span> audit</span><b>${X}</b></div>
+   <div class="q"><span>decided</span><b>${D}</b></div>
+   <h4>Filters</h4><div class="filters">
+   <label><input type="checkbox" id="fNew" ${filt.newOnly?'checked':''}> new only</label>
+   <label><input type="checkbox" id="fDone" ${filt.hideDone?'checked':''}> hide decided</label>
+   <h4>Type</h4><select id="fType">${opts(recs.map(r=>r.type),filt.type)}</select>
+   <h4>Effort</h4><select id="fEff">${opts(recs.map(r=>r.effort),filt.effort)}</select>
+   <h4>Source</h4><select id="fSrc">${opts(recs.map(r=>r.source),filt.source)}</select></div>
+   <div class="keys">g go · l later · n no<br>j k move · u undo<br>o open · p page · ? keys</div>`;
+  $$('#rail .q[data-q]').forEach(e=>e.onclick=()=>{filt.queue=filt.queue===e.dataset.q?'':e.dataset.q;if(view!=='decide') setView('decide'); else render()});
+  $$('#rail .q[data-v]').forEach(e=>e.onclick=()=>setView(e.dataset.v));
+  $('#fNew').onchange=e=>{filt.newOnly=e.target.checked;render()};
+  $('#fDone').onchange=e=>{filt.hideDone=e.target.checked;render()};
+  $('#fType').onchange=e=>{filt.type=e.target.value;e.target.blur();render()};
+  $('#fEff').onchange=e=>{filt.effort=e.target.value;e.target.blur();render()};
+  $('#fSrc').onchange=e=>{filt.source=e.target.value;e.target.blur();render()};
+}
+const dots=n=>`<span class="net" title="network ${n||0}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=(n||0)?'on':''}"></i>`).join('')}</span>`;
+function dlCell(r){
+  if(!r.d) return `<span class="dl none">—</span>`;
+  if(r.approx) return `<span class="dl">~${MONTHS[r.d.getMonth()]}<small>${r.d.getFullYear()}</small></span>`;
+  const dd=days(r.d); return `<span class="dl ${dd<0?'past':dd<=10?'soon':''}">${fmt(r.d)}<small>${dd<0?'past':dd+' d'}</small></span>`;
+}
+function row(r,dim){
+  const first=r.decided?`<span class="dl"><span class="v ${r.decided}">${r.decided}</span></span>`:dlCell(r);
+  // no NEW chip on X rows: every X is new this week, 300 chips would say nothing
+  const tags=(r.isNew&&!r.decided&&r.fit!=='X'?'<span class="new">NEW</span>':'')+(r.dups?`<span class="dup">×${r.dups.length+1}</span>`:'')
+    +(r.decided?`<span class="date">${r.d?fmt(r.d):'—'}</span>`:'')+(r.decided==='go'?`<span class="dup">${HOURS[r.effort]||3} h</span>`:'');
+  return `<div class="row lift ${r.fit} ${r.key===sel?'sel':''} ${dim?'dim':''}" data-k="${esc(r.key)}">${first}
+    <span class="t"><span class="fit ${r.fit}">${r.fit}</span>${tags}<span class="title" title="${esc(r.title)}">${esc(r.title)}</span></span>
+    <span class="m ${r.$?'':'none'}" title="${esc(r.money)}">${r.$||'—'}</span>
+    <span class="pill ${r.effort||'none'}" title="${r.effort?r.effort+' ≈ '+HOURS[r.effort]+' h':'effort unknown'}">${r.effort||'?'}</span>${dots(r.network)}</div>`;
+}
+const empty=(a,b)=>`<div class="empty"><b>${a}</b><span class="next">${b}</span></div>`;
+function renderDecide(){
+  const A=queue('A'), B=queue('B'), d=filt.hideDone?[]:decidedRecs(), all=A.concat(B,d), h=hours();
+  if(!all.some(r=>r.key===sel)) sel=all[0]?all[0].key:null;
+  let html='';
+  if(A.length||B.length){
+    if(A.length) html+=`<div class="sec">A · to do <span class="n">(${A.length})</span></div>`+A.map(r=>row(r)).join('');
+    if(B.length) html+=`<div class="sec">B · maybe <span class="n">(${B.length})</span></div>`+B.map(r=>row(r)).join('');
+  } else {
+    const q=$('#q').value.trim(), nNew=recs.filter(r=>r.isNew).length, nX=recs.filter(r=>r.fit==='X').length, later=recs.filter(r=>r.decided==='later').length;
+    html+=q||filt.type||filt.effort||filt.source||filt.newOnly||filt.queue?empty('Nothing matches.','Esc clears the search · filters are in the rail')
+      :d.length?empty(`Queue empty · ${h} h committed.`,`${later} later are on the Calendar · /borogodo hands off the rest`)
+      :empty('Queue empty.',`${nNew} new were all rejected · 4 Audit has them`);
+  }
+  if(d.length) html+=`<div class="sec">decided this week <span class="n">(${d.length})</span><span class="sum">${h} h</span></div>`+d.map(r=>row(r,true)).join('');
+  $('#list').innerHTML=html; bindRows();
+  if(justDecided&&!(A.length||B.length)&&!q0()){ const e=$('#list .empty'); if(e){ e.hidden=true; motion.show(e); } }   // the week done: the word arrives, once
+}
+function bindRows(){ $$('.row,.cal .it').forEach(e=>e.onclick=()=>{$('#list').classList.remove('construct');sel=e.dataset.k;render()}); const s=$('.row.sel,.cal .it.sel'); if(s) s.scrollIntoView({block:'nearest'}); }
+function renderCalendar(){
+  // C by the month in `next` ("re-check March 2027"), later/go by deadline; past dates in a dimmed PAST column
+  const items=recs.filter(r=>matches(r)&&(r.fit==='C'||r.decided==='later'||r.decided==='go')).map(r=>({r,when:r.decided?r.d:(r.mo||r.d)}));
+  const cols={};
+  // month-resolution items (C via `next`, "~Jan 2027" deadlines) are past only once their whole month is
+  for(const it of items){ it.month=!it.r.decided&&it.r.fit==='C'&&!!it.r.mo||it.r.approx; const end=it.when&&it.month?new Date(it.when.getFullYear(),it.when.getMonth()+1,0):it.when;
+    const k=!it.when?'zz':days(end)<0?'00':`${it.when.getFullYear()}-${String(it.when.getMonth()).padStart(2,'0')}`; (cols[k]=cols[k]||[]).push(it); }
+  const keys=Object.keys(cols).sort();
+  if(!items.some(i=>i.r.key===sel)) sel=keys.length?cols[keys[0]][0].r.key:null;
+  $('#list').innerHTML=keys.length?`<div class="cal">${keys.map(k=>{const [y,m]=k.split('-');const label=k==='zz'?'No date':k==='00'?'Past':`${MONTHS[+m]} ${y}`;
+    return `<div class="col ${k==='00'?'past':''}"><h3>${label}<span class="n">(${cols[k].length})</span></h3>${cols[k].sort((a,b)=>(a.when||0)-(b.when||0)).map(({r,when,month})=>`<div class="it lift ${r.decided||r.fit} ${r.key===sel?'sel':''}" data-k="${esc(r.key)}">${esc(r.title)}<small>${r.decided?r.decided+' · ':r.fit==='C'?'re-check · ':''}${!when?'—':month?MONTHS[when.getMonth()]+' '+when.getFullYear():fmt(when)}${r.$?' · '+esc(r.$):''}</small></div>`).join('')}</div>`}).join('')}</div>`
+    :empty('Nothing comes back yet.','later verdicts and C items land here by month');
+  bindRows();
+}
+function hl(l){ return esc(l).replace(/(\$\s?[\d,.]+k?|€\s?[\d,.]+|£\s?[\d,.]+|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:, \d{4})?|\b\d{4}-\d{2}-\d{2}\b|\bdeadline\b|\bopen\b|\bapply\b|\bclosed?\b)/gi,'<mark>$1</mark>'); }
+const shortErr=e=>{ e=String(e||''); const st=(e.match(/\b[45]\d\d\b/)||[])[0]; const kind=/anti-bot|captcha|cloudflare/i.test(e)?'anti-bot':/timeout|timed out/i.test(e)?'timeout':/dns|resolve/i.test(e)?'dns':''; return [st,kind].filter(Boolean).join(' · ')||e.slice(0,40); };
+function renderWatch(){
+  const w=S.watch||[], ch=w.filter(c=>c.status==='changed'), fl=w.filter(c=>c.status==='failed'), fs=w.filter(c=>c.status==='first'), bl=w.filter(c=>c.status==='blocked'), read=(S.stats&&S.stats.watch&&S.stats.watch.read)||0;
+  $('#list').innerHTML=`<div class="watch">${ch.length?`<p class="summary"><b>${ch.length}</b> changed${fs.length?` · ${fs.length} first snapshot`:''} · run ${esc(S.latest)}</p>`:''}
+   ${ch.map((c,i)=>`<div class="wc" data-n="${esc(c.name)}"><h3><a href="${esc(c.url)}" target="_blank">${esc(c.name)}</a><span class="why">${esc(c.why||'')}</span><button data-w="${i}">g → go</button></h3><ul>${(c.added||[]).map(l=>`<li class="add">+ ${hl(l.slice(0,240))}</li>`).join('')}${(c.removed||[]).map(l=>`<li class="rem">${esc(l.slice(0,160))}</li>`).join('')}</ul></div>`).join('')
+     ||empty(read?`Watch quiet · ${read} pages read, none changed.`:'Watch quiet.',fs.length?`${fs.length} first snapshot${fs.length===1?'':'s'}: ${fs.map(c=>esc(c.name)).join(' · ')}`:'nothing on the official pages moved this run')}
+   ${fl.length?`<div class="failed"><div class="sec">failed <span class="n">(${fl.length})</span></div><ul>${fl.map(c=>`<li><a href="${esc(c.url)}" target="_blank">${esc(c.name)}</a><span class="err">· ${esc(shortErr(c.error))}</span></li>`).join('')}</ul></div>`:''}
+   ${bl.length?`<div class="failed"><div class="sec">needs Firecrawl key <span class="n">(${bl.length})</span></div><ul>${bl.map(c=>`<li><a href="${esc(c.url)}" target="_blank">${esc(c.name)}</a><span class="err">· not read, open by hand</span></li>`).join('')}</ul></div>`:''}</div>`;
+  $$('.watch button[data-w]').forEach(b=>b.onclick=()=>{b.blur();watchGo(ch[+b.dataset.w])});
+  $$('.watch .wc').forEach(e=>{ if(watchKnown&&!watchKnown.has(e.dataset.n)){ watchKnown.add(e.dataset.n); e.hidden=true; motion.show(e); } });   // a page the machine newly reports moved arrives once, then is still
+}
+async function watchGo(c){
+  $('#saved').textContent='saving…'; $('#saved').className='';
+  try{ const rr=await (await fetch('/api/watch-go',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:c.name,url:c.url,text:(c.added||[]).join(' ')})})).json();
+    if(rr.error) throw new Error(rr.error); await load(); sel=rr.key; setView('decide'); toast(`go · ${c.name} · +3 h`); }
+  catch(e){ $('#saved').textContent='not saved · '+e.message; $('#saved').className='err'; }
+}
+function renderAudit(){
+  const xs=audits(), q=$('#q').value.trim();
+  const by={}; for(const r of xs){ const k=reason(r); (by[k]=by[k]||[]).push(r); }
+  const groups=Object.entries(by).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+  const isOpen=k=>!!q||open_.has(k);
+  const vis=groups.flatMap(([k,rs])=>isOpen(k)?rs:[]);
+  if(!vis.some(r=>r.key===sel)) sel=vis[0]?vis[0].key:(xs.some(r=>r.key===sel)?sel:null);
+  $('#list').innerHTML=`<div class="audit">`+(xs.length?`<p class="hint"><b>${xs.length}</b> rejected · <kbd>r</kbd> reopens one for Claude</p>`
+   +groups.map(([k,rs])=>`<div class="sec tog" data-g="${esc(k)}"><span class="ar">${isOpen(k)?'▾':'▸'}</span><b>${esc(k)}</b> <span class="n">(${rs.length})</span></div>`
+     +(isOpen(k)?rs.sort(byDeadline).map(r=>row(r)).join(''):'')).join('')
+   :q?empty(`Nothing matches "${esc(q)}".`,'Esc clears the search'):empty('No rejects in this run.',''))+'</div>';
+  $$('#list .sec.tog').forEach(e=>e.onclick=()=>{const k=e.dataset.g; open_.has(k)?open_.delete(k):open_.add(k); render();});
+  bindRows();
+}
+async function renderDrawer(){
+  const r=rec(sel); if(!r){ $('#drawer').innerHTML='<p class="empty">Pick a row · <kbd>j</kbd> <kbd>k</kbd> move</p>'; return; }
+  const dd=days(r.d), off=r.official||r.url, dom=u=>esc(String(u||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0]);
+  const when=!r.d?'deadline unclear':r.approx?`deadline ~${MONTHS[r.d.getMonth()]} ${r.d.getFullYear()}`:dd<0?`<span class="past">deadline passed ${fmt(r.d)}</span>`:`deadline <b>${fmtW(r.d)}</b> · ${dd} d`;
+  const mline=(r.money&&!/^unclear/i.test(r.money))?`<b>${esc(r.money)}</b>`:'unclear';
+  const btn=(v,k,label)=>`<button class="${v} ${r.decided===v?'on':''}" data-d="${v}"><kbd>${k}</kbd>${label}</button>`;
+  $('#drawer').innerHTML=`<h2>${esc(r.title)}</h2>
+   <div class="line"><b>${r.fit}</b> · ${esc(r.type||'')} · ${mline} · <b>${r.effort||'?'}</b> (${HOURS[r.effort]||'?'} h) · ${'●'.repeat(r.network||0)}${'○'.repeat(Math.max(0,5-(r.network||0)))}<br>
+   ${when} · ${r.verified?`verified ${fmtIso(r.verified)}`:'<span class="warn">not verified</span>'} · ${esc(r.source||'')}${r.dups?` +${r.dups.map(d=>esc(d.source)).join(', ')}`:''}${r.decided?` · <span class="v ${r.decided}">${r.decided}</span> ${fmtIso((r.decided_at||'').slice(0,10))}`:''}${r.handed_off?` · handed off ${fmtIso(r.handed_off)}`:''}</div>
+   <div class="btns">${btn('go','g','go')}${btn('later','l','later')}${btn('no','n','no')}${r.fit==='X'?btn('reopen','r','reopen'):''}${r.decided?'<button class="clear" data-d="">clear</button>':''}<button class="open" data-o="1"><kbd>o</kbd>open ↗</button></div>
+   <h5>Why</h5><div class="box">${esc(r.why||'')}</div>
+   ${r.decision_needed?`<h5>Decision needed</h5><div class="box q">${esc(r.decision_needed)}</div>`:''}
+   <h5>Next</h5>${r.next?`<div class="box">${esc(r.next)}</div>`:'<div class="box none">—</div>'}
+   <h5>Note <kbd>e</kbd></h5><input id="note" placeholder="one line, for Claude" value="${esc(r.note||'')}">
+   <h5><span class="sw">${showPage?'Page text':'Snippet'} <kbd>p</kbd></span><a href="${esc(off)}" target="_blank" title="${esc(off)}">${dom(off)}</a></h5>
+   <div class="box" id="pagetext">${r.snippet?esc(r.snippet):'<span class="muted" style="color:var(--faint)">no snippet</span>'}</div>
+   ${r.official&&r.official!==r.url?`<div class="links">listing: <a href="${esc(r.url)}" target="_blank">${dom(r.url)}</a></div>`:''}`;
+  $$('#drawer .btns button[data-d]').forEach(b=>b.onclick=()=>{b.blur();decide(b.dataset.d)});
+  $('#drawer [data-o]').onclick=e=>{e.target.blur();open(off,'_blank')};
+  $('#drawer .sw').onclick=()=>{showPage=!showPage;renderDrawer()};
+  const note=$('#note'); note.onchange=()=>{ if(note.value!==(r.note||'')) post({key:r.key,note:note.value}); };
+  note.onkeydown=e=>{ if(e.key==='Enter') note.blur(); };
+  if(showPage){ if(!r.page){ $('#pagetext').innerHTML='<span style="color:var(--faint)">no page text for this run</span>'; return; }
+    let md=''; try{ md=await (await fetch(`runs/${r.classified}/pages/${r.page}`)).text(); }catch(e){}
+    if(sel===r.key&&showPage) { const t=md||'no page text for this run'; $('#pagetext').innerHTML=(window.marked?marked.parse(t,{breaks:true}):t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\n/g,'<br>')); } }
+  else if(!r.snippet){ const it=Object.values(S.items||{}).flat().find(i=>i.url===r.url); if(it&&it.snippet){ r.snippet=it.snippet; $('#pagetext').textContent=it.snippet; } }
+}
+let toastT=0; function toast(t){ const old=$('#toast'), el=old.cloneNode(false); el.className=''; el.hidden=false; el.textContent=t; old.replaceWith(el); clearTimeout(toastT); toastT=setTimeout(()=>motion.hide(el),2000); }   // a cut in, a fade out; a fresh node each time, so a leaving in flight never hides the next word
+// writes: optimistic locally, queued in localStorage, flushed in order; a failed POST stays queued until the next action
+const QK='gh.queue';
+const pending=()=>{ try{ return JSON.parse(localStorage.getItem(QK)||'[]'); }catch(e){ return []; } };
+function applyLocal(b){ const r=rec(b.key); if(!r) return; if('decided' in b){ r.decided=b.decided||''; r.decided_at=b.decided?new Date().toISOString().slice(0,19):''; } if('note' in b) r.note=b.note; }
+function post(body){ const p=pending(); p.push(body); try{ localStorage.setItem(QK,JSON.stringify(p)); }catch(e){} applyLocal(body); return flush(); }
+let flushing=false;
+async function flush(){
+  if(flushing) return; let p=pending(); if(!p.length) return; flushing=true;
+  $('#saved').textContent='saving…'; $('#saved').className='';
+  while(p.length){ const b=p[0];
+    try{ const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); const rr=await res.json();
+      if(rr.error){ $('#saved').textContent='not saved · '+rr.error; $('#saved').className='err'; }  // the server answered: drop the item, say why
+      else{ Object.assign(S.classified[rr.key],rr); const r=rec(rr.key); if(r) Object.assign(r,{decided:rr.decided,decided_at:rr.decided_at,note:rr.note,handed_off:rr.handed_off}); }
+      p.shift(); try{ localStorage.setItem(QK,JSON.stringify(p)); }catch(e){} }
+    catch(e){ $('#saved').textContent=`queued · will save when the server is back`; $('#saved').className='queued'; flushing=false; return; }  // network: keep it, retry on the next action
+  }
+  flushing=false; if($('#saved').className!=='err'){ $('#saved').textContent='saved '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}); $('#saved').className='ok'; }
+}
+const visible=()=>$$('#list .row,#list .cal .it').map(e=>rec(e.dataset.k)).filter(Boolean);
+const short=t=>{ t=String(t||''); return t.length>34?t.slice(0,32)+'…':t; };
+function decide(v){
+  const r=rec(sel); if(!r) return;
+  if(v==='reopen'&&r.decided==='reopen') v='';
+  const list=visible(), i=list.findIndex(x=>x.key===sel);
+  undo.push({key:r.key,decided:r.decided||''}); justDecided=true;
+  post({key:r.key,decided:v});
+  toast(v==='go'?`go · ${short(r.title)} · +${HOURS[r.effort]||3} h`:v==='reopen'?'reopened for Claude':v?`${v} · ${short(r.title)}`:`cleared · ${short(r.title)}`);
+  if(view==='decide'){ const nq=queue(); const next=nq[Math.min(i,nq.length-1)]; if(next) sel=next.key; }
+  else if(list[i+1]) sel=list[i+1].key;
+  render(); justDecided=false;
+}
+function undoLast(){ const u=undo.pop(); if(!u) return; post({key:u.key,decided:u.decided}); sel=u.key; toast('undone'); render(); }
+function move(d){
+  const list=visible(); if(!list.length) return;
+  const i=list.findIndex(x=>x.key===sel); const n=list[Math.max(0,Math.min(list.length-1,(i<0?-1:i)+d))]; if(n){ sel=n.key; render(); }
+}
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  $('#list').classList.remove('construct');   // the hand wins: a key inside the construction ends it, nothing replays
+  const inInput=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if(e.key==='Escape'){ document.activeElement.blur(); $('#help').classList.remove('show'); if(!inInput&&$('#q').value){$('#q').value='';render();} return; }
+  if(inInput) return;
+  const k=e.key;
+  if(k==='j'||k==='ArrowDown'){e.preventDefault();move(1)} else if(k==='k'||k==='ArrowUp'){e.preventDefault();move(-1)}
+  else if(k==='g') decide('go'); else if(k==='l') decide('later'); else if(k==='n') decide('no');
+  else if(k==='r'&&view==='audit') decide('reopen');
+  else if(k==='u') undoLast();
+  else if(k==='o'){ const r=rec(sel); if(r) open(r.official||r.url,'_blank'); }
+  else if(k==='p'){ showPage=!showPage; renderDrawer(); }
+  else if(k==='e'){ e.preventDefault(); $('#note')?.focus(); }
+  else if(k==='/'){ e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  else if(k==='?'){ $('#help').classList.toggle('show'); }
+  else if('1234'.includes(k)) setView(VIEWS[+k-1]);
+});
+$('#help').onclick=()=>$('#help').classList.remove('show');
+$$('nav button').forEach(b=>b.onclick=()=>{b.blur();setView(b.dataset.v)});
+$('#q').oninput=()=>render();
+// ── motion helpers ──
+const q0=()=>$('#q').value.trim()||filt.type||filt.effort||filt.source||filt.newOnly||filt.queue;
+function sayWatch(moved){                                          // the header's watch word: a cut on load, a fade when the machine changes it
+  const el=$('#wq'), t=moved?`${moved} watched page${moved===1?'':'s'} moved`:'watch quiet';
+  if(el.dataset.t===undefined){ el.textContent=t; el.classList.toggle('warn',!!moved); }
+  else if(el.dataset.t!==t){ motion.say(el,t); setTimeout(()=>el.classList.toggle('warn',!!moved),120); }
+  el.dataset.t=t;
+}
+function tally(){                                                  // the one (tally): the share of this week answered; snaps, sings once when full
+  const left=recs.filter(r=>'AB'.includes(r.fit)&&!r.decided).length, done=recs.filter(r=>r.decided&&r.decided!=='reopen'&&!r.handed_off).length;
+  const el=$('#tally'), f=done+left?done/(done+left):0, full=left===0&&done>0;
+  el.style.setProperty('--f',f.toFixed(4));
+  if(full&&!el.classList.contains('done')){ el.classList.add('done'); if(justDecided){ el.classList.remove('sing'); void el.offsetWidth; el.classList.add('sing'); setTimeout(()=>el.classList.remove('sing'),1000); } }
+  if(!full) el.classList.remove('done','sing');
+}
+document.addEventListener('touchstart',()=>{},{passive:true});   // iPad Safari applies :active (the lift) only when a touch listener exists
+readHash();
+load();
+</script>
+</body>
+</html>

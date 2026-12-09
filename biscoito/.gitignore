@@ -1,0 +1,3 @@
+.cache/
+state.prev.json
+__pycache__/
