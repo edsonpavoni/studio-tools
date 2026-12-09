@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · kin on GitHub (2026-10-27)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--kin-on-github-2026-10-27">capitu · kin on GitHub
+(2026-10-27)</h1>
+<p><em>What exists on GitHub that resembles capitu, in three families:
+the physics of strips and rods, the mechanism and kinetic-sculpture
+simulators, and the shells (parameter panels, timelines, run records).
+Read by three Opus agents on 2026-10-27 02:05; every link was checked to
+answer. Stars and dates as GitHub showed them that day. Nothing here is
+a recommendation to use; each line says the one thing worth looking
+at.</em></p>
+<p><strong>What was not found:</strong> no browser rod solver (DER,
+Cosserat or elastica in JavaScript or WebAssembly) exists; nothing
+models a strip wrapping on a drum; no open browser simulator for cables,
+winches, cams or orreries; no browser torque calculator worth citing.
+None of the mechanism tools does the whole of capitu (an editable
+mechanism with motors, a scrubbable timeline, readouts against motor
+limits and pass/fail checks); the pieces are spread across them.</p>
+<h2 id="1-the-physics-of-strips-and-rods">1. The physics of strips and
+rods</h2>
+<ol type="1">
+<li><strong><a
+href="https://github.com/GazzolaLab/PyElastica">PyElastica</a></strong>
+· Cosserat rod simulator in Python (the Elastica method) · 363 ★, pushed
+Oct 25 2026, MIT · gallery <a
+href="https://www.cosseratrods.org">cosseratrods.org</a> The closest
+toolkit for assemblies of thin elastic bodies. Its examples hold a
+cantilever under distributed load, a catenary under its own weight,
+rod-on-rod contact, friction and boundary-condition cases. One bronze
+strip clamped to a turning cylinder with gravity could be run here as an
+offline reference for capitu's own solver.</li>
+<li><strong><a
+href="https://github.com/StructuresComp/dismech-rods">DisMech
+(dismech-rods)</a></strong> · discrete elastic rods for rods and soft
+robots, C++ with Python bindings · 50 ★, pushed Oct 19 2026, GPL-3.0 ·
+<a href="https://dismech.github.io">dismech.github.io</a> Rod-on-rod
+contact with an implicit contact model, optional self-contact, per-limb
+friction; backward Euler and implicit midpoint with line search, the
+pattern for a robust quasi-static step. Its gravity-loaded helix is
+close to a strip hanging under its own weight. GPL: study, don't
+paste.</li>
+<li><strong><a
+href="https://github.com/QuantuMope/imc-der">imc-der</a></strong> and
+<strong><a
+href="https://github.com/StructuresComp/rod-contact-sim">rod-contact-sim</a></strong>
+· the implicit contact model for DER · 23 ★ MIT, 15 ★ GPL-3.0 The
+cleanest written-down recipe for strip-on-strip contact inside a Newton
+solver: a contact potential differentiable twice, so it gives force and
+Jacobian, with a handful of parameters (contact distance, stiffness,
+friction, slip tolerance). This is what arch.js lacks: contact resolved,
+not only marked.</li>
+<li><strong><a
+href="https://github.com/jpanetta/ElasticRods">ElasticRods</a></strong>
+· elastic rods and X-Shells (SIGGRAPH 2019), C++ with notebooks · 51 ★,
+2024, MIT Static equilibrium of bending-active rods by energy
+minimisation, with a Newton optimiser and an eigensolver for stability.
+The stability check is the "when does the strip snap" question, the
+branch problem of §2.1 in the plan.</li>
+<li><strong><a
+href="https://github.com/InteractiveComputerGraphics/PositionBasedDynamics">PositionBasedDynamics</a></strong>
+· Jan Bender's PBD library, C++ with Python bindings · 2,295 ★, pushed
+Sep 2026, MIT Contains the rod constraints of ribbon-2d v1 and v2's XPBD
+branch, plus Deul's direct solver for stiff rods, which fixes plain
+XPBD's weakness: thin stiff rods that sag because the solver does not
+converge. If XPBD ever comes back, this is why it sagged.</li>
+<li><strong><a href="https://github.com/matthias-research/pages">Ten
+Minute Physics</a></strong> · Matthias Müller's browser demos, plain
+JavaScript · 925 ★, pushed Oct 2026, no licence · <a
+href="https://matthias-research.github.io/pages/tenMinutePhysics/index.html">live</a>
+No rod tutorial, but the cloth demo (14) is the cleanest single-file
+XPBD loop: compliance scaled by dt², 15 substeps a frame, pre-solve /
+solve / post-solve, a live bending slider and a ms-per-frame readout.
+The right size of code for an iPad tool.</li>
+<li><strong><a
+href="https://github.com/amandaghassaei/OrigamiSimulator">Origami
+Simulator</a></strong> · real-time origami solver on WebGL · 1,403 ★,
+pushed Oct 2026, MIT · <a
+href="https://origamisimulator.org/">origamisimulator.org</a> The best
+artist-facing physics UI in a browser: one fold-percent slider from −100
+to 100 (capitu's drum-angle scrub) and a strain colour map on the sheet,
+the template for painting bending stress on a strip against its
+limit.</li>
+<li><strong><a
+href="https://github.com/google-deepmind/mujoco/tree/main/plugin/elasticity">MuJoCo
+elasticity plugin</a></strong> · the cable model: an inextensible rod
+with bend and twist stiffness · 15,915 ★, Apache-2.0 <code>flat</code>
+chooses a straight rest shape or a pre-curved one (a strip with coil
+set), <code>vmax</code> colours the cable by stress, cables attach to
+bodies (the drums) and get MuJoCo's contact. The one engine that has
+every piece, in XML.</li>
+<li><strong><a
+href="https://github.com/zalo/mujoco_wasm">mujoco_wasm</a></strong> ·
+MuJoCo in the browser with a three.js viewer · 497 ★, pushed Aug 2026,
+MIT · <a href="https://zalo.github.io/mujoco_wasm/">live</a> The only
+way found to run a real rod-plus-contact engine on an iPad. Its sliders
+are built from the loaded model's actuators (a schema-from-model
+pattern). Whether this build includes the elasticity plugin is
+unconfirmed.</li>
+<li><strong><a href="https://github.com/projectchrono/chrono">Project
+Chrono</a></strong> · multiphysics and multibody engine, C++ with
+PyChrono · 3,117 ★, pushed Oct 25 2026, BSD-3 Its finite-element module
+has cable, Euler and geometrically exact Cosserat beams on rotating
+rigid bodies with contact. The heavy option for an offline reference run
+that gives torque and stress for a design.</li>
+<li><strong><a
+href="https://github.com/IasonManolas/DRMSimulationModel">DRMSimulationModel</a></strong>
+· dynamic relaxation for bending-active structures (STAG 2022), C++20 ·
+1 ★, no licence The closest open stand-in for Kiwi!3D or Kangaroo
+form-finding: kinetic damping then settle, which suits "scrub the
+timeline, re-settle from the last frame". Thin README, no licence: read
+the paper, not the code.</li>
+<li><strong><a href="https://github.com/SofaDefrost/Cosserat">SOFA
+Cosserat</a></strong> · Cosserat beams with piecewise-constant strain ·
+62 ★, pushed Oct 25 2026, LGPL-3.0 A strip described by a handful of
+curvature segments instead of hundreds of nodes: cheap, smooth,
+slider-friendly, and it gives bending moment and stress directly. No
+contact.</li>
+<li><strong><a
+href="https://github.com/StructuresComp/DER_Book_Codes">DER_Book_Codes</a></strong>
+· the code of <em>A Primer on the Kinematics of Discrete Elastic
+Rods</em> · 31 ★, no licence, unmaintained The smallest readable DER to
+port by hand into JavaScript, with a cantilever and a rod under end
+moment as analytic checks for arch.js.</li>
+</ol>
+<h2 id="2-mechanisms-and-kinetic-sculptures">2. Mechanisms and kinetic
+sculptures</h2>
+<ol type="1">
+<li><strong><a href="https://github.com/goessner/mec2">mec2</a></strong>
+· a small JavaScript physics engine for planar mechanisms on a canvas ·
+7 ★, MIT · <a href="https://goessner.github.io/mec2">demo</a> The whole
+mechanism is one JSON: <code>nodes</code> (pivots,
+<code>base:true</code> for fixed), <code>constraints</code> (bars;
+motors are constraints of type <code>drive</code>) and
+<code>views</code>, which declare what to show for a part: its trace,
+its vectors, or a chart of a value along time. That is capitu's plot,
+declared in the sim file.</li>
+<li><strong><a
+href="https://github.com/jauhl/mecEdit">mecEdit</a></strong> · an editor
+for planar linkages on mec2, installs as a web app · 15 ★, updated Apr
+2026, MIT · <a href="https://jauhl.github.io/mecEdit/">demo</a> A range
+slider appears for each motor automatically; a built-in JSON editor;
+drop a JSON on the canvas to load it; export a model as one HTML page
+anyone can open. The pattern for sharing a capitu preset.</li>
+<li><strong><a
+href="https://github.com/PMKS-Web/PMKSWeb">PMKS+</a></strong> · WPI's
+browser tool for analysing 2D linkages · 28 ★, Angular, MIT · <a
+href="https://app.pmksplus.com">app</a> An animation bar with a scrubber
+next to a panel of motion and force graphs: the closest layout to
+capitu's timeline-plus-plot. Shareable link for the current
+project.</li>
+<li><strong><a
+href="https://github.com/theatre-js/theatre">Theatre.js</a></strong> · a
+motion-design editor and animation library for the web · 12.8k ★,
+Apache-2.0 core, AGPL-3.0 editor · <a
+href="https://www.theatrejs.com">theatrejs.com</a> The reference for a
+timeline, playhead and property panel working together, with typed
+properties on objects; the project state is one JSON. The choreography
+side of capitu. Active work moved to a private repo; the editor's AGPL
+matters if code is copied rather than ideas.</li>
+<li><strong><a
+href="https://github.com/michaelgira23/micds-kinetic-sculpture">micds-kinetic-sculpture</a></strong>
+· formations for a grid of hanging balls, with a browser visualiser · 3
+★, 2018, TypeScript, MIT A formation is one function of (grid position,
+time) that returns a target height or a move with easing and waits, not
+a keyframe list; a seeded random so a piece plays the same every time.
+Motion as a function of time, the alternative to orbit 2's 3,628
+rows.</li>
+<li><strong><a
+href="https://github.com/Lollodev123/kinetic-monitor-previs">kinetic-monitor-previs</a></strong>
+· pre-visualisation of a 5×3 wall of moving monitors, Python generates,
+a page previews · 0 ★, Jul 2026 Eight motion patterns as pure functions,
+choreographies stored as data with crossfades, and a
+<code>collision_safe()</code> that samples 60 moments of the loop. Its
+README warns that sampling does not prove no collision in between, which
+is exactly the caveat of capitu's crossing check.</li>
+<li><strong><a
+href="https://github.com/unswei/fivebar">fivebar</a></strong> · a
+five-bar linkage simulator · 0 ★, Python and JavaScript, MIT · <a
+href="https://unswei.github.io/fivebar/">demo</a> Live numbers as you
+move it: a condition number, the margin to the dead point where the
+mechanism locks, and the holding torque for a load you set, with honest
+notes on what is left out. The same register as capitu's readouts,
+including the margin to a snap.</li>
+<li><strong><a
+href="https://github.com/robz/Linkages3">Linkages3</a></strong> · a
+browser editor for linkages with any number of bars and motors,
+Strandbeest included · 23 ★, MIT · <a
+href="http://tinyurl.com/gwcuhhr">demo</a> Pause and edit directly: drag
+pivots, hover a bar and press keys to change its length, a selected
+point shows its traced path, and <em>press O to make the linkage follow
+a path you drew</em>, the closest thing to drawing over the picture on
+rabisco. Motors reverse by themselves before an impossible
+position.</li>
+<li><strong><a
+href="https://github.com/HugoFara/pylinkage">pylinkage</a></strong> ·
+design, optimise and view 2D mechanisms in Python · 33 ★, Oct 2026, MIT
+A source of check formulas: transmission angle, degrees of freedom,
+speed and acceleration, and a tolerance test with random variations (a
+sensitivity sweep, which s/s tech asked for). Exports SVG, DXF and
+STEP.</li>
+<li><strong><a
+href="https://github.com/KmolYuan/Pyslvs-UI">Pyslvs-UI</a></strong> · a
+desktop program for simulating and synthesising linkages · 232 ★,
+AGPL-3.0; its browser sibling <strong><a
+href="https://github.com/KmolYuan/four-bar-rs">four-bar-rs</a></strong>
+· 11 ★, AGPL-3.0 · <a
+href="https://kmolyuan.github.io/four-bar-rs/">demo</a> A mechanism as
+one text expression, compact enough to be a preset string; the browser
+one imports target curves from CSV, so a curve Edson drew could become a
+target.</li>
+<li><strong><a
+href="https://github.com/ttencate/harmonograph">harmonograph</a></strong>
+· a pendulum drawing machine on canvas · 21 ★, MIT · <a
+href="https://ttencate.github.io/harmonograph/">demo</a> Every parameter
+lives in the URL, so a bookmark is a preset; exports PNG and SVG. A few
+sliders, one beautiful trace: the register of a capitu study in the idea
+phase.</li>
+<li><strong><a
+href="https://github.com/adamsimms/driftwood">driftwood</a></strong> ·
+an artist's kinetic sculpture moved by live tide data, stepper motors on
+a Raspberry Pi · 1 ★, Oct 2026, MIT · <a
+href="https://vimeo.com/269360970">video</a> Data turned into motor
+steps through a few calibration values; it follows gallery hours
+(capitu's "hidden at night" has a cousin); a motor busy for more than 45
+s triggers a recovery. The firmware side of a piece like
+sunrise/sunset.</li>
+<li><strong><a
+href="https://github.com/KilledByAPixel/VirtualPlotter">VirtualPlotter</a></strong>
+· a 3D browser simulator of a pen plotter · 18 ★, GPL-3.0 · <a
+href="https://killedbyapixel.github.io/VirtualPlotter/">demo</a>
+Estimates how long the real machine would take; drawings are held to
+each axis's travel so the pen drags along the edge as a real one would;
+stepper sounds only at real speed. A simulation that respects the
+machine's limits and tells the time.</li>
+<li><strong><a
+href="https://github.com/NadirAliOfficial/clockclock-24">clockclock-24</a></strong>
+· a single-file browser version of 24 kinetic clocks (after Humans since
+1982) · 0 ★, Oct 2026, MIT Named choreographies ("Cosmic Wave",
+"Vortex", "Chaos to Order"), hands take the shortest path to the next
+angle, a click sends a ripple from a dial. Choreographies with names,
+like orbit 2 should have.</li>
+</ol>
+<p>Also seen: <a href="https://jsxgraph.org">JSXGraph</a> (1.5k ★, the
+GeoGebra-like geometry library if capitu ever needs constrained
+geometry) and <a href="https://github.com/oKermorgant/cdpr">cdpr</a>
+(cable-driven parallel robots, ROS, the only cable simulator found).</p>
+<h2 id="3-shells-parameters-timelines-run-records">3. Shells:
+parameters, timelines, run records</h2>
+<ol type="1">
+<li><strong><a
+href="https://github.com/cocopon/tweakpane">tweakpane</a></strong> · a
+compact panel for tuning parameters and watching values · 4.6k ★, MIT ·
+<a href="https://tweakpane.github.io/docs/">docs</a> Editable bindings
+(number, string, bool, colour, points) and read-only <em>monitor</em>
+bindings, which are readouts; folders, tabs, buttons, plugins, works on
+touch; state imports and exports as JSON, which could be the params
+block of <code>sim.json</code>. The closest thing to capitu's params
+view.</li>
+<li><strong><a
+href="https://github.com/jscad/OpenJSCAD.org">JSCAD</a></strong> ·
+parametric 2D and 3D design in JavaScript, browser and command line ·
+3.3k ★, MIT · <a href="https://openjscad.xyz/">openjscad.xyz</a> A
+design exports <code>getParameterDefinitions()</code>: a list of
+<code>{name, type, initial, min, max, step, caption}</code> with int,
+float, slider, choice, radio, checkbox, text, colour and group. The UI
+is generated from it, and the same file runs in the browser and from the
+command line, capitu's iPad-plus-Node split exactly.</li>
+<li><strong><a
+href="https://github.com/marimo-team/marimo">marimo</a></strong> · a
+reactive Python notebook saved as a plain <code>.py</code> · 23.3k ★,
+Apache-2.0 · <a href="https://marimo.io/gallery">gallery</a> The best
+stale model: in lazy mode, changing an input marks the dependent cells
+<em>stale</em> instead of re-running the expensive ones. That is "inputs
+changed, result is old", shown and not re-run.</li>
+<li><strong><a
+href="https://github.com/IDSIA/sacred">Sacred</a></strong> · configure,
+log and reproduce experiments · 4.4k ★, MIT The template for a run
+record: <code>run.json</code> holds status, start, heartbeat and stop,
+the result, dependency versions, the git commit and whether the tree was
+dirty, the source files with their hash in the stored name, host,
+resources and artifacts. Almost capitu's <code>report.json › run</code>,
+spread over files.</li>
+<li><strong><a href="https://github.com/pmndrs/leva">leva</a></strong> ·
+a React control panel · 6.3k ★, MIT · <a
+href="https://leva.pmnd.rs/">demo</a> <code>useControls({...})</code>
+builds the panel from a plain object and guesses each input's type
+(twelve kinds), the shortest path from a JSON to a panel; plugins for
+custom inputs (a material picker). React-bound.</li>
+<li><strong><a
+href="https://github.com/openscad/openscad-playground">OpenSCAD
+Playground</a></strong> · OpenSCAD compiled to WebAssembly · 490 ★ · <a
+href="https://ochafik.com/openscad2">demo</a> A real customiser with
+parameters generated from annotated variables, and two speeds of solve:
+a quick preview on every edit and a full render on demand. A natural
+home for a "solving…" state. Edits live in the URL hash.</li>
+<li><strong><a
+href="https://github.com/ievgennaida/animation-timeline-control">animation-timeline-control</a></strong>
+· a dependency-free canvas timeline with keyframes · 470 ★, TypeScript,
+MIT · <a
+href="https://ievgennaida.github.io/animation-timeline-control/">demo</a>
+A playhead with no framework: <code>setTime</code>,
+<code>getTime</code>, and a <code>timeChanged</code> event that says
+whether the user caused the change, which is exactly what a playhead
+shared between the stage and the plot needs.</li>
+<li><strong><a href="https://github.com/observablehq/inputs">Observable
+Inputs</a></strong> · lightweight inputs (range, select, toggle, file,
+table…) · 173 ★, ISC Each input is a plain DOM element with a
+<code>.value</code> and an <code>input</code> event, no framework;
+<code>Inputs.form</code> combines several into one value (three sliders
+into one list), good for capitu's list parameters; a file input.</li>
+<li><strong><a
+href="https://github.com/fonsp/Pluto.jl">Pluto.jl</a></strong> ·
+reactive Julia notebooks · 5.4k ★, MIT · <a
+href="https://binder.plutojl.org/">try</a> <code>@bind</code> links a
+widget to a variable; queued and running cells show a visible progress
+state, worth a look for the solving state.</li>
+<li><strong><a
+href="https://github.com/georgealways/lil-gui">lil-gui</a></strong> ·
+the smallest control panel, dat.gui's successor · 1.7k ★, MIT · <a
+href="https://lil-gui.georgealways.com/">demo</a>
+<code>onFinishChange</code> runs the solver only when a drag ends;
+<code>save()</code> and <code>load()</code> for state. If capitu's panel
+is drawn by hand, this is how small the code can be.</li>
+<li><strong><a href="https://github.com/iterative/dvc">DVC</a></strong>
+· data versioning and experiments · 15.9k ★, Apache-2.0 A stage declares
+dependencies, outputs and metrics, so only the affected stages re-run;
+the lock file stores a hash for every input and <code>dvc status</code>
+names which stages are stale; <code>dvc exp show</code> compares
+experiments side by side. Take the idea (the stamp in the plan), leave
+the tool.</li>
+<li><strong><a
+href="https://github.com/xzdarcy/react-timeline-editor">react-timeline-editor</a></strong>
+· a React timeline editor · 800 ★, MIT · <a
+href="https://zdarcy.com/">demo</a> A simple data model, rows of actions
+with start and end, that could carry events on capitu's timeline (motor
+on, hold, release) next to the playhead.</li>
+<li><strong><a
+href="https://github.com/observablehq/framework">Observable
+Framework</a></strong> · static data apps · 3.7k ★, ISC <em>Data
+loaders</em> compute data snapshots at build time, and the page only
+reads them: the model for capitu's Node batch writing
+<code>report.json</code> and <code>frames.bin</code> that the iPad page
+reads.</li>
+</ol>
+<h2 id="what-carries-into-capitu">What carries into capitu</h2>
+<ul>
+<li><strong>Contact, resolved:</strong> the implicit contact model
+(imc-der, DisMech) is the recipe if arch.js ever needs strips that push
+each other.</li>
+<li><strong>The snap:</strong> ElasticRods' eigensolver and fivebar's
+margin to the dead point are the two faces of "how far from a snap",
+which s/s tech asked for.</li>
+<li><strong>Stress on the picture:</strong> Origami Simulator's strain
+map and MuJoCo's <code>vmax</code> paint the limit on the strip
+itself.</li>
+<li><strong>The sim file:</strong> mec2's <code>views</code> (a chart
+declared in the mechanism's JSON) and JSCAD's parameter definitions are
+the two halves of <code>sim.json</code>.</li>
+<li><strong>Stale:</strong> marimo marks, never re-runs; DVC names the
+stale stage.</li>
+<li><strong>The playhead:</strong> animation-timeline-control's
+<code>timeChanged</code> with its "was it the user" flag.</li>
+<li><strong>Drawing over it:</strong> Linkages3's <em>follow the path
+you drew</em> is the closest cousin of rabisco under the stage.</li>
+<li><strong>A reference run:</strong> PyElastica or Chrono, offline, to
+check arch.js against a second physics once, before the build
+phase.</li>
+</ul>
+<p class="foot">github-kin.md</p>
+</main>
+</body>
+</html>

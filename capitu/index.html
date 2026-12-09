@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-kind="instrument" data-face="nigredo" data-one="line">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>capitu</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? capitu is a bench with the model running on it, under cravado's lamp: the work on top (the stage, the timeline, then
+   readouts · plot · params · checks), and rabisco's paper only when he presses for it (Edson 2026-10-27 02:27: a simulation comes from a
+   session or a cravado assembly more often than from a drawing). Portrait first, the shell of cravado/v2/portrait.html. A toy first and a
+   gate never: the phase word (idea · study · build) sets how loud the limits are (PLAN.md §1.1). */
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--sans)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 16px;border-bottom:1px solid var(--rule);flex:none}
+header .sig{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+header .name{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg);text-decoration:none;border:0}
+header .crumb{display:flex;align-items:center;font-size:var(--fs-meta);color:var(--quiet);flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+header .crumb b{font-weight:400;color:var(--fg);overflow:hidden;text-overflow:ellipsis;min-width:0}
+header .crumb .sep{margin:0 6px;flex:none}
+.ph{border:0;background:transparent;font:var(--fs-meta) var(--mono);color:var(--fg);padding:0 2px;cursor:pointer;height:var(--hit);text-transform:none;letter-spacing:0;flex:none}
+.ph i{font-style:normal;color:var(--quiet);margin-left:4px}
+.ph.idea{color:var(--quiet)}
+/* the what-if's three acts: apart, bordered, a full finger each (Edson 03:24: too small and close, the wrong one by accident) */
+#acts{display:flex;align-items:center;gap:10px;flex:none;margin-right:6px}
+#acts .whatif{font-size:var(--fs-label);color:var(--warn);margin-right:6px}
+#acts .act{border:1px solid var(--rule-strong);background:transparent;color:var(--fg);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;height:var(--hit);min-width:72px;padding:0 18px;cursor:pointer}
+#acts .act.quiet{color:var(--quiet);border-color:var(--rule);margin-left:12px}
+#acts .act.fork{border-color:var(--fg)}
+.word{border:0;background:transparent;color:var(--fg);font-size:var(--fs-meta);text-transform:none;letter-spacing:0;margin-left:10px;cursor:pointer;height:var(--hit);padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;flex:none}
+.word.quiet{color:var(--quiet)}
+/* the bar's SIM / LIVE and STOP (LIVE.md): the LIVE word's colour is its link state (data-s) */
+.mode{display:flex;flex:none;margin-right:6px;border:1px solid var(--rule-strong)}
+.mode button{border:0;background:transparent;font:var(--fs-meta) var(--mono);letter-spacing:.06em;text-transform:none;color:var(--quiet);height:calc(var(--hit) - 8px);padding:0 12px;cursor:pointer}
+.mode button.on{color:var(--bg);background:var(--fg)}
+.mode button.on[data-s=busy]{background:var(--busy)} .mode button.on[data-s=ok]{background:var(--ok)} .mode button.on[data-s=warn]{background:var(--warn)} .mode button.on[data-s=bad]{background:var(--bad)}   /* LIVE's status, said by its colour: busy = connecting · ok = connected · warn = no connection · bad = zero lost or a drum tripped · plain = unlinked */
+.guardbar{border:1px solid var(--bad);color:var(--bad);padding:8px 16px;margin:6px 16px;font:var(--fs-meta) var(--sans);display:flex;gap:12px;align-items:center;flex-wrap:wrap} .guardbar[hidden]{display:none} .guardbar button{border:1px solid var(--bad);color:var(--bad);background:transparent;min-height:var(--hit);padding:0 12px;font:inherit;cursor:pointer}   /* a core trip, said in every view until it is dismissed or a settle clears it */
+.stopbtn{border:1px solid var(--bad);color:var(--bad);background:transparent;font:var(--fs-meta) var(--sans);letter-spacing:.08em;text-transform:none;min-height:var(--hit);padding:0 16px;margin-right:6px;flex:none;cursor:pointer} .stopbtn[hidden]{display:none} .stopbtn:active{background:var(--bad);color:var(--bg)}   /* the strip is the live feed: it exists only in LIVE (display:flex above had been overriding hidden) */
+.views{display:flex;flex:none;margin-left:4px}
+.views button{border:0;background:transparent;font:var(--fs-meta) var(--mono);letter-spacing:.04em;text-transform:none;color:var(--quiet);height:var(--hit);padding:0 9px;position:relative;cursor:pointer}
+.views button.on{color:var(--fg)}
+.views button::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1px;background:var(--fg);opacity:0;transition:opacity var(--t-quick) var(--ease)}
+.views button.on::after{opacity:1}
+header .ib{min-width:var(--hit);height:var(--hit);border:0;background:transparent;color:var(--quiet);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+header .ib.on{color:var(--fg)}
+header .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- fields: one look for every number, text and select in the tool (Edson, 2026-10-29: "the text fields are messy"). A label sits above its field (.fld), fields line up in a grid (.fgrid). ---- */
+input[type=number],input[type=text],select{box-sizing:border-box;width:100%;min-width:0;height:var(--hit);padding:0 10px;font:var(--fs-meta) var(--mono);color:var(--fg);background:transparent;border:1px solid var(--rule-strong);border-radius:0}
+input[type=number]{text-align:right;-moz-appearance:textfield} input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=text],select{font-family:var(--sans);text-align:left}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--fg)}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0} .fld>span{font:var(--fs-label) var(--sans);letter-spacing:.04em;color:var(--quiet);white-space:nowrap}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,96px);gap:10px 12px;align-items:end} .fld.grow{grid-column:1/-1} .fld.s2{grid-column:span 2}
+/* the phase: the word in the bar is the button (cravado's version selector); a panel drops under the bar */
+#verpanel,#phpanel{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 52px);z-index:18;background:var(--bg);border-bottom:1px solid var(--rule-strong);padding:6px 20px 10px;
+  opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+#verpanel.on,#phpanel.on{opacity:1;transform:none;pointer-events:auto}
+.vrow{display:grid;grid-template-columns:14px 44px 1fr 64px;gap:10px;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);cursor:pointer}
+.vrow .cur{width:6px;height:6px;border-radius:50%;background:var(--accent);visibility:hidden} .vrow.current .cur{visibility:visible}
+.vrow .n{font:var(--fs-meta) var(--mono);color:var(--quiet)} .vrow.current .n,.vrow.view .n{color:var(--fg)}
+.vrow .t{font-size:var(--fs-meta);color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .vrow.view .t{color:var(--fg)}
+.vrow .d{font:var(--fs-label) var(--mono);color:var(--faint);text-align:right}
+.viewing{font-size:var(--fs-label);color:var(--warn);margin-left:8px;flex:none}
+.prow{display:grid;grid-template-columns:14px 64px 1fr;gap:10px;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);cursor:pointer}
+.prow .cur{width:6px;height:6px;border-radius:50%;background:var(--accent);visibility:hidden} .prow.current .cur{visibility:visible}
+.prow .n{font:var(--fs-meta) var(--mono);color:var(--quiet)} .prow.current .n{color:var(--fg)}
+.prow .t{font-size:var(--fs-meta);color:var(--quiet)}
+
+/* the work: the stage, its line, the timeline, then the chosen pane */
+#work{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#stage{flex:1 1 46%;min-height:0;position:relative}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:var(--fs-meta)}
+/* THE ONE ELEMENT · the line: the stage's lower hairline carries a running dash in busy while the engine solves what cannot yet be seen,
+   fills with the progress once it can be measured, rests green a breath when every pose is solved, red when a pose failed; a 1px rule the
+   rest of the time (MOTION.md; raio's hairline, as a line). Nothing else on the page loops. */
+.line{position:relative;height:1px;background:var(--rule);flex:none;overflow:visible}
+.line i{position:absolute;left:0;top:0;height:1px;width:0}
+.line .dash{width:100%;opacity:0;background:repeating-linear-gradient(90deg,var(--busy) 0 70px,transparent 70px 1000px);background-size:1000px 1px}
+.line.busy .dash{opacity:1;animation:lap 3s linear infinite}
+@keyframes lap{to{background-position:1000px 0}}
+.line .fill{background:var(--busy);transition:width var(--t) var(--ease-out),background-color var(--t-slow) var(--ease)}
+.line.ok .fill{background:var(--ok)} .line.bad .fill{background:var(--bad);width:100%!important}
+.line.rest .fill{opacity:0;transition:opacity var(--t-slow) var(--ease)}
+@media (prefers-reduced-motion:reduce){.line.busy .dash{animation:none;opacity:1}}
+
+#timeline{flex:none;border-top:0;padding:0 16px 2px}
+#tl{display:block;width:100%;height:50px;touch-action:none}
+.transport{display:flex;align-items:center;gap:2px;height:var(--hit)}
+.transport button{border:0;background:transparent;color:var(--fg);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;min-width:var(--hit);height:var(--hit);padding:0 10px;cursor:pointer}
+.transport button.quiet{color:var(--quiet)}
+.transport .clock{margin-left:auto;font:var(--fs-meta) var(--mono);color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
+.transport .clock b{font-weight:400;color:var(--fg)}
+
+/* three parts under the timeline, each choosing its own view from the words at its top (Edson 03:05) */
+#below{flex:1 1 44%;min-height:0;border-top:1px solid var(--rule);position:relative;display:grid;grid-template-columns:1fr 1fr 1fr}
+.col{min-width:0;min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--rule)} .col:first-child{border-left:0}
+.col{position:relative}
+/* each part picks its view from one word and a ▾ (Edson 03:21: the list will grow); the same drop as the version and the phase */
+.col .pick{display:flex;flex:none;align-items:center;padding:0 8px;border-bottom:1px solid var(--rule);height:var(--hit)}
+.col .pick .ph{color:var(--fg)}
+.col .menu{position:absolute;left:0;right:0;top:var(--hit);z-index:8;background:var(--bg);border-bottom:1px solid var(--rule-strong);padding:0 14px 6px;
+  opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+.col .menu{max-height:calc(100% - var(--hit));overflow-y:auto;overscroll-behavior:contain}
+.col .menu.on{opacity:1;transform:none;pointer-events:auto}
+.col .menu .prow{grid-template-columns:14px 1fr}
+.pane{flex:1;min-height:0;overflow:auto;padding:10px 14px 24px;box-sizing:border-box;position:relative}
+.pane.plot{padding:0} .pane.plot canvas{display:block;width:100%;height:100%;touch-action:none}
+/* about: the words that say what is simulated (v3 had them; Edson 03:09) */
+.about p{font-size:var(--fs-meta);color:var(--quiet);line-height:1.5;margin:4px 0 10px}
+.about p b{font-weight:400;color:var(--fg)}
+.about .label{display:block;margin:10px 0 2px}
+.about .kvl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:var(--fs-meta);color:var(--quiet)}
+.about .kvl i{font-style:normal;font-family:var(--mono);color:var(--fg);white-space:nowrap}
+/* readouts: a grid of values, each against its limit; the hue only from the phase that allows it */
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px 16px;padding-top:4px}
+.read .label{display:block;margin-bottom:2px}
+.read .v{font:20px var(--mono);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.read .v small{font-size:var(--fs-meta);color:var(--quiet);margin-left:4px;letter-spacing:0}
+.read .of{font-size:var(--fs-label);color:var(--faint);margin-top:2px}
+.read.warn .v{color:var(--warn)} .read.bad .v{color:var(--bad)}
+/* plot: four small rows, each with its limit as a hairline and the playhead */
+.pane.plot{padding:0}
+/* params: sliders first; provenance behind a tap (always shown in build) */
+.prm{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;padding:8px 0 4px;border-bottom:1px solid var(--rule)}
+.prm .w{font-size:var(--fs-meta);color:var(--fg)}
+.prm .v{font:var(--fs-meta) var(--mono);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prm .v small{color:var(--quiet);margin-left:3px}
+.prm input[type=range]{grid-column:1/3;width:100%;accent-color:var(--fg);margin:6px 0 4px;height:var(--hit)}
+.prm .lst{grid-column:1/3;display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap}
+.prm .lst input{width:68px}
+.prm .seg{grid-column:1/3;display:flex;gap:0;margin:4px 0 6px}
+.prm .seg button{font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;color:var(--quiet);border:1px solid var(--rule);margin-left:-1px;min-height:var(--hit);padding:0 12px}
+.prm .seg button.on{color:var(--fg);border-color:var(--fg);position:relative;z-index:1}
+.prm .from{grid-column:1/3;font-size:var(--fs-label);color:var(--quiet);line-height:1.45;padding:0 0 6px}
+.prm .help{grid-column:1/3;font-size:var(--fs-label);color:var(--quiet);line-height:1.45;padding:0 0 4px}
+.prm .from .f{font-family:var(--mono);letter-spacing:.02em}
+.prm .from i{font-style:normal}
+.prm .from .measured{color:var(--busy)} .prm .from .assumed{color:var(--bad)} .prm .from .intent{color:var(--accent)} .prm .from .datasheet{color:var(--ok)}
+.prm.changed .w::after{content:" · what-if";color:var(--warn);font-size:var(--fs-label)}
+.phase-build .prm .from[hidden]{display:block}
+.matrow{margin:8px 0 2px}
+.matrow .label{display:block;margin-bottom:6px}
+/* checks: lines; the phase sets whether they carry the hue */
+.chk{display:grid;grid-template-columns:18px 1fr auto;gap:0 10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:var(--hit);box-sizing:border-box}
+.chk .m{font:var(--fs-meta) var(--mono);color:var(--quiet)} .chk.ok .m{color:var(--ok)} .chk.bad .m{color:var(--bad)} .chk.warn .m{color:var(--warn)}
+.chk .w{font-size:var(--fs-meta);line-height:1.4}
+.chk .v{font:var(--fs-meta) var(--mono);color:var(--quiet);white-space:nowrap;font-variant-numeric:tabular-nums} .chk.bad .v{color:var(--bad)} .chk.warn .v{color:var(--warn)}
+.chk .s{grid-column:2/4;font-size:var(--fs-label);color:var(--faint);line-height:1.4}
+.verdict{font-size:var(--fs-meta);color:var(--quiet);margin:4px 0 8px}
+/* the paper: rabisco, only when pressed, over the lower half; capture puts the stage under the pencil */
+#paper{position:absolute;left:0;right:0;bottom:0;height:52%;border-top:1px solid var(--rule-strong);background:var(--bg);z-index:12}
+#paper[hidden]{display:none}
+#paper iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+/* the paper's chrome is cravado's, verbatim (Edson 03:26: no reason to differ): the capture at the left, rabisco's own buttons at the right */
+.pc{position:absolute;z-index:2;top:4px;width:var(--hit);height:var(--hit);border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pc:disabled{opacity:.45;cursor:default} .pc[hidden]{display:none}
+.pc.cap{left:8px;color:var(--fg)} #paper.day .pc.cap{color:#4a4845}   /* capture has no hue: the paper's ink, white at night, grey by day (cravado 23:52) */
+#paper.day{background:#f5f2eb}   /* rabisco's own paper by day (albedo's --bg) */
+#shade{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.28);cursor:crosshair;touch-action:none;display:none}
+#shade.on{display:block}
+#shade .hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center;font-size:var(--fs-meta);color:var(--fg);pointer-events:none}
+#shade .box{position:absolute;border:1px solid var(--fg);display:none;pointer-events:none}
+#shade .box span{position:absolute;right:0;top:100%;margin-top:4px;font:var(--fs-label) var(--mono);color:var(--fg);white-space:nowrap}
+#shade .box.go{transition:opacity var(--t) var(--ease-out);opacity:0}
+.empty{color:var(--faint);font-size:var(--fs-meta)}
+/* presets (Edson 14:00 · 14:41): the row above the stage, as ribbon-2d v3's compare.html: one button per preset, one lit at a time.
+   The number is the preset's name until he adds an appendix (tap the lit one); hold = peek while held; keys 1–9 */
+header .ib.pre{width:auto;gap:6px;padding:0 10px;font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;color:var(--quiet)}
+header .crumb b{flex:0 1 auto;min-width:5em} header .ib.pre.on{color:var(--fg)}
+#presets{display:flex;gap:8px;flex:none;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--rule);scrollbar-width:none}
+#presets[hidden]{display:none}
+#presets .pre{position:relative;flex:0 0 auto;min-width:150px;max-width:260px;min-height:var(--hit);text-align:left;padding:7px 12px 8px;background:transparent;border:1px solid var(--rule);color:var(--quiet);cursor:pointer;font:inherit;text-transform:none;letter-spacing:0;display:flex;flex-direction:column;gap:2px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#presets .pre.add{min-width:0;border-style:dashed;display:flex;align-items:center} #presets .pre.on{border-color:var(--fg);color:var(--fg)} #presets .pre.peek{border-style:dashed;border-color:var(--fg)}
+#presets .pre .nm{font-family:var(--serif);font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#presets .pre .nm b{font:var(--fs-meta) var(--mono);font-weight:400}
+#presets .pre .nm input{font:var(--fs-meta) var(--serif);background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--fg);width:150px;height:auto;padding:0;outline:none}
+#presets .pre .sub,#presets .pre .res{font:var(--fs-label) var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#presets .pre.on .res{color:var(--quiet)}
+#presets .pre .bar{position:absolute;left:0;bottom:-1px;height:1px;background:var(--pc,var(--busy))}
+/* each preset its colour (Edson 16:44 "Give to each present a color"): fixed by its number, which is never reused, so 3 is always the same colour */
+:root{--p1:#e39a6f;--p2:#7fb3e8;--p3:#c39be3;--p4:#6fcfc0;--p5:#e38fae;--p6:#b8c86a;--p7:#d9c8a0;--p8:#8f9be3}
+html[data-face="albedo"]{--p1:#b0582a;--p2:#2f6aa8;--p3:#7a4cb0;--p4:#1f8577;--p5:#b0406a;--p6:#6f7d1f;--p7:#9a7b2e;--p8:#4a55b0}
+@media (prefers-color-scheme:light){html[data-face="sol"]{--p1:#b0582a;--p2:#2f6aa8;--p3:#7a4cb0;--p4:#1f8577;--p5:#b0406a;--p6:#6f7d1f;--p7:#9a7b2e;--p8:#4a55b0}}
+#presets .pre{border-left:3px solid var(--pc)} #presets .pre .nm b,.prs .k{color:var(--pc)} #presets .pre.on{border-color:var(--pc);border-left-width:3px}
+/* the presets view in the parts: the long list, the name, drop, make it a version */
+.prs{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.prs .k{font:var(--fs-meta) var(--mono);color:var(--quiet);padding-top:6px} .prs.on .k{font-weight:600}
+.prs input{font-family:var(--serif)}
+.prs .d{grid-column:2;font:var(--fs-label) var(--mono);color:var(--faint);line-height:1.5}
+.prs .acts{grid-column:2;display:flex;gap:14px;margin-top:2px}
+.prs .acts button{border:0;background:transparent;color:var(--quiet);font:var(--fs-label) var(--sans);text-transform:none;letter-spacing:0;padding:0;min-height:var(--hit);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.prs .acts button.go{color:var(--fg)}
+.prsave{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:2px 0 8px}
+.prsave button{border:1px solid var(--rule-strong);background:transparent;color:var(--fg);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;min-height:var(--hit);padding:0 14px;cursor:pointer}
+.prsave .from{font-size:var(--fs-label);color:var(--quiet)} .prsave .from button{min-height:var(--hit);padding:0 10px;border-color:var(--rule);color:var(--quiet)}
+/* ---- LIVE's views (LIVE.md): .hw = live hardware · .lk = live keyframes · .lp = live plot; the bar's SIM / LIVE word and STOP are at the top of this sheet ---- */
+.hw .help.bad{color:var(--bad)} .lk .glyph{margin:0 auto}
+.hw .seg{display:flex}.hw .seg button{font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;color:var(--quiet);border:1px solid var(--rule);margin-left:-1px;min-height:var(--hit);padding:0 12px;background:transparent;cursor:pointer}
+.hw .seg button.on{color:var(--fg);border-color:var(--fg);position:relative;z-index:1}
+.hw .act{border:1px solid var(--rule-strong);background:transparent;color:var(--fg);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;min-height:var(--hit);padding:0 16px;cursor:pointer}
+/* live hardware's head: the device, Link, ARM; then the three go-to sliders and the current cap */
+.hw .hwhead{display:flex;align-items:center;gap:10px;margin-bottom:6px} .hw .dev{flex:1;min-width:0;display:flex;flex-direction:column} .hw .dev b{font:500 var(--fs-body) var(--sans);color:var(--fg)}
+.hw .dev small{font:var(--fs-label) var(--mono);color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw .hwhead2{display:flex;gap:10px;margin:0 0 8px;flex-wrap:wrap}
+.hw .rangeblk{border-top:1px solid var(--rule);padding:8px 0 4px} .hw .rgl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px} .hw .rgl .help{flex:1 1 200px;margin:0} .hw .rangeblk .fgrid{align-items:flex-end}
+.hw .gotos{border-top:1px solid var(--rule);padding-top:8px}
+.hw .gh{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:4px} .hw .gh .label{align-self:center} .hw .gh .rng{width:84px}
+.hw .dial{padding:8px 0 4px;border-bottom:1px solid var(--rule)}
+.hw .dline{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .hw .dlabel{flex:1 1 110px;min-width:90px;font-size:var(--fs-meta)} .hw .dlabel small{color:var(--quiet);font-size:var(--fs-label)}
+.hw .dline input[data-n]{width:84px;flex:none} .hw .trow{display:flex;align-items:center;gap:6px} .hw .trow .track{flex:1;min-width:0} .hw .unit{color:var(--quiet);font:var(--fs-label) var(--mono)}
+.hw .tabfor{display:flex;align-items:center;gap:10px;margin:2px 0 6px} .hw .row .fld{width:150px} .hw .row .fld.grow{width:auto;flex:1}
+.hw .act.on{border-color:var(--fg)} .hw [data-release]{margin-left:auto}  .hw .act.quiet,.hw button.quiet{color:var(--quiet);border-color:var(--rule);background:transparent}
+.hw .hwtabs{margin:4px 0 8px;border-bottom:1px solid var(--rule)} .hw .hwtabs button{cursor:pointer}
+.hw .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.hw .dial{padding:8px 0 6px;border-bottom:1px solid var(--rule)}
+.hw .track{position:relative;height:var(--hit)} .hw .track input{width:100%;height:var(--hit);margin:0;accent-color:var(--fg);position:relative}
+.hw .mk{position:absolute;top:0;font:var(--fs-label) var(--mono);font-style:normal;color:var(--fg);transform:translateX(-50%);pointer-events:none} .hw .mk::after{content:"";display:block;width:1px;height:10px;background:var(--fg);margin:0 auto}
+.hw .mk.to{color:var(--quiet);top:auto;bottom:0} .hw .mk.to::after{height:6px;background:var(--quiet)}
+.pane.livekeys{padding:0;overflow:auto} .lk{display:flex;flex-direction:column;min-height:100%}
+.lkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;flex:none}
+.lk label{font:var(--fs-label) var(--sans);color:var(--quiet);display:flex;align-items:center;gap:5px} .lk label.ck{gap:4px} .lk input[type=checkbox]{accent-color:var(--fg);width:18px;height:18px}
+.lk .act{border:1px solid var(--rule-strong);background:transparent;color:var(--fg);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:0;min-height:var(--hit);padding:0 12px;cursor:pointer} .lk .act.quiet{color:var(--quiet);border-color:var(--rule)} .lk .act.on{border-color:var(--fg)} .lk .act.rec{border-color:var(--bad)} .lk .act.rec.on{color:var(--bg);background:var(--bad)} .lk .act:disabled{opacity:.35}
+.lk .help{font-size:var(--fs-label);color:var(--quiet);line-height:1.45}
+.lkc{position:relative;height:230px;flex:none} .lkc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lkrow.keyed{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px} .lkrow.keyed .fld{width:96px} .lkrow.keyed .seg{flex:none} .lkrow.keyed .help{flex:1 1 100%} .lkrow.keyed .keyk{align-self:center}
+.lk .maprow{gap:8px 20px} .lk .mapg{display:flex;align-items:center;gap:8px;white-space:nowrap;font:var(--fs-label) var(--sans);color:var(--quiet)} .lk .mapg input{width:84px;flex:none} .lk .mapg .act{min-height:32px;min-width:36px}
+.lkv{display:flex;align-items:center;gap:8px;flex:1;min-width:200px} .lkv input[type=number]{width:84px;flex:none} .lkrow.fgrid{display:grid;padding:5px 10px} .lk .fld>span .act{min-height:28px} .lk .keyk{align-self:center;font-weight:600} .lk .fld .act{min-height:32px;padding:0 8px} .lkv b{font-weight:600;width:14px} .lkv input[type=range]{flex:1;height:var(--hit);accent-color:var(--fg)}
+.lk .seg{display:flex} .lk .seg button{font:var(--fs-label) var(--sans);text-transform:none;letter-spacing:0;color:var(--quiet);border:1px solid var(--rule);margin-left:-1px;min-height:var(--hit);padding:0 9px;background:transparent;cursor:pointer} .lk .seg button.on{color:var(--fg);border-color:var(--fg);position:relative;z-index:1}
+.pane.liveplot{padding:0;overflow:hidden} .lp{display:flex;flex-direction:column;height:100%}
+.lptop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;flex:none} .lptop .seg{display:flex} .lptop select{width:auto;max-width:170px}
+.lptop .seg button,.lptop .chip,.lptop .act{font:var(--fs-label) var(--sans);text-transform:none;letter-spacing:0;color:var(--quiet);border:1px solid var(--rule);background:transparent;margin-left:-1px;min-height:var(--hit);padding:0 10px;cursor:pointer}
+.lptop .seg button.on,.lptop .chip.on,.lptop .act.on{color:var(--fg);border-color:var(--fg);position:relative;z-index:1} .lptop .chip{margin-left:0;margin-right:4px}
+.lpc{position:relative;flex:1;min-height:120px} .lpc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+body.live #stage{flex-basis:24%} body.live #below{flex-basis:66%}
+.hw .nud{display:flex;gap:4px} .hw .nud button{border:1px solid var(--rule);background:transparent;color:var(--fg);font:var(--fs-meta) var(--mono);min-width:40px;padding:0 6px;min-height:var(--hit);cursor:pointer}
+.hw .card{padding:8px 0 4px;border-bottom:1px solid var(--rule)}
+.hw .stp{display:grid;grid-template-columns:24px repeat(4,1fr) var(--hit);gap:6px;align-items:center;margin:4px 0;font:var(--fs-meta) var(--mono)} .hw .stp input{width:100%} .hw .stp.head{color:var(--quiet);font-size:var(--fs-label)} .hw .stp.now{background:var(--rule)}
+.hw .stp button{border:0;background:transparent;color:var(--quiet);min-height:var(--hit);cursor:pointer}
+.hw .mv{display:flex;align-items:center;gap:12px;min-height:var(--hit);border-bottom:1px solid var(--rule)} .hw .mv .w{flex:1;font-size:var(--fs-meta)} .hw .mv button{border:0;background:transparent;color:var(--quiet);text-decoration:underline;cursor:pointer}
+.hw .wrapseg{flex-wrap:wrap}.hw button:disabled{opacity:.35;cursor:default}.hw .seg button[data-send]{min-width:96px}
+.hwlog{font:var(--fs-label) var(--mono);color:var(--quiet);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.err{color:var(--bad);font-size:var(--fs-meta)}
+</style>
+</head>
+<body>
+<header>
+  <svg class="sig" viewBox="0 0 24 24"><path d="M19.5 5.2 C14 3.6 9 3.4 6.6 5.6 C3 9 3.4 14.6 7.2 18 C10.8 21.2 16 20.6 18.6 17.2 C20.6 14.6 20.4 9.8 19.5 5.2 Z"/><circle cx="12.4" cy="12" r="1.9" fill="currentColor" stroke="none"/></svg>
+  <a class="name" href="#/">capitu</a>
+  <span class="crumb" id="crumb"></span>
+  <button class="ib" id="paperbtn" title="paper" hidden><svg viewBox="0 0 24 24"><path d="M3.5 3.5 12 12 3.5 20.5"/><path d="M11 3.5 20 12 11 20.5"/><path d="M20.5 3.5 11.5 12 20.5 20.5"/></svg></button>   <!-- rabisco's sigil (strategy) as an outline: the paper is rabisco (Edson 02:52) -->
+  <span class="mode" id="mode"><button data-m="sim" class="on">SIM</button><button data-m="live">LIVE</button></span>
+  <button class="stopbtn" id="stopbtn" title="STOP: stops the motion and holds the drums (Esc does the same)" hidden>STOP</button>
+  <span id="acts"></span>
+</header>
+<div id="guardbar" class="guardbar" role="alert" hidden></div>
+<div id="verpanel"></div>
+<div id="phpanel"></div>
+<main id="work">
+  <nav id="presets" hidden></nav>
+  <div id="stage"><canvas id="cv"></canvas><div class="empty" id="stagemsg"></div></div>
+  <div class="line one rest" id="line"><i class="dash"></i><i class="fill"></i></div>
+  <div id="timeline"><canvas id="tl"></canvas>
+    <div class="transport"><button id="play">play</button><button id="back" class="quiet">‹</button><button id="fwd" class="quiet">›</button><button id="rate" class="quiet">1×</button><span class="clock" id="clock"></span></div>
+  </div>
+  <div id="below"></div>
+  <section id="paper" hidden>
+    <iframe id="rabisco" allow="clipboard-read; clipboard-write"></iframe>
+    <button class="pc cap" id="capture" title="capture: drag a box over what you want to draw on"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></button>
+  </section>
+</main>
+<div id="shade"><div class="hint"></div><div class="box"><span></span></div></div>
+<script src="motion.js"></script>
+<script src="engines/ribbon-arch.js"></script>
+<script src="engines/ribbon-stack.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

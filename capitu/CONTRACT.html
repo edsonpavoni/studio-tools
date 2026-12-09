@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · the contract (as implemented, 2026-10-27)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--the-contract-as-implemented-2026-10-27">capitu · the
+contract (as implemented, 2026-10-27)</h1>
+<p><em>The files a simulation is made of, exactly as the page, the CLI
+and the tests read them today. PLAN.md §3 is where they were designed;
+this is what exists. When the code and this page disagree, fix one of
+them the same day.</em></p>
+<h2 id="where-a-simulation-lives">Where a simulation lives</h2>
+<pre><code>&lt;project&gt;/sims/&lt;id&gt;/          e.g. artworks/sunrise-sunset/band-bench/sims/contact-orbit2/
+  sim.json                    the simulation (below)
+  NOTES.md                    dated words: Edson&#39;s, the sessions&#39;
+  modules/&lt;id&gt;.js             the sim&#39;s own views, if any (MODULES.md)
+  chat/                       pictures sent from the page&#39;s paper (written by the server)
+  report.json                 (slice three) the last recorded run with its stamps</code></pre>
+<p>The registry is <code>studio/capitu/sims.json</code>:
+<code>{"sims": [{"id", "project", "path"}]}</code>, <code>path</code>
+relative to <code>0000 AI</code>. <code>capitu.py new</code> writes
+both; the page reads the registry through <code>/api/sims</code>.</p>
+<h2 id="simjson"><code>sim.json</code></h2>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>what</th>
+<th>who writes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim</code>, <code>name</code>, <code>name_pt</code></td>
+<td>the id (= folder), the words in the bar</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>phase</code></td>
+<td><code>idea</code> · <code>study</code> · <code>build</code>: how
+loud the limits are (PLAN §1.1)</td>
+<td>Edson, from the bar; <code>capitu.py phase</code></td>
+</tr>
+<tr>
+<td><code>what</code>, <code>how</code>, <code>note</code></td>
+<td>the sentences of the <em>about</em> view: what is simulated, how the
+engine models it, the note of origin</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>project</code>, <code>project_name</code></td>
+<td>the project folder (relative to 0000 AI) and its word in the
+bar</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>cravado</code></td>
+<td><code>{ledger, assembly}</code>: the cravado files this sim belongs
+to (read later, slice three)</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td><code>{id, module, server, adapter, global?, model, doc}</code>
+(<code>global</code>: the adapter's global name, <code>RibbonArch</code>
+when absent; <code>ribbon-stack</code> gives <code>RibbonStack</code>):
+the physics file (relative to 0000 AI, read through
+<code>/file/</code>), capitu's adapter
+(<code>engines/&lt;id&gt;.js</code>), a sentence of its assumptions</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>inputs[]</code></td>
+<td><code>{id, kind: file, path, what}</code>; <code>choreography</code>
+is the one the shell needs: rows <code>[t, A, B]</code> at
+<code>hz</code> with <code>phases[{phase, t0, t1}]</code></td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>material</code></td>
+<td><code>{family, from: extrapolated, pinned?}</code>;
+<code>family</code> is a key of <code>materials.json</code>;
+<code>pinned</code> a studio part (<code>studio:&lt;id&gt;</code>) when
+the project is serious</td>
+<td>the session; the bench changes <code>family</code></td>
+</tr>
+<tr>
+<td><code>params[]</code></td>
+<td>the typed parameters, below</td>
+<td>the session; the bench changes <code>value</code></td>
+</tr>
+<tr>
+<td><code>limits[]</code></td>
+<td><code>{id, what, unit, value, from, source?, sure?, waived?: {who, at, why}}</code></td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>readouts[]</code></td>
+<td>the readouts' order (informative)</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>versions[]</code></td>
+<td><code>{v, at, note, params: {id: value}, material, kept?}</code>,
+oldest first; <code>current</code> names the one in hand</td>
+<td>the bench (keep · fork · make current)</td>
+</tr>
+<tr>
+<td><code>provisional[]</code></td>
+<td>sentences naming values that are not yet measured</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>modules[]</code></td>
+<td>ids of the sim's own views in <code>modules/</code></td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>report_text</code></td>
+<td>the batch's text report, if one exists</td>
+<td>the session</td>
+</tr>
+<tr>
+<td><code>presets[]</code></td>
+<td><code>{n, name, at, params: {id: value}, material, by?}</code>: the
+playground's saved benches. <code>n</code> is born with the preset and
+never reused (<code>preset_next</code> is the next one);
+<code>name</code> is an optional appendix, added any time ("3 · longest
+that hides")</td>
+<td>the bench (+ preset, the inline name),
+<code>capitu.py preset</code></td>
+</tr>
+<tr>
+<td><code>preset_next</code></td>
+<td>the next preset number (so a dropped number never comes back)</td>
+<td>the bench, <code>capitu.py preset</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-parameter">A parameter</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;gap&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;drums, axis to axis&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">190</span><span class="fu">,</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">150</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">260</span><span class="fu">,</span> <span class="dt">&quot;step&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;help&quot;</span><span class="fu">:</span> <span class="st">&quot;what this number does to the piece&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;design&quot;</span><span class="fu">,</span> <span class="dt">&quot;measured&quot;</span><span class="fu">:</span> <span class="st">&quot;fact:F-016&quot;</span><span class="fu">,</span> <span class="dt">&quot;provisional&quot;</span><span class="fu">:</span> <span class="st">&quot;spec 190 vs 193 measured …&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;words&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;who&quot;</span><span class="fu">:</span> <span class="st">&quot;Edson&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-25 12:04&quot;</span><span class="fu">,</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span> <span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>kind</code>: <code>number</code> (slider: min, max, step) ·
+<code>list</code> (a row of numbers; min, max, step for each) ·
+<code>bool</code> (yes/no) · <code>choice</code>
+(<code>options[]</code>).</li>
+<li><code>from</code>, one word, the provenance (PLAN §3.1):
+<code>fact:F-016</code> (a measured fact in cravado's ledger) ·
+<code>part:&lt;part&gt;:&lt;dim&gt;</code> ·
+<code>studio:&lt;id&gt;:&lt;dim&gt;</code> · <code>design</code> ·
+<code>datasheet</code> · <code>intent</code> (+ <code>words</code>,
+<code>who</code>, <code>at</code>) · <code>choreography</code> ·
+<code>rule</code> · <code>assumed</code>. The page colours it (measured
+blue, intent aurum, assumed red) and shows it on a tap, always in
+<em>build</em>.</li>
+<li><code>help</code>: one line under the control.
+<code>provisional</code>: a sentence; shown in warn.</li>
+<li>The value the bench uses is the <strong>version's</strong>
+(<code>versions[current].params</code>); the top-level
+<code>value</code> mirrors the current version so a cold reader sees it
+without resolving versions.</li>
+</ul>
+<h2 id="what-the-bench-computes-the-checks">What the bench computes (the
+checks)</h2>
+<p>From the frames, in <code>app.js › checks()</code>, shown by the
+<em>checks</em> module, the same list a report will carry:
+<code>night</code> (every strip ≥ <code>limits.night</code> mm inside
+the disc through the night) · <code>drums</code> (inside the disc edge)
+· <code>overlap</code> (≤ <code>limits.overlap</code>) ·
+<code>stress</code> (peak ≤ <code>limits.fatigue</code>, with where) ·
+<code>torque</code> (peak ≤ <code>limits.torque</code>) ·
+<code>crown</code> (the lowest day crown ≥ <code>limits.crown</code>;
+waived on orbit 2) · <code>crossings</code> (not tested) ·
+<code>solved</code>. Four results: ✓ · ✗ · not tested · waived.</p>
+<h2 id="the-engine-adapter-enginesidjs">The engine adapter,
+<code>engines/&lt;id&gt;.js</code></h2>
+<p>A classic script defining
+<code>self.&lt;Name&gt; = { prep(P, C) → {n, strips, limitNm}, solve(f) → frame, draw(g, W, H, F, A, B, P, css, hue) → transform, NP }</code>.
+A frame:
+<code>{pts: Float32Array (strips × NP × 2, metres), tA, tB (N·m), smax (Pa), sPer[] (Pa per strip), deep (m), crown (m above the disc edge), shown (m outside the disc, negative = inside), ok}</code>.
+The worker imports the physics then the adapter through
+<code>/file/</code>; the page loads the adapter for <code>draw</code>
+only. <code>P._mat</code> carries the material family's numbers for the
+engine to use.</p>
+<h2 id="presets-and-runs-the-page">Presets and runs (the page)</h2>
+<p>Every solve is a run, kept in the page by its parameters
+(<code>JSON.stringify(P)</code>), so a preset solved once comes back at
+once. Two workers: the bench's (what is on the stage) and the presets'
+(the saved presets one by one, in the background). A run cut short is
+not kept; the presets' runs and the last four others are. The playhead
+keeps its second across a switch. A frame may carry
+<code>snap: true</code> (ribbon-stack: a jump &gt; 25 mm since the frame
+before).</p>
+<h2 id="the-servers-doors-serverpy">The server's doors
+(<code>server.py</code>)</h2>
+<p><code>GET /file/&lt;path under 0000 AI&gt;</code> (read-only, CORS) ·
+<code>GET /api/sims</code> · <code>GET /api/sim?id=</code> ·
+<code>POST /api/sim {id, sim}</code> (writes sim.json) ·
+<code>POST /api/chat {id, text, png}</code> (a line into the capitu
+session) · <code>GET /oraculo.json</code>.</p>
+<h2
+id="reportjson-slice-three-not-yet-written-by-anything"><code>report.json</code>
+(slice three, not yet written by anything)</h2>
+<p><code>{sim, run: {at, by, cmd, wall_s, frames, solved, failed}, stamp: {engine, inputs, params, ledger}, checks[], verdict: {pass, fail, waived, line}, series, outputs[]}</code>
+as in PLAN §3.2. The stamps name what is stale.</p>
+<h2 id="lives-state-browser-storage-2026-10-29-livemd">LIVE's state
+(browser storage, 2026-10-29; LIVE.md)</h2>
+<p>Not part of a sim's files yet (where timelines and movements should
+live is open): <code>capitu.keys</code> (the keyframe timelines
+<code>{name, dur, lo, hi, loop, keys: {a: [{t, v, ease}], b: […]}}</code>,
+the current one, the speed ceiling, the payout → sim map) ·
+<code>capitu.win</code> (the angle window) · <code>capitu.hw</code> (the
+live hardware desk: tab, target, dial ranges, saved paths) ·
+<code>capitu.tr</code> (the link: <code>gimlink</code> |
+<code>bridge</code>) · <code>capitu.livecols</code> (the parts shown in
+LIVE; <code>capitu.cols</code> stays the SIM layout). Angles are payout
+degrees; the keys' <code>v</code> too.</p>
+<p class="foot">CONTRACT.md</p>
+</main>
+</body>
+</html>

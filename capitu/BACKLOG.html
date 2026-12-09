@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · backlog</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--backlog">capitu · backlog</h1>
+<p><em>Open work, newest decisions first. A session picks from here;
+what is done moves to LOG.md with its date.</em></p>
+<h2 id="presets--after-slice-one-built-2026-10-27-1520-logmd">Presets ·
+after slice one (built 2026-10-27 15:20, LOG.md)</h2>
+<ul>
+<li>A presets row for two presets side by side (the stage split) belongs
+to slice two's <em>two versions side by side</em>.</li>
+<li>Presets across sims (send a preset to another sim with the same
+parameters) when it is asked for.</li>
+<li>The ✦/+ glyph: the approved <em>new</em> glyph + the word stands in;
+a preset glyph would go through the glyph case (jeitinho) first.</li>
+</ul>
+<h2 id="slice-two--study">Slice two · study</h2>
+<ul>
+<li>Two versions side by side (the stage split, or two readouts
+columns), the difference in numbers.</li>
+<li>A material pinned to a bought roll on cravado's shelf
+(<code>studio:bronze-strip-0254</code>), its numbers read from the part,
+<code>from: pinned</code>.</li>
+<li><code>report.json</code> written by a run (the Node batch,
+<code>tests/engine.mjs</code> is the seed of it): checks, peaks, verdict
+line, the four stamps.</li>
+<li>A sensitivity sweep module: vary t, L, gap a little, say which moves
+the crown and the night stress most (s/s tech's ask; pylinkage's
+tolerance test).</li>
+<li>The snap margin: the lowest eigenvalue of the energy at each frame,
+"how far from flipping" (ElasticRods; s/s tech's ask).</li>
+<li>Named notes on a version (today a fork says "from v1, on the bench";
+a word from Edson should be able to replace it from the bar).</li>
+</ul>
+<h2
+id="later--the-hardware-edson-2026-10-27-0431-this-tool-should-be-able-to-have-a-module-to-control-the-actual-hardware-monitor-and-log-its-movements-not-now-though">Later
+· the hardware (Edson, 2026-10-27 04:31: "this tool should be able to
+have a module to control the actual hardware, monitor and log its
+movements. Not now though.")</h2>
+<ul>
+<li>A module that drives the real piece from the bench: the drums follow
+the playhead or a choreography, with the motors' limits as the shell's
+limits.</li>
+<li>A module that watches it: the wall's angles, current and temperature
+live beside the simulated frame (ribbon-2d v3's <em>live from the
+wall</em> and <code>tools/control/</code> on :8823 are the ancestors:
+UDP to the drums, <code>duo.log</code>, <code>vitals.py</code>).</li>
+<li>A log of every movement sent and every reading back, dated, in the
+sim's folder, so a run on the wall is a record like a run on the
+bench.</li>
+<li>The same contract: the hardware is an input and an output of a sim,
+with its own <code>from</code> (<code>measured on the wall</code>),
+never a second truth.</li>
+</ul>
+<h2 id="slice-three--build">Slice three · build</h2>
+<ul>
+<li><em>Stale</em>, named: compare the stamps (engine, inputs, params,
+ledger) with the live files; warn with the reason; never re-run
+silently.</li>
+<li>Sizes from cravado's ledger read live (<code>fact:</code> and
+<code>part:</code> resolved through :8874); a measurement that changed
+marks the run stale and names the fact.</li>
+<li>cravado's line per sim ("contact-orbit2 · 5 ✓ · 1 ✗ stress at
+night") that opens capitu. Nothing wired until Edson says.</li>
+<li>The stress painted along the strip (Origami Simulator's strain map)
+once the adapter carries curvature per point.</li>
+<li>Choreography as a function with named poses (micds, the monitor
+wall) instead of 3,628 rows, with the phases for free.</li>
+</ul>
+<h2 id="the-engine">The engine</h2>
+<ul>
+<li>arch.js as an ES module for the browser and Node, by the s/s tech
+session, with its six dependants moved in the same step; the regression
+gate <code>node calc/orbit2-roots.js</code> must print PASS. Until then
+the worker imports it as a classic script through
+<code>/file/</code>.</li>
+<li>Contact resolved (imc-der's implicit contact), not only settled:
+torque is approximate while strips touch.</li>
+<li>Crossings are not tested for contact sets (the batch skips them
+too); the overlap line guards it. A real test needs a cheaper crossing
+than O(n²) per pair per frame.</li>
+</ul>
+<h2 id="live-2026-10-29-livemd-has-the-rules-and-what-is-done">LIVE
+(2026-10-29; LIVE.md has the rules and what is done)</h2>
+<ul>
+<li>The per-sim <code>live</code> block in sim.json (the link, the
+motors and their ids, the angle map) so the next sculpture plugs in the
+same way; today the map and the link are browser storage and constants
+in <code>live.js</code>.</li>
+<li>Where timelines and saved movements live: a file per sim, so SIM can
+check a timeline afterwards (the stress and crossings of the poses the
+keys ask for) and a preset can carry one.</li>
+<li>A recorder that survives a page reload (the bridge's disk log is one
+line a second; trilha's bridge could write the owner's 20–50 Hz
+stream).</li>
+<li>A "step from the sim" for paths and keys (the sim's pose through the
+map into payout degrees), once the rest is re-measured with the band
+on.</li>
+<li>The hidden-tab test with the real board (the keepalive and the path
+timer run on a worker's timer; not measured).</li>
+<li><code>owner_idle_s</code> and the show's speed ceiling are Edson's
+and trilha's; the angle window is provisional until the band is on
+(settle × 3).</li>
+<li>jeitinho: a <em>rewind</em> glyph (the keyframes view wears the
+approved <em>back</em> arrow); the paper's two loose hex colours.</li>
+</ul>
+<h2 id="the-shell">The shell</h2>
+<ul>
+<li>The motion study page for the line in
+<code>studio/jeitinho/research/motion/studies/capitu/</code> (the
+registry row is in MOTION.md; the jeitinho session was not reachable on
+Oct 27).</li>
+<li>The sigil as the 512 px download (today the 200 px preview from the
+icon page).</li>
+<li>The chat door from the page (<code>POST /api/chat</code>) has no
+control yet on the page itself; rabisco's send covers it. A text line
+from the bar may come later.</li>
+<li>The page's language: English only (as cravado decided until
+asked).</li>
+<li>Oraculo starts capitu from login (registered in tools.json);
+<code>serve.sh</code> is for a session that wants it now. Check the
+runner adopts a server already on :8885 rather than fighting it.</li>
+</ul>
+<h2 id="known-limits-said-not-hidden">Known limits (said, not
+hidden)</h2>
+<ul>
+<li>The crown check judges the day's lowest crown, as the batch does;
+the plot shows the whole curve.</li>
+<li>The hidden margin is 10 mm here (v3's); the batch used 0.5. One home
+for a limit is the contract's rule; the batch's own number is its
+own.</li>
+<li>Safari cannot photograph HTML: the capture box takes the canvases
+(stage, timeline, plots), never the words.</li>
+</ul>
+<p class="foot">BACKLOG.md</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "_note": "the shelf of material families for the idea phase: typical values, each with how sure it is. A sim pins a family to a bought part (studio:<id>) as it gets serious. E in GPa, rho in kg/m³, yield and fatigue in MPa, stock = thicknesses the family comes in (mm).",
+  "bronze":    { "name": "phosphor bronze C51000, spring temper", "E": 110, "rho": 8860, "yield": 600, "fatigue": 200, "sure": "medium", "stock": [0.127, 0.203, 0.254, 0.3, 0.4], "note": "the fatigue rule of the repo; MakeItFrom says 150" },
+  "brass":     { "name": "brass C26000, hard", "E": 105, "rho": 8530, "yield": 400, "fatigue": 120, "sure": "low", "stock": [0.127, 0.254, 0.4, 0.5] },
+  "steel":     { "name": "spring steel 1095, blue tempered", "E": 205, "rho": 7850, "yield": 1100, "fatigue": 400, "sure": "medium", "stock": [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5] },
+  "stainless": { "name": "stainless 301, full hard", "E": 193, "rho": 7900, "yield": 965, "fatigue": 350, "sure": "low", "stock": [0.1, 0.15, 0.2, 0.25, 0.3] },
+  "aluminium": { "name": "aluminium 5052-H32", "E": 70, "rho": 2680, "yield": 195, "fatigue": 115, "sure": "medium", "stock": [0.2, 0.3, 0.4, 0.5, 0.6, 0.8] },
+  "PET":       { "name": "PET film (Mylar)", "E": 4, "rho": 1390, "yield": 100, "fatigue": 40, "sure": "low", "stock": [0.1, 0.125, 0.19, 0.25, 0.35, 0.5] },
+  "PETG":      { "name": "PETG sheet", "E": 2.1, "rho": 1270, "yield": 50, "fatigue": 20, "sure": "low", "stock": [0.5, 0.75, 1, 1.5, 2] }
+}

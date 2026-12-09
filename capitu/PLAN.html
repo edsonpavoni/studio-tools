@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · the studio's simulation bench (plan, 2026-10-27)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--the-studios-simulation-bench-plan-2026-10-27">capitu ·
+the studio's simulation bench (plan, 2026-10-27)</h1>
+<p><em>Approved by Edson 2026-10-27 02:27; slice one built the same
+night (see §7 and README.md). Written as research, for Edson to approve.
+Written from <code>studio/cravado/research/6-sim-tool-prompt.md</code>,
+the sunrise/sunset files, two interviews (the sunrise/sunset and s/s
+tech sessions, 01:08), and a survey of how other simulation front ends
+tie a run to its inputs.</em></p>
+<h2 id="1-what-it-is">1. What it is</h2>
+<p><strong>capitu is the bench where an artwork's motion is computed,
+watched and tuned by hand, with every run tied to its engine, its sizes
+and its checks, so that any session can open it cold and act
+right.</strong></p>
+<p>The name is Edson's (01:24; it was <em>dissimulada</em> for twenty
+minutes). <em>Capitu</em>, from Machado de Assis's <em>Dom
+Casmurro</em>: "tinha os olhos de cigana oblíqua e dissimulada". She
+holds a model of the thing in her and shows it moving before it exists,
+and you never quite know how much of what she shows is the thing. Her
+sigil is <em>empathy</em> from the Alchemy set (chinnan, Noun Project
+#556623): a loop almost closed, one corner square, with a seed held
+inside. The model holds the thing inside it, not quite the thing.</p>
+<p>cravado is the parts, measured against the real objects. capitu is
+the parts in motion, measured against the limits. One reads the other;
+neither writes into the other.</p>
+<h3 id="11-the-rule-from-cravado-1-edson-0130">1.1 The rule from cravado
+1 (Edson, 01:30)</h3>
+<p>"Let's not commit the errors of cravado 1, that was so obsessed with
+getting all the measures right that it made the tool impossible to use.
+The simulations are great to validate stuff; in the idea phase we don't
+have to go so deep, because we are brainstorming. As we get closer to
+the real thing, stress and other things can be bigger flags. Everything
+can be there, but we don't have to be too crazy about it. Simu gives
+info and confidence, but also makes me more creative, since I can play
+with the dynamics of our materials. If we did not choose a material yet,
+we extrapolate, and as the project is getting more serious we can define
+those materials."</p>
+<p>So capitu is a toy first and a gate never. Everything in §3 exists,
+but how loud it is follows the <strong>phase</strong> of the simulation,
+one word Edson sets and changes when he wants:</p>
+<table>
+<thead>
+<tr>
+<th>phase</th>
+<th>what capitu is</th>
+<th>sizes and materials</th>
+<th>checks and limits</th>
+<th>stale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>idea</strong></td>
+<td>a toy: sliders, play, draw over it</td>
+<td>anything goes: a guess is a plain number, a material is a family
+(bronze, steel, PET, aluminium) with typical values, extrapolated</td>
+<td>shown as information, plain ink; limits are hairlines on the plot,
+never red; a readout past a limit says so in words</td>
+<td>not shown</td>
+</tr>
+<tr>
+<td><strong>study</strong></td>
+<td>a bench: comparing candidates</td>
+<td>guesses marked as guesses (one small mark, no red); a material may
+be pinned to a real roll</td>
+<td>warn appears near and past a limit; the checks list exists, nothing
+blocks</td>
+<td>warn, named, when a run is older than its inputs</td>
+</tr>
+<tr>
+<td><strong>build</strong></td>
+<td>the proof before the real thing: what cravado will consult</td>
+<td>sizes from the ledger, materials pinned to the bought part</td>
+<td>the full hue code; a failed check is red, a waived one says why</td>
+<td>the four stamps, as in §3.3</td>
+</tr>
+</tbody>
+</table>
+<p>The phase never refuses anything. In <em>idea</em>, a slider that
+goes past a limit still moves. Provenance is always recorded (it costs
+nothing and is what a later session needs), but it is tucked behind a
+tap until <em>build</em>. A sim starts in <em>idea</em>; promoting it is
+one word in the bar, and nothing has to be re-entered.</p>
+<h2 id="2-what-the-evidence-says">2. What the evidence says</h2>
+<h3 id="21-how-sunrisesunset-was-simulated-aug-to-oct-2026">2.1 How
+sunrise/sunset was simulated (Aug to Oct 2026)</h3>
+<p>The full trace is in §8. What matters for the tool:</p>
+<ul>
+<li><strong>The physics never disagreed with the picture, because there
+was one engine.</strong> <code>tools/ribbon-2d-v3/arch.js</code> (the
+planar elastica with its own weight, wrapping on the drums) is solved by
+the live tool, by the Node batch
+(<code>band-bench/viz/shapes_v3.js</code>) and, through the batch's
+points, by Blender. s/s tech: "arch.js is the reference now"; the Python
+ancestor <code>arch_force.py</code> has no wrapping and is retired in
+all but name.</li>
+<li><strong>But one engine ran in three runtimes, and that is where it
+hurt.</strong> Node gets arch.js by <code>eval</code> of string slices
+split on comment markers, so an edit near a marker breaks the batch
+silently. Two angle conventions (absolute vs v3's slider sense) meant a
+file read in the wrong sense played wrong. Each runtime warm-started
+differently, so they disagreed on the shape of the same frame. v3's
+banner checked orbit 1's file while orbit 2 played.</li>
+<li><strong>The solver follows a branch.</strong> Several equilibria
+exist (upright, sagged, snapped). A cold solve searches 7 guesses
+weightless and adds weight in 10 steps; every later pose is solved from
+the one before. A jump converges on the wrong branch quietly: v3's
+"sunrise collision" of Oct 25 was exactly this, and the fit test of Oct
+27 got 214 mm of overlap by jumping to 30 s. So a sim is a path, not a
+lookup: <strong>a frame is only valid with its history</strong>, and a
+cache must be keyed on (set, start, path), never on angles alone.</li>
+<li><strong>A check runs only because someone remembered to write
+it.</strong> arch.js computed stress and torque all along; the report
+listed crowns, night hidden, drums, crossings, overlap. Nobody wrote the
+stress line until the fit test found 274 MPa at night (the rule is 200).
+sunrise/sunset's own conclusion: "the engine should report every
+quantity it computes, by default." Tonight's re-run (00:55) now prints
+it:
+<code>peak bending stress 274 MPa (fatigue rule 200) ✗ · per strip 181 / 195 / 214 / 240 / 274</code>.</li>
+<li><strong>A red that is always red gets ignored.</strong> The ≥ 140 mm
+crown check fails on orbit 2 by design (10 mm). It stays ✗ in every
+report, and Edson said "sim is validated" at 15:36 with it red. A check
+that Edson has accepted must be marked <em>waived, by whom, why</em>, or
+red stops meaning stop.</li>
+<li><strong>A green can be empty.</strong> <code>shapes_v3.js</code>
+skips the crossing test for contact and stacked sets, so "no crossings
+✓" on contact-orbit2 guards nothing; only the ≤ 3 mm overlap line does.
+And the batch's frame cache is keyed on the angles alone, so a pose that
+returns reuses its first shape and a snap-through on a later visit
+cannot show, the very thing that killed <code>stacked4</code>. A check
+must say what it tested and on how many frames, and <em>not tested</em>
+is a state of its own, never a ✓.</li>
+<li><strong>The same limit lives twice with two values.</strong> The
+night margin is 10 mm in v3 and 0.5 mm in the batch; the crown target is
+typed in three files, the gap in six. A limit, like a size, has one home
+and a source.</li>
+<li><strong>Hand tuning happened everywhere except in a file.</strong>
+Edson tuned in chat, by voice and by drawing: "1 row, 5 strips it is!",
+"let them touch", the day poses (turned into orbit 2's absolute angles
+by s/s tech), "the strip is 2cm by 55.3cm", g = 193 measured, the disc
+look from stills. s/s tech tuned on v3's sliders. The values reached the
+spec by hand, typed by sunrise/sunset with the quote and time in a
+comment or the log. "No automatic path from a slider to the spec.
+Provenance lived in the project log, not beside the number."</li>
+<li><strong>What a session had to re-read every time</strong>
+(sunrise/sunset, from memory): which spec is current (contact, rows3x4,
+rows4x5, contact-orbit2…); which choreography (1 or 2) and whether its
+angles are absolute; which truth parameters are provisional (L 520,
+cA/cB never measured, g 193 measured vs 190 designed); the drum
+geometry; which renders are final; what had passed. "arch.js has no
+version number; I trusted the file on disk." "My summary after
+compaction carried all of this as prose."</li>
+<li><strong>Sizes changed under the sim without telling it.</strong>
+Strip length 1106 → 553 (withdrawn); truth L 655 → 520; gap 190 → 193;
+the slot widened to 1.27. s/s tech: "Nothing pushes a change; I learn
+when someone tells me." The ledger has the fact (F-016: g 193, Edson's
+words, 14:13, relay chain) and the spec has <code>"gap": 190</code>, and
+nothing between them says <em>stale</em>.</li>
+<li><strong>What travelled to Edson and what he read:</strong> the mp4
+links on :8822 and one gallery page (watched, reacted); side-by-side
+stills for Ashley; one-line chat messages through oracle. The ✓/✗ report
+he mostly did not read; it reached him as one-line summaries. Decisions
+came back as short typed or voice lines.</li>
+<li><strong>Where the time went:</strong> solving is seconds (the whole
+orbit in ~3 s in the fit test, with a per-pose cache; ~1.5 min cold in
+Node at 25 ms a pose). Rendering was hours (2.5 to 4.5 h per camera),
+frames filled the disk to 99 %, a quoting bug cost a 4.5 h re-render.
+The tool should never wait on a render; a render is a downstream
+consumer of a recorded run.</li>
+</ul>
+<h3 id="22-how-others-tie-a-run-to-its-inputs">2.2 How others tie a run
+to its inputs</h3>
+<p><em>(survey by an Opus agent, 01:10; URLs in §9)</em></p>
+<p>Nobody has the whole thing; each has one piece worth taking.</p>
+<ul>
+<li><strong>Onshape and Fusion keep the study inside the model it
+tests.</strong> Onshape: "each simulation becomes part of your
+Assembly", results "always reflect the current state of your model" (it
+recomputes, so nothing is ever stale). Fusion keeps the study beside the
+design and shows a banner, <em>results not up to date</em>, when the
+design changed after the solve; the fix is to re-solve, never silent.
+Neither has pass/fail: Onshape paints a safety-factor legend from 3.5 to
+1.0 and leaves the judgement to the eye. <em>Take:</em> the sim lives in
+the project; stale is a visible state with a reason.</li>
+<li><strong>COMSOL's Application Builder</strong> generates the app's
+inputs from the model: each field carries its label and unit from the
+parameter itself, and <em>compute</em> and <em>plot</em> are two
+different buttons. <em>Take:</em> the UI is generated from the typed
+parameter list, not drawn by hand.</li>
+<li><strong>Houdini</strong> types every parameter (float, int, menu,
+toggle, string-or-file, ramp, folder, with conditionals), writes caches
+as <code>name/v3/name_v3.0001.bgeo</code> one file a frame, and in its
+task graph gives each work item a named cache state: clean · missing ·
+stale · new. Its known weakness: the file cache tests only "the file
+exists", never the content. <em>Take:</em> the typed parameter set,
+versioned cache folders, and named stale states instead of one dirty
+flag.</li>
+<li><strong>Grasshopper and Kangaroo</strong> expire only what is
+downstream of a change; Kangaroo's live solver keeps state across input
+changes and needs an explicit <em>reset</em> before <em>on</em>.
+<em>Take:</em> a stateful solver (ours follows a branch) needs an
+explicit reset-and-walk, never a silent jump.</li>
+<li><strong>Papermill</strong> inserts the run's parameters as a cell
+into the executed notebook, so the report is the record of its own run.
+<em>Take:</em> <code>report.json</code> carries the parameters the run
+saw.</li>
+<li><strong>Blender, Unity, After Effects:</strong> a baked cache is
+locked until it is deleted; the timeline shows which frames are cached,
+coloured, filling left to right; Blender resimulates when any transform
+that touches the cache changes, and a cache that stored positions but
+not velocities gave wrong motion on scrub (T50230), which is the branch
+problem in another costume. <em>Take:</em> the cache bar on the
+timeline; baked means locked; a frame's state includes what it needs to
+continue.</li>
+<li><strong>DVC, Nextflow, Snakemake, Sacred, MLflow:</strong> every one
+of them hashes what went in (code, inputs, parameters, environment) and
+reuses the result only when the hash matches; DVC's lock file records
+per stage the command, each dependency with its md5, the parameter
+values used, and each output with its md5; Sacred's
+<code>run.json</code> adds status, start, stop, host, and the sources
+with their hashes. <em>Take:</em> the stamp in §3.2 is DVC's lock in one
+block.</li>
+<li><strong>FMI, SSP, OpenFOAM, ASME V&amp;V 40:</strong> the
+simulation-description standards agree on the fields that recur: engine
+name and version (FMI binds the description to the binary with a token),
+parameters with causality (parameter · input · output), start value,
+min/max, units, a time window and step, and a statement of purpose and
+credibility (V&amp;V 40: question of interest, context of use, risk,
+credibility goals). <em>Take:</em> <code>what</code> and
+<code>limits.sure</code> are the small studio version of a credibility
+statement.</li>
+</ul>
+<p>Across all of them the same six things recur, and none of the
+studio's October files had them together: input hashing, stale marking
+with names, typed parameters, a timeline with a cache bar, checks
+against limits (the one thing almost nobody makes first-class), and a
+run record. The contract in §3 is those six.</p>
+<h3 id="23-the-fit-test-cravados-sim-pane-oct-27">2.3 The fit test
+(cravado's sim pane, Oct 27)</h3>
+<p><code>studio/cravado/research/5-sim-fit.md</code> listed what had no
+home when contact-orbit2 was pushed into a pane made for sliders and a
+clock. It is the checklist this plan answers:</p>
+<table>
+<thead>
+<tr>
+<th>had no home</th>
+<th>in capitu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a timeline with scrub, 1× and slower, frame steps</td>
+<td>the timeline, §4</td>
+</tr>
+<tr>
+<td>a sim that is still computing</td>
+<td>the <em>solving</em> state, the line in busy blue with the %</td>
+</tr>
+<tr>
+<td>readouts against a limit, in hue</td>
+<td>every readout carries its limit and its source; plain · warn ·
+bad</td>
+</tr>
+<tr>
+<td>a plot along time with the playhead</td>
+<td>the plot, one row, playhead shared with the stage</td>
+</tr>
+<tr>
+<td>parameters that are lists, choices, files, yes/no</td>
+<td>typed parameters, §3</td>
+</tr>
+<tr>
+<td>sizes from the ledger, never typed twice</td>
+<td><code>from: fact:F-016</code>, <code>from: studio:gim4305-10</code>,
+read live from cravado</td>
+</tr>
+<tr>
+<td>pass/fail checks as a readout type of their own</td>
+<td><code>report.json › checks</code>, with where, margin, source,
+waived</td>
+</tr>
+<tr>
+<td>a home per project</td>
+<td><code>&lt;project&gt;/sims/&lt;name&gt;/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-the-contract">3. The contract</h2>
+<p>Three files per simulation, in the artwork's own project, next to its
+parts: <code>&lt;project&gt;/sims/&lt;name&gt;/</code>. They are the
+thing a session reads, the thing the page reads, and the thing cravado
+will consult. Nothing is typed twice: a size that is a fact in cravado's
+ledger is a reference here, and a quantity the engine computes is
+reported here whether or not anyone asked.</p>
+<p><strong>In the idea phase the contract is ten lines.</strong> The
+page writes it as he plays; nobody fills a form:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;sim&quot;</span><span class="fu">:</span> <span class="st">&quot;flares&quot;</span><span class="fu">,</span> <span class="dt">&quot;phase&quot;</span><span class="fu">:</span> <span class="st">&quot;idea&quot;</span><span class="fu">,</span> <span class="dt">&quot;project&quot;</span><span class="fu">:</span> <span class="st">&quot;artworks/sunrise-sunset/band-bench&quot;</span><span class="fu">,</span> <span class="dt">&quot;engine&quot;</span><span class="fu">:</span> <span class="st">&quot;ribbon-arch&quot;</span><span class="fu">,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;gap&quot;</span><span class="fu">:</span> <span class="dv">190</span><span class="fu">,</span> <span class="dt">&quot;dia&quot;</span><span class="fu">:</span> <span class="dv">72</span><span class="fu">,</span> <span class="dt">&quot;t&quot;</span><span class="fu">:</span> <span class="fl">0.254</span><span class="fu">,</span> <span class="dt">&quot;lengths&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">850</span><span class="ot">,</span> <span class="dv">790</span><span class="ot">,</span> <span class="dv">730</span><span class="ot">,</span> <span class="dv">670</span><span class="ot">,</span> <span class="dv">610</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;contact&quot;</span><span class="fu">:</span> <span class="kw">true</span> <span class="fu">},</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;material&quot;</span><span class="fu">:</span> <span class="st">&quot;bronze&quot;</span><span class="fu">,</span> <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;five strips, let them touch (Edson 15:29)&quot;</span> <span class="fu">}</span></span></code></pre></div>
+<p>A bare number is a guess; a material is a family from the studio
+shelf (§3.4), extrapolated. <code>report.json</code> does not exist yet;
+the readouts are live. The long form below is what the same file grows
+into by <em>build</em>, and the page shows the difference as one word in
+the bar, not as red.</p>
+<pre><code>artworks/sunrise-sunset/band-bench/sims/contact-orbit2/
+  sim.json        what is simulated: engine, project version, inputs, every parameter with its source
+  report.json     the last run: checks, peaks, series, stamps, outputs
+  frames.bin      the solved frames (the cache; the page scrubs this, Blender reads this)
+  NOTES.md        Edson&#39;s words and the session&#39;s log, dated (the project log, but here)
+  runs/           earlier report.json files, one per run, by time (the history of what passed)</code></pre>
+<h3 id="31-simjson-contact-orbit2-as-the-worked-example">3.1
+<code>sim.json</code>, contact-orbit2 as the worked example</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sim&quot;</span><span class="fu">:</span> <span class="st">&quot;contact-orbit2&quot;</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;contact orbit 2&quot;</span><span class="fu">,</span> <span class="dt">&quot;name_pt&quot;</span><span class="fu">:</span> <span class="st">&quot;órbita 2 com contato&quot;</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;five bronze strips in one row on two drums, through orbit 2, strips allowed to rest on each other&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;project&quot;</span><span class="fu">:</span> <span class="st">&quot;artworks/sunrise-sunset/band-bench&quot;</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;cravado&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;ledger&quot;</span><span class="fu">:</span> <span class="st">&quot;parts/cravado.json&quot;</span><span class="fu">,</span> <span class="dt">&quot;assembly&quot;</span><span class="fu">:</span> <span class="st">&quot;parts/proto3b/assembly.json&quot;</span><span class="fu">,</span> <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;v3.20&quot;</span> <span class="fu">},</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;engine&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ribbon-arch&quot;</span><span class="fu">,</span> <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-26&quot;</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;module&quot;</span><span class="fu">:</span> <span class="st">&quot;artworks/sunrise-sunset/tools/ribbon-2d-v3/arch.js&quot;</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;hash&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;planar quasi-static elastica, own weight, wraps on the drums; contact marked, not resolved&quot;</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;band-bench/research/ARCH-FORCE-2026-10-25.md&quot;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;choreography&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;file&quot;</span><span class="fu">,</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;../../research/CHOREOGRAPHY-2-2026-10-25.json&quot;</span><span class="fu">,</span> <span class="dt">&quot;hash&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;absolute drum angles A, B at 60 Hz, 3628 rows, 60.46 s, written by research/calc/orbit2.js build&quot;</span> <span class="fu">}</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;gap&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;drums, axis to axis&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">190</span><span class="fu">,</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;design&quot;</span><span class="fu">,</span> <span class="dt">&quot;measured&quot;</span><span class="fu">:</span> <span class="st">&quot;fact:F-016&quot;</span><span class="fu">,</span> <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;designed 190; prototype 1 measured 193 (Edson 14:13 Oct 25)&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;dia&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;drum Ø&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">72</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;part:drum-v4:dia&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;t&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;strip thickness&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="fl">0.254</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;studio:bronze-strip-0254:t&quot;</span><span class="fu">,</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;McMaster 9020K13, nominal&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;width&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;strip width&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;fact:F-015&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;lengths&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;free length, mouth to mouth, outer first&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;list&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">850</span><span class="ot">,</span> <span class="dv">790</span><span class="ot">,</span> <span class="dv">730</span><span class="ot">,</span> <span class="dv">670</span><span class="ot">,</span> <span class="dv">610</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span><span class="fu">,</span> <span class="dt">&quot;words&quot;</span><span class="fu">:</span> <span class="st">&quot;1 row, 5 strips it is!&quot;</span><span class="fu">,</span> <span class="dt">&quot;who&quot;</span><span class="fu">:</span> <span class="st">&quot;Edson&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-25 12:04&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;slots&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;slot of each strip&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;list&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;contact&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;strips may rest on each other&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;bool&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span><span class="fu">,</span> <span class="dt">&quot;words&quot;</span><span class="fu">:</span> <span class="st">&quot;let them touch&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-25&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;motor&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;the drum motor&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;choice&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;gim4305-10&quot;</span><span class="fu">,</span> <span class="dt">&quot;options&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;gim4305-10&quot;</span><span class="ot">,</span> <span class="st">&quot;roller485-lite&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;studio:gim4305-10&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;day_deg&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;day pose&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;°&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">-40</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;choreography&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;night_deg&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;night pose&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;°&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;number&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">110</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;disc&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;disc Ø and height over the axes&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;list&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">420</span><span class="ot">,</span> <span class="dv">25</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span><span class="fu">,</span> <span class="dt">&quot;words&quot;</span><span class="fu">:</span> <span class="st">&quot;disc 42 cm&quot;</span> <span class="fu">}</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;limits&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;fatigue&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;bending stress, every frame&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;MPa&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;rule&quot;</span><span class="fu">,</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;the repo&#39;s rule (MAT.fatigue); MakeItFrom lists C51000 spring temper at 150, cycle basis not stated&quot;</span><span class="fu">,</span> <span class="dt">&quot;sure&quot;</span><span class="fu">:</span> <span class="st">&quot;medium&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;torque&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;peak torque per drum&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;N·m&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="fl">0.5</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;part:gim4305-10:limit_nm × ½&quot;</span><span class="fu">,</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;GIM 1 N·m with ×2 margin, s/s tech&#39;s rule with Edson&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;overlap&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;solver&#39;s deepest overlap&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;rule&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;crown&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;outer crown above the disc edge by day&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">140</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;intent&quot;</span><span class="fu">,</span> <span class="dt">&quot;waived&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;who&quot;</span><span class="fu">:</span> <span class="st">&quot;Edson&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-25&quot;</span><span class="fu">,</span> <span class="dt">&quot;why&quot;</span><span class="fu">:</span> <span class="st">&quot;orbit 2 wanders below it on purpose&quot;</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;readouts&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;frame&quot;</span><span class="ot">,</span> <span class="st">&quot;phase&quot;</span><span class="ot">,</span> <span class="st">&quot;drums&quot;</span><span class="ot">,</span> <span class="st">&quot;crown&quot;</span><span class="ot">,</span> <span class="st">&quot;stress&quot;</span><span class="ot">,</span> <span class="st">&quot;torque&quot;</span><span class="ot">,</span> <span class="st">&quot;overlap&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;series&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;crown&quot;</span><span class="ot">,</span> <span class="st">&quot;stress&quot;</span><span class="ot">,</span> <span class="st">&quot;torqueA&quot;</span><span class="ot">,</span> <span class="st">&quot;torqueB&quot;</span><span class="ot">,</span> <span class="st">&quot;overlap&quot;</span><span class="ot">]</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><strong>The <code>from</code> vocabulary</strong> is the whole point.
+One word says where a number came from, and the page paints it in
+cravado's own colours, so a size is never typed twice and a guess never
+looks like a measurement:</p>
+<table>
+<thead>
+<tr>
+<th><code>from</code></th>
+<th>means</th>
+<th>colour on the page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fact:F-016</code></td>
+<td>a measured fact in cravado's ledger (his words, time, relay)</td>
+<td>blue, measured</td>
+</tr>
+<tr>
+<td><code>part:&lt;part&gt;:&lt;dim&gt;</code></td>
+<td>a dimension of a project part, from its <code>part.json</code></td>
+<td>the dimension's own colour</td>
+</tr>
+<tr>
+<td><code>studio:&lt;id&gt;:&lt;dim&gt;</code></td>
+<td>a dimension of a studio part on the shelf</td>
+<td>the dimension's own colour</td>
+</tr>
+<tr>
+<td><code>design</code></td>
+<td>the designed size in cravado (may differ from the measured one; both
+shown)</td>
+<td>plain</td>
+</tr>
+<tr>
+<td><code>datasheet</code></td>
+<td>printed by the maker, with the document</td>
+<td>green</td>
+</tr>
+<tr>
+<td><code>intent</code></td>
+<td>Edson's choice, with his words and the time</td>
+<td>plain, aurum dot</td>
+</tr>
+<tr>
+<td><code>choreography</code> / <code>&lt;input id&gt;</code></td>
+<td>read from an input file</td>
+<td>plain</td>
+</tr>
+<tr>
+<td><code>rule</code></td>
+<td>a studio rule with a source and how sure it is</td>
+<td>plain</td>
+</tr>
+<tr>
+<td><code>assumed</code></td>
+<td>the session's guess</td>
+<td>red, until replaced</td>
+</tr>
+<tr>
+<td><code>what-if</code></td>
+<td>a hand-tuned value on the bench, not yet kept</td>
+<td>warn</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>fact:</code> or <code>part:</code> reference is
+<strong>resolved live from cravado</strong> (<code>:8874</code>,
+read-only) and never copied into <code>value</code>; <code>value</code>
+is kept only as the number the run used, so the stamp can say whether it
+still matches.</p>
+<h3 id="32-reportjson-the-run-of-2026-10-27-0055">3.2
+<code>report.json</code>, the run of 2026-10-27 00:55</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sim&quot;</span><span class="fu">:</span> <span class="st">&quot;contact-orbit2&quot;</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;run&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-27 00:55&quot;</span><span class="fu">,</span> <span class="dt">&quot;by&quot;</span><span class="fu">:</span> <span class="st">&quot;sunrise/sunset&quot;</span><span class="fu">,</span> <span class="dt">&quot;cmd&quot;</span><span class="fu">:</span> <span class="st">&quot;node band-bench/viz/shapes_v3.js spec-contact-orbit2.json&quot;</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;wall_s&quot;</span><span class="fu">:</span> <span class="dv">91</span><span class="fu">,</span> <span class="dt">&quot;frames&quot;</span><span class="fu">:</span> <span class="dv">3628</span><span class="fu">,</span> <span class="dt">&quot;hz&quot;</span><span class="fu">:</span> <span class="dv">60</span><span class="fu">,</span> <span class="dt">&quot;solved&quot;</span><span class="fu">:</span> <span class="dv">3628</span><span class="fu">,</span> <span class="dt">&quot;failed&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;stamp&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;engine&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span> <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span> <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span> <span class="dt">&quot;ledger&quot;</span><span class="fu">:</span> <span class="st">&quot;sha256:…&quot;</span><span class="fu">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;what the run saw. The page compares each with the live value: any difference = stale, named&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;checks&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;night-hidden&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;every ribbon 10 mm inside the Ø420 disc, all night frames&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;frames&quot;</span><span class="fu">:</span> <span class="dv">407</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;drums-hidden&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;drums inside the disc edge&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">76</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;crossings&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;no two strips cross&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;tested&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">&quot;why&quot;</span><span class="fu">:</span> <span class="st">&quot;shapes_v3.js skips it for contact sets; the overlap line guards this&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;overlap&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;deepest overlap of resting strips&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="fl">0.8</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;where&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;t&quot;</span><span class="fu">:</span> <span class="fl">30.0</span><span class="fu">,</span> <span class="dt">&quot;frame&quot;</span><span class="fu">:</span> <span class="dv">1800</span><span class="fu">,</span> <span class="dt">&quot;strip&quot;</span><span class="fu">:</span> <span class="dv">4</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;solved&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;every pose solved&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">3628</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">3628</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;stress-fatigue&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;peak bending stress vs the fatigue rule&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">274</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;MPa&quot;</span><span class="fu">,</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;where&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;t&quot;</span><span class="fu">:</span> <span class="fl">0.0</span><span class="fu">,</span> <span class="dt">&quot;frame&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;strip&quot;</span><span class="fu">:</span> <span class="dv">5</span><span class="fu">,</span> <span class="dt">&quot;along&quot;</span><span class="fu">:</span> <span class="fl">0.06</span><span class="fu">,</span> <span class="dt">&quot;mm_from_mouth&quot;</span><span class="fu">:</span> <span class="dv">35</span><span class="fu">,</span> <span class="dt">&quot;phase&quot;</span><span class="fu">:</span> <span class="st">&quot;night&quot;</span> <span class="fu">},</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;per_strip&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">181</span><span class="ot">,</span> <span class="dv">195</span><span class="ot">,</span> <span class="dv">214</span><span class="ot">,</span> <span class="dv">240</span><span class="ot">,</span> <span class="dv">274</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;day&quot;</span><span class="fu">:</span> <span class="dv">161</span><span class="fu">,</span> <span class="dt">&quot;night&quot;</span><span class="fu">:</span> <span class="dv">274</span><span class="fu">,</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;limit_from&quot;</span><span class="fu">:</span> <span class="st">&quot;rule (medium: 200 is the repo&#39;s rule, MakeItFrom says 150)&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;crown&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;outer crown above the disc edge by day&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">10</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="dv">140</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;mm&quot;</span><span class="fu">,</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;per_strip&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">120</span><span class="ot">,</span> <span class="dv">94</span><span class="ot">,</span> <span class="dv">67</span><span class="ot">,</span> <span class="dv">39</span><span class="ot">,</span> <span class="dv">10</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;waived&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;who&quot;</span><span class="fu">:</span> <span class="st">&quot;Edson&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-25&quot;</span><span class="fu">,</span> <span class="dt">&quot;why&quot;</span><span class="fu">:</span> <span class="st">&quot;orbit 2 wanders below it on purpose&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;torque&quot;</span><span class="fu">,</span> <span class="dt">&quot;what&quot;</span><span class="fu">:</span> <span class="st">&quot;peak torque per drum&quot;</span><span class="fu">,</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="fl">0.31</span><span class="fu">,</span> <span class="dt">&quot;limit&quot;</span><span class="fu">:</span> <span class="fl">0.5</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;N·m&quot;</span><span class="fu">,</span> <span class="dt">&quot;where&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;t&quot;</span><span class="fu">:</span> <span class="fl">41.2</span><span class="fu">,</span> <span class="dt">&quot;drum&quot;</span><span class="fu">:</span> <span class="st">&quot;B&quot;</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;verdict&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;pass&quot;</span><span class="fu">:</span> <span class="dv">6</span><span class="fu">,</span> <span class="dt">&quot;fail&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;waived&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;line&quot;</span><span class="fu">:</span> <span class="st">&quot;contact-orbit2 · 6 ✓ · 1 ✗ stress at night · 1 waived&quot;</span> <span class="fu">},</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;series&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;file&quot;</span><span class="fu">:</span> <span class="st">&quot;frames.bin&quot;</span><span class="fu">,</span> <span class="dt">&quot;columns&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;crown&quot;</span><span class="ot">,</span> <span class="st">&quot;stress&quot;</span><span class="ot">,</span> <span class="st">&quot;torqueA&quot;</span><span class="ot">,</span> <span class="st">&quot;torqueB&quot;</span><span class="ot">,</span> <span class="st">&quot;overlap&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;every&quot;</span><span class="fu">:</span> <span class="dv">1</span> <span class="fu">},</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;outputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;frames&quot;</span><span class="fu">,</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;frames.bin&quot;</span><span class="fu">,</span> <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;3628 × 5 × 200 points, what Blender reads&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;clip&quot;</span><span class="fu">,</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;../../viz/renders/contact-orbit2/contact-orbit2_clip_front12.mp4&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-26&quot;</span> <span class="fu">}</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>A check has four results, never three: ✓ passed, ✗ failed, <em>not
+tested</em> (plain, with why), and <em>waived</em> (plain, with who and
+why). The verdict line counts them apart.</p>
+<p>What the two sessions asked for beyond the prompt's list is in: the
+choreography as an input with its own hash; per check the <em>where</em>
+(frame, strip, point along it) and the margin; every limit with its
+source and how sure it is; which values are provisional; what the run
+fed downstream; the command and wall time. What they called noise stays
+out: per-point geometry (in <code>frames.bin</code>), the solver's
+iterations.</p>
+<h3 id="33-stale-and-what-clears-it">3.3 Stale, and what clears it</h3>
+<p>The stamp is the print gate's idea applied to a run. The page (and
+any session, with one command) compares the four hashes with the live
+ones:</p>
+<ul>
+<li><strong>engine</strong> differs: <em>stale: engine</em> (arch.js
+changed since the run). Clears by re-running.</li>
+<li><strong>inputs</strong> differs: <em>stale: choreography</em> (orbit
+2 was rebuilt). Re-run.</li>
+<li><strong>params</strong> differs: <em>stale: parameters</em> (someone
+edited sim.json). Re-run.</li>
+<li><strong>ledger</strong> differs: <em>stale: ledger</em> (a size this
+sim cites was measured or changed in cravado). The page names the fact:
+"gap: the run used 190, cravado now has 193 measured". This is the one
+that nobody had.</li>
+</ul>
+<p>Nothing is stale silently, and nothing re-runs by itself: a stale run
+is shown in warn with the reason, and the last good verdict stays
+readable with its date.</p>
+<h3 id="34-materials-a-family-first-a-roll-later">3.4 Materials: a
+family first, a roll later</h3>
+<p>A parameter of kind <code>material</code>. The studio keeps a small
+shelf of families (<code>studio/capitu/materials.json</code>: bronze
+C51000, spring steel, stainless, aluminium, PET, PETG, brass…), each
+with typical E, ρ, yield and a fatigue figure, and each figure with how
+sure it is. In <em>idea</em> Edson picks a family and plays with its
+dynamics; thickness and width slide across what that family comes in. In
+<em>study</em> or <em>build</em> the material is pinned to a bought part
+on cravado's shelf (<code>studio:bronze-strip-0254</code>), and its
+values come from there. The engine never knows the difference; the page
+shows <em>extrapolated</em> or <em>pinned</em> as a word.</p>
+<h3 id="35-versions">3.5 Versions</h3>
+<p>A simulation is versioned like a cravado assembly:
+<code>sim.json</code> carries <code>version</code> and a
+<code>versions</code> list; a kept what-if becomes the next version with
+Edson's words. The project's spec files of October
+(<code>spec-contact.json</code>, <code>spec-rows3x4.json</code>, …) were
+versions without a name for it: in the tool each would have been a sim
+folder or a version of one, and "which spec is current" is answered by
+the version selector, the same ▾ in the bar as cravado's
+(research/4-versions).</p>
+<h2 id="4-the-interface">4. The interface</h2>
+<p><strong>What is this thing?</strong> A bench with the model running
+on it, under cravado's same lamp: the work on top, rabisco's paper
+below, so Edson draws over a pose and sends it.</p>
+<p>iPad portrait, the shell of
+<code>studio/cravado/v2/portrait.html</code> shared as is: header (sigil
+· name · crumb
+<code>capitu › band-bench › contact-orbit2 › 00:55 ▾</code> · views ·
+PT/EN · fold), <code>#work</code> on top, <code>#paper</code> below
+(rabisco in an iframe, capture, notes, send, version selector). No
+terminal on the face. Kind <em>instrument</em>, nigredo; elements only,
+no vessels, except the checks list, which is a list of lines, not a
+card.</p>
+<p>The top half, four views in the bar, one at a time (the 2d/3d switch
+of cravado), the timeline always present under the stage:</p>
+<pre><code>┌ ◎ capitu  band-bench › contact-orbit2 › 00:55 ▾   stage plot params checks  PT ▭ ┐
+│                                                                                      │
+│                         the stage: drums, disc, five strips                          │
+│                         (canvas; 3d later through cravado&#39;s viewer)                  │
+│                                                                                      │
+│ ─────────────────────────────────── the line ──────────────────────────────────────  │
+│ ▶  ◀ ▶   1×  ¼×   frame 1815 / 3628 · 30.25 s · day            night ─ sunrise ─ day │
+│ ════════════════════════╪═══════════════════════════════════════════════════════════ │
+│ crown  120 mm above      stress  161 of 200 MPa      torque  310 / 290 of 500 mN·m   │
+│ drums  A −40.0° · B 40.0°            overlap  0.8 of 3 mm                            │
+├──────────────────────────────────────────────────────────────────────────────────────┤
+│                              rabisco (the paper)                                     │
+│                                                                              ⌖ send  │
+└──────────────────────────────────────────────────────────────────────────────────────┘</code></pre>
+<ul>
+<li><strong>stage</strong>: the model drawn by its engine's
+<code>draw</code>, metres to px, the disc in front dimming what it
+hides. Later: the 3D of the parts through cravado's one viewer (VIZ.md),
+never its own three.js.</li>
+<li><strong>timeline</strong>: scrub bar over the frames, the phases
+named along it (night · sunrise · day · sunset · night), play, step a
+frame, 1× and slower (a 60 s clip wants real time and slower, not ×300).
+The playhead is one value shared by the stage, the plot and the
+readouts.</li>
+<li><strong>plot</strong>: the series along time (crown, stress, torque
+A/B, overlap), each with its limit as a hairline and the playhead on it.
+One row, the foot of the stage, or the full view.</li>
+<li><strong>params</strong>: the typed parameters, each with its
+<code>from</code> and colour. Numbers on a slider, lists as a row of
+fields, a choice as a pop-up, a bool as a switch, a file as its name and
+date. A ledger size is read, not edited: tapping it shows the fact (his
+words, the time). Moving a slider makes a <strong>what-if</strong>
+(warn), solved live; <em>keep</em> turns it into the next version with a
+line for Edson's words; <em>drop</em> returns to the run.</li>
+<li><strong>checks</strong>: the report's lines, ✓ in ok, ✗ in bad,
+waived in plain with the reason, each with its where (tapping jumps the
+playhead there) and its margin.</li>
+<li><strong>readouts</strong>: four to seven values under the timeline,
+each against its limit in the hue code: plain, warn within 10 % of the
+limit, bad past it.</li>
+</ul>
+<p><strong>The phase sets the face.</strong> In <em>idea</em> the bar
+reads <code>capitu › band-bench › flares · idea ▾</code>, the params
+view opens on the sliders with no provenance column, the checks view is
+a short list of plain sentences ("the inner strip shows 40 mm at night",
+"stress 274 of 200 at night"), and the plot carries the limits as
+hairlines. Nothing is red. In <em>study</em> the warn hue appears. In
+<em>build</em> the page below is the whole of it.</p>
+<p><strong>States</strong> (the hue code, one meaning each; red and warn
+only from the phase that allows them):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>what shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty</td>
+<td>the project's sims as a list; none chosen</td>
+</tr>
+<tr>
+<td>loading</td>
+<td>the engine and the inputs arriving; the line's dash in busy</td>
+</tr>
+<tr>
+<td>recorded</td>
+<td>a run read from <code>report.json</code> + <code>frames.bin</code>;
+scrub freely; header shows the run's time</td>
+</tr>
+<tr>
+<td>solving</td>
+<td>the live solve in a worker, in order, slices between frames; the
+line fills with the %; the stage shows the last solved frame; scrub only
+up to it</td>
+</tr>
+<tr>
+<td>live</td>
+<td>solved on the bench, not recorded (a what-if); header says
+<em>what-if</em>, warn</td>
+</tr>
+<tr>
+<td>stale</td>
+<td>the stamp disagrees with the live engine / inputs / params / ledger;
+the reason named in the header, warn; the old verdict still
+readable</td>
+</tr>
+<tr>
+<td>failed</td>
+<td>a pose with no solution, the solver on the wrong branch; bad, with
+the frame</td>
+</tr>
+<tr>
+<td>comparing</td>
+<td>two runs or two versions side by side (later)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The one element</strong> (MOTION.md): <em>the line</em> on
+the stage's lower hairline, busy dash while the engine solves what
+cannot yet be seen, filling with the progress, resting green when every
+pose solved, red on a failed pose. The line is the studio's recurring
+element and the fit test named it for exactly this. A motion study
+precedes the real page, as the chapter requires.</p>
+<p><strong>Hand tuning, and how it gets back to a file.</strong> A
+slider becomes a what-if; a kept what-if becomes a version in
+<code>sim.json</code> with <code>from: intent</code>, his words and the
+time. A drawing on the paper goes to the session as
+<code>[capitu chat · …]</code>, as cravado's does; the session changes
+the file, re-runs, and answers on the page. His measurements never enter
+here: they go to cravado (memory: measurements only in cravado), and
+capitu sees them as <em>stale: ledger</em>.</p>
+<h2 id="5-the-engine">5. The engine</h2>
+<p><strong>One studio runtime, many physics. JavaScript, one module, in
+the browser and in Node.</strong></p>
+<ul>
+<li>Each artwork keeps its own physics as a plug-in: a small ES module
+that gives <code>prep(params) → model</code>,
+<code>solve(model, pose, prev) → state</code>,
+<code>measure(state) → readouts</code>,
+<code>draw(g, state, view)</code>,
+<code>checks(states, limits) → lines</code>. arch.js already has every
+one of these as functions; what it lacks is <code>export</code> and a
+version. s/s tech's own answer to the three-runtimes question: "collapse
+to one physics: arch.js as a real ES module, imported by both the
+browser and node. The choreography and the solved frames go out as data.
+Blender only consumes the points and never solves. Python physics
+retired."</li>
+<li><strong>Live</strong> (the page, a Web Worker): the same module
+solves in order while Edson tunes; the page never freezes, the line
+shows the progress. A per-pose cache keyed on (set, start, path).</li>
+<li><strong>Batch</strong> (Node, run by the session): the same module
+writes <code>report.json</code> and <code>frames.bin</code>. The batch
+is the record; the page reads the record when the stamps match and
+solves live only for what-ifs.</li>
+<li><strong>Render</strong> (Blender, <code>scene.py</code>): consumes
+<code>frames.bin</code>. Never solves. Not part of the tool; the report
+lists the clips it fed.</li>
+<li>The tool itself is the shell, the contract, the timeline, the plot,
+the typed parameters, the checks and the stamps. It knows nothing of
+ribbons.</li>
+<li><strong>The switch to a module is s/s tech's step, not ours</strong>
+(their heads-up, 01:17): six scripts load arch.js by eval of string
+slices and break the moment it exports:
+<code>band-bench/research/calc/search.js</code>, <code>orbit2.js</code>,
+<code>orbit2-roots.js</code>, <code>orbit2-rootload.js</code>,
+<code>night-stress.js</code>, and <code>viz/shapes_v3.js</code>. They
+move in the same step, by that session, and the regression gate
+<code>node calc/orbit2-roots.js</code> must still print
+<code>regression gate: PASS</code> before anything in capitu imports the
+module. A dual form (the module plus a one-line classic wrapper) is the
+fallback if one script cannot move in time.</li>
+</ul>
+<p>Why not Python: the physics that works is in JS and is the reference;
+the page is a browser; one language ends the
+<code>eval</code>-by-comment-marker hack and the two warm-start
+behaviours. Why not one engine per artwork with its own page: that is
+what October was, and the fit test showed the pane, the timeline and the
+checks are the same for the tide, the two drums and the strips. Why not
+a general physics library: the elastica with wrapping is Edson's own; a
+general engine would have to be bent to it, and the value of the tool is
+the contract, not the solver.</p>
+<h2 id="6-how-cravado-consults-it-later">6. How cravado consults it,
+later</h2>
+<p>Nothing wired now (Edson: nothing connects yet). When it does:</p>
+<ul>
+<li>cravado's project view gets one line per simulation, read from
+<code>&lt;project&gt;/sims/*/report.json</code> through its own
+<code>/file/</code> door:
+<code>contact-orbit2 · 6 ✓ · 1 ✗ stress at night · 00:55</code> (warn if
+stale), and tapping it opens capitu at that sim.</li>
+<li>capitu resolves <code>fact:</code> and <code>part:</code> references
+through cravado's API on :8874, read-only, and asks it for the ledger
+hash of the facts a sim cites (an endpoint the cravado session would
+add; to be asked, not assumed).</li>
+<li>A size never flows from the bench to the ledger. A measurement
+spoken at the bench is relayed to cravado, as today.</li>
+</ul>
+<h2 id="7-the-first-slice">7. The first slice</h2>
+<p><strong>Play with contact-orbit2.</strong> The toy first, in the idea
+phase; the proof later.</p>
+<ol type="1">
+<li>The folder <code>studio/capitu/</code> with README, PLAN (this),
+<code>CONTRACT.md</code> (§3, the short form first),
+<code>materials.json</code> (the families), <code>serve.sh</code> on
+:8885, the sigil (<code>empathy.png</code>, a row in
+<code>studio/oraculo/icons/README.md</code>), a row in
+<code>studio/README.md</code> and the <code>/tools</code> list,
+<code>tools.json</code> under Oraculo.</li>
+<li>The page in cravado's portrait shell, phase <em>idea</em>: stage
+(the engine's draw), timeline with scrub and the phases of the orbit,
+sliders for gap, Ø, thickness, lengths and the material family, a plain
+readout line, the plot with the limits as hairlines. The engine solves
+live in a worker; the line shows it solving. It opens contact-orbit2
+from a ten-line <code>sim.json</code> and the choreography, and he
+plays. The line as its one element, after its motion study.</li>
+<li>The arch.js module, by the s/s tech session, with the regression
+gate (§5). Until then the page loads it the way the fit test did.</li>
+<li><code>python3 studio/capitu/status.py &lt;sim&gt;</code>: one screen
+for a session (phase, engine, params, what the last play looked like).
+The page's header and this command read the same file: that is the
+answer to "UI so AI always has the right context".</li>
+</ol>
+<p><strong>Added the same night (03:34):</strong> the views under the
+timeline are modules with a written contract (<code>MODULES.md</code>),
+three parts each with its own picker, versions as cravado's with keep ·
+fork · drop, the paper as cravado's on a button.</p>
+<p>Slice two, <em>study</em>: kept what-ifs as versions, two candidates
+side by side, the checks list in words, <code>report.json</code> written
+by a run. Slice three, <em>build</em>: the stamps, the ledger's sizes
+read live, the hue code in full, the cravado line.</p>
+<h2 id="8-the-trace-august-to-october">8. The trace, August to
+October</h2>
+<p><em>(read by an Opus agent, 01:15, from the files only; paths under
+<code>artworks/sunrise-sunset/</code>)</em></p>
+<p>Five stages, each its own file set. Through all of them, results
+reached Edson in a sprint log, a gallery, clips on his phone and pages
+in his browser pane; decisions came back in chat or by voice, with clock
+times.</p>
+<p><strong>August: Blender and explainer pages.</strong>
+<code>draft-3d/DRAFT-3D.md</code> (Aug 13): a parametric .blend, a
+<code>PARAMS</code> dict in a text block, occlusion by ray-casting the
+Sun's rim against the Earth disc, answers as tables (Ø600 → ±5.1°, Ø620
+→ ±59°) and numbered PNGs. Its own pains: "at 300 and 900 samples the
+answer is several degrees off"; the room had to be excluded or "every
+wide angle falsely reports clean". <code>LIVE-611.md</code> (Aug 17)
+drove the .blend from the wall clock and stamped <code>_t</code>,
+<code>_z_mm</code>, <code>_flange_deg</code>, <code>_gap_mm</code>,
+<code>_night</code> on every frame "so any frame can be measured rather
+than eyeballed"; it caught a wrong sentence already sent to Ashley (the
+file was at ×15, the sentence described it as real time). The pages:
+<em>Ways of Setting</em> (Aug 18, six motion studies, play, rates real ·
+×60 · ×300 · ×1200, a year scrub; constants RE 210, RS 180, GAP 30,
+orbit 95 min) and <em>One Cable, Three Speeds</em> (Aug 19, real time
+only, readouts of mm/min and time to the next sunrise). Canvas
+animations with fixed constants and no sliders: the rates of cravado's
+sim pane come from here.</p>
+<p><strong>Oct 20: ribbon-2d v1.</strong> One <code>index.html</code>,
+an XPBD rod, heavily damped; ribbons pass through each other. Hard-coded
+geometry (disc R 210, hubs 200 apart, drum Ø84 with 18 entries).
+Sliders: time speed, a preset (drift · same · counter · swing · manual),
+per-motor speed and swing, a material choice (pb254 · pb150 · cu050), N,
+L0, dL, arm, spread; a trails switch; reset and save-image buttons.
+Stress coloured red above 200 MPa and a stats line.</p>
+<p><strong>Oct 20 to 24: v2.</strong> Ribbons can no longer cross:
+nested gaps, a hash-grid contact, a "safety net" that rolls back a step
+that would cross, a motor that stalls if it still tangles. New:
+<code>gap</code> (1 to 8 mm), PET materials ("since the bronze went
+missing", Oct 23), a warm-up that grows the ribbons from nested arches.
+States: playing, warm-up, stalled L/R, jammed. Its <code>sim.js</code>
+was split out on Oct 24 and reused by <code>tools/control/</code>, the
+wall remote (:8823, UDP to the drums), whose <code>duo.log</code> exists
+because the server once kept lines in memory and the 02:40 window was
+lost (REBOOT-2026-10-24.md).</p>
+<p><strong>Oct 25, 05:41: v3, the drafting table.</strong> Edson at
+05:34: "a proper 2D simulation: real drums…, calibrated to the wall".
+The model switched from dynamic XPBD to the quasi-static elastica of
+<code>arch.js</code>; contact is "marked, not pushed". After his 05:54
+drawing ("crown ~14 cm above the disc… sim must alert when ribbons
+cross"): a spacing slider, the crossing alert, a crown readout, and
+constraints A (crown ≥ 140 by day) and B (hidden all night, 10 mm
+margin). Its parameters: two presets (0.254 "measured, calibrated to the
+wall", 0.127 "prediction, arrives Tue"), drums 150 to 400, slots as a
+choice (45 · 20 · 15 · 12 · 10 · stacked), Ø 53 to 90, day and night
+pose, night lean, drift, motor (GIM4305-10 · Roller485), a calibration
+ratio, the number of ribbons, a per-ribbon table (L, w, t as a choice of
+three, slot), a move mode, <em>live from the wall</em> (polls :8823 and
+forces spacing to 193), mirror, drum A and B, <em>play the orbit</em>
+and <em>play the orbit 2</em>, and a URL hash as permalink (the
+shortlist page links into it). States: playing, live, scanning, limits,
+alert. Readouts: per-drum mN·m and % of limit, reach, stress vs 200 and
+600, droop, touching pairs, a 30 s trace of torque. The fix of 15:28:
+<em>play 2</em> had jumped the strips cold to the night pose and
+produced a false collision; it now walks them in 60 steps.</p>
+<p><strong>Oct 25, 05:37 to 06:40, the same night: the batch.</strong>
+<code>viz/</code> was built "for the 16:00 video to Ashley":
+<code>shapes_v3.js</code> evals arch.js, warms up 0 → day in 5° steps,
+solves every frame in order, settles contact, resamples to 200 points,
+writes <code>.bin</code> + <code>.json</code> and the eleven-line
+report; <code>build.sh</code> chains node → report → parts generator →
+Blender → ffmpeg; <code>orbit2.sh</code> renders the 6 s day-drift loops
+per camera. Specs: <code>spec-contact.json</code> (06:27) and
+<code>spec-contact-orbit2.json</code> (14:47) differ only in name, note
+and the added <code>choreo</code> line; all geometry identical. Orbit 1
+is <code>choreography.py</code> (argparse, smoothstep phases); orbit 2
+is <code>research/calc/orbit2.js build</code>, absolute angles, with
+<code>poses</code> (six of Edson's, each with his words, the angles
+used, crowns, torque, margin), <code>breathing</code>,
+<code>real_map</code>, <code>safe_region</code> and its own
+<code>check</code> block, which already says
+<code>min_longest_crown_day_mm: 10</code>.</p>
+<p><strong>The day's decisions, in order:</strong> 05:54 the drawing;
+12:04 "1 row, 5 strips it is!"; 14:39 "the ribbons are the sun's
+flares"; 15:08 "almost perfect; a moment where collisions happen; make
+the day 3× longer"; 15:29 "let them touch"; <strong>15:36 "sim is
+validated"</strong>; 17:01 "black · engraving 2 · medium". The orbit-2
+report at that moment had a failing crown line, and the stress line did
+not exist yet.</p>
+<p><strong>Sizes that moved under the sim:</strong> drum Ø84/18 entries
+→ Ø72/8 slots → Ø90 (set1) → 12° and fan studies; spacing 200 → 190 →
+193 measured → 320 (his drawing) → 260/220 (stacked); width 30 → 20;
+thickness 0.254 → 0.127/0.203 (the 0.203 roll never ordered); the
+strip's length 480 assumed → 655 photo fit → 553 by tape → ~520
+provisional (1106, 666 and "2x33.3" withdrawn); the orbit 95 min → 193 →
+96.5, the night 37 % → 35.9 % → orbit 2's day stretched ×3, so the
+clip's day:night is no longer the orbit's. The hidden margin is 10 mm in
+v3 and 0.5 mm in the batch. <code>drawing-0554</code> has two sets of
+numbers (log: crown +143, 524 mm showing; README: +132, 359). The 253
+MPa of DRUMS-3A-3B (Oct 26: "nobody had checked it before tonight") and
+the 274 of shapes_v3 (Oct 27) are the same strip at the same night pose:
+253 at the root (the mouth moment), 274 the peak along the strip, about
+35 mm out (s/s tech, 01:48).</p>
+<p><strong>The parameter inventory</strong>, 30 names across
+<code>spec-contact-orbit2.json</code>, v3 and <code>shapes_v3.js</code>:
+gap is typed in 6 files (plus <code>WALL_SP</code> 193 in v3 and
+<code>params.truth.gap</code>), drum Ø in 6, disc Ø in 7, thickness in
+6, the lengths in 4, width in 5, the crown target in 3, the night margin
+in 2 (and they differ). Sources: measured (gap 193, the strip, the crown
+206), cravado parts (Ø72, pocket, slots, disc off wall), datasheet (E,
+ρ, motor kt and limits), rule (200 MPa, 3 mm overlap, 140 crown),
+Edson's choice (lengths, poses, breathing, contact, day ×3), the
+choreography (angles, hz, phases), and the session's own (NSEG 160, NP
+200, quality, cameras). Not one of them says in the file which of these
+it is.</p>
+<p>Not read by the agent: <code>band-bench/chat.jsonl</code>, the 6-13
+to 6-16 pages, <code>draft-3d/renders/README.md</code>;
+<code>reports/</code> holds no simulation report.</p>
+<h2 id="9-sources">9. Sources</h2>
+<ul>
+<li><code>studio/cravado/research/6-sim-tool-prompt.md</code>,
+<code>5-sim-fit.md</code>, <code>v2/sims/orbit2.js</code>,
+<code>v2/sim.js</code>, <code>v2/portrait.html</code>,
+<code>PROTOCOL.md</code> (rules 8, 11, 18, 22),
+<code>research/4-versions/RECOMMENDATION.md</code></li>
+<li><code>artworks/sunrise-sunset/tools/ribbon-2d-v3/arch.js</code>,
+<code>band-bench/viz/README.md</code>, <code>shapes_v3.js</code>,
+<code>spec-contact-orbit2.json</code>,
+<code>shapes_contact-orbit2.json</code>,
+<code>renders/contact-orbit2/contact-orbit2_report.txt</code> (00:55
+run), <code>band-bench/research/CHOREOGRAPHY-2-2026-10-25.json</code>,
+<code>band-bench/parts/cravado.json</code> (F-015, F-016)</li>
+<li>Interviews by message, 2026-10-27 01:08: the sunrise/sunset session
+(process, what was lost, what travelled) and the s/s tech session
+(engine, branches, checks, sizes, runtimes)</li>
+<li><code>studio/jeitinho/VOWS.md</code>, <code>MOTION.md</code>;
+<code>studio/oraculo/icons/README.md</code>; the sigil: <a
+href="https://thenounproject.com/icon/empathy-556623/">https://thenounproject.com/icon/empathy-556623/</a></li>
+<li>The survey of other tools (read by an Opus agent, 01:10; five pages
+could not be fetched and their claims were dropped): <a
+href="https://cad.onshape.com/help/Content/simulation.htm">Onshape
+simulation</a> · <a
+href="https://help.autodesk.com/cloudhelp/ENU/Fusion-Simulate/files/SIM-LOAD-CASES-CONCEPT.htm">Fusion
+load cases</a> · <a
+href="https://doc.comsol.com/6.4/doc/com.comsol.help.comsol/application_builder_introduction.08.011.html">COMSOL
+Application Builder</a> · <a
+href="https://www.sidefx.com/docs/houdini/hom/hou/ParmTemplate.html">Houdini
+ParmTemplate</a>, <a
+href="https://www.sidefx.com/docs/houdini/nodes/sop/filecache.html">File
+Cache</a>, <a
+href="https://www.sidefx.com/docs/houdini/tops/pdg/workItemCacheState.html">PDG
+cache states</a> · <a
+href="https://developer.rhino3d.com/api/grasshopper/html/M_Grasshopper_Kernel_GH_DocumentObject_ExpireSolution.htm">Grasshopper
+ExpireSolution</a> · <a
+href="https://github.com/observablehq/framework/blob/main/docs/reactivity.md">Observable
+reactivity</a> · <a
+href="https://papermill.readthedocs.io/en/stable/usage-parameterize.html">Papermill
+parameters</a> · <a
+href="https://docs.unity3d.com/2019.2/Documentation/Manual/TimelinePlaybackControls.html">Unity
+Timeline</a> · <a
+href="https://docs.blender.org/manual/en/latest/physics/baking.html">Blender
+baking</a>, <a href="https://developer.blender.org/T50230">T50230</a> ·
+<a
+href="https://doc.dvc.org/user-guide/project-structure/dvcyaml-files">DVC
+lock files</a> · <a
+href="https://docs.seqera.io/nextflow/cache-and-resume">Nextflow
+cache</a> · <a
+href="https://sacred.readthedocs.io/en/stable/observers.html">Sacred
+run.json</a> · <a
+href="https://mlflow.org/docs/latest/ml/tracking/">MLflow tracking</a> ·
+<a
+href="https://doc.cfd.direct/openfoam/user-guide-v12/case-file-structure">OpenFOAM
+case</a> · <a href="https://fmi-standard.org/docs/3.0.1/">FMI 3.0</a> ·
+<a
+href="https://ssp-standard.org/news/2025-08-29-ssp-ls-traceability-v1.0.0">SSP
+traceability</a> · <a
+href="https://www.imagwiki.nibib.nih.gov/sites/default/files/asme_vv_40_model_simulation_standard.pdf">ASME
+V&amp;V 40</a></li>
+</ul>
+<p class="foot">PLAN.md</p>
+</main>
+</body>
+</html>

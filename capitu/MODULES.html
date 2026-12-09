@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · modules (the law, 2026-10-27)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--modules-the-law-2026-10-27">capitu · modules (the law,
+2026-10-27)</h1>
+<p><em>Edson, 03:34: "readouts, plot, checks are modules. Others can be
+built if the simulation needs. Capitu should have a proper way to build
+those modules so new sessions in the future maintain the standard, but
+have freedom to do whatever they want inside the modules."</em></p>
+<h2 id="what-a-module-is">What a module is</h2>
+<p>A <strong>module</strong> is one view for one of the three parts
+under the timeline. The shell owns everything else: the stage, the line,
+the timeline, the transport, the bar (versions · phase · what-if), the
+paper, the solving, the files. A module owns only the inside of its
+part.</p>
+<p>The shell's own modules, in <code>studio/capitu/modules/</code>:
+<strong>about · readouts · plot · params · checks · presets</strong>,
+and LIVE's four (LIVE.md): <strong>hardware</strong> (picker word
+<em>live hardware</em>) · <strong>livekeys</strong> (<em>live
+keyframes</em>) · <strong>liveplot</strong> (<em>live plot</em>) ·
+<strong>livereads</strong> (<em>live readouts</em>). One more is SIM's:
+<strong>simmove</strong> (<em>sim move</em>): sliders A, B and A + B
+turn the drums on the stage by hand (the strips only, nothing reaches a
+motor; <code>tests/simmove.cjs</code>). The picker lists the views of
+the mode in hand: SIM's menu has no live view, LIVE's lists them first.
+They are the standard and the examples. A simulation may add its own:
+<code>&lt;sim folder&gt;/modules/&lt;id&gt;.js</code>, listed in its
+<code>sim.json</code> as <code>"modules": ["&lt;id&gt;", …]</code>. They
+appear in every part's picker beside the shell's.</p>
+<h2 id="the-contract">The contract</h2>
+<p>One file, one default export, one object:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="im">default</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">id</span><span class="op">:</span> <span class="st">&#39;heat&#39;</span><span class="op">,</span>           <span class="co">// the file&#39;s name; the key the picker and sim.json use</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">name</span><span class="op">:</span> <span class="st">&#39;heat&#39;</span><span class="op">,</span>         <span class="co">// the word in the picker: lowercase, one word if it can be</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">live</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span>           <span class="co">// when it is repainted: null = on open, on each solve step, when the sim changes · 100 = every 100 ms while playing · &#39;frame&#39; = every frame (only if it carries the playhead)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paint</span>(el<span class="op">,</span> ctx) { … }  <span class="co">// draws the view inside el, from ctx, and nothing else</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<p><code>paint</code> may keep its own state in the module's closure
+(params.js keeps which provenance lines are open). It may put a canvas
+in <code>el</code> and use <code>ctx.fit</code> and
+<code>ctx.scrub</code>. It may attach handlers inside <code>el</code>. A
+thrown error is shown inside the part and never stops the bench.</p>
+<h2 id="the-context-ctx-all-a-module-can-see">The context,
+<code>ctx</code> (all a module can see)</h2>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>S</code></td>
+<td>the bench: <code>sim</code> (sim.json as read), <code>P</code> (the
+parameters in hand, <code>material</code> included), <code>base</code>
+(the version's values), <code>viewing</code>, <code>phase</code>,
+<code>frames[]</code>, <code>done</code>, <code>n</code>,
+<code>failed</code>, <code>state</code>
+(<code>loading · solving · ready · error</code>),
+<code>limitNm</code></td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>the transport: <code>f</code> (the frame in hand),
+<code>playing</code>, <code>rate</code>. A module may set
+<code>T.f</code> (a tap that jumps there)</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>the choreography json: <code>rows[[t, A, B]]</code>,
+<code>phases[{phase, t0, t1}]</code>, <code>hz</code></td>
+</tr>
+<tr>
+<td><code>MATS</code></td>
+<td>the material families (<code>materials.json</code>)</td>
+</tr>
+<tr>
+<td><code>frameAt(f)</code>, <code>rowAt(f)</code>,
+<code>phaseAt(t)</code>, <code>HZ()</code></td>
+<td>the frame, its row, its phase</td>
+</tr>
+<tr>
+<td><code>limit(id)</code>, <code>limitOf(id)</code></td>
+<td>a limit's value, or the whole limit (with <code>source</code>,
+<code>sure</code>, <code>waived</code>)</td>
+</tr>
+<tr>
+<td><code>hueFor(value, limit, over = true)</code></td>
+<td>the one way to colour a value: <code>'' · 'warn' · 'bad'</code> as
+the phase allows. <strong>A module never picks a hue
+itself.</strong></td>
+</tr>
+<tr>
+<td><code>checks()</code></td>
+<td>the shell's list of checks
+(<code>{id, pass, waived, tested, what, value, f, sub}</code>), the same
+list a report uses</td>
+</tr>
+<tr>
+<td><code>changed()</code></td>
+<td>a parameter in <code>S.P</code> was changed by the hand: the shell
+re-solves and shows what-if · keep · fork · drop</td>
+</tr>
+<tr>
+<td><code>repaint(...ids)</code></td>
+<td>repaint the parts showing these modules</td>
+</tr>
+<tr>
+<td><code>paintTransport()</code></td>
+<td>after setting <code>T.f</code> or <code>T.playing</code></td>
+</tr>
+<tr>
+<td><code>esc</code>, <code>fmt</code>, <code>css()</code>,
+<code>fit(canvas)</code>, <code>DPR</code>,
+<code>scrub(el, toFrame)</code>, <code>api</code></td>
+<td>helpers; <code>css()</code> gives the elements as colours
+(<code>fg quiet faint rule accent ok warn bad busy mono</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-standard-what-keeps-every-module-capitus">The standard (what
+keeps every module capitu's)</h2>
+<ol type="1">
+<li><strong>jeitinho.</strong> The page's <code>studio.css</code> is
+already there: use its classes
+(<code>.label .mono .quiet .faint .ok .warn .bad .busy</code>) and the
+page's own (<code>.reads .read</code>, <code>.prm</code>,
+<code>.chk</code>, <code>.about</code>). No colour, size or font of its
+own; a hairline is 1px; 44 px under a finger.</li>
+<li><strong>The hue code is the shell's.</strong> Plain · busy · ok ·
+warn · bad mean one thing each, and the phase (idea · study · build)
+decides which may appear. A module asks <code>ctx.hueFor</code>; it
+never writes <code>color:</code> or picks <code>--bad</code> itself. In
+the idea phase a module speaks in plain sentences.</li>
+<li><strong>Read, don't own.</strong> A module reads <code>S</code>,
+<code>T</code>, <code>C</code>; it changes only <code>S.P</code>
+(through a control, then <code>ctx.changed()</code>) and
+<code>T.f</code> / <code>T.playing</code> (a jump, then
+<code>ctx.paintTransport()</code>). It never writes files, never talks
+to the worker, never touches another part, the bar, the stage or the
+timeline.</li>
+<li><strong>Words.</strong> Every value says what it is and against what
+(<code>readouts.js</code>). A check says what it tested and on how many
+frames; <em>not tested</em> is a state, never a ✓
+(<code>checks.js</code>).</li>
+<li><strong>Still.</strong> No idle loop, no animation:
+<code>live</code> is the only clock. A module that carries the playhead
+is <code>'frame'</code>; a module of values is <code>100</code>; a
+module of words is <code>null</code>.</li>
+<li><strong>One file, no imports from the shell.</strong> Everything a
+module needs comes in <code>ctx</code>. A module that needs something
+more asks for it to be added to <code>ctx</code> (here, with the
+reason), so the next module finds it too.</li>
+</ol>
+<p><strong>Reserved attribute:</strong> <code>data-go</code> belongs to
+the shell (a click on it navigates to <code>#/s/&lt;id&gt;</code>); a
+module never uses it for its own buttons (live hardware's go-to buttons
+are <code>data-goto</code>).</p>
+<h2 id="the-freedom-what-a-module-may-do-inside-its-part">The freedom
+(what a module may do inside its part)</h2>
+<p>Anything the simulation needs: a different picture (a heat map of
+stress along the strip, a top view, the wrap angle on the drum), a table
+per strip, a comparison of two versions, a sweep, a sound. Its own
+canvas, its own layout, its own words. The engine's frames carry
+whatever the adapter puts in them
+(<code>engines/&lt;id&gt;.js › solve</code>), so a module and an adapter
+grow together for an artwork.</p>
+<h2 id="how-to-add-one-a-session">How to add one (a session)</h2>
+<ol type="1">
+<li>Copy <code>modules/_template.js</code> to
+<code>&lt;sim folder&gt;/modules/&lt;id&gt;.js</code> (a sim's own) or
+<code>studio/capitu/modules/&lt;id&gt;.js</code> (for every sim; then
+add it to <code>modules/index.js</code>).</li>
+<li>Give it <code>id</code>, <code>name</code>, <code>live</code>,
+<code>paint</code>.</li>
+<li>For a sim's own: add <code>"modules": ["&lt;id&gt;"]</code> to its
+<code>sim.json</code>. Reload the page; the word appears in every part's
+picker.</li>
+<li>Say in NOTES.md what it shows and why it was needed.</li>
+</ol>
+<h2 id="ctxpre--the-presets-2026-10-27"><code>ctx.pre</code> · the
+presets (2026-10-27)</h2>
+<p><code>list() · of(n) · P(preset) → params · active() → n or null · diff(P) → words that differ from the current version · result(preset) → {text, state, pct} · save(name?) · load(n) · name(n, text) · drop(n) · toVersion(n) · fromVersion(v)</code>.
+The shell's <code>presets</code> module is the long list; the row above
+the stage is the shell's own. A module that wants a preset never writes
+<code>sim.json</code> itself: it calls these.</p>
+<h2 id="ctxhw--the-real-mechanism-2026-10-28"><code>ctx.hw</code> · the
+real mechanism (2026-10-28)</h2>
+<p><code>on</code> (LIVE is selected) · <code>ok</code> (the bridge
+answers) · <code>last</code> (the bridge's /status: <code>online</code>,
+<code>word</code>, <code>ip</code>, <code>ago</code>,
+<code>status.{a,b}</code>:
+<code>deg to ma c swing word cap hold speed</code>,
+<code>status.v</code>, <code>lines[]</code>) · <code>armed</code> ·
+<code>sent[]</code> · <code>bridge</code> (url) ·
+<code>send(cmd) → bool</code> (only while armed; <code>pause</code> is
+never locked) · <code>arm(bool)</code> · <code>stopAll()</code> ·
+<code>run</code> (the movement in progress:
+<code>on name i phase msg</code>) · <code>hist</code> (what the
+mechanism reported, <code>[{t, w, a:[deg,to,mA,°C], b:[…]}]</code>, a
+sample every 250 ms, kept for this page load) · <code>runs</code>
+(<code>[{name, t0, t1, marks:[{t,i}], steps, end}]</code>, the last 30
+movements) · <code>tr</code> (<code>gimlink</code>; <code>bridge</code>
+only for a test opened with <code>?tr=bridge</code>) · <code>gl</code>
+(GimLink:
+<code>via owner mine zero{a,b} rtt settle stopped err env log</code>) ·
+<code>handBack()</code> · <code>settle()</code> · <code>winOf(k)</code>
+(the effective angle window, ours ∩ the core's) · <code>speedMax</code>
+· <code>keys</code> (the shared keyframe state:
+<code>list cur head sel sync map rev</code>) · <code>keysSave()</code> ·
+<code>newTimeline()</code> · <code>kf</code> (the keyframe player:
+<code>on phase head msg run</code>) ·
+<code>kfPlay(timeline, fromSeconds, speedCeiling)</code> ·
+<code>kfStop(msg, pause)</code> · <code>sample(keys, t)</code> (the
+interpolation, <code>ease</code> linear · in · out · inout) ·
+<code>play(steps, laps, name)</code> (steps
+<code>[{a, b, speed, dwell}]</code>, a drum left null stays put; each
+step goes when the one before has arrived and rested; ends by itself if
+the link, the arm or a drum is lost). Added for the
+<code>hardware</code> module (the one module that talks to something
+outside the bench, through live.js, never directly). The page is locked
+at every load and every switch to LIVE.</p>
+<p class="foot">MODULES.md</p>
+</main>
+</body>
+</html>

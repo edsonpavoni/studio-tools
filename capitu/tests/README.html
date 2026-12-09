@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · tests</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--tests">capitu · tests</h1>
+<p>Three layers. Run them before saying a change is done;
+<code>run.sh</code> runs the first two and tells how to run the
+third.</p>
+<table>
+<thead>
+<tr>
+<th>test</th>
+<th>what</th>
+<th>how</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine.mjs</code></td>
+<td>the physics path without a browser: arch.js + the adapter in one
+scope (as the worker), the whole orbit solved in order, the numbers
+against the batch report of 2026-10-27 00:55 (stress 274 on strip 5 at
+night, night hidden, drums 76 mm inside, overlap 0.8, lowest day crown
+10, torque 171, every pose solved, the cache)</td>
+<td><code>node studio/capitu/tests/engine.mjs [sim id]</code> · ~15
+s</td>
+</tr>
+<tr>
+<td><code>server.sh</code></td>
+<td>the server's doors (<code>/</code>, <code>/file/</code> incl.
+refusing <code>..</code>, <code>/api/sims</code>, <code>/api/sim</code>
+GET/POST round trip, CORS, no-store, <code>/oraculo.json</code>) and the
+CLI (<code>list</code>, <code>status</code>, <code>new</code> with
+<code>--set</code>, <code>phase</code>); makes and removes a sim under
+<code>tests/tmp-project</code></td>
+<td><code>studio/capitu/tests/server.sh</code> · starts the server if
+needed</td>
+</tr>
+<tr>
+<td><code>page.js</code></td>
+<td>the page, from inside itself: load and solve, the line, every module
+in every part, the pickers, what-if → drop, fork → view v1 → make
+current, the three phases, play/pause, scrub, step, the paper, the
+capture shade, console errors. Restores sim.json as found</td>
+<td>evaluate the file in the open bench: a browser console, or from a
+session with a Superset pane: `code="<span class="math inline">$(cat
+tests/page.js)"; superset browser eval --workspace &lt;ws&gt; --pane
+&lt;pane&gt; --code "window.__t=null; window.__p=$</span>{code}</td>
+</tr>
+<tr>
+<td>window.__p.then(r=&gt;{window.__t=r})"<code>, then read </code>window.__t`
+(~2 min; the orbit solves five times)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>| <code>presets.cjs</code> | the presets on the page, headless
+(Playwright from <code>~/grants/scrapers</code>, the cached chromium
+headless shell; never Edson's browser): the row, background solving,
+instant switch, inline name, keys, hold-peek, + preset, the presets view
+| back up <code>band-bench/sims/bench-snap/sim.json</code>,
+<code>capitu.py preset bench-snap save</code> ×3 (one with
+<code>--set t=0.2</code>),
+<code>node studio/capitu/tests/presets.cjs</code>, restore the file · ~1
+min |</p>
+<p>| <code>live.sh</code> | LIVE without a motor (LIVE.md):
+<code>live-fake.cjs</code> (28 checks: the page against a fake GimLink
+core: LIVE word and STOP, take, jog with B's sign and the window, the
+timeline streamed as <code>path</code>, STOP · release · give, unlink /
+link, leaving LIVE, a lost zero and settle, no motion while settling,
+the timelines row) and <code>live-wall.cjs</code> (8: the retired wall
+bridge, opened with <code>?tr=bridge</code>, a path held to the window,
+the sim solved from the keys, a key opened from the shell's timeline).
+<code>live-harness.cjs</code> holds the fake core, the fake bridge and
+the reporter | <code>studio/capitu/tests/live.sh</code> · ~2 min · the
+bench up on :8885 | | <code>live-board.cjs</code> | LIVE against the
+<strong>real board</strong> through trilha's bridge. <strong>It moves
+the motors</strong> (a few degrees, inside the window): only with Edson
+at the mechanism, the board free (ss, trilha told),
+<code>CAPITU_BOARD_OK=1</code>. 16 checks |
+<code>CAPITU_BOARD_OK=1 node studio/capitu/tests/live-board.cjs</code> ·
+~1.5 min |</p>
+<p>The page test forks and removes a version through the page's own
+doors. If a run is interrupted (the pane navigated away), the sim file
+may keep a <code>v2 … on the bench</code>: remove it by hand
+(<code>versions</code>, <code>current</code>), or run the test again to
+the end.</p>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt · capitu SIM / LIVE</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="prompt--capitu-sim--live">Prompt · capitu SIM / LIVE</h1>
+<p><em>Written by the capitu session, 2026-10-28, for a new session that
+works with Edson on this update. Paste everything below the
+line.</em></p>
+<hr />
+<p>You are working with Edson on <strong>capitu</strong>, his simulation
+bench for kinetic sculptures: <code>studio/capitu/</code> in the Dropbox
+checkout
+<code>/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/</code>
+(Superset worktrees are empty, edit there by absolute path). Page: <a
+href="http://edsons-macbook-pro.local:8885">http://edsons-macbook-pro.local:8885</a>.
+Start by reading <code>studio/capitu/README.md</code>,
+<code>CONTRACT.md</code>, <code>PLAN.md</code>, <code>LOG.md</code>
+(last entries) and the memory file <code>capitu-tool.md</code>.</p>
+<h2 id="the-goal-edson-2026-10-28-verbatim">The goal (Edson, 2026-10-28,
+verbatim)</h2>
+<p>"this tool need to be able to 1 simulate a kinetic sculpture, and 2
+run a kinetic sculpture when it's build so I can polish the moviment,
+test possible moviments, etc. … It will start by putting at the top bar
+2 buttons (SIM / LIVE) when Live, it will connect with the real
+sculpture mechanism so I can actually move the motors in that
+mechanism."</p>
+<p>So capitu becomes both:</p>
+<ol type="1">
+<li><strong>SIM</strong>, which is what exists today: a sim's
+parameters, a choreography (rows <code>[t, A, B]</code> in absolute drum
+degrees, with phases), and an engine that solves every frame, plus
+readouts and checks.</li>
+<li><strong>LIVE</strong>, which is new: the same sim page, connected to
+the built sculpture. Edson moves the real motors, plays a choreography
+on the mechanism, polishes the movement and tries new ones, and keeps
+the ones he likes.</li>
+</ol>
+<h2 id="first-step">First step</h2>
+<p>Put <strong>SIM / LIVE</strong> buttons in the top bar
+(<code>index.html</code> + <code>app.js</code>). In LIVE, the page
+connects to the real mechanism, shows the motors' real angles, and lets
+Edson move them. Build the first slice small, show it to him, then grow
+it from his reactions. Tools are toys first, never gates (memory:
+tools-play-first-not-cravado-1).</p>
+<h2
+id="the-real-mechanism-today-sunrisesunset-v5-artworkssunrise-sunsetband-bench">The
+real mechanism today (Sunrise/Sunset v5,
+<code>artworks/sunrise-sunset/band-bench/</code>)</h2>
+<ul>
+<li><strong>Hardware:</strong> two Steadywin GIM4305-10 motors on CAN,
+driven by an XIAO ESP32-S3 (<code>gim.local</code>). Bench sheet:
+<code>BENCH-WED-2026-10-28.md</code>. It may not be fully running yet,
+so ask Edson what state it is in.</li>
+<li><strong>Firmware:</strong>
+<ul>
+<li><code>piece-gim/</code> is the piece's behaviour, <strong>owned by
+the ss session (s/s tech)</strong>.</li>
+<li>It sits on <code>core-gim/lib/GimCore</code>, <strong>owned by
+trilha</strong>.</li>
+<li><strong>Never edit either.</strong> Ask the owners for firmware
+changes through SendMessage; ListAgents shows who is live.</li>
+<li>Commands, all in payout degrees, with <code>a </code> /
+<code>b </code> in front for one drum:
+<code>pause, resume, home, zero, goto N, swing N, speed N, cap N, holdcap N, soft, hold, release, sweep N, film, loop, real, normal, nights, hello</code>.</li>
+<li>Motion streams through
+<code>GimMotor::follow(deg, rate)</code>.</li>
+</ul></li>
+<li><strong>Transport today:</strong> the wall server
+<code>artworks/sunrise-sunset/tools/control/server.py gim</code> on
+:8824:
+<ul>
+<li><code>GET /cmd?c=…</code> sends UDP 5517 to the board;</li>
+<li><code>GET /status</code> returns JSON with the angles, mA and state
+word, CORS open;</li>
+<li>the board's log arrives on UDP 5516.</li>
+<li>That's the obvious first bridge: capitu's LIVE can talk to :8824
+rather than to the board directly. Read <code>server.py</code>
+first.</li>
+</ul></li>
+<li><strong>The sim that matches this build:</strong>
+<code>artworks/sunrise-sunset/band-bench/sims/v5-disc480/</code>:
+<ul>
+<li>940/920/900/880/860 strips on CHOREOGRAPHY-3-940, cross-checked with
+ss;</li>
+<li>its choreography uses the same absolute angles the firmware
+plays.</li>
+</ul></li>
+<li><strong>Angle conventions</strong> differ between the sim and the
+firmware:
+<ul>
+<li>the sim uses absolute degrees, counter-clockwise positive, 0 =
+mouths level and pointing outward;</li>
+<li>the firmware uses payout degrees, and DIR_A / DIR_B are not yet
+confirmed on the GIMs.</li>
+<li>Settle the mapping with ss before anything moves. A wrong sign winds
+a strip the wrong way.</li>
+</ul></li>
+</ul>
+<h2
+id="questions-to-settle-with-edson-one-at-a-time-memory-interview-one-question-at-a-time">Questions
+to settle with Edson, one at a time (memory:
+interview-one-question-at-a-time)</h2>
+<ul>
+<li><strong>What LIVE does:</strong>
+<ul>
+<li><strong>jog:</strong> drag a drum to an angle;</li>
+<li><strong>play:</strong> a choreography from capitu on the
+mechanism;</li>
+<li><strong>record:</strong> a movement he makes by hand or by dragging,
+as a new choreography;</li>
+<li><strong>ghost:</strong> the sim's predicted strips drawn over the
+live angles.</li>
+</ul></li>
+<li><strong>What protects the strips:</strong>
+<ul>
+<li>the sim knows the stress, crossings and night hiding of every
+pose;</li>
+<li>should LIVE preview a move in SIM before sending it, warn, or just
+go?</li>
+<li>Edson's style is play, not gate, so ask him rather than
+assuming.</li>
+</ul></li>
+<li><strong>Is it generic?</strong> capitu is meant for any kinetic
+sculpture. Should the mechanism connection be a per-sim file (like
+<code>engine</code>, e.g. a <code>live</code> block in sim.json naming
+the bridge, the motors and the angle mapping), so the next sculpture
+plugs in the same way?</li>
+<li><strong>Where polished movements live:</strong> as new choreography
+files and presets in the sim, so SIM can check them afterwards.</li>
+</ul>
+<h2 id="house-rules">House rules</h2>
+<ul>
+<li><strong>Links:</strong> give bare
+<code>http://edsons-macbook-pro.local:&lt;port&gt;</code> links, never
+localhost. <strong>Never open panes or tabs for Edson</strong>; he opens
+the links himself.</li>
+<li><strong>Pages:</strong> HTML is served locally, never as Claude
+artifacts. Load the <code>jeitinho</code> skill before restyling any
+part of the page. capitu's motion element is in
+<code>studio/jeitinho/MOTION.md</code>.</li>
+<li><strong>Commands:</strong> give Edson bare commands, with no leading
+"!".</li>
+<li><strong>Agents:</strong> Agent calls use model opus.</li>
+<li><strong>Tests:</strong> keep
+<code>zsh studio/capitu/tests/run.sh</code> green. Don't run
+<code>tests/presets.cjs</code> on a sim Edson is using, because it
+rewrites presets.</li>
+<li><strong>Logs:</strong> write LOG.md entries and the sim's NOTES.md
+as you go, and render them with
+<code>studio/jeitinho/render.py</code>.</li>
+<li><strong>The capitu session</strong> (the one that wrote this prompt)
+owns the engines: <code>engines/ribbon-stack.js</code>, and
+<code>engines/plate-frame.py</code>, which isn't on the page yet.
+Coordinate with it on anything that touches the solve or the frame
+contract.</li>
+<li><strong>Motors:</strong> they move only when Edson is at the
+mechanism and says so.</li>
+</ul>
+<p class="foot">PROMPT-LIVE.md</p>
+</main>
+</body>
+</html>

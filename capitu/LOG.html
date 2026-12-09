@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>capitu · log</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="capitu--log">capitu · log</h1>
+<p><em>What happened and what was decided, dated. Newest last. The open
+side is BACKLOG.md.</em></p>
+<h2 id="2026-10-27">2026-10-27</h2>
+<ul>
+<li><strong>01:02</strong> Edson takes the sim tab out of cravado: "a
+simulation doesn't follow the same logic as parts; maybe it should be
+another tool that cravado can consult". The fit test of contact-orbit2
+in cravado's pane (<code>studio/cravado/research/5-sim-fit.md</code>)
+found 274 MPa at night against the 200 MPa fatigue rule, in no
+report.</li>
+<li><strong>01:07</strong> The research session starts from
+<code>studio/cravado/research/6-sim-tool-prompt.md</code>. Name:
+<em>dissimulada</em>, sigil <em>empathy</em> (Alchemy #556623).</li>
+<li><strong>01:08</strong> Interviews by message: the sunrise/sunset
+session (process, what was lost, how results travelled) and the s/s tech
+session (the engine, branches, checks, sizes, the three runtimes). Two
+Opus agents: the August-to-October trace, and how Onshape, Fusion,
+COMSOL, Houdini, Grasshopper, Observable, Papermill, DVC, Sacred, FMI
+tie a run to its inputs. PLAN.md written and served on :8885.</li>
+<li><strong>01:24</strong> Renamed <strong>capitu</strong> (Machado de
+Assis: "tinha os olhos de cigana oblíqua e dissimulada"). Sigil
+stays.</li>
+<li><strong>01:30</strong> Edson's rule: do not repeat cravado 1, which
+was so obsessed with measures it became unusable. A toy first, a gate
+never; depth follows the phase <em>idea · study · build</em>; materials
+extrapolated until pinned. PLAN §1.1; first slice becomes
+<em>play</em>.</li>
+<li><strong>01:48</strong> s/s tech: 253 MPa (root) and 274 (peak along
+strip 5) are the same night pose; the peak sits ~35 mm from the
+mouth.</li>
+<li><strong>02:05</strong> <code>research/github-kin.md</code>: 40 repos
+in three families, every link checked.</li>
+<li><strong>02:27</strong> Edson approves: build, UI first,
+contact-orbit2 as the base, the three faces by taking complexity out of
+the last one, cravado's portrait shell, the paper on a button (a sim
+comes from a session or an assembly more than from a drawing).</li>
+<li><strong>02:31</strong> sunrise/sunset agrees to
+<code>band-bench/sims/contact-orbit2/</code> holding capitu's own files
+only.</li>
+<li><strong>02:55</strong> Slice one up: the page, the three faces, the
+worker solving the orbit live from arch.js read in place, what-ifs, the
+CLI. Registered everywhere (Oraculo, studio README, /tools, icons,
+MOTION.md).</li>
+<li><strong>03:05</strong> Edson: three parts under the timeline, each
+choosing its view; keep · drop · <strong>fork</strong>; versions as
+cravado's; room for words. Done: about view, help under every control,
+the stage annotated, versions in the bar.</li>
+<li><strong>03:21</strong> One word and a ▾ per part instead of a strip
+(the list will grow).</li>
+<li><strong>03:24</strong> keep · fork · drop as full bordered buttons,
+apart.</li>
+<li><strong>03:26</strong> The paper exactly cravado's (capture at the
+left, drag a box). <strong>03:31</strong> The first drawing round trip
+from the iPad; the session named <code>capitu</code>.</li>
+<li><strong>03:34</strong> Edson: the views are
+<strong>modules</strong>; a proper way to build them so future sessions
+keep the standard with freedom inside. <code>modules/</code>,
+MODULES.md, <code>_template.js</code>; a sim's own modules via
+sim.json.</li>
+<li><strong>04:08</strong> Tests: <code>tests/engine.mjs</code> (11,
+against the batch report), <code>tests/server.sh</code> (22, doors and
+CLI), <code>tests/page.js</code> (28, every flow in the page). Found and
+fixed: the crown check judged the day's highest crown where the batch
+judges the lowest (10 mm). The test fork left by an interrupted run was
+cleaned; the page test now restores the file wholesale.</li>
+<li><strong>04:30</strong> The folder organized: README as the map,
+CONTRACT.md (as implemented), BACKLOG.md, this LOG,
+tests/README.md.</li>
+<li><strong>04:31</strong> Edson: a module to control the actual
+hardware, monitor and log its movements, later. In BACKLOG.md. Closed
+for the night.</li>
+<li><strong>14:05</strong> Edson asks for the sun on the bottom of the
+disc too ("could I bend the strips so they snap into the bottom part?").
+New sim <code>bottom-sun</code> (band-bench/sims/bottom-sun, phase
+idea): both drums the same way, one full turn, the arch rolls round the
+disc. The snap route measured outside the bench (the solver stops at a
+fold), numbers in its NOTES.md. Fixed the adapter's contact settle for
+arches walked the other way round (a hanging arch); tests all pass.</li>
+<li><strong>14:00–14:35</strong> Edson: "there is just one strip right
+now, that is why I want a sim of what would happen with multiple"; then
+the bench move (DtMF clip 13:55), then "simulate the touch between
+ribbons and the motor". New engine <code>engines/ribbon-stack.js</code>
+(capitu's own physics: all strips at once by energy, inextensible
+chains, weight, drums as surfaces, strip-on-strip contact with fixed
+sides, L-BFGS preconditioned with a trust cap, torque by the envelope
+theorem; frame 0 from arch.js). One strip matches arch.js within ~1 % to
+−120°. worker.js takes the engine's global from sim.json
+(<code>engine.global</code>). Sims <code>bench-snap</code> (1 strip) and
+<code>bench-snap-stack</code> (5). Presets queued at the top of
+BACKLOG.md (Edson 14:00).</li>
+<li><strong>14:59–15:20</strong> Presets built (Edson 14:00 · 14:41,
+model: ribbon-2d v3's compare.html). <em>+ preset</em> in the bar; the
+row above the stage (tap = switch, hold = peek, tap the lit one = the
+appendix name, keys 1–9); the <em>presets</em> view (name, show, make it
+a version, drop, from a version); <code>presets[]</code> +
+<code>preset_next</code> in sim.json; runs kept by parameters, a second
+worker solves the presets in the background;
+<code>capitu.py preset list|save|name|drop</code>. Tests: server.sh +6
+(28), tests/presets.cjs headless. bench-snap carries three: 1 · the
+bench move, 2 · thinner stock, 3 · lying flat, as the clip.</li>
+<li><strong>16:40–17:00</strong>
+<ul>
+<li>sunrise/sunset and cravado asked for v4 (the root on the motor
+axis). New sim <code>v4-axis-root</code> (band-bench/sims/v4-axis-root,
+phase idea), with presets 1 v3.2 tangent mouth · 2 v4.00 radial exit r
+19.5 · 3 clamp turned to the tangent.</li>
+<li>ribbon-stack gained <code>root = axis</code> (root_r, root_turn), a
+hub instead of the drum, and a root-bend readout (<code>sRoot</code>).
+It also had a fix: a drum wound past ±180° gave the chain a 2π kink at
+mouth A (night poses), so the chain is now put on the mouth's own
+turn.</li>
+<li>Results are in the sim's NOTES.md: v4.00 peaks at 349 MPa and its
+day arch hangs low; turning the clamp gives 217; v3.2 gives 196.</li>
+<li>Edson 16:44 and 16:45: each preset gets a colour, fixed by its
+number (<code>--p1…--p8</code>, shown on the button, the presets view,
+and the strips in the idea phase), and the newest preset sits on the
+left.</li>
+</ul></li>
+<li><strong>17:25–17:45</strong>
+<ul>
+<li>v4.20: ribbon-stack gained lobe flanks (<code>flank_r</code>,
+<code>flank_deg</code>, <code>flank_end</code>), convex surfaces the
+strips wrap onto, with their push in the torque.</li>
+<li>app.js: a choice param <code>choreography</code> picks among the
+sim's <code>choreography…</code> inputs per run, so a preset can carry
+its own path.</li>
+<li>v4-axis-root preset 6 (720…640 on s/s tech's provisional path): 185
+MPa, hidden, crown 65–68, wrap needed 17.1° of the flank's 17.7°.</li>
+<li><strong>Parked at 17:42</strong> on Edson's word (via
+sunrise/sunset): get the current prototype working first.</li>
+</ul></li>
+</ul>
+<h2 id="2026-10-27-18451858--summit-arms--v5">2026-10-27 18:45–18:58 ·
+summit arms + v5</h2>
+<ul>
+<li><strong>summit-arms</strong> (sunrise/sunset): new engine
+<code>engines/plate-frame.py</code> (Python: CST + DKT shell disc, 3D
+beam arms, penalty ties, compression-only bearing by active set).
+Validated: rigid rotations free, clamped plate vs PR²/16πD, cantilever
+vs PL³/3EI; 5 mm mesh within 1–3 %. Report at
+<code>/file/artworks/sunrise-sunset/band-bench/sims/summit-arms/REPORT.html</code>.
+Not on the bench page: a static frame needs its own frame contract.</li>
+<li>server.py <code>/file/</code> now sends .html/.css/.svg/.png with
+their types (rendered reports open in place).</li>
+<li><strong>v5-disc480</strong> (Edson 18:50 via oracle): from
+v4-axis-root, rim mouths, Ø480 disc, 980…900; new param
+<code>scale</code> (ribbon-stack multiplies every length before the
+solve). Orbit 2's poses are v3's until s/s tech sends v5's.</li>
+</ul>
+<h2 id="2026-10-28--sim--live">2026-10-28 · SIM / LIVE</h2>
+<ul>
+<li><strong>22:50</strong> Edson's goal: capitu both simulates a
+sculpture and runs the built one. First slice: <strong>SIM /
+LIVE</strong> in the bar (<code>live.js</code>, wired at the end of
+<code>app.js</code>, strip <code>#live</code> in
+<code>index.html</code>). LIVE is read-only: it polls the wall server's
+<code>/status</code> (:8824, <code>server.py gim</code>) twice a second
+and shows each motor's real payout angle, mA, °C, state word and the
+supply. Nothing is sent to the motors. The bridge is not running yet and
+no <code>live</code> block exists in sim.json; both come from Edson's
+answers.</li>
+<li><strong>23:05</strong> Edson: a module that shows the real hardware,
+the data received and the controls. <code>modules/hardware.js</code> (in
+the picker; LIVE puts it in the last part for the session): per-drum
+angle, target, mA, °C, state, cap/hold/speed, supply, the board's log;
+controls: send-to (both · A · B), go to · swing · speed · current cap ·
+hold cap (slider + send), pause · resume · home · zero · soft · hold ·
+release, film · loop · normal. Locked until <strong>arm</strong> is
+pressed; it is locked again at every load and mode switch. Commands go
+to the bridge's <code>/cmd</code> (no-cors); ranges for cap/hold/speed
+are guesses inside the bridge's pattern. <code>ctx.hw</code> documented
+in MODULES.md. Nothing has been sent to the mechanism. Angles are payout
+degrees (the sim mapping is still open).</li>
+<li><strong>23:10</strong> Edson: the live readouts are the firmware's,
+apart from the sim's (the data differs). New module
+<code>livereads</code> (picker: <em>live readouts</em>): per drum angle,
+target and degrees to go, current with cap/hold, temperature with
+speed/swing, the supply and the link. <code>hardware</code> keeps the
+controls, the link line and the log. LIVE sets the parts to live
+readouts · readouts · hardware for the session and restores them on
+SIM.</li>
+<li><strong>23:40</strong> Edson: smarter controls, a complete
+interface, an easy way to test motions. <code>hardware</code> rebuilt as
+a desk with four tabs, set from the firmware's own ranges
+(piece-gim/src/main.cpp):
+<ul>
+<li><strong>jog:</strong> go-to dial (type a number, drag, nudge ±1 ±10
+or ±step; its from/to are editable, so the slider's reach is yours;
+ticks show where the drums are and where they were sent) · speed dial ·
+send mode <em>on go · on release · follow</em> (4 commands a second at
+most).</li>
+<li><strong>motion:</strong> bounce between x and y (rest, laps, 0 =
+until stop) · the firmware's sweep · swing.</li>
+<li><strong>path:</strong> steps of both drums (an empty cell leaves
+that drum), <em>+ step here</em> records the real angles, play/laps,
+saved named movements (browser storage for now).</li>
+<li><strong>setup:</strong> run/hold current caps, the modes, film ·
+loop · normal · real.</li>
+<li>A / B / A+B selector, arm/lock, <strong>STOP</strong> (never
+locked). Slider ranges start small and slow (−180…180 °, 1…60 °/s).</li>
+<li>The movement runner is in live.js (it survives a view change); it
+ends by itself if a drum does not arrive, trips, or the link/arm is
+lost.</li>
+<li>LIVE gives the parts live readouts + hardware (1fr 2fr) and shrinks
+the stage. Tested headless against a mock bridge: arm gate, jog, path
+record + play, STOP, no console errors. Nothing was sent to the real
+mechanism.</li>
+<li>Found: the shell has a global <code>[data-go]</code> click handler
+that navigates home; a module must not use that attribute.</li>
+<li>piece-gim reports no temperature (-1) or volts (0): live readouts
+show — for both.</li>
+</ul></li>
+<li><strong>23:55</strong> Edson: a plot of the real hardware's
+variables over a run or the past X time. New module
+<code>liveplot</code> (picker: <em>live plot</em>; LIVE now shows live
+readouts · live plot · hardware). live.js records every status (250 ms)
+into <code>hist</code> (40 000 samples, this page load) and every
+movement run into <code>runs</code> (steps marked). The view: past 30 s
+· 2 min · 10 min · 1 h · all, or one movement run (2 s either side);
+panels angle with targets dashed · current · error (target − angle),
+toggled by chips; the commands sent as ticks, the run's span shaded and
+its steps numbered; touch/drag for a cursor with the values under it;
+hold freezes the span; csv downloads what is on screen. Tested headless
+against a mock bridge that moves: a three-step path plotted, no console
+errors. Not yet: history across a page reload (the bridge's gim.log on
+disk is 1 line a second), temperature (the drivers do not report
+it).</li>
+<li><strong>00:20</strong> Edson: keyframe timelines on the real
+mechanism (move the head, change a value, it is recorded; play
+interpolates; ease in, out, in/out or linear). New module
+<code>livekeys</code> (<em>live keyframes</em>). A timeline = name,
+length, loop, lane range, keys per drum <code>{t, v, ease}</code>; a
+picker with new · duplicate · delete · rename; kept in browser storage
+for now. <strong>REC</strong> keys the drums' real angles at the head,
+then every value edited is keyed at the head; <em>key both</em>, <em>key
+from the drums</em> (move them by hand, release, grab); drag a key to
+move it in time and value, tap it for its time, value and the ease into
+it; tap or drag the canvas to move the head (optionally the head moves
+the drums, armed only). Play (live.js <code>kfPlay</code>): goes to the
+first pose, then every 200 ms sends the pose a quarter-second ahead with
+the speed the slope needs up to a <strong>speed ceiling</strong> you set
+(warns when the ceiling is too low); stops by itself on lost link/arm or
+a tripped drum; the real angles are drawn under the commanded curve;
+each play is a run in the live plot. LIVE default parts are now live
+keyframes · live plot · hardware (the choice is remembered per mode;
+live readouts are in the picker). Limit: the bridge takes whole degrees,
+so the path steps by 1 °; decimals would need the bridge's /cmd pattern
+and the firmware's parser to accept them (s/s tech's and trilha's).</li>
+<li><strong>00:05</strong> Edson: a little red line when a keyframe is
+added, clickable to change its values. <code>livekeys</code>: every key
+time gets a red hairline through both lanes (the selected one thicker);
+tapping the line (or the diamond) opens the key, the lane taken from
+where you tapped; from the line only the time can be dragged, from the
+diamond time and value.</li>
+<li><strong>00:45</strong> Edson: the main timeline holds the keys and
+the stage draws the sim for what the variables are set to. In LIVE
+(while <em>the sim follows the keys</em> is on, the default)
+<code>app.js</code> turns the keyframe timeline into a choreography (10
+Hz, absolute degrees through a per-drum map) and solves it like any
+other run (the stage fills in as it solves; runs are kept by parameters
++ the keys' signature; the preset worker pauses). The shell's timeline
+shows each key as a red line with a diamond on an A row and a B row; tap
+a line to open the key in the keyframes view, drag it to move it in
+time; the head is shared (scrub the big timeline or the view's head,
+play the sim preview on the big transport, the hardware play moves the
+head too). SIM restores the sim's own choreography. <code>KEYS</code>
+(shared state) moved into live.js; the keyframes view reads it through
+<code>ctx.hw.keys</code>. The map is
+<code>sim = sign × payout + offset</code> per drum, default v3's sliders
+(A = 44.3 − a, B = −44.3 + b), editable in the view, <strong>not settled
+with s/s tech</strong> (the GIM direction signs are unconfirmed). Tested
+headless on the mock bridge: keys → solve ok → the stage draws the arch
+at the head; tapping a key's line on the big timeline opens it; no
+console errors.</li>
+<li><strong>01:40</strong> trilha's GimLink v0.3 (core-gim/GIMLINK.md)
+read and answered; the core side and a Python mock client are theirs,
+the client (live.js), the proxy/recorder and the per-sim
+<code>live</code> block are capitu's. DIR is confirmed by ss and Edson
+(core A = +payout, core B = −payout); trilha's provisional windows are
+core A [−70, +35], B [−35, +70], so <strong>both drums [−70, +35] in the
+bridge's payout degrees</strong>.
+<ul>
+<li>Checked the map against the choreography: capitu's default (sim A =
+44.3 − a, sim B = b − 44.3, payout) puts night (110, −110) at payout
+(−65.7, −65.7) = core (−65.7, +65.7) and the day extremes (A 14.3, B
+−11.3) at payout (30.0, 33.0) = core (30.0, −33.0): all inside the
+windows, so the default stays.</li>
+<li>New: the angle window (<code>live.js WIN</code>, editable in the
+hardware setup tab, remembered) holds every angle sent from capitu: go
+to, bounce, path steps, sweep, swing, the keys, the head; the sliders'
+ranges and new timelines' lanes start inside it. A backstop until the
+core's envelope arrives over GimLink.</li>
+<li>Tests: server/CLI pass; <code>tests/page.js</code> passes on
+contact-orbit2 (SIM unchanged by the LIVE work; on bench-snap two checks
+fail only because that sim has no waived check and a 32 s clip); the
+mock-bridge runs show a typed 40 held to 35.</li>
+<li>Next, in this order: the transport behind a structured API (move ·
+hold · release · settle · stop) with B converted in one place; the
+GimLink client against trilha's mock; zero-lost state and settle;
+envelope-drawn sliders; the <code>live</code> block; the proxy only if
+capitu goes https. Open for Edson: STOP = hold or release;
+<code>owner_idle_s</code>; the show's speed ceiling.</li>
+</ul></li>
+<li><strong>02:15</strong> Edson: "stop is stop. Add a release btn."
+STOP stays a stop (the drums hold where they are, never locked); a
+separate <strong>release</strong> button sits beside it in the hardware
+desk (for the selected drum(s), armed only; the setup tab keeps its
+own). For GimLink: STOP maps to hold-all, not the core's
+<code>stop</code> (which releases).</li>
+<li><strong>02:25</strong> Edson: the + preset button leaves the top
+bar. Presets are saved from the presets view (<em>save the bench as
+preset</em>), switched from the row above the stage;
+<code>tests/presets.cjs</code> saves that way now.</li>
+<li><strong>02:45</strong> Edson: in LIVE the row above the stage holds
+timelines, not presets. One tile per keyframe timeline (number · name ·
+keys per drum · length · loop), tap = switch (head to 0, the sim
+re-solves from its keys), tap the lit one = rename in place (the order
+is kept), <strong>+ timeline</strong> = a new one, keys 1–9 switch; it
+follows the module's new · duplicate · delete · rename. SIM keeps the
+presets row. <code>renameTimeline</code> in live.js keeps the list's
+order.</li>
+<li><strong>02:55</strong> Edson: the rabisco (paper) icon sits to the
+left of SIM / LIVE in the bar. Fixed <code>capitu.py new</code>: a new
+sim no longer inherits the base sim's presets (it copied
+contact-orbit2's preset 1, saved at 02:22 from the page, which broke the
+four preset CLI checks); tests all pass again.</li>
+<li><strong>03:30</strong> trilha's GimLink is built
+(core-gim/GIMLINK.md v0.4, bridge <code>bench/gimlink_bridge.py</code>
+on the Mac, <code>ws://&lt;host&gt;:8886/gimlink</code>, USB or Wi-Fi to
+the board, transparent). capitu's client is in <code>live.js</code>
+beside the wall bridge; the link is chosen in <em>live hardware</em>
+(GimLink by default · wall bridge).
+<ul>
+<li><strong>Units in one place:</strong> the page keeps speaking the
+bridge's payout degrees; core degrees = payout × (A 1, B −1) inside
+<code>live.js</code> only. The effective angle window is ours ∩ the
+core's envelope from <code>welcome</code> (never wider than
+either).</li>
+<li><strong>Ownership:</strong> <em>take &amp; arm</em> =
+<code>take</code>; <em>lock</em> is only the local gate (the core keeps
+the owner and holds); <em>hand back</em> = <code>give</code> (the piece
+may move the drums) is its own button. A ping every second doubles as
+the owner's keepalive. STOP = <code>hold all</code>, release =
+<code>release all</code> (never the core's <code>stop</code>, which
+releases: Edson, 02:14). <em>settle</em> (release, wait still, zero at
+the rest pose) and a visible <strong>zero lost</strong> line (moves are
+refused by the core until a settle).</li>
+<li><strong>Keyframes:</strong> the player streams <code>path</code>
+points (0.1 to 0.9 s ahead, 40 ms apart, core time from
+<code>ping</code>/<code>pong</code>, matched by <code>t_page</code>,
+strictly increasing, refilled every 100 ms from a worker's timer so a
+hidden tab keeps its rhythm); the bridge transport still sends 5 Hz
+whole-degree gotos. Piece-only commands (sweep, swing, film, loop, real,
+nights, soft, zero, resume) are refused out loud on GimLink.</li>
+<li><strong>Tested:</strong> the framing against a fake core inside the
+headless page (take, goto with B negated, held to the window, path
+monotonic with B = −A, STOP → hold all, release all, give), and
+read-only against the real bridge (ping 2 ms, angles A 12.9°, B 12.3°
+while released). Nothing was sent to the real motors: no take, no goto.
+The wall-bridge path passes its old tests.</li>
+<li><strong>Not yet:</strong> wss for an https page (the bridge does not
+serve it); the jitter of a hidden tab (not measured); the per-sim
+<code>live</code> block (the map is still browser storage);
+<code>owner_idle_s</code> is trilha's to revisit before ship.</li>
+</ul></li>
+<li><strong>03:15</strong> trilha (for Edson: "where is the settle
+button?"): <strong>settle</strong> now sits in the top row of live
+hardware beside release and STOP (armed only), and the <strong>zero
+lost</strong> line carries its own button: <em>take &amp; arm, then
+settle</em> until the motors are armed, <em>settle first</em> after. The
+texts that called the GIM direction unconfirmed (live.js, the keyframes
+view) now say it is confirmed (core + is CW for both motors, core A =
++payout, core B = −payout; in core degrees both map signs are − with the
+rest pose as the offset; B reads + here only because its payout is minus
+its core angle). The default map did not change: it already equals
+trilha's formula. Tested on a fake core with A's zero lost.</li>
+<li><strong>03:25</strong> trilha's review pass (round 1, Edson 03:06:
+review, fix, alternate with live until no bugs; the next test is under
+load):
+<ul>
+<li><strong>A core trip did not stop a run, and the next frame
+re-engaged the drum.</strong> Runs and timelines watched for the wall
+bridge's <code>TRIP</code>, but GimLink reports its guards as flags
+(<code>STALLED</code>, <code>OVERSPEED</code>, <code>TOO_WARM</code>,
+<code>RESET</code>, <code>ZERO_LOST</code>, <code>SILENT</code>). The
+core's guard releases the drum; the next path point or goto then
+re-entered torque mode. Fixes:
+<ul>
+<li><code>live.js</code> <code>tripped()</code> now stops a run or
+timeline on any of those flags.</li>
+<li>Under GimLink it also stops when a run's drum is RELEASED, SETTLING
+or OFFLINE, after a 1.5 s grace from the start, while the first frames
+may still show the drums released.</li>
+<li>On the core side, GimLink now refuses moves on a tripped motor until
+a settle (<code>ack why "tripped: … (settle first)"</code>), as
+GIMLINK.md always said.</li>
+</ul></li>
+<li><strong>Zero lost mid-run:</strong> the run or timeline now stops
+with "zero lost, settle first", instead of refilling paths the core
+refuses.</li>
+<li><strong>No path before the clock sync:</strong> before the first
+pong, <code>GL.off</code> was 0, so path times were page epoch
+milliseconds, not core time. <code>kfPlay</code> now waits ("waiting for
+the clock sync") and <code>glPath</code> sends nothing until
+synced.</li>
+<li><strong>A looping timeline's look-ahead now wraps</strong> to its
+start. Before, it held the last pose, then jumped back at full envelope
+speed.</li>
+<li><strong>Path frames carry no seq,</strong> so no ack 20 times a
+second; the core now sends at most one refusal a second for a frame
+without seq.</li>
+<li><strong>Tested:</strong> <code>tests/run.sh</code> green; live's
+fake-core harness (gl.cjs); the core's mock 14/15 (a timing flake in the
+mock, not the core). <strong>No motion test after 03:20:</strong> Edson
+is putting the ribbons on.</li>
+</ul></li>
+<li><strong>03:40</strong> live's review pass (round 2, after trilha's
+03:25), and Edson's asks of 03:23–03:33:
+<ul>
+<li><strong>Edson:</strong> <strong>link / unlink</strong> (a button in
+live hardware: holds the drums, drops the connection, reads and commands
+nothing until <em>link</em>); the <strong>live strip is gone</strong>
+(it jumped in size and, because <code>display:flex</code> overrode
+<code>hidden</code>, showed in SIM too): the <strong>LIVE word in the
+bar carries the link's state by colour</strong> (plain unlinked · busy
+connecting · warn no connection · ok connected · bad zero lost or a drum
+flagged; its tooltip says why); <strong>STOP</strong> moved to the top
+bar right of SIM / LIVE, shown while a connection is active, never
+locked, <strong>Esc</strong> the same, and removed from live hardware;
+<strong>leaving LIVE stops</strong> (halts runs and timelines, holds the
+drums, then lets go); the keyframes start button wears jeitinho's
+approved <em>back</em> glyph (no rewind glyph exists in the set); a few
+sizes and tap targets brought onto jeitinho's scale;
+<code>studio.css</code> is in sync (augury: fresh). Left for Edson: the
+paper's two loose hexes (<code>#4a4845</code>,
+<code>#f5f2eb</code>).</li>
+<li><strong>Found and fixed (live.js):</strong> the clock offset
+survived a reconnect or a core reboot (path times wrong for up to 20 s;
+it now restarts on every connection and when the core's clock goes
+backwards); the owner's keepalive ping ran on a page timer a hidden tab
+throttles to once a minute (now a worker's timer); a socket that closed
+or stopped sending left a run or timeline "on" (they now stop, and a 2.5
+s silence from the core counts as a lost link); a double tap on arm sent
+two takes (the second refused as "owned by"); fractional angles were
+dropped silently by <code>inWindow</code> and <code>glSend</code>
+(GimLink takes fractions, the wall bridge is rounded);
+<code>speed</code> / <code>goto</code> without a number sent
+<code>NaN</code>; settle did not stop a run first; a timeline refused to
+start on lost zero only after the first tick; a timeline streaming
+without a clock sync did not stop.</li>
+<li><strong>Found and fixed (app.js / modules):</strong> a second tap on
+the lit SIM or LIVE word restarted the link and repainted the parts
+twice; <code>pause</code> was locked with everything else in the setup
+tab; dead code in the keyframes view.</li>
+</ul></li>
+<li><strong>04:25</strong> First run on the real board (Edson 03:47:
+"you can run on the board … you and trilha are free to run the tests";
+trilha's core tests done 04:10). <code>tests/live-board.cjs</code>
+(guarded: <code>CAPITU_BOARD_OK=1</code>, moves the motors a few
+degrees, inside the window, aborts and stops if the board goes quiet or
+a drum is flagged) drives the page's own controls through the real
+bridge: <strong>16/16 passed</strong>, unloaded drums, USB.
+<ul>
+<li>connect read-only (ping 4 ms) · LIVE word green · take &amp; arm ·
+jog A and B to 6° and back at 10°/s (steady-state error 0.07 to 0.40°) ·
+a go-to of 60° held at 35 by the window · bounce ±8° × 2 laps on both
+drums · a 6 s keyframe timeline streamed as <code>path</code>
+(<strong>tracking: A mean 0.31° max 1.31°, B mean 0.58° max 1.91°, core
+tgt−deg max 1.7°, no underrun, no clamp, no refusal</strong>; best lag 0
+s) · STOP in mid-move holds where it is (9.4° → 9.6°, HOLDING) · unlink
+drops the link, link reconnects with nobody owning (the drums hold, the
+piece does not take over).</li>
+<li>First run found two bugs in the test itself (the speed dial lives on
+the jog tab; "arrived" measured while still moving), none in the page. A
+<code>window.__live</code> read-only handle was added for the
+tests.</li>
+<li>GimLink v0.5 on the page: the <strong>orphaned</strong> state line
+(take again to continue), a tripped drum says <em>settle to clear</em>
+(with the settle button), the LIVE word's tooltip too, events
+de-duplicated by <code>n</code>.</li>
+</ul></li>
+<li><strong>04:30</strong> trilha's review, round 3 (live's round-2
+changes; backup /tmp/live.js.pre-trilha-r3):
+<ul>
+<li><strong><code>GL.taking</code> could stick:</strong> a lost ack to
+<code>take</code> never called back, so take was locked until a reload.
+It now clears after 5 s.</li>
+<li><strong>Event dedupe by a set of seen <code>n</code></strong>
+swallowed fresh events after a XIAO reboot, because the board's counter
+restarts at 1. Now only a back-to-back repeat is dropped (as the bridge
+does). The last <code>n</code> is cleared on connect and on a detected
+reboot.</li>
+<li><strong>After a detected reboot,</strong> <code>glCoreT</code> kept
+the old high value, so every state frame re-reset the clock sync until
+the next pong. It now follows the new clock.</li>
+<li><strong>Checked, no change:</strong> STOP in the bar + Esc (inputs
+that use Esc to cancel stop propagation, and the rest stop the motors);
+leaving LIVE stops first; setLink holds, then drops; glWatch at 2.5 s;
+decimals through inWindow/glSend; single take; kfPlay refuses on a lost
+zero; settle stops runs.</li>
+<li><strong>Tests:</strong> tests/run.sh green; the fake-core gl.cjs
+passes with no page errors.</li>
+</ul></li>
+<li><strong>04:55</strong> live's review pass (round 4, after trilha's
+04:30):
+<ul>
+<li><strong>ss's wall rule:</strong> a wall pause / release or the BOOT
+button always wins and drops the owner with a reason
+(<code>event owner {who: null, why}</code>,
+<code>orphaned: true</code>). The page keeps the <em>why</em>
+(<code>GL.ownerWhy</code>), shows it in the orphaned line of live
+hardware, and the LIVE word turns warn with the reason in its tooltip
+(cleared by the next take).</li>
+<li><strong>Fixed (app.js):</strong> opening another sim while LIVE was
+on left the previous sim's keyframe choreography as <code>S.C0</code>
+(leaving LIVE would have restored the wrong path); the sim now draws the
+pose the hardware will take (keys held to the angle window); a long
+timeline is sampled at 2 or 1 Hz (it was 10 Hz for up to 3600 s: tens of
+thousands of rows to solve).</li>
+<li><strong>Fixed (modules):</strong> the live plot kept a run by its
+index, which shifts when the list drops its oldest run (it keeps the run
+itself); dead helpers from the removed strip (live.js).</li>
+<li><strong>trilha's r3 checked:</strong> the take timeout, the
+back-to-back event dedupe, the clock follow after a reboot: all
+correct.</li>
+<li><strong>Tests:</strong> server + CLI green;
+<code>tests/page.js</code> green on contact-orbit2 (sim.json restored);
+the fake-core and wall-bridge runs green (take, goto with B negated,
+window hold, path monotonic, STOP, release, give, zero lost, unlink /
+link, leaving LIVE holds, timelines row). Not on the board since 04:20
+(ss has it for piece-gim).</li>
+</ul></li>
+<li><strong>05:05</strong> trilha's review, round 5 (live's r4 changes
+and the board-only questions):
+<ul>
+<li><strong>Found, in the core</strong> (trilha's): a move arriving
+while a motor settles re-engaged it (follow/goTo from released enter
+torque mode). The held motor then looked "still", and the settle
+<strong>zeroed where it was held, not at the rest pose</strong>. GimCore
+now refuses goTo/follow/hold while settling (for every caller, the piece
+too), and GimLink acks
+<code>"settling: wait for the settle to end"</code>. Built; not flashed
+yet (ss holds the board for piece-gim, and rebuilds against it).</li>
+<li><strong>Board answers</strong> (from the core's code, for live's
+fakes):
+<ul>
+<li><strong>Ordering:</strong> a command's <code>ack</code> always comes
+before its event (take/give: ack, then <code>event owner</code>; settle:
+ack, then <code>event settle waiting</code> on the same loop, then
+<code>zeroed</code> ~2 s later). Over UDP each is sent twice, back to
+back.</li>
+<li><strong>After a bridge-side <code>drop</code>:</strong> the next
+state shows <code>owner: null, orphaned: true</code>; the motors were
+held at that moment.</li>
+<li><strong>A take right after an owner loss</strong> is accepted at
+once (owner is null) and clears orphaned. The page's 1 s grace covers
+state frames built before the take.</li>
+<li><strong>Path points with the drums released</strong> (no goto first)
+are accepted. The core engages each motor at its current angle and the
+envelope ramps the target (≤ 60°/s, ≤ 120°/s²), with no jump. Seeking
+first (kfPlay's goto) is still kinder.</li>
+<li><strong>A reconnect while armed:</strong> the page disarms on close;
+the bridge sends <code>drop</code> (owner page closed); the motors hold,
+orphaned. Take again.</li>
+</ul></li>
+<li><strong>live's r4 changes:</strong> ownerWhy, the orphaned warn,
+openSim clearing the sim, kfBuild clamping/sampling, liveplot by
+reference. Read; no bug found.</li>
+</ul></li>
+<li><strong>05:10</strong> live's review pass (round 6, after trilha's
+05:05):
+<ul>
+<li><strong>Trilha's core bug (a move during a settle re-engaged the
+motor, so the zero landed where it was held):</strong> the page now
+sends no motion while the core settles (<code>settling()</code>:
+SETTLING state or a settle in <code>releasing</code> /
+<code>waiting</code>): <code>goto</code> and <code>home</code> are
+refused and said, a path is not streamed, play (runs and timelines)
+refuses, and the jog / bounce / path / mode buttons are disabled (hold
+and release stay).</li>
+<li><strong>Settle bookkeeping:</strong> a refused settle left
+"settling" shown forever (the ack now clears it); a failed settle is
+said for 20 s, not for ever.</li>
+<li><strong>Live readouts</strong> said "no bridge at :8824" under
+GimLink (now "no GimLink at :8886").</li>
+<li><strong>Tests:</strong> run.sh green; fake-core, wall-bridge and the
+new settle test (goto refused and play refused while settling, accepted
+after) green.</li>
+</ul></li>
+<li><strong>05:15</strong> trilha's review, round 7 (live's r6 settle
+guards): one finding. <code>settling()</code> trusted the page's own
+<code>releasing</code>/<code>waiting</code> flag with no end. If the
+settle ack and both copies of its events were lost (UDP), the jog, paths
+and play stayed blocked until a reload. The flag now only bridges the
+first 3 s; after that the core's state word (SETTLING per motor, 20–50
+Hz) decides. The rest of r6 is read; no other bug. tests/run.sh
+green.</li>
+<li><strong>05:30</strong> live's review pass (round 8, after trilha's
+05:15): trilha's r7 (the local settle flag counts for 3 s, then the
+core's state word decides) is correct. Fixed: a new connection or a
+close now forgets the last session's zero flags, orphaned state and
+settle text (they showed before the next welcome); a socket that opened
+but never got a welcome stayed "connecting" for ever (it closes after 6
+s and retries). Tests green (run.sh, the fake-core and wall-bridge runs,
+the settle test).</li>
+<li><strong>05:35</strong> trilha's review, round 9 (live's r8: glClose
+forgets the last session's zero/orphaned/settle/taking; glWatch closes a
+socket that never got its welcome after 6 s): <strong>clean</strong>.
+Between a close and the next welcome LIVE.ok is false, so the optimistic
+<code>zero = true</code> cannot move anything, and welcome sets the real
+values. glWatch runs on the ping timer, which starts on open, so a
+socket that never opens is left to the browser's own error and close,
+then the retry. <strong>The review loop ends here</strong> (Edson 03:06:
+alternate until neither finds a bug). Next: live's organization pass,
+then trilha runs the mock and the board test once against the
+reorganized tree.</li>
+<li><strong>05:50</strong> The organization pass, after the review loop
+ended (round 9, trilha: clean).
+<ul>
+<li><strong>Tests:</strong> my scratch headless tests are now
+<code>tests/live-fake.cjs</code> (25 checks: the page against a fake
+GimLink core) and <code>tests/live-wall.cjs</code> (8: the wall bridge,
+the sim solved from the keys), on a shared
+<code>tests/live-harness.cjs</code> (the fake core, the fake bridge, the
+reporter); <code>tests/live.sh</code> runs both;
+<code>tests/live-board.cjs</code> (the real board, guarded) stays;
+<code>tests/README.md</code> lists them. Timelines row, STOP / release /
+give, unlink / link, leaving LIVE, lost zero, settle and no motion while
+settling are all covered.</li>
+<li><strong>Code:</strong> <code>live.js</code> split:
+<code>live-window.js</code> (the angle window),
+<code>live-keys.js</code> (the timelines, <code>sample</code>, the map);
+<code>live.js</code> re-exports them so the page, the modules and the
+tests import as before, and carries a table of contents;
+<code>app.js</code> and <code>index.html</code> have headers naming
+their LIVE sections.</li>
+<li><strong>Docs:</strong> <code>LIVE.md</code> (what it is, the rules,
+units, the two links, files, tests, not done), README, MODULES, CONTRACT
+(LIVE's browser state), BACKLOG (the LIVE open list), a memory
+note.</li>
+<li><strong>Verified:</strong> server + CLI green,
+<code>tests/page.js</code> green on contact-orbit2 (sim.json restored),
+<code>tests/live.sh</code> 25/25 + 8/8.</li>
+</ul></li>
+<li><strong>05:55</strong> <code>tests/live-board.cjs</code> against the
+board running <strong>piece-gim</strong> with GimLink (ss's G0–G10
+build; USB; unloaded; Edson's go of 03:47): <strong>16/16
+passed</strong> again. Read-only connect found both drums MOVING (the
+piece was cycling) and <em>take &amp; arm</em> paused it; jog
+steady-state errors 0.06–1.25° (the core console run had 0.07–0.40°:
+stick-slip, or the piece's gains); bounce ±8° × 2 laps done; a 6 s
+timeline streamed as <code>path</code> tracked within <strong>A max
+1.10°, B max 1.47°</strong> (mean 0.31 / 0.35°; core console run: 1.31 /
+1.91°), no underrun, clamp or refusal; STOP in mid-move held (9.1° →
+9.4°); unlink and link again behaved. The piece stays paused after the
+run (the owner was dropped, ss's rule): it needs a wall command to
+restart.</li>
+<li><strong>06:00</strong> trilha's mock against piece-gim + GimLink
+through the bridge (USB): 16/16, numbers consistent with ours
+(core-gim/bench/results/gimlink-piece-usb.txt). On trilha's ask the "no
+GimLink at :8886" message (the LIVE word's tooltip, live hardware, live
+readouts) now says how to start the bridge by hand
+(<code>~/.venvs/gimlink/bin/python artworks/sunrise-sunset/band-bench/core-gim/bench/gimlink_bridge.py</code>,
+from 0000 AI) and "power first (15 V, then the XIAO)"; LIVE.md has a
+<em>Starting a LIVE session</em> section. To drop the by-hand part when
+Oraculo runs the bridge.</li>
+<li><strong>06:15</strong> capitu over https (Edson: "can you use the
+same https of the other tools?"). The server already answered http and
+https on :8885 with the studio certificate
+(<code>oraculo/both.py</code>); LIVE did not work over https (a https
+page cannot open <code>ws://</code>). The page now connects to
+<code>wss://&lt;host&gt;:8887/gimlink</code> when it is served over
+https and to <code>ws://&lt;host&gt;:8886/gimlink</code> over http;
+trilha's bridge serves both (the studio certificate,
+<code>--wss 8887</code>). The wall bridge (:8824) is http only, so over
+https it says so. Tests: <code>live-fake.cjs</code> has an https
+scenario (wss :8887, take, goto). Checked read-only against the real
+bridge from an https page: connected via usb, ping 3 ms, A 0°, B 12.98°
+(released), the LIVE word green, no take, nothing moved.</li>
+<li><strong>06:45</strong> Edson: retire the wall bridge from the UI; a
+quick redesign of live hardware (name the device, Link and ARM buttons;
+three sliders A, B, A + B; current cap; then jog / motion / path / setup
+as they are); make the text fields tidy in the whole tool.
+<ul>
+<li><strong>live hardware</strong> rebuilt
+(<code>modules/hardware.js</code>): the device row (GIM bench, its link,
+its ping, who holds the motors) with <strong>Link</strong> and
+<strong>ARM</strong>; settle · release · hand back under them; three
+go-to sliders (A, B, A + B) with number, nudges either side of the
+slider, ticks, a <em>go to</em> button each, one send mode and one range
+for all three; the <strong>current cap</strong> under them; tabs jog
+(speed) · motion (bounce) · path · setup (modes, the angle window), each
+with a <em>for A + B / A / B</em> choice where it needs one. The wall
+bridge's controls (link switch, sweep, swing, film, loop, real, soft,
+zero, hold cap) are gone; <code>setTr</code> and the stored link are
+gone (GimLink always; <code>?tr=bridge</code> for the legacy test
+only).</li>
+<li><strong>Fields:</strong> one look for every number, text and select
+(44 px, the mono face for numbers, no spin arrows, labels above,
+<code>.fld</code> and <code>.fgrid</code> in <code>index.html</code>);
+live keyframes, live hardware, the sim's parameter lists and the preset
+names use it.</li>
+<li>A new <code>data-goto</code> (the old <code>data-go</code> is the
+shell's navigation attribute: reserved in MODULES.md). Tests moved to
+the three sliders; live-fake 28/28, live-wall 8/8, run.sh and page.js
+green. Not yet run on the board since the redesign.</li>
+</ul></li>
+</ul>
+<h2
+id="2026-10-29-0807--first-prediction-confirmed-on-the-bench">2026-10-29
+08:07 · first prediction confirmed on the bench</h2>
+<ul>
+<li>v5-disc480: the sim said 0.127 bronze (9020K11) cannot hold the
+940…860 arches (no night pose); Edson cut them and they do not hold
+their own weight. Back to 0.254.</li>
+</ul>
+<h2 id="2026-10-29-0910--sim-move">2026-10-29 09:10 · sim move</h2>
+<ul>
+<li>New view <code>modules/simmove.js</code> (SIM only, not listed in
+LIVE): sliders A, B, A + B in payout degrees, nudges, ticks where the
+drums are on the stage. A move is a short choreography from the pose on
+the stage to the slider's (rows ≤ 2° apart at 10 Hz, then 1 s held),
+built by <code>simMove</code> in app.js (<code>S.MV</code>, reuses the
+keyframes' <code>S.KC</code> path), solved like any run, and the
+playhead stops at its end. «back to the path» restores the sim's
+choreography; entering LIVE drops the move. Unsolved frames are shown in
+red under the sliders, not hidden. Asked by capitu (Edson, 08:47);
+tested on two-ribbons: <code>tests/simmove.cjs</code> 8/8, live 28/28 +
+8/8, run.sh green.</li>
+<li>Range follow-up (capitu's ask): in SIM the sliders reach the sim's
+own choreographies' min/max per drum ±20° (<code>simRange</code> in
+app.js), not the hardware window; LIVE keeps [−70, +35]. Nothing goes to
+the drums.</li>
+</ul>
+<h2 id="2026-10-29-1240--hold-stiffness-damping-sag-removal">2026-10-29
+12:40 · hold (stiffness, damping, sag removal)</h2>
+<ul>
+<li>Edson: the ribbons are heavy, the motors must hold the pose; he
+wants a control of the force that keeps it. Live hardware gets a «hold»
+block under the Current cap: <strong>Stiffness</strong> (kp, 0–15
+A/rad), <strong>Damping</strong> (kd, 0–1 A/(rad/s)), <strong>Sag
+removal</strong> (ki, 0–20) and «set hold»: one GimLink
+<code>gains</code> per drum (<code>setGains</code> in live.js, needs the
+arm), the core clamps to its envelope and the ack's <code>applied</code>
+shows under the dials. The Current cap (imax) stays the ceiling for all
+three. Core defaults kp 5, kd 0.2, ki 8 (README of core-gim); the values
+are tuned unloaded, so with the band expect to raise kp/ki. The core
+forgets them on a reboot: press «set hold» again after power-up.
+live-fake 30/30 (gains framing against the fake core), live-wall 8/8,
+run.sh green. Not tried on the board.</li>
+</ul>
+<h2 id="2026-10-29-1420--two-ribbons-arches-or-loops">2026-10-29 14:20 ·
+two-ribbons: arches OR loops</h2>
+<p>Edson via oracle: arches or loops, never both. Height alone = no (the
+disc is only a window; slot-4 loops hang lower by day). Slot 7 flips it;
+preset 6 (560 loops, day swing ≥ 45°, lip R 40) = 177 MPa, 0 snaps, only
+the loop bottoms peek out at night (about 9 mm). Engine: thin_slot_b,
+thin_ex, thin_lip_r/deg/side. Page: sims/two-ribbons/height.html.
+Details in that sim's NOTES.</p>
+<h2 id="2026-10-30-0950--heads-up-from-ss-nothing-built">2026-10-30
+09:50 · heads-up from ss (nothing built)</h2>
+<ul>
+<li>The next piece-gim build (not flashed until after the filming)
+probes the pose for about a minute after every two-drum settle (±10° per
+drum at 300 mA). A <code>take</code> in that minute leaves the pose
+unjudged. A drum the probe marks FALLEN stays FALLEN after hand back
+(released again; only a piece <code>settle</code> clears it). The core
+settle does not probe. For LIVE: after hand back, expect a possible
+re-release; do not read it as a capitu fault.</li>
+</ul>
+<h2 id="2026-10-30-1510--window-calibration-helpers-ss">2026-10-30 15:10
+· window calibration helpers (ss)</h2>
+<ul>
+<li>live hardware › setup: «open ±150 (calibration)», «use the board's
+window» (box and go-to range follow the welcome envelope: how a
+calibrated session ends, ss: the −70…+35 sim number must not cut
+measured poses) and «back to −70…+35» (only for a session that did not
+calibrate). Order: ss <code>win open</code> → open box + take → Edson
+jogs and says «limit» → ss stores + <code>win close</code> → take again
+→ «use the board's window».</li>
+</ul>
+<h2 id="2026-10-30-1810--one-range-edson-via-ss-1750">2026-10-30 18:10 ·
+one range (Edson, via ss 17:50)</h2>
+<ul>
+<li>Live hardware has ONE range block (from / to, both drums; «A / B
+apart» if they must differ): the go-to range fields, the setup window
+box and the open ±150 / use the board's window / back buttons are gone.
+Every control reads it: the three go-to sliders, jog, bounce, paths, the
+keyframe lanes and sliders (the per-timeline «lanes from/to» is gone,
+the lanes are the range). The board's window (welcome envelope) is the
+ceiling: a range wider than it is cut there and the block says so («Ask
+ss to raise it»). The go-to knobs now follow the drums' true positions
+unless a number was just typed or dragged and not sent (10 s). Tests:
+live-fake 30/30, live-wall 8/8, new live-range 5/5, run.sh green. Not
+tried on the board.</li>
+</ul>
+<h2
+id="2026-10-30-1845--keyframe-editor-layout-edson-ipad-screenshots-1822">2026-10-30
+18:45 · keyframe editor layout (Edson, iPad screenshots 18:22)</h2>
+<ul>
+<li>«delete key» no longer sits on the ease buttons, and the sim-mapping
+row no longer overprints: the key row and the mapping row are flex-wrap
+rows (a 96 px grid cell could not hold four ease buttons or a long
+label). The go-to button now names the number on its knob (it said 23°
+beside 18). The lanes were right: a value is drawn at its height inside
+the one range; the thin line near the top of lane A and the bottom of
+lane B was the drums' real position (110 / −90), not a key.</li>
+</ul>
+<h2 id="2026-10-30-1900--keyframes-stop-with-a-loop-safety">2026-10-30
+19:00 · keyframes stop with a loop (safety)</h2>
+<ul>
+<li>Edson 18:45: the panel stop did not work after starting a loop. The
+watcher shows a path streamed from 18:31 to 18:43 (12 min, owner capitu)
+until the page was closed: so the page kept sending, the click never
+took effect. Against the fake core the stop works with a loop (hold, no
+path after it), so the cause is NOT proven. Likeliest: on the iPad the
+tap was lost (the panel repaints under the finger) or the toggle
+(stop/play on one button) fired twice. Changes: stop now acts on
+pointerdown, the same tap's click can never start play again (900 ms),
+and the hold is said three times (0, 200, 700 ms: UDP can lose one).
+tests/live-stop.cjs 4/4 (loop wraps, then stop). The top-bar STOP and
+Esc were never affected. Not yet confirmed on the iPad.</li>
+</ul>
+<h2
+id="2026-10-30-1925--the-real-limits-edson-1913-stored-on-the-board-by-ss">2026-10-30
+19:25 · the real limits (Edson 19:13, stored on the board by ss)</h2>
+<ul>
+<li>−90…+110 payout for both drums (core A −90…110, B −110…90): «for the
+strips to not fall into the motor». The page's range default is now
+−90…+110 and, until Edson edits it by hand (auto), it FOLLOWS the
+board's window at every welcome; a box saved before this (trilha's
+provisional −70…+35) is dropped. Editing a field or A / B apart turns
+auto off. After ss changes the board window, unlink/link once. Tests:
+live-wall now expects 110; live 30/30, wall 8/8, range 5/5, stop 4/4,
+run.sh green.</li>
+</ul>
+<p class="foot">LOG.md</p>
+</main>
+</body>
+</html>
