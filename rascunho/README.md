@@ -1,4 +1,6 @@
-# rascunho ✏️
+# rabisco ✏️
+
+*Named rabisco on 2026-10-22 (was rascunho). Only the name changed: the folder `studio/rascunho/`, the address :8880, the `/rascunho` command and the file names stay as they were.*
 
 **Use when:** you want to draw on the iPad with the Pencil, with the feel of graphite on paper, and hand the drawing to a Claude Code session on the Mac by the session's name. Or the other way round: a session puts a picture under a sheet and you draw over it.
 
@@ -13,15 +15,15 @@ cd "/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/rascunho"
 ./serve.sh        # renders the docs, starts server.py on 8880 (once; rerunning is harmless)
 ```
 
-Mac: http://localhost:8880 · iPad: **http://edsons-macbook-pro.local:8880** (fallback: the Mac's LAN IP, printed on start).
+Mac: http://localhost:8880 · iPad: **https://edsons-macbook-pro.local:8880** (http and https on the same port since 2026-10-27; https for the mic in a home-screen app) (fallback: the Mac's LAN IP, printed on start).
 
-**Home-screen icon.** On the iPad open that address in Safari, tap Share › *Add to Home Screen* › Add. The icon opens Rascunho full screen with no browser bars (the page ships a manifest and `icon-180.png`). For 120 Hz drawing turn off Settings › Safari › Advanced › Feature Flags › *Prefer Page Rendering Updates Near 60fps*. The icon works whenever the Mac is awake on the same network: the server is always on, see *Always on*.
+**Home-screen icon.** On the iPad open that address in Safari, tap Share › *Add to Home Screen* › Add. The icon opens Rabisco full screen with no browser bars (the page ships a manifest and `icon-180.png`). For 120 Hz drawing turn off Settings › Safari › Advanced › Feature Flags › *Prefer Page Rendering Updates Near 60fps*. The icon works whenever the Mac is awake on the same network: the server is always on, see *Always on*.
 
 ## Drawing
 
-Pencil draws with the active tool (pressure = darkness and a little width, tilt = the side of the lead). One finger smudges (after 5 px of travel, so two-finger gestures start clean). Two fingers pan and pinch-zoom (a third finger joining or leaving re-anchors, no jump). Two-finger tap undo, three-finger tap redo (also the ↶ in the row). The Pencil wins over a finger already resting on the glass.
+Pencil draws with the active tool (pressure = darkness and a little width, tilt = the side of the lead). One finger smudges (after 5 px of travel, so two-finger gestures start clean). Two fingers pan and pinch-zoom (a third finger joining or leaving re-anchors, no jump). No tap gestures: undo and redo are the ↶ ↷ buttons only (two-finger undo and three-finger redo removed 2026-10-22, too easy to hit by accident). **Hide the menu:** swipe a finger down on the row (anywhere but the tool words, where sliding sets the size); only *send to <agent> ↗* stays, and a small circle on the left where undo was: tap it or swipe it up to bring the menu back. A finger that starts on the row never smudges. The Pencil wins over a finger already resting on the glass.
 
-The row along the bottom: tool words **2H · HB · 4B · eraser** (tap selects, slide up or down sets the size S M L XL, double-tap resets), colour dots (tap; the dotted ring opens the full palette; each colour is its own layer, graphite multiplies over the others), `+` new sheet, `::` all sheets, and the sentence **send to *name* ↗**: tap the name to pick a session, the arrow to send. The hamsa shows for 2 s when the session has it, a caption says when the session *saw* it, and a reply from the session appears as a quiet card top-right (tap to dismiss).
+The row along the bottom: ↶ undo, ↷ redo, the paper grid (off · dots · lines), the view button (tap: centre and fit the drawing; tap again: 100%), then tool words **2H · HB · 4B · eraser** (tap selects, slide up or down sets the size S M L XL, double-tap resets), colour dots (tap; the dotted ring opens the full palette; each colour is its own layer, graphite multiplies over the others), `+` new sheet, `::` all sheets, and the sentence **send to *name* ↗**: tap the name to pick a session, the arrow to send. The hamsa shows for 2 s when the session has it, a caption says when the session *saw* it, and a reply from the session appears as a quiet card top-right (tap to dismiss).
 
 Desktop: mouse draws, shift+mouse is a finger, arrows pan, +/- zoom, z/y undo/redo. `?debug=1` shows ms per pointer event.
 
@@ -36,11 +38,21 @@ The picture sits at the sheet's origin, fitted to the same size on every device,
 
 ## Sending, seen, replies
 
+**A send is the current view.** What is on screen goes, at the screen's resolution, however far you zoomed in or out: zoom to the part you mean and send. (The grid aid stays out.)
+
 Sessions appear by the name you gave them (`/rename name` or `claude --name name`). A send saves `inbox/<name>/rascunho-<stamp>.png` and posts one line into the session's socket: the session reads the PNG without a prompt and answers in its own conversation; it can also reply to the iPad (`tools/reply.py`, or `/rascunho reply <text>`), with a picture if it wants. The server watches the session's transcript and marks the send **seen** when the Read happens.
 
 **Prerequisite, verified 2026-10-20.** Sessions in bypass-permissions mode need `"crossSessionInbound": "accept"` in `~/.claude/settings.json` (set that day, backup `settings.json.bak-2026-10-20-sketch`); without it the message waits behind a 5-minute approval dialog. In default permission mode the Read of a file outside the session's folder asks once.
 
 The `/rascunho` command (`0000 AI/.claude/commands/rascunho.md`) gives every session `latest`, `list`, `reply <text>` and `place <image> [note]`. `tools/test_send.py <session-name> [text]` posts one test line to check a session before drawing.
+
+## Night, notes, and rabisco inside cravado (2026-10-26/27)
+
+- **Night** (the yin yang after fit): cravado's black and inks. The canvas is painted in the complement and shown inverted, so the sheet on disk is one sheet whichever face drew it; each colour has a night twin (graphite → white, azure → blue, teal → green, red → red, the rest their lightness turned over). Pencils are cravado's chalk widths at night (2H ×1.6, HB ×1.8, 4B ×2). A send at night is what he sees. `?night=1` asks for it without changing his own choice.
+- **Notes** (the comments glyph, top right): tap it and tap the paper, or drag it there; a card with a mic (dictation) and done. A note is kept with its sheet in `sheets/<id>/meta.json` and leaves only with a send: the picture carries the numbered rings, the message gets `Notes (the numbers on the drawing):` with each one, `(sent before)` on old ones. No hue: the paper's ink.
+- **Inside cravado** (`?night=1&send=top`): send moves to the top edge, between cravado's capture (left) and notes (right); the session list opens downward, takes a touch only while open. `postMessage` both ways: rabisco → page `{rabisco:'night', on}`, `{rabisco:'mode', mode}`; page → rabisco `{rabisco:'underlay', png}`: a capture opens a new sheet (the one in hand is saved, an empty one is reused) and lies under the pencil.
+- **Glyphs** come from jeitinho's case (`studio/jeitinho/glyphs.html`): stroke 1.5 at 20 px. The eraser is cravado's rubber.
+- The gallery shows each sheet in its day face (true colours); the reply card sits below the notes glyph and leaves the gallery and the session list alone.
 
 ## Server
 
@@ -69,9 +81,9 @@ Names (sessions, sheets) are reduced to `[A-Za-z0-9._-]`. Max body 64 MB. No COR
 
 ## Always on
 
-Since 2026-10-20 22:00 the server is kept running by **`studio/ipad`**: the LaunchAgent `art.edsonpavoni.ipad` starts `~/Applications/iPadTools.app` at login, which runs `python3 server.py --port 8880` in this folder (log: `~/Library/Logs/ipad-rascunho.log`) and restarts it if it dies. Nothing to do here after a reboot. `serve.sh` still works for a Mac without the agent; while the agent runs it just reports the busy port.
+Since 2026-10-20 22:00 the server is kept running from login (today by **Oraculo**, `studio/oraculo`: the LaunchAgent `art.edsonpavoni.oraculo` starts `~/Applications/Oraculo.app`, whose runner runs `python3 server.py --port 8880` in this folder, log `~/Library/Logs/oraculo/rascunho.log`, and restarts it if it dies). Nothing to do here after a reboot. `serve.sh` still works for a Mac without the agent; while the agent runs it just reports the busy port.
 
-Why not a plain LaunchAgent: macOS gates Dropbox with a per-app permission that `/bin/zsh` or `python3` can never hold (the Full Disk Access attempt of 2026-10-20 never registered; a launchd zsh could `cd` here but not `ls` or append to `server.log`). An app bundle gets it and passes it to what it starts. Details, checks and undo: `studio/ipad/README.md`. Hub with every iPad tool: http://edsons-macbook-pro.local:8888.
+Why not a plain LaunchAgent: macOS gates Dropbox with a per-app permission that `/bin/zsh` or `python3` can never hold (the Full Disk Access attempt of 2026-10-20 never registered; a launchd zsh could `cd` here but not `ls` or append to `server.log`). An app bundle gets it and passes it to what it starts. Details, checks and undo: `studio/oraculo/README.md`. The wall with every tool: http://edsons-macbook-pro.local:8888.
 
 Check: `curl -s localhost:8888/status` (state of every tool) · `curl -s localhost:8880/sessions`. Restart just this server: the *restart* button on the hub, or `curl -X POST "localhost:8888/restart?id=rascunho"`.
 
@@ -95,3 +107,10 @@ No build step, no libraries, three layers of code:
 **Tuning.** Everything about the feel is numbers in `graphite/engine/tools.js` (sizes in reference document px, hardness, floors, tooth) and `graphite/engine/paper.js`; `sheet.js` only maps them. `SS` (4) and `TILE` (1024) at the top of `sheet.js`; `UNDERLAY_FIT` (2180 × 1640 device px) in `app.js`.
 
 **Not verified on the device yet (2026-10-20):** tool-word slide and long-press timings with the Pencil, the smudge-versus-pan threshold, memory with many tiles (each tile holds 1 MB per colour used).
+
+**Also sends through here (2026-10-23):** DtMF, the iPhone shutter (`studio/dtmf/server.py`) imports `list_sessions`, `resolve_session`, `post_line` and the transcript helpers from this `server.py`. A change to the send path here reaches both tools; keep those names.
+
+## Motion (jeitinho, 2026-10-23)
+
+The register through `motion.js` (placed by `studio/jeitinho/transmute.py sync`): the motion tokens and classes are copied into `index.html`'s own `<style>`, and `studio.css` is not linked, because the face stays rabisco's own (`style.css`, albedo). The paper, the graphite and a stroke being drawn never move, and the Pencil ends any motion on the sheet the frame it lands.
+The one element is **handed**. When the session has the drawing, a copy of what was sent lifts off the paper and rises toward the top of the screen, shrinking and fading in about 520 ms. It goes up, not down (Edson). The study is `studio/jeitinho/research/motion/studies/rabisco/`.

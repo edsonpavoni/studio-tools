@@ -17,7 +17,7 @@ export const api = {
   // send a PNG blob to a session by name. Resolves {ok, id, path, session, delivered, detail}.
   send: (blob, session, { note, sheet } = {}) => json('/send', {
     method: 'POST',
-    headers: { 'Content-Type': 'image/png', 'X-Session': session, ...(note ? { 'X-Note': note } : {}), ...(sheet ? { 'X-Sheet': sheet } : {}) },
+    headers: { 'Content-Type': 'image/png', 'X-Session': session, ...(note ? { 'X-Note': encodeURIComponent(note), 'X-Note-Encoding': 'uri' } : {}), ...(sheet ? { 'X-Sheet': sheet } : {}) },
     body: blob,
   }),
   sendStatus: (id) => json(`/send-status?${q({ id })}`),
@@ -35,6 +35,7 @@ export const api = {
   deleteTile: (id, tx, ty, layer) => json(`/tile?${q({ sheet: id, tx, ty, layer })}`, { method: 'DELETE' }),
   putThumb: (id, blob) => json(`/thumb?${q({ sheet: id })}`, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }),
   thumbUrl: (id) => `/sheets/${encodeURIComponent(id)}/thumb.png`,
+  saveNotes: (id, notes) => json(`/sheet-meta?${q({ sheet: id })}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes }) }),
   renameSheet: (id, name) => json(`/sheet-meta?${q({ sheet: id })}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }),
   deleteSheet: (id) => json(`/sheet?${q({ sheet: id })}`, { method: 'DELETE' }),
 };

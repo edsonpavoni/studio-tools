@@ -3,9 +3,9 @@
 :root {
   --paper:        #f5f2eb;   /* warm off-white */
   --paper-clean:  #faf8f3;   /* a fresh sheet, a hair lighter */
-  --ink:          #2a2a2a;   /* tool silhouettes, active glyphs */
+  --ink:          #211f24;   /* tool silhouettes, active glyphs · jeitinho's day graphite (2026-10-29), was #2a2a2a */
   --ink-soft:     #4a4845;   /* line glyphs */
-  --ink-quiet:    #9a958c;   /* captions, session names */
+  --ink-quiet:    #86827c;   /* captions, session names · jeitinho's day quiet (2026-10-29), was #9a958c */
   --ink-faint:    #c9c4ba;   /* hairlines */
 
   /* colours live in palette.json (ui.js fetches it). these five are fallbacks only, used if the fetch fails */
@@ -16,17 +16,18 @@
   --c-quick-5:    #7C2629;   /* shaded red */
 
   --aid-step:  19px;         /* 5 mm stand-in at 1366 px wide */
-  --aid-line-minor: rgba(42,42,42,.04);   /* hairlines: soft */
-  --aid-line-major: rgba(42,42,42,.08);
-  --aid-dot-minor:  rgba(42,42,42,.12);   /* dots: need more ink to read */
-  --aid-dot-major:  rgba(42,42,42,.18);
+  --aid-line-minor: rgba(42,42,42,.024);   /* hairlines: soft */
+  --aid-line-major: rgba(42,42,42,.048);
+  --aid-dot-minor:  rgba(42,42,42,.072);   /* dots: need more ink to read */
+  --aid-dot-major:  rgba(42,42,42,.108);
   --aid-dot-r:      .9px;                 /* ≈1.75 px dots */
 
   --edge-top: 28px;          /* top inset for the grid view and its ← */
-  --edge:   56px;            /* row's centre line above the safe area, and the side inset (Edson: roughly double the first cut) */
+  --edge:   56px;
+  --row-y:  36px;            /* the row's centre line above the safe area (2026-10-22: 20 px lower than --edge) */            /* row's centre line above the safe area, and the side inset (Edson: roughly double the first cut) */
   --hit:    48px;            /* finger target */
   --glyph:  20px;            /* drawn size of line glyphs */
-  --stroke: 1.3px;
+  --stroke: 1.5px;   /* jeitinho's glyph rule (2026-10-27): 24-unit box, 20 px, 1.5, round, no fill; was 1.3 */
   --dot:    17px;            /* colour dot */
   --dot-on: 22px;
   --dot-hit: 44px;
@@ -134,7 +135,7 @@ body[data-mode="grid"] #aid { opacity: 0; }
 /* ---------- the row ---------- */
 #row {
   position: absolute; left: 0; right: 0; bottom: 0;
-  height: calc(var(--sab) + var(--edge) * 2);     /* the row's centre line sits --edge above the safe area */
+  height: calc(var(--sab) + var(--row-y) * 2);    /* the row's centre line sits --row-y above the safe area */
   padding: 0 calc(var(--sar) + var(--edge) - 14px) var(--sab) calc(var(--sal) + var(--edge) - 14px);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: var(--gap-groups);
 }
@@ -185,6 +186,7 @@ body[data-mode="grid"] #aid { opacity: 0; }
 .colour.chosen { display: none; }                 /* the sixth, live slot: a colour picked from the full list */
 .colour.chosen.has { display: flex; }
 .colour.held i { opacity: .6; }
+.colour.quick.fold { display: none; }             /* folded away from the right when the row has no room for the send unit (ui.js fitRow) */
 #more svg { width: 18px; height: 18px; display: block; }                /* a dotted ring: the full list */
 #more circle { fill: none; stroke: var(--ink-quiet); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0 2.75; transition: stroke var(--t) var(--ease); }
 #more.open circle { stroke: var(--ink-soft); }
@@ -203,6 +205,7 @@ body[data-mode="grid"] #aid { opacity: 0; }
 .pdot.on i { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px currentColor; }
 .pname { margin-top: 4px; font-size: 11px; line-height: 1.25; text-align: center; color: var(--ink-quiet); max-width: 104px; }
 body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
+#ui #palette:not(.on) .pdot { pointer-events: none; }   /* closed list = invisible AND untouchable: the dots set pointer-events:auto themselves and used to catch the Pencil above the row (2026-11-04) */
 
 /* paper-grid glyph: # when lines, 3x3 dots when dots, a lighter # when off */
 #aidbtn { position: relative; }
@@ -212,9 +215,17 @@ body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
 #aidbtn[data-grid="dots"] .g-lines { opacity: 0; }
 #aidbtn[data-grid="dots"] .g-dots { opacity: 1; }
 
-#undo.flash svg { animation: undoflash .45s var(--ease); }
+/* view glyph: four corners = tap fits the drawing; "1:1" = tap goes to 100% */
+#fitbtn { position: relative; }
+#fitbtn svg { position: absolute; transition: opacity var(--t) var(--ease); }
+#fitbtn .v-one { opacity: 0; }
+#fitbtn[data-view="fit"] .v-fit { opacity: 0; }
+#fitbtn[data-view="fit"] .v-one { opacity: 1; }
+
+#undo.flash svg, #redo.flash svg { animation: undoflash .45s var(--ease); }
 @keyframes undoflash { 30% { transform: rotate(-28deg); opacity: .4; } 100% { transform: none; } }
-#undo-hint { left: calc(var(--sal) + var(--edge) - 10px); bottom: calc(var(--sab) + var(--edge) + 26px); }
+#redo.flash svg { animation-name: redoflash; }
+@keyframes redoflash { 30% { transform: rotate(28deg); opacity: .4; } 100% { transform: none; } }
 
 /* the send unit: "send to book ↗" as one short sentence, set apart from + and :: by --send-air.
    "send to" and the arrow send; the name is the switch (its list rises above the sentence) */
@@ -232,10 +243,10 @@ body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
 #sendgroup.sent #send .hamsa { opacity: 1; }
 #sendto::before, #session::before, #send::before { content: ""; position: absolute; top: -4px; bottom: -4px; left: -12px; right: -12px; }   /* ≥44 px targets, overlapping, no visible gap */
 #send::before { left: -18px; right: -18px; }
-#send .arrow { width: 13px; height: 13px; stroke-width: 1.3; }
+#send .arrow { width: 13px; height: 13px; stroke-width: 1.5; }   /* the glyph case: 1.5, shown small in the sentence */
 #sessions {
-  position: absolute; left: 50%; transform: translateX(-50%); min-width: 100%; bottom: 100%;
-  display: flex; flex-direction: column-reverse; align-items: stretch;
+  position: absolute; right: 0; min-width: 100%; bottom: 100%;   /* right-aligned to the name */
+  display: flex; flex-direction: column-reverse; align-items: flex-end;
   padding-bottom: 2px;
   opacity: 0; pointer-events: none;
   transition: opacity .3s var(--ease);
@@ -243,7 +254,7 @@ body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
 #sessionwrap { position: relative; }
 #sessions.on { opacity: 1; pointer-events: auto; }
 #sessions .item {
-  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  min-height: 40px; display: flex; align-items: center; justify-content: flex-end;
   padding: 0 8px; color: var(--ink-quiet); cursor: pointer; touch-action: none; white-space: nowrap;
   transform: translateY(6px); opacity: 0;
   transition: transform .3s var(--ease), opacity .3s var(--ease);
@@ -252,13 +263,13 @@ body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
 #sessions.on .item:nth-child(2) { transition-delay: .05s; }
 #sessions.on .item:nth-child(3) { transition-delay: .1s; }
 #sessions.on .item:nth-child(4) { transition-delay: .15s; }
-#toast { right: calc(var(--sar) + var(--edge) - 6px); bottom: calc(var(--sab) + var(--edge) + 22px); text-align: right; }
+#toast { right: calc(var(--sar) + var(--edge) - 6px); bottom: calc(var(--sab) + var(--row-y) + 22px); text-align: right; }
 
 /* ---------- parameters (long-press) ---------- */
 #params {
   position: absolute;
   left: calc(var(--sal) + var(--edge) + 20px);
-  bottom: calc(var(--sab) + var(--edge) + 44px);
+  bottom: calc(var(--sab) + var(--row-y) + 44px);
   display: flex; flex-direction: column; gap: 2px;
   opacity: 0; pointer-events: none;
   transform: translateX(-8px);
@@ -316,23 +327,121 @@ body[data-mode="grid"] #palette { opacity: 0; pointer-events: none; }
 body[data-mode="grid"] #sheet,
 body[data-mode="grid"] #row,
 body[data-mode="grid"] #params,
-body[data-mode="grid"] #undo-hint { opacity: 0; pointer-events: none; }
 body[data-mode="grid"] #row * { pointer-events: none; }
 body[data-mode="grid"] #grid { opacity: 1; pointer-events: auto; }
 body[data-mode="draw"] #back { opacity: 0; pointer-events: none; }
-#row { transition: opacity var(--t) var(--ease); }
+#row { transition: opacity var(--t) var(--ease), transform .35s var(--ease); }
+
+/* the menu tucked away: a finger swipe down on the row sends it below the edge, only "send to <agent> ↗" stays;
+   a small circle on the left, where undo was, brings it back (tap or swipe up) */
+#left, #centre, #new, #gridbtn { transition: opacity var(--t) var(--ease), transform .35s var(--ease); }
+body.menu-hidden #left, body.menu-hidden #centre, body.menu-hidden #new, body.menu-hidden #gridbtn { transform: translateY(150%); opacity: 0; }
+body.menu-hidden #left, body.menu-hidden #left *, body.menu-hidden #centre, body.menu-hidden #centre *,
+body.menu-hidden #new, body.menu-hidden #new *, body.menu-hidden #gridbtn, body.menu-hidden #gridbtn *, body.menu-hidden #params { pointer-events: none !important; }
+#reveal {
+  position: absolute; left: calc(var(--sal) + var(--edge) - 14px); bottom: calc(var(--sab) + var(--row-y) - var(--hit) / 2);
+  width: var(--hit); height: var(--hit); display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity var(--t) var(--ease); touch-action: none; cursor: pointer;
+}
+#reveal i { display: block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--ink-quiet); }
+body.menu-hidden #reveal { opacity: 1; pointer-events: auto; }
+body[data-mode="grid"] #reveal { opacity: 0; pointer-events: none; }
 
 /* ---- app.js additions: the sheet canvas and the reply card ---- */
 #sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 #reply {
   position: fixed; right: var(--edge, 56px); top: calc(28px + env(safe-area-inset-top)); z-index: 12;
   max-width: min(46vw, 520px); max-height: 70vh; overflow: auto; padding: 0;
-  color: var(--ink, #2a2a2a); font: var(--fs, 12.5px)/1.5 -apple-system, "Helvetica Neue", sans-serif;
+  color: var(--ink, #211f24); font: var(--fs, 12.5px)/1.5 -apple-system, "Helvetica Neue", sans-serif;
   white-space: pre-wrap; word-break: break-word; touch-action: pan-y;
 }
-#reply .who { color: var(--ink-quiet, #9a958c); margin-bottom: 4px; }
+#reply .who { color: var(--ink-quiet, #86827c); margin-bottom: 4px; }
 #reply img { display: block; max-width: 100%; margin-top: 8px; }
 /* the session name must win over the send arrow's extended target (a tap on a short name was sending) */
 #session { z-index: 1; }
 /* thumbnails show the whole drawing */
 #grid figure img { object-fit: contain; }
+
+/* ---------- night (Edson 2026-10-26 23:05): cravado's black and cravado's inks. The canvas is painted in the complement by app.js
+   and shown inverted here; the interface takes jeitinho's nigredo values so rabisco and cravado are one surface ---------- */
+html[data-night] {
+  --paper: #000000; --paper-clean: #000000;
+  --ink: #e8e4dc; --ink-soft: #c9c5bd; --ink-quiet: #8a867e; --ink-faint: #2a2a2a;
+  --aid-line-minor: rgba(232,228,220,.035); --aid-line-major: rgba(232,228,220,.07);
+  --aid-dot-minor: rgba(232,228,220,.09);   --aid-dot-major: rgba(232,228,220,.14);
+}
+html[data-night] #paper, html[data-night] .handed { filter: invert(1); }
+html[data-night] #grain { display: none; }                         /* the tooth stays in the graphite; the overlay grain is a day thing */
+#nightbtn.on { color: var(--ink); }
+
+
+/* ---------- send at the top (?send=top, how cravado holds it, Edson 2026-10-26 23:09): "send to <session> ↗" centred on the top edge of the
+   paper, between the capture and the comment the page around it places in the corners; the list of sessions opens downward ---------- */
+html[data-send-top] #sendgroup { position: fixed; top: calc(var(--sat) + 4px); left: 50%; transform: translateX(-50%); margin: 0; z-index: 11; pointer-events: auto; }
+html[data-send-top] #sessions { bottom: auto; top: 100%; flex-direction: column; padding: 2px 0 0; left: 50%; right: auto; transform: translateX(-50%); align-items: center; }
+html[data-send-top] #sessions .item { justify-content: center; transform: translateY(-6px); }
+html[data-send-top] #sessions.on .item { transform: none; }
+html[data-send-top] #session { max-width: 14em; }
+html[data-send-top] #reply { margin-top: 44px; }   /* the reply card sits under the send line, not on it */
+html[data-send-top] #nightbtn { position: fixed; top: calc(var(--sat) + 4px); right: 8px; z-index: 11; }   /* in cravado: top right, to the right of the notes pin (23:16) */
+
+/* the eraser as cravado's icon (Edson 2026-10-26 23:23: the one he chose there, a rubber and its band); the word's hairline stays under it */
+.tool[data-tool="eraser"] svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+/* ---------- notes, in the paper's ink (Edson 23:59: black and white, like capture; no hue): a pin top right; pins on the paper in the sheet's coordinates; a small card beside the open one ---------- */
+#notebtn { position: absolute; top: calc(var(--sat) + 4px); right: 8px; color: var(--ink); touch-action: none; }
+html[data-night] #notebtn { color: var(--ink); }
+html[data-send-top] #notebtn { right: 56px; }                     /* in cravado the night switch takes the corner, the pin sits beside it */
+#notebtn.on svg .bub { fill: currentColor; fill-opacity: .25; }   /* armed: the fill rises to a quarter (the glyph case) */
+#notes { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+.npin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.5px solid var(--ink); border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font: 10px ui-monospace, Menlo, monospace; color: var(--ink); pointer-events: auto; cursor: pointer; touch-action: none; }
+html[data-night] .npin { border-color: var(--ink); color: var(--ink); }
+.npin::before { content: ""; position: absolute; inset: -11px; }   /* 44 px under a finger */
+.npin.sent { border-color: var(--ink-quiet); color: var(--ink-quiet); }
+.npin.ghost { pointer-events: none; }
+.ncard { position: absolute; width: 270px; pointer-events: auto; background: var(--paper); border: 1px solid var(--ink-faint); padding: 10px 12px; box-sizing: border-box;
+  text-transform: none; color: var(--ink); }
+.ncard .where { font: 11px ui-monospace, Menlo, monospace; color: var(--ink-quiet); margin-bottom: 6px; }
+.ncard textarea { width: 100%; min-height: 60px; resize: none; border: 0; border-bottom: 1px solid var(--ink-faint); background: transparent; color: var(--ink);
+  font: 15px/1.4 var(--font); padding: 0 0 6px; outline: none; box-sizing: border-box; -webkit-user-select: text; user-select: text; text-transform: none; }
+.ncard .acts { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.ncard .acts span.r { display: flex; align-items: center; gap: 8px; }
+.ncard .w { font-size: 11px; color: var(--ink-quiet); min-height: 32px; display: flex; align-items: center; padding: 0 4px; cursor: pointer; }
+.ncard .w.ink { color: var(--ink); }
+.ncard .mic { width: 32px; height: 32px; border: 1px solid var(--ink-faint); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink-quiet); cursor: pointer; }
+.ncard .mic svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.ncard .mic.on { color: var(--ink); border-color: var(--ink); }
+html[data-night] .ncard .mic.on { color: var(--ink); border-color: var(--ink); }
+.ncard .state { font: 11px ui-monospace, Menlo, monospace; color: var(--ink-quiet); }
+#notehint { position: fixed; left: 0; right: 0; top: calc(var(--sat) + 52px); text-align: center; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity var(--t) var(--ease); }
+html[data-night] #notehint { color: var(--ink); }
+#notehint.on { opacity: 1; }
+
+/* the list of sessions takes a touch only while it is open (23:54: hidden under "send to" at the top, its names caught strokes and switched the session) */
+#ui #sessions:not(.on) .item { pointer-events: none; }
+
+/* the session list at the top, tighter and on its own ground (Edson 00:40): 28 px rows, the paper behind them so the names read over a
+   drawing or a capture, a 1 px rule round it (vow 1); the whole row of a name is its target */
+html[data-send-top] #sessions { background: var(--paper); border: 1px solid var(--ink-faint); padding: 4px 0; margin-top: 4px; min-width: 160px; }
+html[data-send-top] #sessions .item { min-height: 28px; padding: 0 14px; }
+html[data-send-top] #sessions .item:active { color: var(--ink); }
+
+/* the gallery (::) shows each sheet in its day face, true colours, a capture as it was taken (00:50: a whole-thumbnail invert flipped the
+   captures under the strokes); and the paper's tools leave while it is open */
+body[data-mode="grid"] #notebtn, body[data-mode="grid"] #notes, body[data-mode="grid"] #notehint { display: none; }
+
+/* the reply card (review 2026-10-27): below the notes bubble in the corner, never over the gallery, and under the session list */
+#reply { margin-top: 44px; }
+html[data-send-top] #reply { margin-top: 44px; }
+body[data-mode="grid"] #reply { display: none; }
+body:has(#sessions.on) #reply { visibility: hidden; }   /* the list of sessions is read, the card steps aside while it is open */
+
+/* the send arrow, an easier target (Edson 02:31: reaching for ↗ he opened the session list): a little air between the name and the arrow,
+   the name's invisible target ends at the name, the arrow's runs 12 px left and 26 px right, 52 px tall */
+#send { margin-left: 8px; }
+#session::before { right: -2px; }
+#send::before { left: -12px; right: -26px; top: -14px; bottom: -14px; }
+
+/* the glyph case's solid parts (jeitinho .fill): the yin yang's dark half and dots, the grid's and the sheets' dots */
+.ctl svg .fill { fill: currentColor; stroke: none; }

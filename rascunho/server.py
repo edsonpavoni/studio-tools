@@ -37,6 +37,7 @@ import socket
 import sys
 import threading
 import time
+import urllib.parse
 import uuid
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -122,7 +123,8 @@ def list_sessions(include_derived=False):
             data = json.loads(path.read_text())
             pid = int(data["pid"])
             sock = data.get("messagingSocketPath") or ""
-            if data.get("kind") != "interactive" or not sock:
+            # "bg" = a background session (e.g. cravado, started with --bg): same socket, same inbox, so it is a target too
+            if data.get("kind") not in ("interactive", "bg") or not sock:
                 continue
             os.kill(pid, 0)  # raises if the process is gone
             if not os.path.exists(sock):
@@ -277,6 +279,7 @@ def sheet_info(sheet_dir):
         "updated": updated,
         "thumb": (sheet_dir / "thumb.png").is_file(),
         "underlay": underlay,
+        "notes": meta.get("notes", []),
     }
 
 
@@ -396,7 +399,7 @@ class Handler(SimpleHTTPRequestHandler):
         sys.stderr.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {self.address_string()} {fmt % args}\n")
 
     def end_headers(self):
-        if self.path.split("?")[0].endswith((".js", ".mjs", ".css", ".html", "/")):
+        if self.path.split("?")[0].endswith((".js", ".mjs", ".css", ".html", ".webmanifest", "/")):
             self.send_header("Cache-Control", "no-cache")  # the iPad must see new code on reload
         super().end_headers()
 
@@ -504,9 +507,11 @@ class Handler(SimpleHTTPRequestHandler):
                 write_atomic(thumb, self.read_png())
                 return self.send_json({"ok": True, "url": f"/sheets/{thumb.parent.name}/thumb.png"})
             if path == "/underlay":
+                unote = self.headers.get("X-Note", "").strip()
+                if self.headers.get("X-Note-Encoding", "").strip() == "uri":
+                    unote = urllib.parse.unquote(unote)
                 event = underlay_store(query, self.read_body(),
-                                       self.headers.get("X-From", "").strip() or "claude",
-                                       self.headers.get("X-Note", "").strip())
+                                       self.headers.get("X-From", "").strip() or "claude", unote)
                 self.log_message("underlay -> sheet %s from %s", event["sheet"], event["from"])
                 return self.send_json({"ok": True, **{k: v for k, v in event.items() if k != "type"}})
             if path == "/sheet-meta":
@@ -515,7 +520,11 @@ class Handler(SimpleHTTPRequestHandler):
                 sheet_dir.mkdir(parents=True, exist_ok=True)
                 meta_path = sheet_dir / "meta.json"
                 meta = json.loads(meta_path.read_text()) if meta_path.is_file() else {}
-                meta["name"] = str(payload.get("name", ""))[:120]
+                if "name" in payload or "notes" not in payload:     # a rename (the old call sends only a name)
+                    meta["name"] = str(payload.get("name", ""))[:120]
+                if "notes" in payload:                               # the notes on the drawing (Edson 2026-10-27): kept with the sheet
+                    meta["notes"] = [{"x": float(n.get("x", 0)), "y": float(n.get("y", 0)), "text": str(n.get("text", ""))[:4000],
+                                      "sent": bool(n.get("sent", False))} for n in (payload.get("notes") or [])[:200] if isinstance(n, dict)]
                 write_atomic(meta_path, json.dumps(meta, indent=1).encode("utf-8"))
                 return self.send_json({"ok": True, "meta": meta})
         except (ValueError, KeyError) as err:
@@ -548,6 +557,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not session_name:
             raise ValueError("X-Session header required")
         note = self.headers.get("X-Note", "").strip()
+        if self.headers.get("X-Note-Encoding", "").strip() == "uri":   # notes on the drawing: percent-encoded UTF-8, may hold new lines
+            note = urllib.parse.unquote(note)
         sheet = self.headers.get("X-Sheet", "").strip()
         data = self.read_png()
 
@@ -572,7 +583,7 @@ class Handler(SimpleHTTPRequestHandler):
             session = matches[0]
             reply_hint = (f'To answer on the iPad: python3 "{REPLY_SCRIPT}" --from {session_name}'
                           + (f" --sheet {sheet}" if sheet else "") + ' "your text" (add --image <png> to send a picture back).')
-            content = (f"New rascunho from the iPad: {png}\n" + (f"{note}\n" if note else "")
+            content = (f"New rabisco from the iPad: {png}\n" + (f"{note}\n" if note else "")
                        + "Read the PNG to see it.\n" + reply_hint)
             offset = transcript_offset(session)
             delivered, detail = post_line(session["socket"], content)
@@ -601,13 +612,30 @@ def lan_urls(port):
     return urls
 
 
+# ---- http and https on the same port (2026-10-27, Edson: "lets make https a standard for the tools"): the studio's one module,
+# studio/oraculo/both.py (a connection starting 0x16 is wrapped with the studio certificate, anything else stays http). If it cannot be
+# loaded, a plain mixin keeps the server on http, as before.
+import importlib.util as _ilu, pathlib as _pathlib
+try:
+    _spec = _ilu.spec_from_file_location("studio_both", _pathlib.Path(__file__).resolve().parent.parent / "oraculo" / "both.py")
+    _both = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_both)
+    _BothMixin = _both.BothMixin
+except Exception:
+    class _BothMixin:
+        pass
+
+
+class BothServer(_BothMixin, ThreadingHTTPServer):
+    daemon_threads = True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--port", type=int, default=8880)
     args = parser.parse_args()
     for folder in (INBOX_DIR, SHEETS_DIR, REPLIES_DIR):
         folder.mkdir(exist_ok=True)
-    server = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
+    server = BothServer(("0.0.0.0", args.port), Handler)
     server.daemon_threads = True
     print(f"rascunho server  folder={TOOL_DIR}", flush=True)
     for url in lan_urls(args.port):

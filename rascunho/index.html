@@ -1,16 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-kind="instrument" data-one="handed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rascunho">
+<meta name="apple-mobile-web-app-title" content="Rabisco">
 <meta name="theme-color" content="#f5f2eb">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<title>rascunho</title>
+<link rel="manifest" href="manifest.webmanifest?v=rabisco2">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">   <!-- ?v=: a fresh address so iOS fetches it again over https (04:41) -->
+<title>rabisco</title>
 <link rel="stylesheet" href="style.css">
+<script src="motion.js"></script>
+<style>
+/* what is this thing? a sheet of paper. instrument · albedo, its own face (style.css): the Pencil draws, the row along the bottom edge hands the
+   drawing to a session.
+   motion (jeitinho, MOTION.md, 2026-10-23): the register through motion.js, the paper, the graphite and a stroke being drawn never move, the Pencil ends any motion on the sheet the frame it lands; the one element is handed (the drawing sent rises off the paper).
+   jeitinho's base sheet (studio-dot-css, copied beside this page by transmute.py) is NOT linked: it would restyle the page (html background, font
+   smoothing, the uppercase 11 px .label of the long-press parameters). Only its motion block (tokens, keyframes, classes) is copied below, after
+   style.css, so the register's --t (240 ms) replaces rabisco's own .32 s. Approved in the study: studio/jeitinho/research/motion/studies/rabisco/.
+   THE ONE ELEMENT (html[data-one="handed"]): when the session has the drawing, a copy of what was sent lifts off the paper and rises toward the top
+   of the screen, shrinking and fading (~520 ms), like a page lifted off the desk. Its reason: the only thing with mass on this page is the sheet the
+   hand sends; your sheet stays under the hand. Up, not down (Edson, 2026-10-23). */
+
+/* motion: the register of gestures, copied from jeitinho's base sheet (its source is studio/jeitinho/elements.json) */
+:root{--ease:cubic-bezier(0.25,0.1,0.25,1);--ease-out:cubic-bezier(0.2,0,0,1);--ease-in:cubic-bezier(0.3,0,1,1);--t-quick:120ms;--t:240ms;--t-slow:480ms}
+.fade{transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.arrive{animation:arrive var(--t) var(--ease-out) both}
+@keyframes leave{to{opacity:0}}
+.leave{animation:leave 160ms var(--ease-in) both;pointer-events:none}
+.construct>*:not(.leave){animation:arrive var(--t) var(--ease-out) both}
+.construct>*:nth-child(2){animation-delay:40ms}.construct>*:nth-child(3){animation-delay:80ms}.construct>*:nth-child(4){animation-delay:120ms}
+.construct>*:nth-child(5){animation-delay:160ms}.construct>*:nth-child(6){animation-delay:200ms}.construct>*:nth-child(7){animation-delay:240ms}.construct>*:nth-child(8){animation-delay:280ms}
+.construct>*:nth-child(9){animation-delay:320ms}.construct>*:nth-child(10){animation-delay:360ms}.construct>*:nth-child(11){animation-delay:400ms}.construct>*:nth-child(n+12){animation-delay:440ms}
+@media (prefers-reduced-motion:reduce){
+  :root{--t:var(--t-quick);--t-slow:var(--t-quick)}
+  @keyframes arrive{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+  .one,.one *{animation:none!important;transition:none!important}
+}
+
+/* ── rascunho fitted to the register. Rule of thumb: an .on (arriving) rule carries the arrival's timing, the base (leaving) rule the leaving's ── */
+/* the lift: every tap. was opacity .45 in 80 ms */
+.ctl{transition:opacity var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+.ctl.pressed{opacity:.6;transition-duration:var(--t-quick)}
+#sessions .item:active,.pdot:active,.colour:active i{opacity:.6}
+#grid figure .page{transition:box-shadow var(--t-quick) var(--ease),transform var(--t-quick) var(--ease)}
+#grid figure.pressed .page{transform:scale(.98)}                       /* the lift on a sheet: a breath of scale, the paper pressed */
+/* the fade: the active tool word, its hairline, the colour ring, the glyphs that change state */
+.tool{transition:opacity var(--t-quick) var(--ease)}
+.tool::after{transition:opacity var(--t-quick) var(--ease),transform var(--t-quick) var(--ease),height var(--t-quick) var(--ease)}
+.colour i{transition:width var(--t-quick) var(--ease),height var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}
+#aidbtn svg,#fitbtn svg{transition:opacity var(--t-quick) var(--ease)}
+#aid{transition:opacity var(--t-quick) var(--ease)}                   /* the paper grid aid: a fade, was .4 s */
+#undo.flash svg,#redo.flash svg{animation:none}                        /* the turning arrow on undo/redo is gone: a tap gets the lift; the paper already shows the undo */
+/* the lists: arrival (240 ms, ease-out, 6 px up) when they open, leaving (160 ms, ease-in, no travel) when they close */
+#palette{transform:translate(-50%,6px);transition:opacity 160ms var(--ease-in),transform 0s 160ms}
+#palette.on{transform:translate(-50%,0);transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+#params{transform:translateY(6px);transition:opacity 160ms var(--ease-in),transform 0s 160ms}
+#params.on{transform:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+#sessions{transition:opacity 160ms var(--ease-in)}
+#sessions.on{transition:opacity var(--t-quick) var(--ease)}
+#sessions .item{transition:transform 0s 160ms,opacity 160ms var(--ease-in)}
+#sessions.on .item{transition:transform var(--t) var(--ease-out),opacity var(--t) var(--ease-out)}   /* the stagger: 40 ms apart, was 50 */
+#sessions.on .item:nth-child(2){transition-delay:40ms} #sessions.on .item:nth-child(3){transition-delay:80ms} #sessions.on .item:nth-child(4){transition-delay:120ms} #sessions.on .item:nth-child(n+5){transition-delay:160ms}
+/* a word: the caption fades in at --t-quick and leaves at 160 ms (was .25 s / .6 s); a word replacing a word is motion.say */
+.caption{transition:opacity 160ms var(--ease-in)}
+.caption.on{transition:opacity var(--t-quick) var(--ease)}
+/* the send: sending dims the arrow (the wait, under a second, no loop); sent = the swap, the arrow leaves, then the hamsa arrives, never both at once */
+#send svg{transition:opacity 160ms var(--ease-in)}
+#sendgroup.sent #send .hamsa,#sendgroup:not(.sent) #send .arrow{transition:opacity var(--t) var(--ease-out) 160ms}
+#sendgroup.sending #send .arrow{transition:opacity var(--t-quick) var(--ease)}
+#session{transition:opacity var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+/* the menu tucked away: it leaves the way the finger threw it (down, 160 ms, ease-in) and arrives back (240 ms, ease-out); was .35 s both ways */
+#left,#centre,#new,#gridbtn{transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+body.menu-hidden #left,body.menu-hidden #centre,body.menu-hidden #new,body.menu-hidden #gridbtn{transition:opacity 160ms var(--ease-in),transform 160ms var(--ease-in)}
+#reveal{transition:opacity 160ms var(--ease-in)} body.menu-hidden #reveal{transition:opacity var(--t) var(--ease-out) 80ms}
+/* the grid of sheets: its own paper ground (the drawing and the dead row showed through it before 2026-10-23), the row leaves, the sheets
+   arrive as a stagger (motion.construct on .sheets, ui.js), the back arrow arrives with them; going back is a leaving */
+#grid{background:var(--paper);transition:opacity 160ms var(--ease-in)}
+body[data-mode="grid"] #grid{transition:opacity var(--t-quick) var(--ease)}
+#row{transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+body[data-mode="grid"] #row{opacity:0;transform:translateY(6px);transition:opacity 160ms var(--ease-in),transform 0s 160ms}
+#back{transition:opacity 160ms var(--ease-in),transform 0s 160ms;transform:translateY(6px)}
+body[data-mode="grid"] #back{transform:none;transition:opacity var(--t) var(--ease-out) 40ms,transform var(--t) var(--ease-out) 40ms}
+/* the wash of a new sheet, fitted: the old drawing leaves under the clean wash (160 ms, ease-in), the sheet changes under it once it is saved,
+   the wash lifts off the new paper (240 ms, ease-out). Was .18 s in, a fixed 220 ms, .5 s out, and it lifted before the old sheet was gone, so the old drawing could flash back (ui.js). */
+#wash{transition:opacity var(--t) var(--ease-out)}
+#wash.on{transition:opacity 160ms var(--ease-in)}
+#wash.cut{transition:none}                                              /* the Pencil landed: the wash is gone that frame (app.js) */
+
+/* ── THE ONE ELEMENT ── */
+/* handed (app.js, send): a copy of the view (the PNG that was sent) lifts off the paper and rises, the rate of a page lifted off the desk. Only on the
+   session's confirmation; the Pencil or a finger on the sheet removes it that frame. The paper beneath never moves.
+   Up, not down (Edson, 2026-10-23): the origin is the sheet's top edge, so the shrink pulls every point up with the rise (the first cut shrank
+   toward the arrow at the bottom right, which carried the drawing down). */
+.handed.one{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transform-origin:50% 0;
+  mix-blend-mode:darken;box-shadow:0 0 0 1px rgba(42,42,42,.07)}   /* darken: the copy's paper is the paper, so it never veils the drawing beneath; only its graphite and its edge (the grid's sheet edge) travel */
+.handed.one.go{animation:handed 520ms both,handed-fade 520ms both}   /* two curves: the rise speeds up as it goes (ease-in), the light leaves early (ease-out), so it never reads as two drawings */
+@keyframes handed{0%{transform:none;animation-timing-function:var(--ease-out)}
+  23%{transform:translateY(-4px) scale(1.004);animation-timing-function:var(--ease-in)}   /* the lift off the paper */
+  100%{transform:translateY(-56px) scale(.92)}}                                           /* and up */
+@keyframes handed-fade{0%{opacity:1}18%{opacity:1;animation-timing-function:var(--ease-out)}100%{opacity:0}}
+</style>
 </head>
 <body data-mode="draw">
 
@@ -31,15 +123,27 @@
   </div>
 
   <!-- the one row along the bottom edge: left · centre (centred on the screen) · right -->
-  <div id="row">
+  <div id="row" class="construct">   <!-- the construction, once per visit: the row's three groups 40 ms apart; ui.js drops the class after 700 ms -->
 
     <div id="left" class="group">
       <div class="ctl" id="undo" role="button" aria-label="undo">
         <svg viewBox="0 0 24 24"><path d="M5 9.5h9.5a4.75 4.75 0 0 1 0 9.5H9"/><path d="M8.5 6 5 9.5 8.5 13"/></svg>
       </div>
+      <div class="ctl" id="redo" role="button" aria-label="redo">
+        <svg viewBox="0 0 24 24"><path d="M19 9.5H9.5a4.75 4.75 0 0 0 0 9.5H15"/><path d="M15.5 6 19 9.5 15.5 13"/></svg>
+      </div>
       <div class="ctl" id="aidbtn" role="button" aria-label="paper grid" data-grid="off">
         <svg class="g-lines" viewBox="0 0 24 24"><path d="M9 4.5v15M15 4.5v15M4.5 9h15M4.5 15h15"/></svg>
         <svg class="g-dots" viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.1"/><circle cx="12" cy="6" r="1.1"/><circle cx="18" cy="6" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18" cy="12" r="1.1"/><circle cx="6" cy="18" r="1.1"/><circle cx="12" cy="18" r="1.1"/><circle cx="18" cy="18" r="1.1"/></svg>
+      </div>
+      <!-- view: tap = centre and fit the drawing, tap again = 100% -->
+      <div class="ctl" id="fitbtn" role="button" aria-label="fit drawing, tap again for 100%" data-view="free">
+        <svg class="v-fit" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>
+        <svg class="v-one" viewBox="0 0 24 24"><path d="M9.5 8.5 11.5 7v10M15.5 9.5v.01M15.5 14.5v.01"/></svg>
+      </div>
+      <!-- night / day (Edson 2026-10-27 00:23: after the fit glyph): a disc half lit -->
+      <div class="ctl" id="nightbtn" role="button" aria-label="night or day paper">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" style="fill:none;stroke:currentColor"/><path d="M12 4.5a3.75 3.75 0 0 1 0 7.5a3.75 3.75 0 0 0 0 7.5"/><path class="fill" fill-rule="evenodd" d="M12 4.5A7.5 7.5 0 0 1 12 19.5a3.75 3.75 0 0 1 0-7.5a3.75 3.75 0 0 0 0-7.5zM12 7.15a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z"/><circle class="fill" cx="12" cy="15.75" r="1.1"/></svg>
       </div>
     </div>
 
@@ -49,7 +153,7 @@
         <div class="tool" data-tool="2h" role="radio" aria-label="2H pencil"><span>2H</span></div>
         <div class="tool" data-tool="hb" role="radio" aria-label="HB pencil"><span>HB</span></div>
         <div class="tool" data-tool="4b" role="radio" aria-label="4B pencil"><span>4B</span></div>
-        <div class="tool" data-tool="eraser" role="radio" aria-label="eraser"><span>eraser</span></div>
+        <div class="tool" data-tool="eraser" role="radio" aria-label="eraser"><span><svg viewBox="0 0 24 24"><path d="M3.8 15.2 13 6a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11.5 19.5H7.3l-3.5-3.5a.6.6 0 0 1 0-.8z"/><path d="m8.5 10.5 6 6"/></svg></span></div>
       </div>
       <!-- colours: five quick dots, a live "chosen" sixth, a dotted ring that opens the full list -->
       <div id="colourswrap">
@@ -93,11 +197,19 @@
 
   </div>
 
+  <!-- the menu tucked away (swipe down on the row): this small circle brings it back -->
+  <div id="reveal" role="button" aria-label="show the menu"><i></i></div>
+
   <!-- long-press parameters, hairlines only -->
   <div id="params" aria-hidden="true"></div>
 
-  <div class="caption" id="undo-hint">or tap with two fingers</div>
   <div class="caption" id="toast"></div>
+  <!-- notes (Edson 2026-10-26): a red pin, top right; drag it onto the paper or tap it and tap the paper. A note stays on the sheet and
+       goes with the drawing when it is sent: numbered on the picture, its words appended to the message -->
+  <div class="ctl" id="notebtn" role="button" aria-label="a note on the drawing">
+    <svg viewBox="0 0 24 24"><path class="bub" d="M4.5 11.5a8 8 0 0 1 8-8a8 8 0 0 1 8 8a8 8 0 0 1-8 8H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 9.5h7M9 13.5h7"/></svg>
+  </div>
+  <div id="notes"></div>
 
 </div>
 
