@@ -1,0 +1,259 @@
+{
+ "id": "microswitch-sub-lever",
+ "name": "Subminiature lever microswitch (1A 125V AC, C / NO / NC)",
+ "sku": null,
+ "status": "measured",
+ "status_note": "Edson's own switches (photo via DtMF 2026-10-30 21:03). Limit sensors for the drums (Edson 19:29 sensors drawing, Trilha 20:56 ask). Black body, white pin side, 2 mounting holes, straight steel lever, 3 pins C / NO / NC. Everything below is assumed until the calipers: no bracket is stamped on it before. | 22:02: body, lever, pins measured (Edson's calipers). Open: the mounting holes (Ø, spacing, distance from the pin side) and the lever at the click. | 22:16-22:21: holes Ø2 at 6.5, centre line 1.5 from the pin side, lever tip 3.8 free / 2.0 at the click (1.8 travel to the click), all on the measure screen. All dims measured.",
+ "sources": {
+  "photo": "studio/cravado/parts/microswitch-sub-lever/photo-2026-10-30_21-03.jpg"
+ },
+ "shape": {
+  "kind": "box",
+  "w": "body_l",
+  "d": "body_h",
+  "h": "body_w",
+  "z": 0,
+  "holes": [
+   {
+    "x": "0 - hole_pitch / 2",
+    "y": "hole_from_pins - body_h / 2",
+    "dia": "hole_d",
+    "what": "mounting"
+   },
+   {
+    "x": "hole_pitch / 2",
+    "y": "hole_from_pins - body_h / 2",
+    "dia": "hole_d",
+    "what": "mounting"
+   }
+  ],
+  "note": "lying on its side: x = length 12.9, y = height 6 (pins down at -y, lever up at +y), z = thickness 5.8 through the holes. Lever and pins not modelled yet.",
+  "hole_dims": {
+   "pitch": "hole_pitch",
+   "edge": "hole_from_pins"
+  }
+ },
+ "dims": [
+  {
+   "id": "body_l",
+   "what": "body length (along the lever)",
+   "value": 12.9,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "feature": "bracket pocket",
+   "confidence": "high",
+   "ask": "Body length, along the lever side?",
+   "ask_pt": "Comprimento do corpo?",
+   "tol": 0.1,
+   "why": "the bracket",
+   "prev": {
+    "value": 12.8,
+    "source": "assumed",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "body_w",
+   "what": "body thickness (through the holes)",
+   "value": 5.8,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\" · read as the thickness (the smallest)",
+   "feature": "bracket pocket / screw length",
+   "confidence": "high",
+   "ask": "Body thickness, through the holes?",
+   "ask_pt": "Espessura do corpo (atravessando os furos)?",
+   "tol": 0.1,
+   "why": "the bracket, screw length",
+   "prev": {
+    "value": 5.8,
+    "source": "assumed",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "body_h",
+   "what": "body height (pin side to lever side, without pins)",
+   "value": 6.0,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "feature": "bracket pocket",
+   "confidence": "high",
+   "ask": "Body height, from the pin side to the lever side (pins not included)?",
+   "ask_pt": "Altura do corpo, sem os pinos?",
+   "tol": 0.1,
+   "why": "the bracket",
+   "prev": {
+    "value": 6.5,
+    "source": "assumed",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "hole_d",
+   "what": "mounting hole diameter",
+   "value": 2,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:16",
+   "feature": "M2 screws or printed pegs",
+   "confidence": "high",
+   "ask": "Mounting hole diameter (inside jaws)?",
+   "ask_pt": "Diâmetro dos furos de fixação?",
+   "tol": 0.1,
+   "why": "the bracket's pegs / M2",
+   "prev": {
+    "value": 2.3,
+    "source": "assumed",
+    "ref": "assumed: the common 'subminiature' lever switch (Omron SS-5GL class, generic KW10-type), not this one's paper. Photo (photo-2026-10-30_21-03.jpg) only says the class: body ≈ 13 long on the 10 mm mat grid. NOT a measurement.",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "hole_pitch",
+   "what": "mounting holes, centre to centre",
+   "value": 6.5,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:19",
+   "feature": "bracket pegs",
+   "confidence": "high",
+   "ask": "Distance between the two holes' centres (or outside edge to outside edge, and I subtract)?",
+   "ask_pt": "Distância entre os centros dos furos?",
+   "tol": 0.1,
+   "why": "the bracket's pegs",
+   "prev": {
+    "value": 6.5,
+    "source": "assumed",
+    "ref": "assumed: the common 'subminiature' lever switch (Omron SS-5GL class, generic KW10-type), not this one's paper. Photo (photo-2026-10-30_21-03.jpg) only says the class: body ≈ 13 long on the 10 mm mat grid. NOT a measurement.",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "hole_from_pins",
+   "what": "holes' centre line to the pin side of the body",
+   "value": 1.5,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:21",
+   "feature": "bracket",
+   "confidence": "high",
+   "ask": "From the holes' centre line to the pin side of the body?",
+   "ask_pt": "Da linha dos furos até o lado dos pinos?",
+   "tol": 0.1,
+   "why": "where the lever sits relative to the pegs",
+   "prev": {
+    "value": 2.9,
+    "source": "assumed",
+    "ref": "assumed: the common 'subminiature' lever switch (Omron SS-5GL class, generic KW10-type), not this one's paper. Photo (photo-2026-10-30_21-03.jpg) only says the class: body ≈ 13 long on the 10 mm mat grid. NOT a measurement.",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "lever_l",
+   "what": "lever length, from its pivot end to the tip",
+   "value": 13.0,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "feature": "where the drum's arm hits",
+   "confidence": "high",
+   "ask": "Lever length, from where it starts on the body to its tip?",
+   "ask_pt": "Comprimento da alavanca, da base até a ponta?",
+   "tol": 0.1,
+   "why": "the arm's reach",
+   "prev": {
+    "value": 13.0,
+    "source": "assumed",
+    "confidence": "low"
+   },
+   "view": "switch-side"
+  },
+  {
+   "id": "lever_angle",
+   "what": "lever angle to the body's top, free",
+   "value": 16.0,
+   "unit": "deg",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "confidence": "high",
+   "feature": "where the drum's arm meets the lever",
+   "view": "switch-side"
+  },
+  {
+   "id": "lever_free",
+   "what": "lever tip height above the body, free",
+   "value": 3.8,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:17",
+   "feature": "arm travel",
+   "confidence": "high",
+   "ask": "With nothing pressing: lever tip height above the body's top?",
+   "ask_pt": "Sem pressão: altura da ponta da alavanca sobre o corpo?",
+   "tol": 0.1,
+   "why": "the arm's travel",
+   "prev": {
+    "value": 3.6,
+    "source": "extrapolated",
+    "ref": "13 x sin 16° from Edson's 22:02 calipers (lever 13 long, 16° free)",
+    "confidence": "medium"
+   },
+   "view": "switch-side"
+  },
+  {
+   "id": "lever_click",
+   "what": "lever tip height above the body at the click",
+   "value": 2,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:20",
+   "feature": "the switch angle",
+   "confidence": "high",
+   "ask": "Press the lever slowly until it clicks: how high is its tip above the body then? (or the angle at the click)",
+   "ask_pt": "Aperte até o clique: altura da ponta então?",
+   "tol": 0.1,
+   "why": "the switch angle on the drum",
+   "view": "switch-side",
+   "prev": {
+    "value": 1.5,
+    "source": "assumed",
+    "ref": "assumed: the common 'subminiature' lever switch (Omron SS-5GL class, generic KW10-type), not this one's paper. Photo (photo-2026-10-30_21-03.jpg) only says the class: body ≈ 13 long on the 10 mm mat grid. NOT a measurement.",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "pin_l",
+   "what": "pin length below the body",
+   "value": 3.0,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "feature": "cable solder room",
+   "confidence": "high",
+   "ask": "Pin length below the body?",
+   "ask_pt": "Comprimento dos pinos?",
+   "tol": 0.1,
+   "why": "solder room in the bracket",
+   "prev": {
+    "value": 3.5,
+    "source": "assumed",
+    "confidence": "low"
+   },
+   "view": "switch-side"
+  },
+  {
+   "id": "pin_pitch",
+   "what": "pins, centre to centre",
+   "value": 5.0,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-30 22:02 (calipers, typed, via Trilha): \"stop switch: 5.8 x 12.9 x 6 (Block) · fita de metal que aperta o botão tem 13mm e esta inclinada 16 graus · as pernas do componente tem 3mm de altura, e tem distancia entre ela 5mm\"",
+   "confidence": "high",
+   "feature": "cable solder / bracket slot",
+   "view": "switch-side"
+  }
+ ]
+}

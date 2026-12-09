@@ -1,0 +1,15 @@
+{
+ "id": "apple-pencil-2",
+ "name": "Apple Pencil (2nd generation) / Pencil Pro",
+ "sku": "A2051 (2nd gen) · A3051 (Pro)",
+ "status": "from-datasheet",
+ "status_note": "Apple's tech specs: 166 mm long, 8.9 mm diameter, a flat side; it parks and charges on the iPad Pro's long edge by magnets, centred on the edge. The 2nd generation and the Pro share the body. Which one Edson has is an ask (the bay is the same either way).",
+ "sources": {"apple-specs": "https://support.apple.com/en-my/111889 · Apple Pencil (2nd generation) tech specs: 166 mm, 8.9 mm, 18.2 g", "edson": "2026-10-26 19:44: 'a way to put the pencil is a must'"},
+ "shape": {"kind": "cylinder", "dia": "dia", "h": "length", "z": 0},
+ "dims": [
+  {"id": "length", "what": "length", "value": 166, "unit": "mm", "source": "datasheet", "ref": "Apple tech specs (6.53 in / 166 mm)", "feature": "the Pencil bay's length", "confidence": "high"},
+  {"id": "dia", "what": "diameter (round side; one side is flat)", "value": 8.9, "unit": "mm", "source": "datasheet", "ref": "Apple tech specs (0.35 in / 8.9 mm)", "feature": "the bay's floor: the Pencil sits 1.2 below the iPad's back when parked on its edge", "confidence": "high"},
+  {"id": "which", "what": "which Pencil Edson has", "value": "2nd generation", "unit": "", "source": "assumed", "ref": "assumed; same body as the Pro", "feature": "nothing (same size)", "confidence": "low",
+   "ask": "Which Pencil is it?", "ask_pt": "Qual Pencil é?", "options": ["2nd generation", "Pencil Pro", "USB-C Pencil", "1st generation"], "why": "the USB-C and 1st-gen Pencils do not park on the edge by magnets: the bay would become a groove"}
+ ]
+}

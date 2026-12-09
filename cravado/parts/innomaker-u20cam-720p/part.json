@@ -1,0 +1,300 @@
+{
+  "id": "innomaker-u20cam-720p",
+  "name": "InnoMaker U20CAM-720P USB camera module (32 × 32, M12, 120°)",
+  "sku": "U20CAM-720P · Amazon B0CLRJZG8D",
+  "status": "caliper-verified",
+  "status_note": "On hand (bought 2025-09-04). Solved 2026-10-21 20:45 from the Amazon listing and inno-maker.com's product page (no drawing published). Board size and hole Ø are the maker's numbers; the hole pitch, the board thickness and the height to the lens front are not published: estimated from the 32 × 32 USB-module convention and photos, low confidence, cards C1–C3.",
+  "sources": {
+    "amazon": "https://www.amazon.com/dp/B0CLRJZG8D · title: InnoMaker 720P USB 2.0 UVC Camera with 120° DFOV for Raspberry Pi, Jetson Nano, Embedded Hardware (no dimensions in the fetched part of the page)",
+    "maker": "https://www.inno-maker.com/product/u20cam-720p/ · PCBA 32×32 mm, 4 mounting holes Ø2.2, M12 lens, lens seat spacing 18 mm, 1/4\" sensor, 1280×720, F2.2, focal 2.79, FOV-D 120° FOV-H 102°, USB 2.0 UVC, cable 1 m; software manual https://www.inno-maker.com/wp-content/uploads/2023/11/UVC-SW-Manual.pdf",
+    "retailers": "devicemart.co.kr and others: '32x32mm compact size, 4 mounting holes' (no pitch); the maker's U20CAM-Case is a 32 × 32 aluminium case for this board class",
+    "convention": "32 × 32 mm USB camera boards (ELP, Arducam, InnoMaker's 1080P sibling) carry 4× M2 holes on a 28 mm square; the M12 holder base is about 20 × 20 with its own two screws 18 mm apart",
+    "filed_earlier": "drawings/2026-10-21_1_amazon-listing.png (screenshot, 18:42: 'Last purchased Sep 4, 2025' → the camera is in the studio), _2_inno-maker.md, _3_dims.svg (the six numbers a bracket depends on): filed by another session at 18:40 before this one solved the part",
+    "listing_photo": "the listing's main photo: mounting holes close to the corners (pitch about 26–28), a long M12 barrel (taller than a stock 2.8 mm lens), a 5-pin header (V M P G G = USB) on one edge, where the cable plugs in"
+  },
+  "shape": {
+    "kind": "box",
+    "w": "board_w",
+    "d": "board_w",
+    "h": "board_t",
+    "r": 2,
+    "holes": [
+      {
+        "x": 14,
+        "y": 14,
+        "dia": "hole_d",
+        "what": "mounting ×4"
+      },
+      {
+        "x": -14,
+        "y": 14,
+        "dia": "hole_d"
+      },
+      {
+        "x": 14,
+        "y": -14,
+        "dia": "hole_d"
+      },
+      {
+        "x": -14,
+        "y": -14,
+        "dia": "hole_d"
+      }
+    ],
+    "features": [
+      {
+        "kind": "cyl",
+        "x": 0,
+        "y": 0,
+        "dia": "holder_d",
+        "h": "holder_h",
+        "what": "M12 holder"
+      },
+      {
+        "kind": "cyl",
+        "x": 0,
+        "y": 0,
+        "dia": "lens_d",
+        "h": "lens_h - board_t",
+        "what": "lens"
+      }
+    ],
+    "pitch": "hole_cc",
+    "overall": "lens_h"
+  },
+  "shape_note": "Board 32 × 32 × board_t, corners R2, four holes on a hole_cc square. On top, centred: the M12 holder as a cylinder (holder_d × holder_h) and the lens barrel (lens_d) up to lens_h from the back of the board. Simplified: the holder's square base with its two screw ears (18 apart) is not modelled; the 5-pin header on one edge is not modelled.",
+  "dims": [
+    {
+      "id": "board_w",
+      "what": "board, side (square)",
+      "value": 32.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "inno-maker.com: PCBA 32×32 mm",
+      "feature": "outline",
+      "confidence": "high"
+    },
+    {
+      "id": "hole_d",
+      "what": "4 mounting holes, diameter",
+      "value": 2.4,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 21:18, card C2 (F-001)",
+      "feature": "mounting hole",
+      "confidence": "high"
+    },
+    {
+      "id": "hole_cc",
+      "what": "4 mounting holes, centre to centre, square",
+      "value": 28,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:32",
+      "feature": "mounting pattern",
+      "confidence": "high",
+      "ask": "Mounting holes, centre to centre (two neighbours)?",
+      "ask_pt": "Furos de fixação, distância entre centros (dois vizinhos)?",
+      "view": "shape-top",
+      "tol": 1.5,
+      "why": "the bracket's four holes",
+      "prev": {
+        "value": 28,
+        "source": "measured",
+        "ref": "Edson 2026-10-21 22:32",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "hole_inset",
+      "what": "mounting hole centre to the board's edge",
+      "value": 2.0,
+      "unit": "mm",
+      "source": "extrapolated",
+      "ref": "(board_w - hole_cc) / 2, from board_w, hole_cc",
+      "feature": "the bracket's holes from its edge",
+      "confidence": "high",
+      "derive": [
+        "(board_w - hole_cc) / 2"
+      ],
+      "prev_claim": {
+        "value": 2.5,
+        "source": "assumed",
+        "ref": "(board_w − hole_cc) / 2",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "board_t",
+      "what": "board thickness",
+      "value": 1.6,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:36",
+      "feature": "stack",
+      "confidence": "high",
+      "prev": {
+        "value": 1.2,
+        "source": "assumed",
+        "ref": "typical for 32 × 32 camera boards (1.0–1.6); not published · not asked: model only (Edson 21:46, least measures)",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "holder_d",
+      "what": "M12 lens holder, outside diameter",
+      "value": 13.5,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:47",
+      "feature": "keep-out around the lens",
+      "confidence": "high",
+      "prev": {
+        "value": 16.0,
+        "source": "estimated",
+        "ref": "an M12 × 0.5 holder barrel is 15–17 outside; listing photo (its base is a small square block with two screw ears, 18 apart, not modelled)",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "holder_h",
+      "what": "M12 lens holder, height above the board",
+      "value": 11.9,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:42",
+      "feature": "keep-out",
+      "confidence": "high",
+      "prev": {
+        "value": 9.0,
+        "source": "estimated",
+        "ref": "photo on the listing, scaled against the 32 mm board",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "lens_d",
+      "what": "lens barrel, outside diameter",
+      "value": 14,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:48",
+      "feature": "keep-out: the bracket's window",
+      "confidence": "high",
+      "prev": {
+        "value": 14.0,
+        "source": "estimated",
+        "ref": "M12 lenses with a 2.8 mm focal length are 13–15 across the front ring; listing photo",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "lens_h",
+      "what": "lens front above the board (total height)",
+      "value": 24,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:42",
+      "feature": "keep-out / must not touch",
+      "confidence": "high",
+      "ask": "Back of the board to the front of the lens?",
+      "ask_pt": "Do verso da placa até a frente da lente?",
+      "view": "shape-side",
+      "tol": 3.0,
+      "why": "the bracket clears the lens; the lens front must not touch anything",
+      "prev": {
+        "value": 20.0,
+        "source": "estimated",
+        "ref": "listing photo: a long M12 barrel, scaled against the 32 mm board; 15–25 likely",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "lens_seat",
+      "what": "M12 holder screws, centre to centre",
+      "value": 18.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "inno-maker.com: lens seat spacing 18 mm",
+      "feature": "holder (not ours to touch)",
+      "confidence": "medium"
+    },
+    {
+      "id": "fov_d",
+      "what": "field of view, diagonal",
+      "value": 120.0,
+      "unit": "°",
+      "source": "datasheet",
+      "ref": "inno-maker.com FOV-D 120°, FOV-H 102°",
+      "feature": "optics: what the camera sees from the head",
+      "confidence": "high"
+    },
+    {
+      "id": "focal",
+      "what": "lens focal length",
+      "value": 2.79,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "inno-maker.com (unit not printed; mm)",
+      "feature": "optics",
+      "confidence": "medium"
+    },
+    {
+      "id": "cable",
+      "what": "USB cable length",
+      "value": 1000.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "inno-maker.com: 1 M",
+      "feature": "routing to the B6's PC",
+      "confidence": "high"
+    },
+    {
+      "id": "usb_edge",
+      "what": "which edge the USB connector leaves from",
+      "value": "bottom",
+      "unit": "",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:49 · bottom right, lookind from the back",
+      "feature": "keep-out for the bracket",
+      "confidence": "high",
+      "ask": "Lens up, holder screws at the top: the 5-pin header is on which edge?",
+      "ask_pt": "Lente para cima, parafusos do suporte para cima: o conector de 5 pinos está em que lado?",
+      "options": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "options_pt": [
+        "de cima",
+        "de baixo",
+        "esquerdo",
+        "direito"
+      ],
+      "view": "shape-top",
+      "prev": {
+        "value": "5-pin header on one edge (V M P G G)",
+        "source": "listing",
+        "ref": "listing photo; which edge relative to the holder's screws: card C3",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "back_h",
+      "what": "tallest component on the back of the board",
+      "value": 1.6,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:44 · there is also the cable plug 6.5mm tall from the base of the board to the begining of the cables",
+      "feature": "keep-out under the board",
+      "confidence": "high",
+      "prev": {
+        "value": 3.0,
+        "source": "assumed",
+        "ref": "typical 0–4 for USB camera boards; decides the bracket's stand-off · not asked: model only (Edson 21:46, least measures)",
+        "confidence": "low"
+      }
+    }
+  ]
+}

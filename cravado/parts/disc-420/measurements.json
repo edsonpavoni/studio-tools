@@ -1,0 +1,13 @@
+[
+  {
+    "id": "F-011",
+    "dim": "t",
+    "what": "thickness where the lid screws pass",
+    "value": 5.2,
+    "who": "Edson",
+    "at": "2026-10-25 12:41",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  }
+]

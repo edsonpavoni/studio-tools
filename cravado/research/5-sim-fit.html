@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cravado · the sim pane, tested with a real simulation
+(2026-10-27)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="cravado--the-sim-pane-tested-with-a-real-simulation-2026-10-27">cravado
+· the sim pane, tested with a real simulation (2026-10-27)</h1>
+<p><strong>The test.</strong> Edson (00:45): take sunrise/sunset's last
+simulation and fit it in cravado's sim pane, to see what the pane is
+missing. The last one is <strong>contact-orbit2</strong> (Oct 25): five
+bronze strips in one row on two drums, driven through orbit 2 of the
+choreography, 3,628 frames at 60 fps. Its physics is
+<code>artworks/sunrise-sunset/tools/ribbon-2d-v3/arch.js</code>. Its
+driver is <code>band-bench/viz/shapes_v3.js</code> (Node). Its spec is
+<code>band-bench/viz/spec-contact-orbit2.json</code>, and its
+choreography is
+<code>band-bench/research/CHOREOGRAPHY-2-2026-10-25.json</code>.</p>
+<p><strong>What was built.</strong>
+<code>studio/cravado/v2/sims/orbit2.js</code> is the sim in the pane's
+own shape. It shows first in band-bench's sim view of the portrait
+study.</p>
+<ul>
+<li><strong>Nothing is copied.</strong> The engine loads from
+sunrise/sunset's server (:8822). The spec and choreography are read in
+place through cravado's <code>/file/</code> door. Only the driver's
+steps are re-written, because they live in a Node script: the warm-up
+ramp, the frame-to-angles lookup, the contact settle and the
+resampling.</li>
+<li><strong>It matches their report.</strong> At 30 s the outer crown is
+120 mm above the disc, and the deepest overlap is 0.8 mm. At night every
+strip is behind the disc.</li>
+<li><strong>Speed.</strong> The whole orbit solves in about 3 s on the
+Mac. A frame then draws in under 1 ms.</li>
+</ul>
+<h2 id="what-had-no-home-ranked-by-how-many-sims-will-need-it">What had
+no home, ranked by how many sims will need it</h2>
+<ol type="1">
+<li><p><strong>A timeline.</strong> Today the pane's clock only runs
+forward, at rates made for hour-long sims: real, ×60, ×300, ×1200. A
+clip wants:</p>
+<ul>
+<li>a scrub bar over the frames</li>
+<li>1× and slower, with frame steps</li>
+<li>the playhead shared with the plot (item 4)</li>
+</ul>
+<p>Here a slider parameter stands in for it.</p></li>
+<li><p><strong>A sim that is still computing.</strong> The pane assumes
+a frame draws instantly. This solver follows a branch, so every pose
+must be reached from the one before. The orbit is solved in order once,
+before it can be scrubbed. Jumping straight to 30 s from the warm-up
+gave the wrong shape, with 214 mm of overlap. The pane needs a state for
+"solving, 37 %". jeitinho's <em>line</em> is made for it: a dash in busy
+blue while it works, then filling with the progress.</p></li>
+<li><p><strong>Readouts against a limit.</strong> A readout is text
+only. Torque wants its motor's limit, and stress wants the 200 MPa
+fatigue rule, each with the studio's hue: plain, then warn near the
+limit, then bad past it. Found by the fit: <strong>at night the strips
+reach 274 MPa, past the 200 MPa rule.</strong> At day they're at 134
+MPa. Their report didn't include stress.</p></li>
+<li><p><strong>A plot along time.</strong> Torque and stress over the
+whole orbit, with the playhead on it. The pane has one canvas, so here
+it's a strip at the foot of the stage. It wants its own row, between the
+stage and the readouts.</p></li>
+<li><p><strong>Parameters that aren't one number.</strong> The spec
+holds:</p>
+<ul>
+<li>a list: five lengths, 850 to 610 mm</li>
+<li>a list of slots</li>
+<li>a yes/no: contact</li>
+<li>a choice: the motor, GIM4305-10 or Roller485</li>
+<li>a file: the choreography</li>
+</ul>
+<p>Only single numbers fit a slider, so only gap, Ø and thickness
+move.</p></li>
+<li><p><strong>The ledger and the shelf.</strong> Gap 190, Ø 72 and t
+0.254 are band-bench's measured sizes, and the motor is a studio part on
+the shelf. The pane's own rule says these come from the ledger and are
+never typed twice. Here they're tagged <code>spec</code>, read from the
+sim's own file. The pane needs a <code>from</code> that resolves
+<code>part:dim</code> and <code>studio:&lt;id&gt;</code>.</p></li>
+<li><p><strong>Checks.</strong> Their report is a list of pass and fail
+lines: night hidden ✓, drums inside the disc ✓, no crossings ✓, every
+pose solved ✓. That's a readout type of its own, a checks list, and it
+belongs beside the gate's colours.</p></li>
+<li><p><strong>Where a sim lives.</strong> This one sits in cravado and
+reads another project's engine through another server. The plan says
+<code>&lt;project&gt;/sims/&lt;folder&gt;/sim.json + sim.js</code>, with
+the engine named and versioned there, and the sim's provenance shown:
+"ribbon v3 · arch.js of Oct 26".</p></li>
+<li><p><strong>Later:</strong> ribbon v3's "live from the wall", where
+the hardware drives the drums, and comparing two specs side by
+side.</p></li>
+</ol>
+<h2 id="not-touched">Not touched</h2>
+<p>Every sunrise/sunset file is read-only from here. That session owns
+the engine, the spec, the choreography and the driver.</p>
+<p class="foot">5-sim-fit.md</p>
+</main>
+</body>
+</html>

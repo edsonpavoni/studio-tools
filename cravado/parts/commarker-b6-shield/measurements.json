@@ -1,0 +1,13 @@
+[
+  {
+    "id": "F-001",
+    "dim": "sheet_t",
+    "what": "sheet thickness",
+    "value": 3,
+    "who": "Edson",
+    "at": "2026-10-22 06:25",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  }
+]

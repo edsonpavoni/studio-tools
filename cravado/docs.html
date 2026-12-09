@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cravado · docs</title>
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? the tool's papers: the plan, the protocol, the three reports. A reading page that follows the sun. */
+  nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:12px var(--edge);display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+  nav .name{font-size:var(--fs-body);font-family:var(--serif);margin-right:6px}
+  nav a{border:0;color:var(--quiet);font-size:var(--fs-meta)}
+  nav a.on{color:var(--fg)}
+  nav a.back{margin-left:auto}
+  .foot{color:var(--faint);font-size:var(--fs-label);letter-spacing:.06em;margin-top:60px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<nav>
+  <span class="name">cravado</span>
+  <a href="#PLAN.md" data-doc="PLAN.md">plan</a>
+  <a href="#PROTOCOL.md" data-doc="PROTOCOL.md">protocol</a>
+  <a href="#VIZ.md" data-doc="VIZ.md">viewer</a>
+  <a href="#research/1-failures-oct-19-20.md" data-doc="research/1-failures-oct-19-20.md">1 · failures</a>
+  <a href="#research/2-landscape.md" data-doc="research/2-landscape.md">2 · landscape</a>
+  <a href="#research/3-measure-ux.md" data-doc="research/3-measure-ux.md">3 · measuring</a>
+  <a href="#README.md" data-doc="README.md">readme</a>
+  <a class="back" href="/">home</a>
+</nav>
+<main id="main"><p class="quiet">loading…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+  const main = document.getElementById('main');
+  const links = [...document.querySelectorAll('nav a[data-doc]')];
+  async function show(doc) {
+    links.forEach(a => a.classList.toggle('on', a.dataset.doc === doc));
+    try {
+      const r = await fetch(doc + '?t=' + Date.now());
+      if (!r.ok) throw new Error(r.status);
+      main.innerHTML = marked.parse(await r.text()) + '<p class="foot">studio/cravado/' + doc + '</p>';
+      window.scrollTo(0, 0);
+    } catch (e) { main.innerHTML = '<p class="quiet">could not load ' + doc + '</p>'; }
+  }
+  function route() { show((location.hash || '#PLAN.md').slice(1)); }
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>

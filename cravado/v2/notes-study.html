@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt" data-kind="console" data-face="nigredo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cravado · notas e captura · estados</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? a wall of every moment of the two paper tools (notes, capture), each frozen at real size on the paper's top edge,
+   so the interface is decided here before it goes into cravado and rabisco (Edson 2026-10-26 23:28: "focus on UI ... then both tools") */
+body{margin:0;background:#111;color:var(--fg);font-family:var(--sans);padding:24px}
+h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-name);margin:0 0 4px}
+.lede{color:var(--quiet);font-size:var(--fs-meta);margin:0 0 24px;max-width:70ch;line-height:1.5}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:28px}
+.st .label{display:block;margin-bottom:6px}
+.st p{font-size:var(--fs-meta);color:var(--quiet);margin:8px 0 0;line-height:1.45;max-width:58ch}
+.f{position:relative;height:300px;background:var(--bg);border:1px solid var(--rule);overflow:hidden}
+.f .seam{position:absolute;left:0;right:0;top:110px;border-top:1px solid var(--rule)}
+.f .work{position:absolute;left:0;right:0;top:0;height:110px}
+.f .model{position:absolute;left:150px;top:18px;width:170px;height:80px;border:1px solid #3a3530;transform:skewX(-20deg)}
+.f .chalk{position:absolute;left:60px;top:190px;width:140px;height:50px;border-bottom:1.5px solid #e8e4dc;border-radius:0 0 60% 40%;opacity:.8}
+.pc{position:absolute;top:114px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.pc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.icons{display:flex;gap:28px;margin:0 0 28px;flex-wrap:wrap}.icons .opt{display:flex;flex-direction:column;align-items:center;gap:8px;font:var(--fs-label) var(--mono);color:var(--quiet);width:96px;text-align:center}.icons .opt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.icons .opt.pick{color:var(--fg)}.icons .row{display:flex;gap:18px;align-items:flex-end}.icons .grp .label{display:block;margin-bottom:10px}
+.cap{left:8px;color:var(--fg)} .com{right:56px;color:var(--fg)} .nit{right:8px;color:var(--fg)}
+.nit svg path{fill:currentColor;stroke:none}
+.send{position:absolute;top:126px;left:50%;transform:translateX(-50%);font-size:var(--fs-meta);color:var(--quiet);white-space:nowrap}
+.send b{font-weight:400;color:var(--fg)}
+.on{filter:none} .com.on svg path{fill:var(--fg);fill-opacity:.25}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.hint{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:var(--fs-meta)}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:1.5px solid var(--fg);border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:10px var(--mono);color:var(--fg)}
+.pin.sent{border-color:var(--quiet);color:var(--quiet)}
+.finger{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px dashed var(--faint)}
+.card{position:absolute;width:250px;background:var(--bg);border:1px solid var(--rule-strong);padding:10px 12px;box-sizing:border-box}
+.card .where{font:var(--fs-label) var(--mono);color:var(--faint);margin-bottom:6px}
+.card .ta{min-height:44px;border-bottom:1px solid var(--rule);font-size:var(--fs-body);line-height:1.4;padding-bottom:6px;color:var(--fg)}
+.card .ta.empty{color:var(--faint)}
+.card .ta .caret{display:inline-block;width:1px;height:1em;background:var(--fg);vertical-align:-2px}
+.card .acts{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:var(--fs-label);color:var(--quiet)}
+.card .right{display:flex;align-items:center;gap:8px}
+.mic{width:32px;height:32px;border:1px solid var(--rule-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--quiet)} .mic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5} .mic.on{color:var(--fg);border-color:var(--fg)}
+.card .acts .go{color:var(--fg)} .card .acts .off{opacity:.35}
+.card .said{font-size:var(--fs-meta);line-height:1.4}
+.card .state{font:var(--fs-label) var(--mono);color:var(--faint)}
+.box{position:absolute;border:1px solid var(--fg)}
+.box span{position:absolute;right:0;top:100%;margin-top:4px;font:var(--fs-label) var(--mono);color:var(--fg)}
+.under{position:absolute;left:120px;top:150px;width:200px;height:110px;border:1px solid #2b2722;opacity:.9}
+.under::after{content:"";position:absolute;left:40px;top:20px;width:120px;height:60px;border:1px solid #4a4239;transform:skewX(-20deg)}
+.list{position:absolute;right:0;top:160px;width:220px;border-left:1px solid var(--rule);padding:6px 12px;box-sizing:border-box;height:140px}
+.list .row{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;font-size:var(--fs-meta);padding:6px 0;border-bottom:1px solid var(--rule)}
+.list .row i{font:normal 10px var(--mono);color:var(--fg)} .list .row.sent i,.list .row.sent span{color:var(--quiet)}
+.q{color:var(--warn)}
+</style>
+</head>
+<body>
+<h1>notas e captura · cada estado</h1>
+<p class="lede" style="color:var(--warn)">Superseded in part (2026-10-27): notes now live in rabisco, on the paper only, and go out with the drawing. The note frames below still show them over the 3D. Notes and capture take the paper's ink, not a hue. This page stays as the record of the states and the icon choice.</p>
+<p class="lede">The paper's top edge, at real size, as cravado holds rabisco: capture at the left in blue, send in the middle, notes and the night switch at the right. Notes live in rabisco: on the paper only, sent with the drawing. Each frame is one moment. <span class="q">Yellow</span> marks a question for you.</p>
+<div class="icons">
+ <div class="grp"><span class="label">capture · the paper's ink</span><div class="row" style="color:var(--fg)">
+  <div class="opt pick" style="color:var(--fg)"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg><span>A · crosshair (cmd+shift+4) · picked</span></div>
+  <div class="opt"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="1" stroke-dasharray="2.5 2.5"/></svg><span>B · a dashed box</span></div>
+  <div class="opt"><svg viewBox="0 0 24 24"><path d="M4.5 9V5.5a1 1 0 0 1 1-1H9M15 4.5h3.5a1 1 0 0 1 1 1V9M19.5 15v3.5a1 1 0 0 1-1 1H15M9 19.5H5.5a1 1 0 0 1-1-1V15"/><circle cx="12" cy="12" r="1.2" style="fill:currentColor;stroke:none"/></svg><span>C · corners and a dot</span></div>
+ </div></div>
+ <div class="grp"><span class="label">notes · the paper's ink</span><div class="row" style="color:var(--fg)">
+  <div class="opt pick" style="color:var(--fg)"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg><span>A · a speech bubble · picked</span></div>
+  <div class="opt"><svg viewBox="0 0 24 24"><path d="M12 20.5s-6-5.6-6-10.5a6 6 0 0 1 12 0c0 4.9-6 10.5-6 10.5z"/><circle cx="12" cy="10" r="2"/></svg><span>B · a map pin</span></div>
+  <div class="opt"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg><span>C · the two rings (your drawing)</span></div>
+ </div></div>
+</div>
+<div class="wall">
+
+<div class="st"><span class="label">0 · resting</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div>
+  <div class="pc cap"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></div>
+  <div class="send">send to <b>cravado</b> ↗</div>
+  <div class="pc com"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg></div>
+  <div class="pc nit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" style="fill:none;stroke:currentColor"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13z"/></svg></div></div>
+<p>Four things on the edge and nothing else. The drawing gets the whole page below.</p></div>
+
+<div class="st"><span class="label">notes 1 · armed (a tap on the pin)</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div><div class="shade"></div>
+  <div class="hint" style="color:var(--fg)">tap where the note goes · tap the pin to leave</div>
+  <div class="pc com on"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg></div></div>
+<p>The page dims a little. The pin fills faintly to show it is armed. The next tap anywhere places the note, on the model or on the paper.</p></div>
+
+<div class="st"><span class="label">notes 1b · dragged (from the corner)</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div>
+  <div class="pin" style="left:220px;top:52px"></div><div class="finger" style="left:220px;top:80px"></div>
+  <div class="pc com"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg></div></div>
+<p>The ring rides 28 px above the finger so the spot stays visible. It lands where the ring is, not under the finger.</p></div>
+
+<div class="st"><span class="label">notes 2 · placed, the card open</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div>
+  <div class="pin" style="left:200px;top:58px">1</div>
+  <div class="card" style="left:222px;top:40px"><div class="where">3d · drum left</div><div class="ta empty"><span class="caret"></span> type or dictate…</div>
+    <div class="acts"><span>delete</span><span class="right"><span class="mic on"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="off go">send ↗</span></span></div></div></div>
+<p>The ring gets its number. Beside it a card holds one line saying where, then the text field with the keyboard up, with a mic beside send: tap it and talk, tap again to stop (ink ring = listening), or hold and talk. Here it is listening. <span class="q">Where should the line name the part under the pin? Here it does.</span></p></div>
+
+<div class="st"><span class="label">notes 3 · written</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div>
+  <div class="pin" style="left:200px;top:58px">1</div>
+  <div class="card" style="left:222px;top:40px"><div class="where">3d · drum left</div><div class="ta">this wall 1 mm thicker, the lip cracks<span class="caret"></span></div>
+    <div class="acts"><span>delete</span><span class="right"><span class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="go">send ↗</span></span></div></div></div>
+<p>Send wakes up once there is a word. A tap outside closes the card and keeps the text, and the pin stays red: not sent.</p></div>
+
+<div class="st"><span class="label">notes 4 · sent, and the pins of this screen</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div>
+  <div class="pin sent" style="left:200px;top:58px">1</div><div class="pin" style="left:90px;top:220px">2</div><div class="pin sent" style="left:300px;top:250px">3</div>
+  <div class="list"><div class="row sent"><i>1</i><span>this wall 1 mm thicker…</span></div><div class="row"><i>2</i><span>the lower notch here</span></div><div class="row sent"><i>3</i><span>a slot for the pencil</span></div></div></div>
+<p>A sent pin goes quiet grey and stays. Red means written but not sent. <span class="q">Should a long press on the pin open the list of this screen's notes (right), or should notes have no list?</span></p></div>
+
+<div class="st"><span class="label">capture 1 · armed</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div><div class="shade"></div>
+  <div class="hint">drag a box over what you want to draw on · tap to leave</div>
+  <div class="pc cap"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></div></div>
+<p>As today, the one you liked.</p></div>
+
+<div class="st"><span class="label">capture 2 · the box</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="chalk"></div><div class="shade"></div>
+  <div class="box" style="left:130px;top:10px;width:220px;height:92px"><span>220 × 92</span></div></div>
+<p>A blue hairline with its size in pixels. Release and it goes.</p></div>
+
+<div class="st"><span class="label">capture 3 · under the pencil</span>
+<div class="f"><div class="work"><div class="model"></div></div><div class="seam"></div><div class="under"></div><div class="chalk" style="left:150px;top:200px"></div>
+  <div class="pc cap"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></div></div>
+<p>The box fades, and the picture appears on the current sheet, fitted. Your lines go over it.</p></div>
+
+</div>
+</body>
+</html>

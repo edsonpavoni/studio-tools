@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2048"><rect width="2732" height="2048" fill="#f4f1ea"/>
+<text x="140" y="170" font-family="Georgia,serif" font-size="64" fill="#2a2a2a">cravado · signs</text>
+<text x="140" y="235" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#8a857c">a first vocabulary for drawing on the 3D, so I ask less · cross out, change, add your own signs beside mine</text>
+<g transform="translate(230,410)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-40 -40L40 40M40 -40L-40 40"/></g>
+<text x="340" y="400" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">X</text>
+<text x="340" y="445" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">remove this</text>
+<g transform="translate(830,410)"><ellipse fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" cx="0" cy="0" rx="55" ry="38"/><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-10 -38 Q30 -48 52 -20"/></g>
+<text x="940" y="400" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">ring</text>
+<text x="940" y="445" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">this one: look here</text>
+<g transform="translate(1430,410)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-55 20 Q0 -10 50 -10M30 -30L52 -10L30 10"/></g>
+<text x="1540" y="400" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">arrow</text>
+<text x="1540" y="445" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">move it this way</text>
+<g transform="translate(2030,410)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-60 10H60M-60 -12V32M60 -12V32"/><text x="-18" y="-10" font-family="Helvetica Neue,Helvetica,Arial" font-size="34" fill="#2a2a2a">40</text></g>
+<text x="2140" y="400" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">size</text>
+<text x="2140" y="445" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">make this long: a line,</text>
+<text x="2140" y="481" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">two ticks, the number</text>
+<g transform="translate(230,660)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-45 -12H45M-45 12H45"/></g>
+<text x="340" y="650" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">equal</text>
+<text x="340" y="695" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">same as that one</text>
+<g transform="translate(830,660)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-60 30V-10Q-60 -30 -40 -30H60"/><path fill="none" stroke="#8a857c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-75 -45Q-60 -55 -50 -45"/></g>
+<text x="940" y="650" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">wave</text>
+<text x="940" y="695" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">round this edge (fillet)</text>
+<g transform="translate(1430,660)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-60 30V-5L-35 -30H60"/></g>
+<text x="1540" y="650" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">cut corner</text>
+<text x="1540" y="695" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">chamfer</text>
+<g transform="translate(2030,660)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14" d="M-70 0H70"/></g>
+<text x="2140" y="650" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">dash</text>
+<text x="2140" y="695" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">cut through here</text>
+<text x="2140" y="731" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">(section) or a hidden</text>
+<text x="2140" y="767" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">line</text>
+<g transform="translate(230,910)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-40 0L-10 30L45 -35"/></g>
+<text x="340" y="900" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">check</text>
+<text x="340" y="945" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">good, keep it</text>
+<g transform="translate(830,910)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-20 -30Q-20 -55 5 -55Q30 -55 30 -32Q30 -15 5 -5V12"/><circle cx="5" cy="38" r="5" fill="#2a2a2a"/></g>
+<text x="940" y="900" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">?</text>
+<text x="940" y="945" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">not sure: ask me</text>
+<g transform="translate(1430,910)"><rect fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" x="-65" y="-30" width="130" height="60" rx="4"/><text x="-48" y="12" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">foot</text></g>
+<text x="1540" y="900" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">box</text>
+<text x="1540" y="945" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">a name: the word inside</text>
+<text x="1540" y="981" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">names the part</text>
+<g transform="translate(2030,910)"><path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-50 30L-10 -30M-20 30L20 -30M10 30L50 -30"/></g>
+<text x="2140" y="900" font-family="Georgia,serif" font-size="40" fill="#2a2a2a">hatch</text>
+<text x="2140" y="945" font-family="Helvetica Neue,Helvetica,Arial" font-size="28" fill="#8a857c">solid here / fill this</text>
+<line x1="140" y1="1090" x2="2592" y2="1090" stroke="#c9c4ba" stroke-width="2"/>
+<text x="140" y="1150" font-family="Helvetica Neue,Helvetica,Arial" font-size="26" letter-spacing="3" fill="#8a857c">THE COLOURS (proposed earlier)</text>
+<circle cx="160" cy="1200" r="14" fill="#2a2a2a"/><text x="185" y="1210" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">white · the shape</text>
+<circle cx="490" cy="1200" r="14" fill="#b8892a"/><text x="515" y="1210" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">yellow · change this</text>
+<circle cx="820" cy="1200" r="14" fill="#2f8f55"/><text x="845" y="1210" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">green · keep</text>
+<circle cx="1150" cy="1200" r="14" fill="#3b6fb5"/><text x="1175" y="1210" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">blue · add, new</text>
+<text x="140" y="1300" font-family="Helvetica Neue,Helvetica,Arial" font-size="26" letter-spacing="3" fill="#8a857c">A RULER THAT STAYS A DRAWING (an idea)</text>
+<text x="140" y="1350" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">Freeze a view with ortho on: the board then knows its scale. Draw a straight line with two ticks (the size sign)</text>
+<text x="140" y="1392" font-family="Helvetica Neue,Helvetica,Arial" font-size="30" fill="#2a2a2a">and its length in mm writes itself beside it, in your hand's colour, as you draw. Write a different number over it: that is the size you want.</text>
+<path fill="none" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M1900 1500H2350M1900 1475V1525M2350 1475V1525"/><text x="2080" y="1460" font-family="Menlo,monospace" font-size="34" fill="#b8892a">63.0</text>
+</svg>

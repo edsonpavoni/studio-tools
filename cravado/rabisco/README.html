@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rabisco ✏️</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="rabisco-pencil2">rabisco ✏️</h1>
+<p><em>Named rabisco on 2026-10-22 (was rascunho). Only the name
+changed: the folder <code>studio/rascunho/</code>, the address :8880,
+the <code>/rascunho</code> command and the file names stay as they
+were.</em></p>
+<p><strong>Use when:</strong> you want to draw on the iPad with the
+Pencil, with the feel of graphite on paper, and hand the drawing to a
+Claude Code session on the Mac by the session's name. Or the other way
+round: a session puts a picture under a sheet and you draw over it.</p>
+<p>One web page, served from the Mac over the studio Wi-Fi. No app
+store, no account, no cloud: the drawings are PNG files in this folder,
+and the "send" goes through the inbox socket every running Claude Code
+session already has.</p>
+<p><strong>Status 2026-10-20, 18:30: v1 complete.</strong> Server,
+graphite engine and interface merged into one app, reviewed and fixed
+(autosave races, smudge lift, three-finger pinch, load-while-drawing),
+pictures to draw over added. Start here; <code>HANDOFF.md</code> is the
+record of the three pieces before the merge; <code>PLAN.md</code> the
+research-to-build history; <code>research/</code> the eight reports
+behind it; <code>design/UI-SPEC.md</code> the interface spec;
+<code>graphite/README.md</code> the engine.</p>
+<h2 id="run">Run</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/rascunho&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./serve.sh</span>        <span class="co"># renders the docs, starts server.py on 8880 (once; rerunning is harmless)</span></span></code></pre></div>
+<p>Mac: http://localhost:8880 · iPad: <strong><a
+href="https://edsons-macbook-pro.local:8880">https://edsons-macbook-pro.local:8880</a></strong>
+(http and https on the same port since 2026-10-27; https for the mic in
+a home-screen app) (fallback: the Mac's LAN IP, printed on start).</p>
+<p><strong>Home-screen icon.</strong> On the iPad open that address in
+Safari, tap Share › <em>Add to Home Screen</em> › Add. The icon opens
+Rabisco full screen with no browser bars (the page ships a manifest and
+<code>icon-180.png</code>). For 120 Hz drawing turn off Settings ›
+Safari › Advanced › Feature Flags › <em>Prefer Page Rendering Updates
+Near 60fps</em>. The icon works whenever the Mac is awake on the same
+network: the server is always on, see <em>Always on</em>.</p>
+<h2 id="drawing">Drawing</h2>
+<p>Pencil draws with the active tool (pressure = darkness and a little
+width, tilt = the side of the lead). One finger smudges (after 5 px of
+travel, so two-finger gestures start clean). Two fingers pan and
+pinch-zoom (a third finger joining or leaving re-anchors, no jump). No
+tap gestures: undo and redo are the ↶ ↷ buttons only (two-finger undo
+and three-finger redo removed 2026-10-22, too easy to hit by accident).
+<strong>Hide the menu:</strong> swipe a finger down on the row (anywhere
+but the tool words, where sliding sets the size); only <em>send to
+<agent> ↗</em> stays, and a small circle on the left where undo was: tap
+it or swipe it up to bring the menu back. A finger that starts on the
+row never smudges. The Pencil wins over a finger already resting on the
+glass.</p>
+<p>The row along the bottom: ↶ undo, ↷ redo, the paper grid (off · dots
+· lines), the view button (tap: centre and fit the drawing; tap again:
+100%), then tool words <strong>2H · HB · 4B · eraser</strong> (tap
+selects, slide up or down sets the size S M L XL, double-tap resets),
+colour dots (tap; the dotted ring opens the full palette; each colour is
+its own layer, graphite multiplies over the others), <code>+</code> new
+sheet, <code>::</code> all sheets, and the sentence <strong>send to
+<em>name</em> ↗</strong>: tap the name to pick a session, the arrow to
+send. The hamsa shows for 2 s when the session has it, a caption says
+when the session <em>saw</em> it, and a reply from the session appears
+as a quiet card top-right (tap to dismiss).</p>
+<p>Desktop: mouse draws, shift+mouse is a finger, arrows pan, +/- zoom,
+z/y undo/redo. <code>?debug=1</code> shows ms per pointer event.</p>
+<p><strong>Drawing over a picture.</strong> Any session (or you, in
+Terminal) can put a PNG/JPEG under a sheet:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/place.py picture.png <span class="at">--note</span> <span class="st">&quot;the chapel, north wall&quot;</span>          <span class="co"># a new sheet; the iPad opens it</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/place.py picture.png <span class="at">--sheet</span> 2026-10-20_17-50-10              <span class="co"># under an existing sheet</span></span></code></pre></div>
+<p>The picture sits at the sheet's origin, fitted to the same size on
+every device, and the graphite multiplies over it like pencil on a
+print. Sending the sheet back sends the picture with your lines on it.
+If a hand is on the glass when a picture arrives, the iPad does not
+switch sheets: a caption says it is waiting in <code>::</code>. In a
+session: <code>/rascunho place &lt;image&gt; [note]</code>.</p>
+<h2 id="sending-seen-replies">Sending, seen, replies</h2>
+<p><strong>A send is the current view.</strong> What is on screen goes,
+at the screen's resolution, however far you zoomed in or out: zoom to
+the part you mean and send. (The grid aid stays out.)</p>
+<p>Sessions appear by the name you gave them (<code>/rename name</code>
+or <code>claude --name name</code>). A send saves
+<code>inbox/&lt;name&gt;/rascunho-&lt;stamp&gt;.png</code> and posts one
+line into the session's socket: the session reads the PNG without a
+prompt and answers in its own conversation; it can also reply to the
+iPad (<code>tools/reply.py</code>, or
+<code>/rascunho reply &lt;text&gt;</code>), with a picture if it wants.
+The server watches the session's transcript and marks the send
+<strong>seen</strong> when the Read happens.</p>
+<p><strong>Prerequisite, verified 2026-10-20.</strong> Sessions in
+bypass-permissions mode need
+<code>"crossSessionInbound": "accept"</code> in
+<code>~/.claude/settings.json</code> (set that day, backup
+<code>settings.json.bak-2026-10-20-sketch</code>); without it the
+message waits behind a 5-minute approval dialog. In default permission
+mode the Read of a file outside the session's folder asks once.</p>
+<p>The <code>/rascunho</code> command
+(<code>0000 AI/.claude/commands/rascunho.md</code>) gives every session
+<code>latest</code>, <code>list</code>, <code>reply &lt;text&gt;</code>
+and <code>place &lt;image&gt; [note]</code>.
+<code>tools/test_send.py &lt;session-name&gt; [text]</code> posts one
+test line to check a session before drawing.</p>
+<h2 id="night-notes-and-rabisco-inside-cravado-2026-10-2627">Night,
+notes, and rabisco inside cravado (2026-10-26/27)</h2>
+<ul>
+<li><strong>Night</strong> (the yin yang after fit): cravado's black and
+inks. The canvas is painted in the complement and shown inverted, so the
+sheet on disk is one sheet whichever face drew it; each colour has a
+night twin (graphite → white, azure → blue, teal → green, red → red, the
+rest their lightness turned over). Pencils are cravado's chalk widths at
+night (2H ×1.6, HB ×1.8, 4B ×2). A send at night is what he sees.
+<code>?night=1</code> asks for it without changing his own choice.</li>
+<li><strong>Notes</strong> (the comments glyph, top right): tap it and
+tap the paper, or drag it there; a card with a mic (dictation) and done.
+A note is kept with its sheet in
+<code>sheets/&lt;id&gt;/meta.json</code> and leaves only with a send:
+the picture carries the numbered rings, the message gets
+<code>Notes (the numbers on the drawing):</code> with each one,
+<code>(sent before)</code> on old ones. No hue: the paper's ink.</li>
+<li><strong>Inside cravado</strong>
+(<code>?night=1&amp;send=top</code>): send moves to the top edge,
+between cravado's capture (left) and notes (right); the session list
+opens downward, takes a touch only while open. <code>postMessage</code>
+both ways: rabisco → page <code>{rabisco:'night', on}</code>,
+<code>{rabisco:'mode', mode}</code>; page → rabisco
+<code>{rabisco:'underlay', png}</code>: a capture opens a new sheet (the
+one in hand is saved, an empty one is reused) and lies under the
+pencil.</li>
+<li><strong>Glyphs</strong> come from jeitinho's case
+(<code>studio/jeitinho/glyphs.html</code>): stroke 1.5 at 20 px. The
+eraser is cravado's rubber.</li>
+<li>The gallery shows each sheet in its day face (true colours); the
+reply card sits below the notes glyph and leaves the gallery and the
+session list alone.</li>
+</ul>
+<h2 id="server">Server</h2>
+<p><code>server.py</code> is the Mac side: one Python 3 stdlib file, no
+dependencies. <code>./serve.sh</code> renders the docs then starts it;
+or <code>python3 server.py [--port 8880]</code>. It binds
+<code>0.0.0.0</code>, prints the LAN URLs and logs one line per request
+to stderr (<code>serve.sh</code> sends that to
+<code>server.log</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code> and any file</td>
+<td>Static files from this folder. JS/CSS/HTML are sent
+<code>Cache-Control: no-cache</code> so a reload on the iPad always gets
+the current code.</td>
+</tr>
+<tr>
+<td><code>GET /sessions</code></td>
+<td>Running Claude Code sessions with a user-given name:
+<code>[{name, pid, sessionId, cwd, status, nameSource}]</code>, sorted
+by name. <code>?all=1</code> adds the auto-named ones. Read from
+<code>~/.claude/sessions/*.json</code>, kept only if the pid is alive
+and the socket exists.</td>
+</tr>
+<tr>
+<td><code>POST /send</code></td>
+<td>Body = PNG bytes. Headers <code>X-Session: &lt;name&gt;</code>
+(required), <code>X-Note</code>, <code>X-Sheet</code> (optional). Saves
+<code>inbox/&lt;name&gt;/rascunho-YYYY-MM-DD_HH-MM-SS.png</code>, logs
+it in <code>inbox/log.jsonl</code>, writes one JSON line into the
+session's socket (<code>/tmp/cc-socks/&lt;pid&gt;.sock</code>). Reply
+<code>{ok, id, path, session, delivered, detail}</code>. No such
+session: saved, <code>delivered: false</code>. Two sessions with the
+same name: <code>409</code>, <code>detail: "ambiguous"</code> plus the
+list. After a delivery the server watches that session's transcript for
+up to 15 min; when the session <code>Read</code>s the PNG the send is
+marked <strong>seen</strong> and a <code>seen</code> event goes
+out.</td>
+</tr>
+<tr>
+<td><code>GET /send-status?id=</code> ·
+<code>GET /sends?limit=</code></td>
+<td>One send
+(<code>{id, time, session, path, sheet, note, delivered, seen}</code>) ·
+the recent ones, newest first.</td>
+</tr>
+<tr>
+<td><code>POST /reply</code></td>
+<td>JSON <code>{"from", "sheet", "text", "image"}</code> from a session
+(<code>tools/reply.py</code> wraps it). <code>image</code> is an
+absolute path to a PNG/JPEG under your home folder or <code>/tmp</code>;
+it is copied under <code>replies/</code> and served at
+<code>/replies/&lt;id&gt;.png</code>. Stored as
+<code>replies/&lt;id&gt;.json</code>, pushed as a <code>reply</code>
+event.</td>
+</tr>
+<tr>
+<td><code>GET /replies?limit=</code></td>
+<td>Recent replies, newest first:
+<code>[{id, time, from, sheet, text, image}]</code>.</td>
+</tr>
+<tr>
+<td><code>POST /underlay[?sheet=]</code></td>
+<td>Body = PNG or JPEG bytes, headers <code>X-From</code>,
+<code>X-Note</code>. A picture to draw over:
+`sheets/<sheet>/underlay.png</td>
+</tr>
+<tr>
+<td><code>GET /events?since=&lt;seq&gt;&amp;timeout=&lt;s&gt;</code></td>
+<td>Long-poll (≤ 25 s).
+<code>{seq, events: [{seq, time, type, …}]}</code> with every event
+after <code>since</code>: <code>sent</code>, <code>seen</code>,
+<code>reply</code>, <code>underlay</code>. The server keeps the last
+200; <code>since=0&amp;timeout=0</code> returns the current
+<code>seq</code>; a <code>since</code> from before a server restart
+returns at once so the page resyncs.</td>
+</tr>
+<tr>
+<td><code>POST /tile?sheet=&amp;tx=&amp;ty=&amp;layer=</code></td>
+<td>PNG body →
+<code>sheets/&lt;sheet&gt;/&lt;tx&gt;_&lt;ty&gt;_&lt;colour hex&gt;.png</code>
+(atomic write): one density layer per colour. <code>DELETE</code>
+removes one, <code>GET</code> returns it (404 if missing).</td>
+</tr>
+<tr>
+<td><code>GET /sheet?sheet=</code></td>
+<td><code>{id, name, tiles: [[tx, ty, layer], …], updated, thumb, underlay}</code>
+(<code>underlay</code> is a URL or null).</td>
+</tr>
+<tr>
+<td><code>GET /sheets</code></td>
+<td><code>[{id, name, tiles (count), updated, thumb, underlay}]</code>,
+newest first. Folders starting with <code>_</code> (trash, the v1
+sheets) are skipped.</td>
+</tr>
+<tr>
+<td><code>POST /thumb?sheet=</code></td>
+<td>PNG body → <code>sheets/&lt;sheet&gt;/thumb.png</code>, served at
+<code>/sheets/&lt;sheet&gt;/thumb.png</code>. The page saves one on
+every send, before switching sheets, and when it goes to the
+background.</td>
+</tr>
+<tr>
+<td><code>POST /sheet-meta?sheet=</code></td>
+<td>JSON <code>{"name": "…"}</code> →
+<code>sheets/&lt;sheet&gt;/meta.json</code>.</td>
+</tr>
+<tr>
+<td><code>DELETE /sheet?sheet=</code></td>
+<td>Moves the sheet folder to
+<code>sheets/_trash/&lt;id&gt;-&lt;stamp&gt;/</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Names (sessions, sheets) are reduced to <code>[A-Za-z0-9._-]</code>.
+Max body 64 MB. No CORS (same origin). <strong>Trust model: the studio
+Wi-Fi.</strong> There is no authentication; anything on the network can
+send a drawing and a note into a session, or place a picture. Keep it on
+a network you trust (the travel router counts).</p>
+<p><strong>What the session receives.</strong>
+<code>{"type":"user","message":{"content":"New rascunho from the iPad: &lt;abs path&gt;\n&lt;note&gt;\nRead the PNG to see it.\nTo answer on the iPad: python3 .../tools/reply.py …"},"from":"rascunho","msg_id":"&lt;uuid&gt;","priority":"next"}</code>
+and a newline. The session shows it as a message from another session,
+starts a turn if idle and <code>Read</code>s the PNG. The socket sends
+nothing back, so "delivered" means the line was written (a few ms).</p>
+<h2 id="always-on">Always on</h2>
+<p>Since 2026-10-20 22:00 the server is kept running from login (today
+by <strong>Oraculo</strong>, <code>studio/oraculo</code>: the
+LaunchAgent <code>art.edsonpavoni.oraculo</code> starts
+<code>~/Applications/Oraculo.app</code>, whose runner runs
+<code>python3 server.py --port 8880</code> in this folder, log
+<code>~/Library/Logs/oraculo/rascunho.log</code>, and restarts it if it
+dies). Nothing to do here after a reboot. <code>serve.sh</code> still
+works for a Mac without the agent; while the agent runs it just reports
+the busy port.</p>
+<p>Why not a plain LaunchAgent: macOS gates Dropbox with a per-app
+permission that <code>/bin/zsh</code> or <code>python3</code> can never
+hold (the Full Disk Access attempt of 2026-10-20 never registered; a
+launchd zsh could <code>cd</code> here but not <code>ls</code> or append
+to <code>server.log</code>). An app bundle gets it and passes it to what
+it starts. Details, checks and undo:
+<code>studio/oraculo/README.md</code>. The wall with every tool: <a
+href="http://edsons-macbook-pro.local:8888">http://edsons-macbook-pro.local:8888</a>.</p>
+<p>Check: <code>curl -s localhost:8888/status</code> (state of every
+tool) · <code>curl -s localhost:8880/sessions</code>. Restart just this
+server: the <em>restart</em> button on the hub, or
+<code>curl -X POST "localhost:8888/restart?id=rascunho"</code>.</p>
+<h2 id="the-page">The page</h2>
+<p>No build step, no libraries, three layers of code:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>The interface markup (one row along the bottom) with the sheet's
+canvas inside <code>#sheet</code>; manifest and icon for the home
+screen.</td>
+</tr>
+<tr>
+<td><code>ui.js</code>, <code>style.css</code>,
+<code>palette.json</code></td>
+<td>The interface (spec: <code>design/UI-SPEC.md</code>; prototype:
+<code>design/</code>). Exposes <code>window.rascunhoUI</code> (hooks
+<code>onTool/onSize/onColour/onUndo/onNew/onOpenSheet/onGrid/onSession/onSend</code>,
+setters <code>setSessions/setSheets/setSent/toast/…</code>).</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>The app: canvas and view (pan, zoom), gestures, tool/colour/size
+binding, the underlay, autosave and load, gallery, send → seen → reply.
+<code>window.rascunho = {sheet, state, api, redrawAll, undo, redo, send, underlay}</code>
+for tests.</td>
+</tr>
+<tr>
+<td><code>sheet.js</code></td>
+<td>The sheet: <code>graphite/engine/</code> kernels wrapped into an
+unbounded sheet of 1024 px tiles (256 device px: the engine draws at
+<strong>4 sheet px per device px</strong>, the supersampling that makes
+the line thin and tonal), <strong>one 8-bit density layer per
+colour</strong>, composited with multiply through the engine's gamma
+LUT; undo per 128 px block (40 strokes or 160 MB); per-tile canvases
+drawn through the view transform; PNG round-trips for autosave; export
+of the drawn region (with the underlay).</td>
+</tr>
+<tr>
+<td><code>client.js</code></td>
+<td>The page's only contact with the server:
+<code>api.sessions/send/sendStatus/sends/replies/sheets/sheet/tileUrl/putTile/deleteTile/putThumb/thumbUrl/renameSheet/deleteSheet</code>
+(promises; failures throw the server's <code>detail</code>) and
+<code>subscribe(handler)</code>, a long-poll on <code>/events</code>
+that backs off while the server is down.</td>
+</tr>
+<tr>
+<td><code>graphite/</code></td>
+<td>The engine and its study (own README, MIT). <code>engine/</code>:
+<code>stroke.js</code> (samples → dabs), <code>dab.js</code> (pencil,
+kneaded, eraser, smudge kernels), <code>paper.js</code> (procedural
+tooth), <code>tools.js</code> (every tool as numbers). Test page:
+http://localhost:8880/graphite/test/.</td>
+</tr>
+<tr>
+<td><code>legacy-v1/</code></td>
+<td>The first engine page (own rasteriser), kept for reference, not
+served as the app.</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td><code>reply.py</code>, <code>place.py</code>,
+<code>test_send.py</code>, <code>stitch_sheet.py</code> (tiles → one PNG
+without a browser), <code>render_test.mjs</code>; <code>shots/</code>
+test screenshots, <code>reference/</code> feel comparisons (not in
+git).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Storage.</strong>
+<code>sheets/&lt;id&gt;/&lt;tx&gt;_&lt;ty&gt;_&lt;colour&gt;.png</code>:
+one density PNG per tile per colour (the R channel is the density, 0 =
+paper), autosaved 3 s after the last stroke, before switching sheets and
+when the page goes to the background; a layer touched again while its
+PNG is uploading stays unsaved; strokes drawn before a tile has loaded
+are merged into it. <code>thumb.png</code> and
+<code>underlay.png|jpg</code> beside them, <code>meta.json</code> for
+the name. Sheets from the first engine are parked in
+<code>sheets/_v1/</code> (different format). Inbox, sheets, replies and
+the log are data, not in git.</p>
+<p><strong>Tuning.</strong> Everything about the feel is numbers in
+<code>graphite/engine/tools.js</code> (sizes in reference document px,
+hardness, floors, tooth) and <code>graphite/engine/paper.js</code>;
+<code>sheet.js</code> only maps them. <code>SS</code> (4) and
+<code>TILE</code> (1024) at the top of <code>sheet.js</code>;
+<code>UNDERLAY_FIT</code> (2180 × 1640 device px) in
+<code>app.js</code>.</p>
+<p><strong>Not verified on the device yet (2026-10-20):</strong>
+tool-word slide and long-press timings with the Pencil, the
+smudge-versus-pan threshold, memory with many tiles (each tile holds 1
+MB per colour used).</p>
+<p><strong>Also sends through here (2026-10-23):</strong> DtMF, the
+iPhone shutter (<code>studio/dtmf/server.py</code>) imports
+<code>list_sessions</code>, <code>resolve_session</code>,
+<code>post_line</code> and the transcript helpers from this
+<code>server.py</code>. A change to the send path here reaches both
+tools; keep those names.</p>
+<h2 id="motion-jeitinho-2026-10-23">Motion (jeitinho, 2026-10-23)</h2>
+<p>The register through <code>motion.js</code> (placed by
+<code>studio/jeitinho/transmute.py sync</code>): the motion tokens and
+classes are copied into <code>index.html</code>'s own
+<code>&lt;style&gt;</code>, and <code>studio.css</code> is not linked,
+because the face stays rabisco's own (<code>style.css</code>, albedo).
+The paper, the graphite and a stroke being drawn never move, and the
+Pencil ends any motion on the sheet the frame it lands. The one element
+is <strong>handed</strong>. When the session has the drawing, a copy of
+what was sent lifts off the paper and rises toward the top of the
+screen, shrinking and fading in about 520 ms. It goes up, not down
+(Edson). The study is
+<code>studio/jeitinho/research/motion/studies/rabisco/</code>.</p>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>

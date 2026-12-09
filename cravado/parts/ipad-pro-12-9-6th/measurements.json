@@ -1,0 +1,24 @@
+[
+  {
+    "id": "F-001",
+    "dim": "screen_film_t",
+    "what": "anything on the glass: a protector's thickness (0 = bare glass)",
+    "value": 0,
+    "who": "Edson",
+    "at": "2026-10-26 19:45",
+    "instrument": "caliper",
+    "note": "Edson, chat 2026-10-26 19:44: \"Nothing is on the glass.\" (relayed by the wedge session, his words verbatim)",
+    "extrapolated": []
+  },
+  {
+    "id": "F-003",
+    "dim": "thickness",
+    "what": "thickness, glass to back housing (not over the camera)",
+    "value": 6.45,
+    "who": "Edson",
+    "at": "2026-10-27 02:29",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  }
+]

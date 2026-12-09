@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cravado · part</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? one studio part, whole: its 3D model rebuilt from the current numbers in the one viewer, its
+     views, and every dimension with where it came from and how much the tool trusts it. instrument · nigredo · no vessels. */
+  header{display:flex;align-items:center;gap:14px;padding:10px var(--edge) 8px;border-bottom:1px solid var(--rule)}
+  header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}   /* the sigil + the name go home (Edson, 13:48) */
+  header img{width:28px;height:28px;opacity:.9}
+  header .name{font-size:var(--fs-body)}
+  header .right{margin-left:auto;display:flex;gap:6px}
+  header button{min-height:var(--hit);min-width:var(--hit)}
+  main{padding:14px var(--edge) 60px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--gap)}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .title{margin:6px 0 2px}
+  .meta{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:12px}
+  .model{aspect-ratio:1/1;max-height:calc(100vh - 190px);width:100%}      /* the one viewer (viz.js): keys 1–0, the tap row */
+  .cap{margin-top:6px;font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.06em;min-height:0}
+  /* a dimension row is a target: tap it and the caliper reading goes in right there (Edson, 13:48) */
+  tr.dim{cursor:pointer} tr.dim:hover td{color:var(--fg)} tr.dim.on td{color:var(--fg)}
+  tr.entry td{padding:10px 0 16px;border-bottom:1px solid var(--rule-strong)}
+  .ent{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ent .inp{display:flex;align-items:center;min-height:var(--hit);border:1px solid var(--fg);padding:0 14px;gap:10px;flex:1;min-width:180px}
+  .ent .inp input{border:0;outline:none;padding:0;flex:1;font-family:var(--mono);font-size:var(--fs-name);text-align:right;min-width:60px;font-variant-numeric:tabular-nums}
+  .ent .inp .unit{color:var(--faint);font-size:var(--fs-label)}
+  .ent .note{display:flex;align-items:center;min-height:var(--hit);border:1px solid var(--rule-strong);padding:0 14px;flex:2;min-width:200px}
+  .ent .note input{border:0;outline:none;padding:0;flex:1;font-size:var(--fs-meta)}
+  .ent button{min-height:var(--hit);min-width:var(--hit)}
+  .ent button.go{color:var(--fg);border-color:var(--quiet)} .ent button.go:disabled{color:var(--faint);border-color:var(--rule)}
+  .ent .exp{flex-basis:100%;color:var(--quiet);font-size:var(--fs-meta)}
+  .ent .exp a{border:0;color:var(--quiet)} .ent .exp a:hover{color:var(--accent)}
+  .ent .exp.ok{color:var(--ok)} .ent .exp.bad{color:var(--warn)}
+  /* a row with a card opens the card itself (the merge, Edson 14:20): one way to measure, two doors */
+  /* the compact editor under a row: the drawing with that dimension lit, one field, ok (Edson 22:33: any row, any time) */
+  .ent{display:flex;flex-direction:column;gap:12px}
+  .ent .efig{aspect-ratio:1/1;width:100%;max-height:440px;margin:0 auto;position:relative} .ent .efig svg{position:absolute;inset:0;width:100%;height:100%}   /* big enough to read (Edson 22:38) */
+  .ent .eright{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .ent .eq{font-size:var(--fs-body);color:var(--fg)}
+  .ent .opts{display:flex;gap:6px;flex-wrap:wrap} .ent .opts button{flex:1;min-height:var(--hit);text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta)}
+  .ent .eacts{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px} .ent .eacts button{min-height:var(--hit)}
+  .views{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .views .v{position:relative;aspect-ratio:1/1}
+  .views svg{position:absolute;inset:0;width:100%;height:100%}
+  .dwg line,.dwg rect,.dwg circle{fill:none;stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke}
+  .dwg .q{stroke:var(--quiet)} .dwg .hid{stroke:var(--quiet);stroke-dasharray:4 3} .dwg .cl{stroke:var(--faint);stroke-dasharray:9 3 2 3}
+  .dwg .dim{stroke:var(--quiet)} .dwg .lit{stroke:var(--accent);stroke-width:1.4}
+  .dwg text{font:10px var(--mono);fill:var(--quiet);letter-spacing:.04em;stroke:none !important}
+  .dwg text.lit{fill:var(--accent);font-size:12px} .dwg text.q{fill:var(--faint);font-size:9px} .dwg text.cap{fill:var(--faint);font-size:9px;letter-spacing:.08em}
+  table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
+  th{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);font-weight:400;text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule-strong)}
+  td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.c{white-space:nowrap}
+  .conf{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:middle;background:var(--faint)}
+  .conf.high{background:var(--ok)} .conf.medium{background:var(--warn)} .conf.low{background:var(--bad)} .conf.measured{background:var(--quiet)}
+  tr.low td{color:var(--fg)} tr.high td,tr.measured td{color:var(--quiet)} tr.high td.n,tr.measured td.n{color:var(--fg)}
+  td.measured-src{color:var(--quiet)} td.high-src{color:var(--ok)}
+  .ref{color:var(--faint);font-size:var(--fs-label);display:block;margin-top:2px}
+  .files{margin-top:16px;color:var(--quiet);font-size:var(--fs-meta)}
+  .files a{border:0;color:var(--quiet);display:block;font-family:var(--mono);font-size:var(--fs-label)}
+  .legend{margin:10px 0 0;color:var(--faint);font-size:var(--fs-label);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="home"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
+  <span class="quiet" id="crumb">studio part</span>
+  <div class="right">
+    <button onclick="location.href='studio.html'">studio parts</button>
+    <button id="dwgBtn">drawings</button>
+    <button onclick="location.href='measure.html'">measure</button>
+  </div>
+</header>
+<main>
+  <div>
+    <div class="model" id="model"></div>
+    <div class="cap" id="modelCap"></div>
+    <input type="file" id="dwgFile" accept="image/*,.pdf" multiple hidden>
+    <div class="views" id="views"></div>
+  </div>
+  <div>
+    <div class="name title" id="pname">…</div>
+    <div class="meta" id="pmeta"></div>
+    <table id="dims"><thead><tr><th></th><th>dimension</th><th>value</th><th>source</th></tr></thead><tbody></tbody></table>
+    <div class="legend">■ measured by me · ■ high: printed on a drawing or datasheet, or extrapolated from a measurement · ■ medium: a listing or a scaled reference · ■ low: estimated or assumed → asked</div>
+    <div class="files" id="files"></div>
+  </div>
+</main>
+<script type="module">
+import { mount } from './viz.js?v=20261022e';
+const PROJ = (() => { const q = new URLSearchParams(location.search).get('project'); if (q) return q; try { return localStorage.getItem('cravado.project') || ''; } catch (e) { return ''; } })();
+const PQ = PROJ ? '&project=' + encodeURIComponent(PROJ) : '';
+const $ = s => document.querySelector(s);
+const id = new URLSearchParams(location.search).get('id') || 'roller485-lite';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => v === null || v === undefined ? '—' : Array.isArray(v) ? v.map(fmt).join(' × ') : typeof v === 'number' ? (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(2)) : String(v);
+
+let part = null, asks = [], open = null;
+const askOf = d => asks.find(a => a.part === part.id && a.dim === d.id);
+function cls(d) { return d.source === 'measured' ? 'measured' : (d.source === 'extrapolated' || d.confidence === 'high') ? 'high' : d.confidence === 'medium' ? 'medium' : 'low'; }
+function rows() {
+  // every row is a target (Edson, 22:33: "click and update the measure of anything"): one compact editor opens in place
+  const tb = $('#dims tbody');
+  tb.innerHTML = (part.dims || []).map(d => {
+    const c = cls(d), on = open === d.id, ask = askOf(d);
+    const src = d.source === 'measured' ? 'measured by me' : d.source;
+    return `<tr class="${c} dim ${on ? 'on' : ''}" data-dim="${d.id}"><td class="c"><span class="conf ${c}"></span></td><td>${d.what}${ask ? ` <span class="faint mono">${ask.id}</span>` : ''}${d.cant ? ` <span class="faint">· can't: ${d.cant}</span>` : ''}</td><td class="n">${fmt(d.value)} ${d.unit || ''}</td><td class="${c === 'measured' ? 'measured-src' : c === 'high' ? 'high-src' : ''}">${src}<span class="ref">${d.ref || ''}</span></td></tr>` + (on ? entry(d) : '');
+  }).join('');
+  tb.querySelectorAll('tr.dim').forEach(tr => tr.onclick = () => { open = open === tr.dataset.dim ? null : tr.dataset.dim; choice = null; rows(); const i = $('#val'); if (i) i.focus(); });
+  const d = part.dims.find(x => x.id === open); if (!d) return;
+  // the drawing with this dimension lit, when the part has one
+  const fig = $('#efig');
+  if (fig) fetch(`/api/figure?part=${encodeURIComponent(part.id)}&dim=${encodeURIComponent(d.id)}&t=${Date.now()}`).then(r => r.ok ? r.text() : '').then(s => {
+    if (!s) { fig.remove(); return; }
+    fig.innerHTML = s.replace('<svg ', '<svg class="dwg" ');
+    // crop the sheet to what is drawn, so the part fills the width (Edson 22:38: too small to be useful)
+    const svg = fig.querySelector('svg'); svg.querySelectorAll('text.cap').forEach(x => x.remove());
+    const bb = svg.getBBox(), m = 10;
+    svg.setAttribute('viewBox', `${bb.x - m} ${bb.y - m} ${bb.width + 2 * m} ${bb.height + 2 * m}`);
+    fig.style.aspectRatio = `${bb.width + 2 * m} / ${bb.height + 2 * m}`;
+  });
+  const go = $('#go'), inp = $('#val');
+  const value = () => {
+    if (d.options) return choice;
+    if (Array.isArray(d.value)) { const ns = (inp.value.match(/-?\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.'))); return ns.length === d.value.length ? ns : null; }
+    if (typeof d.value === 'string' || (d.value === null && d.unit === '')) return inp.value.trim() || null;
+    const v = parseFloat((inp.value || '').replace(',', '.')); return isNaN(v) ? null : v;
+  };
+  const check = () => {
+    const v = value(); go.disabled = v === null || v === undefined;
+    const ex = $('#exp'); if (!ex) return;
+    const was = d.source === 'measured' ? (d.prev || {}) : d;
+    if (typeof v === 'number' && typeof d.tol === 'number' && typeof was.value === 'number') {
+      const ok = Math.abs(v - was.value) <= d.tol;
+      ex.className = 'exp ' + (ok ? 'ok' : 'bad'); ex.textContent = (ok ? 'in range' : 'outside · read again?') + ` · expect ${fmt(was.value - d.tol)} – ${fmt(was.value + d.tol)} ${d.unit || ''}`;
+    } else { ex.className = 'exp'; ex.textContent = `now ${fmt(d.value)} ${d.unit || ''} · ${d.source === 'measured' ? 'measured by me' : d.source}`; }
+  };
+  if (inp) { inp.oninput = check; inp.onkeydown = ev => { if (ev.key === 'Enter' && !go.disabled) go.click(); if (ev.key === 'Escape') { open = null; rows(); } }; }
+  document.querySelectorAll('.ent .opt').forEach(b => b.onclick = ev => { ev.stopPropagation(); choice = b.dataset.opt; document.querySelectorAll('.ent .opt').forEach(x => x.classList.toggle('on', x === b)); check(); });
+  check();
+  $('#cancel').onclick = ev => { ev.stopPropagation(); open = null; rows(); };
+  const un = $('#undoE'); if (un) un.onclick = async ev => { ev.stopPropagation(); un.disabled = true; await post('/api/undo', { part: part.id, dim: d.id }); await load(); };
+  go.onclick = async ev => {
+    ev.stopPropagation(); go.disabled = true;
+    const j = await post('/api/measure', { part: part.id, dim: d.id, value: value(), note: $('#note').value.trim() });
+    if (j.error) { $('#exp').className = 'exp bad'; $('#exp').textContent = j.error; go.disabled = false; return; }
+    open = null; await load();
+  };
+}
+let choice = null;
+async function post(url, body) { if (PROJ) body.project = PROJ; const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
+function entry(d) {
+  const ask = askOf(d);
+  const q = ask ? ask.ask : d.what;
+  const field = d.options
+    ? `<div class="opts">${d.options.map(o => `<button class="opt ${d.value === o ? 'on' : ''}" data-opt="${o}">${o}</button>`).join('')}</div>`
+    : `<div class="inp"><input id="val" inputmode="${Array.isArray(d.value) || typeof d.value === 'string' ? 'text' : 'decimal'}" placeholder="${Array.isArray(d.value) ? d.value.join(' × ') : fmt(d.value)}" autocomplete="off"><span class="unit">${d.unit || ''}</span></div>`;
+  return `<tr class="entry"><td colspan="4"><div class="ent" onclick="event.stopPropagation()">
+    <div class="efig" id="efig"></div>
+    <div class="eright">
+      <div class="eq">${q}</div>
+      ${field}
+      <div class="note"><input id="note" placeholder="note (optional)"></div>
+      <div class="eacts"><button id="cancel">cancel</button>${d.source === 'measured' ? '<button id="undoE">undo</button>' : ''}<button id="go" class="go" disabled>${d.source === 'measured' ? 'measure again →' : 'measured →'}</button></div>
+      <span class="exp" id="exp"></span>
+    </div></div></td></tr>`;
+}
+async function load() {
+  part = await (await fetch('/api/part?id=' + id + '&t=' + Date.now())).json();
+  try { const j = await (await fetch('/api/job?t=' + Date.now() + PQ)).json(); asks = j.asks || []; } catch (e) {}
+  $('#crumb').textContent = part.id;
+  $('#pname').textContent = part.name || part.id;
+  $('#pmeta').textContent = [part.sku, part.status, part.status_note].filter(Boolean).join(' · ');
+  rows();
+  if (window.cravado && part.shape) window.cravado.load([{ part: part.id, name: part.name || part.id }]);
+}
+async function main() {
+  await load();
+  $('#files').innerHTML = (part.files || []).length ? 'files · ' + part.files.map(f => `<a href="parts/${part.id}/drawings/${f}" target="_blank">${f}</a>`).join('') : '';
+  // views
+  const views = part.id === 'roller485-lite' ? ['side', 'bottom', 'top'] : part.id === 'bearing-6701zz' ? ['bearing'] : part.shape ? ['shape-top', 'shape-side'] : [];
+  $('#views').innerHTML = views.map(v => `<div class="v" data-view="${v}"></div>`).join('');
+  for (const el of $('#views').children) {
+    const r = await fetch('/api/view?part=' + part.id + '&view=' + el.dataset.view);
+    if (r.ok) el.innerHTML = (await r.text()).replace('<svg ', '<svg class="dwg" ');
+  }
+  if (part.shape) {
+    window.cravado = mount($('#model'), { models: [{ part: part.id, name: part.name || part.id }] });   // the one viewer, as on the assembly
+  } else $('#modelCap').textContent = 'no shape yet: the session writes one when it solves the part';
+  $('#dwgBtn').onclick = () => $('#dwgFile').click();
+  $('#dwgFile').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+    let n = 0, ok = true;
+    for (const f of files) {
+      $('#dwgBtn').textContent = 'sending ' + (++n) + '/' + files.length;
+      const r = await fetch('/api/drawing?part=' + part.id, { method: 'POST', headers: { 'Content-Type': f.type || 'image/jpeg' }, body: f });
+      ok = ok && (await r.json()).notified;
+    }
+    $('#dwgBtn').textContent = 'drawings';
+    $('#modelCap').textContent = (ok ? 'filed; the session is reading' : 'filed; no session listening') + ' · ' + files.map(f => f.name).join(', ');
+  };
+}
+
+main();
+</script>
+</body>
+</html>

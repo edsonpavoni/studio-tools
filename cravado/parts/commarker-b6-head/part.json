@@ -1,0 +1,305 @@
+{
+  "id": "commarker-b6-head",
+  "name": "ComMarker B6 MOPA · galvo head (the part the camera bracket holds on to)",
+  "sku": "ComMarker B6 MOPA 60 W",
+  "status": "partly measured",
+  "status_note": "Photos and the manual in (2026-10-21 23:07). The camera goes under the head behind the barrel, by the supporting shelf (Edson). The shelf's own screws are M5 (manual) but they hold and level the head: not used for the bracket. The plate goes on the two flat (countersunk) cover screws between the barrel and the shelf; their thread is not published: Edson takes one out.",
+  "sources": {
+    "studio": "studio/B6-Mopa/README.md + studio/equipment/b6-mopa.md: F-theta f = 210 mm, field 150 × 150, LightBurn set to 157 × 157; a forum owner reports autofocus at 233 mm",
+    "web": "searched 2026-10-21 23:07: ComMarker store/blog/support, manualslib, reviews (makerhacks, techradar): no drawing of the head; screw kit = M5×14, M5×10, M4×12, M5×12.",
+    "photos": "Edson's photos 2026-10-21 20:46 (project photos/cravado/2026-10-21_C4_IMG_8044–8047): the head is a long black box with the red nose; the F-theta lens sits on a short round barrel below the bottom face, near the front; the bottom face is flat with a row of socket-head screws and a slot near the front edge; the camera is taped flat under that face beside the barrel, lens down, header to the back, cable taped along the body; the body sits on a column with a dovetail/lead-screw behind it",
+    "photos_2": "Edson 2026-10-21 22:54 (IMG_8049–8050): the bottom face's screws are countersunk hex (flat heads); the body's side is a plain extrusion with two grooves, no obstacle for a clamp",
+    "manual": "ComMarker B6 user manual (commarker.com, B6UserManual.pdf, rev 2025-07-29; copy in drawings/): the laser head is fixed to the supporting shelf with 4× M5×14 (p.5 step 3); shelf to pole 2× M5×12; pole to base 4× M5×10; integrated machine 4× M4×12. p.7: the four screws on the supporting shelf are loosened, never removed, to move the head; set screws keep it level; the front ones must not be tightened hard. Focus sensor works 120–280 mm, 'measured from the bottom line of the laser head to the material'. No dimension of the head's underside or its cover screws is published.",
+    "photos_3": "Edson 2026-10-21 23:06 (IMG_8051–8052): where he wants the camera: under the head, behind the lens barrel, close to the supporting shelf and its socket-head screws, lens down"
+  },
+  "shape": null,
+  "dims": [
+    {
+      "id": "hold",
+      "what": "what the bracket holds on to",
+      "value": "yes, threaded holes",
+      "unit": "",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 22:54 · Edson 22:54: one screw out or a bracket around the head; cravado chose the screws (located, no slip, the camera stays calibrated); clamp around the body is the fallback",
+      "feature": "the bracket's seat",
+      "confidence": "high",
+      "ask": "Take one bottom-face screw out: can a longer screw of the same thread hold a plate there?",
+      "ask_pt": "Tire um parafuso da face de baixo: um parafuso mais longo da mesma rosca segura uma placa ali?",
+      "options": [
+        "yes, threaded holes",
+        "no: ring around the lens barrel",
+        "no: clamp over the body's edge"
+      ],
+      "options_pt": [
+        "sim, furos roscados",
+        "não: anel em volta do canhão",
+        "não: grampo na borda do corpo"
+      ],
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": "photos 2026-10-21: a flat bottom face with socket-head screws beside the lens barrel",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "screw",
+      "what": "the bottom-face screws (countersunk hex, flat heads), thread",
+      "value": "M5",
+      "unit": "",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 23:18 · Edson 23:17",
+      "feature": "the plate's screws",
+      "confidence": "high",
+      "ask": "Take out one of the two flat screws between the lens barrel and the shelf: which thread?",
+      "ask_pt": "Tire um dos dois parafusos chatos entre o canhão da lente e a prateleira: que rosca?",
+      "options": [
+        "M3",
+        "M4",
+        "M5",
+        "other"
+      ],
+      "options_pt": [
+        "M3",
+        "M4",
+        "M5",
+        "outra"
+      ],
+      "when": {
+        "hold": "yes, threaded holes"
+      },
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": "countersunk cover screws, not in the manual (the manual only gives the shelf's M5×14); Edson measures",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "screw_cc",
+      "what": "the two shelf screws behind the lens (the pair the plate slides under), centre to centre",
+      "value": 44.0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 23:18 · Edson 23:17: 52.5 over the two heads − 8.5 one head",
+      "feature": "the plate's hole pattern",
+      "confidence": "high",
+      "ask": "Those two flat screws, between the barrel and the shelf: centre to centre?",
+      "ask_pt": "Esses dois parafusos chatos, entre o canhão e a prateleira: distância entre centros?",
+      "when": {
+        "hold": "yes, threaded holes"
+      },
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": "unknown",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "screw_len",
+      "what": "the flat screw you took out: its length (head included)",
+      "value": null,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "not asked: it served bracket v1 (on the cover screws), superseded by Edson's hinged arm on the shelf's back screws",
+      "feature": "the bill of materials: a longer M5 flat head",
+      "confidence": "low"
+    },
+    {
+      "id": "barrel_d",
+      "what": "the laser lens (the big round glass under the head), outside diameter",
+      "value": 60.0,
+      "unit": "mm",
+      "source": "estimated",
+      "ref": "photo IMG_8046, scaled against the 32 mm camera board · not asked: the plate sits on the two screws behind the lens, far from it (Edson 23:19)",
+      "feature": "keep-out: the plate goes around it",
+      "confidence": "low"
+    },
+    {
+      "id": "barrel_drop",
+      "what": "the laser lens: how far it hangs below the head's bottom face",
+      "value": 15.0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 23:21 · Edson 23:21",
+      "feature": "the camera lens need not hang lower than this",
+      "confidence": "high",
+      "ask": "How far does the big round laser lens hang below the head's bottom face?",
+      "ask_pt": "Quanto a lente grande e redonda do laser desce abaixo da face de baixo da cabeça?",
+      "tol": 8.0,
+      "why": "the camera must hang at least this low, or its 120° view sees the side of the laser lens instead of the work",
+      "why_pt": "a câmera precisa ficar pelo menos tão baixa quanto isso, senão sua visão de 120° vê a lateral da lente do laser em vez do trabalho",
+      "prev": {
+        "value": 25.0,
+        "source": "estimated",
+        "ref": "photo IMG_8046",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "barrel_gap",
+      "what": "from the laser lens's edge to the nearer of the two flat screws",
+      "value": null,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "unknown · not asked: the plate sits on the two screws behind the lens, far from it (Edson 23:19)",
+      "feature": "room for the plate",
+      "confidence": "low"
+    },
+    {
+      "id": "body_w",
+      "what": "the head body's width where a clamp would go",
+      "value": null,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "unknown",
+      "feature": "the clamp's opening",
+      "confidence": "low",
+      "ask": "The head body's width, where the clamp would go over it?",
+      "ask_pt": "A largura do corpo da cabeça, onde o grampo passaria?",
+      "when": {
+        "hold": "no: clamp over the body's edge"
+      }
+    },
+    {
+      "id": "focus_h",
+      "what": "lens bottom to the work plane at focus",
+      "value": 300.0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-21 23:21 · Edson 23:21: around 30 cm between the lens and the centre of the bed, in focus",
+      "feature": "the camera's distance to the work",
+      "confidence": "high",
+      "ask": "At focus: bed to the bottom of the lens (a ruler standing on the bed)?",
+      "ask_pt": "Em foco: da mesa ao fundo da lente (uma régua em pé na mesa)?",
+      "tol": 10.0,
+      "prev": {
+        "value": 233.0,
+        "source": "estimated",
+        "ref": "manual: the measuring distance is from the bottom line of the laser head to the material; sensor range 120–280 mm; a forum owner reports 233",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "field",
+      "what": "marking field",
+      "value": 150.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "studio/equipment/b6-mopa.md: 150 × 150 verified 2026-05-10",
+      "feature": "what the camera must see whole",
+      "confidence": "high"
+    },
+    {
+      "id": "shelf_screw",
+      "what": "head-to-shelf screws (hold and level the head: not for the bracket)",
+      "value": "M5 × 14",
+      "unit": "",
+      "source": "datasheet",
+      "ref": "B6 manual p.5 step 3: 4 Screws M5 x 14",
+      "feature": "keep clear",
+      "confidence": "high"
+    },
+    {
+      "id": "back_screws",
+      "what": "the supporting shelf's back screws: how many the arm takes",
+      "value": "both",
+      "unit": "",
+      "source": "measured",
+      "ref": "Edson 2026-10-22 00:18 · Edson 00:17: the plate half-takes both screws (sketches C, D)",
+      "feature": "the arm's seat",
+      "confidence": "high",
+      "ask": "Under the shelf, behind the column: will the arm take one back screw or both?",
+      "ask_pt": "Embaixo da prateleira, atrás da coluna: o braço pega um parafuso de trás ou os dois?",
+      "options": [
+        "one",
+        "both"
+      ],
+      "options_pt": [
+        "um",
+        "os dois"
+      ],
+      "why": "one screw lets the arm swing around it; both hold it square",
+      "why_pt": "um parafuso deixa o braço girar em volta dele; os dois o mantêm no esquadro",
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": "Edson's sketch 2026-10-22 00:07 (detail A): the arm hangs from the back of the shelf; the manual (p.7) says the two back screws need not be fastened · Edson 00:17 (sketches C, D): the plate takes half of each of the two screws: two open notches slide under their heads",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "back_screw",
+      "what": "the shelf's back screw, thread",
+      "value": "M5",
+      "unit": "",
+      "source": "datasheet",
+      "ref": "B6 manual (M5 screws on the shelf and head), confirmed by the head measured 8.5 = an M5 socket head (ISO 4762)",
+      "feature": "the arm's hole",
+      "confidence": "high"
+    },
+    {
+      "id": "back_screw_len",
+      "what": "that screw's length (under the head)",
+      "value": null,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "not asked: the screws stay, the plate slides under their heads (Edson, sketch D)",
+      "feature": "the replacement: this + the arm's thickness",
+      "confidence": "low"
+    },
+    {
+      "id": "back_screw_cc",
+      "what": "the two back shelf screws, centre to centre (= screw_cc, the same pair)",
+      "value": 44.0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-22 00:24 · same screws as Edson 23:17: 52.5 over the two heads − 8.5 one head (not re-measured)",
+      "feature": "the arm's two holes",
+      "confidence": "high",
+      "when": {
+        "back_screws": "both"
+      },
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": "unknown",
+        "confidence": "low"
+      },
+      "derive": [
+        "screw_cc"
+      ]
+    },
+    {
+      "id": "back_head_d",
+      "what": "those screws' heads, diameter",
+      "value": 8.5,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-22 00:24 · Edson 23:17: the one head in his 52.5 − 8.5 (not re-measured)",
+      "feature": "the notch must be narrower than this",
+      "confidence": "high",
+      "ask": "One of those screw heads: its diameter?",
+      "ask_pt": "Uma dessas cabeças de parafuso: o diâmetro?",
+      "tol": 1.0,
+      "why": "each notch is wider than the thread and narrower than the head",
+      "prev": {
+        "value": 8.5,
+        "source": "estimated",
+        "ref": "an M5 socket head is 8.5 (ISO 4762); the photos show socket heads",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "cam_side",
+      "what": "the camera's centre, sideways from the middle of the two shelf screws (to clear the column)",
+      "value": 0.0,
+      "unit": "mm",
+      "source": "intent",
+      "ref": "intent · Edson, sketch F (2026-10-22 00:36): the tab and camera centred under the plate",
+      "feature": "the column must stay out of the camera's view",
+      "confidence": "high"
+    }
+  ]
+}

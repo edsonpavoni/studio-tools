@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>cravado · assembly</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? the assembly on the bench: the whole thing turning in the viewer, every layer under a finger,
+     and beside it its versions and its parts in three groups: studio parts from the shelf, the project's own parts with
+     the gate's colour from their rows, the drawn things. instrument · nigredo · no vessels. */
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;gap:14px;padding:10px var(--edge) 8px;border-bottom:1px solid var(--rule)}
+  header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}   /* the sigil + the name go home (Edson, 13:48) */
+  header img{width:28px;height:28px;opacity:.9}
+  header .name{font-size:var(--fs-body)}
+  header .right{margin-left:auto;display:flex;gap:6px}
+  header button{min-height:var(--hit);min-width:var(--hit)}
+  main{padding:14px var(--edge) 60px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--gap)}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  #viz{height:calc(100vh - 110px);min-height:420px;max-height:900px}
+  @media (max-width:900px){#viz{height:70vh}}
+  .title{margin:4px 0 2px}
+  .meta{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:10px}
+  .note{color:var(--quiet);font-size:var(--fs-meta);line-height:1.5;margin:0 0 14px}
+  /* the version: one line; a click opens the list (an assembly can have dozens of versions: Edson, 13:44) */
+  .versions{position:relative;margin:0 0 18px}
+  .versions .cur{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--hit);border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:0;text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta);color:var(--fg);text-align:left}
+  .versions .cur .v{font-family:var(--mono);color:var(--accent)}
+  .versions .cur .d{font-family:var(--mono);color:var(--faint)}
+  .versions .cur .nt{flex:1;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .versions .cur .arr{color:var(--faint);transition:transform var(--t) var(--ease)}
+  .versions.open .cur .arr{transform:rotate(180deg)}
+  .versions .list{display:none;max-height:50vh;overflow:auto;border-bottom:1px solid var(--rule)}
+  .versions.open .list{display:block}
+  .versions .list button{display:grid;grid-template-columns:auto auto 1fr;gap:0 12px;align-items:baseline;width:100%;min-height:var(--hit);border:0;border-bottom:1px solid var(--rule);padding:8px 0 8px 14px;text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta);color:var(--quiet);text-align:left}
+  .versions .list button:last-child{border-bottom:0}
+  .versions .list button .v{font-family:var(--mono);color:var(--quiet)} .versions .list button.on .v{color:var(--accent)}
+  .versions .list button.on{color:var(--fg)}
+  .versions .list button .d{font-family:var(--mono);color:var(--faint)}
+  .versions .list button:disabled{color:var(--faint);cursor:default}
+  .group{margin-top:16px}
+  .group>.label{display:block;padding-bottom:6px;border-bottom:1px solid var(--rule-strong)}
+  .row{display:grid;grid-template-columns:14px 1fr auto;gap:2px 12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit)}
+  .row .nm{color:var(--fg)}
+  .row a.nm{border:0;color:var(--fg)} .row a.nm:hover{color:var(--accent)}
+  .row .n{font-family:var(--mono);color:var(--faint);white-space:nowrap}
+  .row .sub{grid-column:2/4;color:var(--quiet)}
+  .row .sub i{font-style:normal;color:var(--faint)}
+  .sq{width:8px;height:8px;display:inline-block;background:var(--faint);vertical-align:middle}
+  .sq.red{background:var(--bad)} .sq.amber,.sq.check{background:var(--warn)} .sq.green{background:var(--ok)} .sq.flag{background:var(--warn)}
+  .rows{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+  .rows button{min-height:var(--hit);font-family:var(--mono);letter-spacing:.04em;text-transform:none;padding:2px 9px;border-color:var(--rule)}
+  .rows button.red{color:var(--bad)} .rows button.amber,.rows button.check{color:var(--warn)} .rows button.green{color:var(--ok)}
+  .make{font-family:var(--mono);color:var(--faint)}
+  .missing{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="home"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
+  <span class="quiet" id="crumb">assembly</span>
+  <div class="right">
+    <button onclick="location.href='measure.html'" id="measureBtn">measure</button>
+    <button id="lang">pt</button>
+  </div>
+</header>
+<main>
+  <div id="viz"></div>
+  <div>
+    <div class="name title" id="aname">…</div>
+    <div class="meta" id="ameta"></div>
+    <p class="note" id="anote"></p>
+    <a id="sketchA" target="_blank" hidden style="border:0;display:block;margin:0 0 14px"><img id="sketch" alt="" style="width:100%;border:1px solid var(--rule);filter:invert(.92) hue-rotate(180deg)"></a>
+    <div class="versions" id="versions"></div>
+    <div class="group"><span class="label" id="lStudio">studio parts</span><div id="gStudio"></div></div>
+    <div class="group"><span class="label" id="lParts">parts</span><div id="gParts"></div></div>
+    <div class="group"><span class="label" id="lDrawn">drawn</span><div id="gDrawn"></div></div>
+  </div>
+</main>
+<script type="module">
+import { mount } from './viz.js?v=20261022e';
+const PROJ = (() => { const q = new URLSearchParams(location.search).get('project'); if (q) return q; try { return localStorage.getItem('cravado.project') || ''; } catch (e) { return ''; } })();
+const PQ = PROJ ? '&project=' + encodeURIComponent(PROJ) : '';
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search);
+const state = { lang: 'en', a: null };
+try { state.lang = localStorage.getItem('cravado.lang') || 'en'; } catch (e) {}
+const UI = {
+  en: { home: 'home', measure: 'measure', studio: 'studio parts', parts: 'parts', drawn: 'drawn', current: 'current', print: 'print', cut: 'cut', engrave: 'engrave', missing: 'file missing', notshown: 'not placed', flagged: 'to measure', stale: 'superseded', rows: 'rows', none: 'no rows named' },
+  pt: { home: 'início', measure: 'medir', studio: 'peças do estúdio', parts: 'peças', drawn: 'desenhadas', current: 'atual', print: 'impressão', cut: 'corte', engrave: 'gravação', missing: 'arquivo faltando', notshown: 'não posicionada', flagged: 'a medir', stale: 'superada', rows: 'contatos', none: 'nenhum contato nomeado' },
+};
+const U = k => UI[state.lang][k] || k;
+const L = (o, k) => (state.lang === 'pt' && o && o[k + '_pt']) ? o[k + '_pt'] : (o ? o[k] : '');
+const row = (it, extra, sub) => `<div class="row"><i class="sq ${extra.sq || ''}"></i>${extra.nm}<span class="n">${extra.n || ''}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+
+function render() {
+  const a = state.a; if (!a) return;
+  document.documentElement.lang = state.lang;
+  $('#lang').textContent = state.lang === 'en' ? 'pt' : 'en';
+  $('#measureBtn').textContent = U('measure');
+  $('#lStudio').textContent = U('studio'); $('#lParts').textContent = U('parts'); $('#lDrawn').textContent = U('drawn');
+  $('#crumb').textContent = a.folder;
+  $('#aname').textContent = L(a, 'name');
+  $('#ameta').textContent = [a.version, a.created, a.stale ? U('stale') : ''].filter(Boolean).join(' · ');
+  $('#anote').textContent = L(a, 'note') || '';
+  // the idea it came from (Edson's drawing), beside the CAD, so he can correct it by eye
+  if (a.sketch_url) { $('#sketch').src = a.sketch_url; $('#sketchA').href = a.sketch_url; $('#sketchA').hidden = false; }
+  const cur = q.get('v') || a.version;
+  const vs = (a.versions || []).slice().reverse();
+  const curV = vs.find(v => v.v === cur) || { v: cur, at: a.created, note: a.note };
+  const n = vs.length;
+  $('#versions').innerHTML = `<button class="cur"><span class="v">${curV.v}</span><span class="d">${(curV.at || '').slice(0, 10)}</span><span class="nt">${curV.v === a.version ? U('current') + (curV.note ? ' · ' : '') : ''}${curV.note || ''}</span><span class="d">${n} ${state.lang === 'pt' ? 'versões' : 'versions'}</span><span class="arr">▾</span></button>
+    <div class="list">${vs.map(v => `<button class="${v.v === cur ? 'on' : ''}" data-v="${v.v}" ${v.snapshot || v.v === a.version ? '' : 'disabled'}><span class="v">${v.v}</span><span class="d">${(v.at || '').slice(0, 16)}</span><span>${v.v === a.version ? U('current') + (v.note ? ' · ' : '') : ''}${v.note || ''}</span></button>`).join('')}</div>`;
+  const vbox = $('#versions');
+  vbox.querySelector('.cur').onclick = () => vbox.classList.toggle('open');
+  vbox.querySelectorAll('.list button').forEach(b => b.onclick = () => { location.search = '?a=' + a.folder + (b.dataset.v === a.version ? '' : '&v=' + b.dataset.v); });
+  const studio = a.items.filter(i => i.kind === 'studio'), parts = a.items.filter(i => i.kind === 'part'), drawn = a.items.filter(i => i.kind === 'drawn');
+  $('#gStudio').innerHTML = studio.map(it => row(it, { sq: it.shelf && it.shelf.flag ? 'flag' : it.found ? 'green' : 'red', nm: `<a class="nm" href="part.html?id=${it.studio}">${it.name}</a>`, n: it.studio },
+      it.found ? `${it.shelf.status || ''}${it.shelf.missing && it.shelf.missing.length ? ` · <span class="missing">${U('flagged')}: ${it.shelf.missing.join(', ')}</span>` : ''}` : `<span class="missing">${U('missing')}</span>`)).join('');
+  $('#gParts').innerHTML = parts.map(it => `<div class="row"><i class="sq ${it.status}"></i><span class="nm">${it.name}</span><span class="n">${it.file || ''}</span>
+      <span class="sub"><span class="make">${U(it.make)}${it.orient ? ' · ' + it.orient : ''}</span>${it.shown === false ? ` <i>· ${U('notshown')}</i>` : ''}${!it.found ? ` · <span class="missing">${U('missing')}</span>` : ''}${it.note ? ` <i>· ${it.note}</i>` : ''}
+      <div class="rows">${(it.rows || []).length ? it.rows.map(r => `<button class="${it.row_status[r]}" data-card="${it.row_card[r] || ''}">${r}</button>`).join('') : `<i>${U('none')}</i>`}</div></span></div>`).join('');
+  $('#gParts').querySelectorAll('.rows button').forEach(b => b.onclick = () => { if (b.dataset.card) location.href = 'measure.html?ask=' + b.dataset.card + PQ; });
+  $('#gDrawn').innerHTML = drawn.map(it => row(it, { sq: it.found ? '' : 'red', nm: `<span class="nm" style="color:var(--quiet)">${it.name}</span>`, n: it.file || '' })).join('');
+}
+async function main() {
+  const r = await fetch(`/api/assembly?a=${encodeURIComponent(q.get('a') || '')}${q.get('v') ? '&v=' + encodeURIComponent(q.get('v')) : ''}&t=${Date.now()}${PQ}`);
+  if (!r.ok) { $('#aname').textContent = 'no such assembly'; return; }
+  state.a = await r.json();
+  render();
+  const models = state.a.items.filter(i => i.url).map(i => ({ src: i.url, name: i.name, color: i.color, opacity: i.opacity, places: i.places, at: i.at, rot: i.rot, marks: i.marks, visible: i.visible }));
+  window.cravado = mount($('#viz'), { models, lang: state.lang, layers: true, view: state.a.view || 7 });
+}
+$('#lang').onclick = () => { state.lang = state.lang === 'en' ? 'pt' : 'en'; try { localStorage.setItem('cravado.lang', state.lang); } catch (e) {} render(); };
+main();
+</script>
+</body>
+</html>

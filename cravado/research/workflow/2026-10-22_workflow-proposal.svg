@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2048" viewBox="0 0 2732 2048"><rect width="2732" height="2048" fill="#f4f1ea"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2a2a2a"/></marker></defs>
+<text x="108" y="180" font-family="Georgia,serif" font-size="64" fill="#2a2a2a">cravado · the workflow</text>
+<text x="108" y="245" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#8a857c">a proposal, from the camera bracket · 2026-10-22 · draw on it: cross out, add, move, mark</text>
+<rect x="108" y="380" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="134" y="460" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">1</text>
+<text x="184" y="460" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">draw</text>
+<text x="134" y="512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">EDSON · BOARD</text>
+<text x="134" y="576" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">the idea, then send →</text>
+<text x="134" y="620" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">nothing exists before it</text>
+<rect x="620" y="380" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="646" y="460" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">2</text>
+<text x="696" y="460" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">read back</text>
+<text x="646" y="512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">CRAVADO · CHAT</text>
+<text x="646" y="576" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">says what it sees</text>
+<text x="646" y="620" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">names the parts</text>
+<rect x="1132" y="380" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="1158" y="460" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">3</text>
+<text x="1208" y="460" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">source</text>
+<text x="1158" y="512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">CRAVADO · INSPECTOR</text>
+<text x="1158" y="576" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">web and datasheets first</text>
+<text x="1158" y="620" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">each size says its source</text>
+<rect x="1644" y="380" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="1670" y="460" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">4</text>
+<text x="1720" y="460" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">measure</text>
+<text x="1670" y="512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">EDSON · MEASURE</text>
+<text x="1670" y="576" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">only what touches</text>
+<text x="1670" y="620" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">one number, never twice</text>
+<rect x="2156" y="380" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="2182" y="460" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">5</text>
+<text x="2232" y="460" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">model</text>
+<text x="2182" y="512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">CRAVADO · 3D</text>
+<text x="2182" y="576" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">a version from the sizes</text>
+<text x="2182" y="620" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">v1, v2 … all kept</text>
+<rect x="2156" y="880" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="2182" y="960" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">6</text>
+<text x="2232" y="960" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">mark</text>
+<text x="2182" y="1012" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">EDSON · FREEZE → BOARD</text>
+<text x="2182" y="1076" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">draw on the view, send →</text>
+<text x="2182" y="1120" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">5 ↔ 6 until right</text>
+<rect x="1644" y="880" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="1670" y="960" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">7</text>
+<text x="1720" y="960" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">check</text>
+<text x="1670" y="1012" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">CRAVADO + PRINTER</text>
+<text x="1670" y="1076" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">contacts green, printable</text>
+<text x="1670" y="1120" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">lands ≥ 0.45 · ≤ 45° · stamp</text>
+<rect x="1132" y="880" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="1158" y="960" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">8</text>
+<text x="1208" y="960" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">test piece</text>
+<text x="1158" y="1012" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">PRINTER · FORNO</text>
+<text x="1158" y="1076" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">the fit alone, 10–20 min</text>
+<text x="1158" y="1120" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">anything that snaps or clicks</text>
+<rect x="620" y="880" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="646" y="960" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">9</text>
+<text x="696" y="960" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">print</text>
+<text x="646" y="1012" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">EDSON'S GO · FORNO</text>
+<text x="646" y="1076" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">the real parts</text>
+<text x="646" y="1120" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c"></text>
+<rect x="108" y="880" width="468" height="300" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+<text x="134" y="960" font-family="Menlo,monospace" font-size="48" fill="#2a2a2a">10</text>
+<text x="212" y="960" font-family="Georgia,serif" font-size="46" fill="#2a2a2a">feel</text>
+<text x="134" y="1012" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" letter-spacing="2" fill="#8a857c">EDSON · HANDS</text>
+<text x="134" y="1076" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#2a2a2a">tight · loose · clicks</text>
+<text x="134" y="1120" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="28" fill="#8a857c">a fit learned → 5</text>
+<line x1="580" y1="530.0" x2="614" y2="530.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1092" y1="530.0" x2="1126" y2="530.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1604" y1="530.0" x2="1638" y2="530.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="2116" y1="530.0" x2="2150" y2="530.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="2390.0" y1="684" x2="2390.0" y2="874" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="2152" y1="1030.0" x2="2118" y2="1030.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1640" y1="1030.0" x2="1606" y2="1030.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1128" y1="1030.0" x2="1094" y2="1030.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<line x1="616" y1="1030.0" x2="582" y2="1030.0" stroke="#2a2a2a" stroke-width="3" marker-end="url(#a)"/>
+<path d="M2554 874 V688" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<path d="M342.0 1184 V1250 H2684 V530.0 H2630" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<text x="362.0" y="1236" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="26" fill="#8a857c">what the hands felt goes into the next version</text>
+<line x1="108" y1="1340" x2="2624" y2="1340" stroke="#c9c4ba" stroke-width="2"/>
+<text x="108" y="1400" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="24" letter-spacing="3" fill="#8a857c">LEARNED FROM THE BRACKET</text>
+<text x="108" y="1460" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">· 24 grooves could not print: printability is checked at 7, before the printer</text>
+<text x="108" y="1512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">· the hinge test was skipped once: a test piece is the rule for any fit</text>
+<text x="108" y="1564" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">· the camera was measured once and never asked again: keep it so</text>
+<text x="108" y="1616" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">· your marks on the renders moved the design most: 6 is the heart</text>
+<text x="1668" y="1400" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="24" letter-spacing="3" fill="#8a857c">THE FOUR CHALKS, A PROPOSAL</text>
+<circle cx="1683" cy="1450" r="13" fill="#2a2a2a"/><text x="1712" y="1460" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">white · the shape</text>
+<circle cx="1683" cy="1502" r="13" fill="#b8892a"/><text x="1712" y="1512" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">yellow · change this</text>
+<circle cx="1683" cy="1554" r="13" fill="#2f8f55"/><text x="1712" y="1564" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">green · keep, it is right</text>
+<circle cx="1683" cy="1606" r="13" fill="#3b6fb5"/><text x="1712" y="1616" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="30" fill="#2a2a2a">blue · add, new</text>
+<text x="108" y="1750" font-family="Georgia,serif" font-size="38" fill="#2a2a2a">? anything missing, in the wrong order, or one step too many</text>
+</svg>

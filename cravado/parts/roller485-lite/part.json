@@ -1,0 +1,354 @@
+{
+  "id": "roller485-lite",
+  "name": "M5Stack Unit Roller485 Lite",
+  "sku": "U182-Lite",
+  "status": "partly measured",
+  "status_note": "No dimension measured yet (2026-10-21). The drawing on file is the NON-Lite product's (Unit-Roller485/尺寸图.jpg); the Lite has no top housing. Treat every 'datasheet' value as a claim until its card is answered.",
+  "sources": {
+    "docs": "https://docs.m5stack.com/en/unit/Unit_Roller485-Lite (says 40 x 40 x 40 mm, 71 g, motor Ø41; contradicts itself)",
+    "drawing": "artworks/sunrise-sunset/band-bench/parts/ribbon/reference-roller485/dim.jpg (NON-Lite drawing)",
+    "stl": "github.com/m5stack/M5_Hardware/.../U182-Lite_Unit_Roller485-Lite/Structures (6 loose enclosure shells, no rotor, no STEP)",
+    "photos": [
+      "artworks/sunrise-sunset/band-bench/photos/2026-10-20_roller485-lite-underside_IMG_8019.jpg",
+      "artworks/sunrise-sunset/band-bench/photos/2026-10-20_roller485-lite-underside-corner_IMG_8018.jpg",
+      "artworks/sunrise-sunset/band-bench/photos/2026-10-20_roller485-lite-rotor-face_IMG_8017.jpg"
+    ]
+  },
+  "units": "A = the motor measured first (mark it with white tape). B = the second unit; gets anchor cards only.",
+  "dims": [
+    {
+      "id": "base_w",
+      "what": "square base, width",
+      "value": 40.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing + docs page",
+      "feature": "envelope",
+      "confidence": "medium"
+    },
+    {
+      "id": "base_h",
+      "what": "square base, height (ports block)",
+      "value": 15.2,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing",
+      "feature": "envelope",
+      "confidence": "medium",
+      "derive": [
+        "total_h - can_h"
+      ]
+    },
+    {
+      "id": "can_d",
+      "what": "rotor can, outer diameter (the whole can turns)",
+      "value": 41.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing Ø41; docs say 41",
+      "feature": "rotating surface",
+      "confidence": "medium"
+    },
+    {
+      "id": "can_h",
+      "what": "rotor can, height",
+      "value": 14.8,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing",
+      "feature": "envelope",
+      "confidence": "medium",
+      "derive": [
+        "total_h - base_h"
+      ]
+    },
+    {
+      "id": "total_h",
+      "what": "total height, base bottom to rotor face",
+      "value": 30.0,
+      "unit": "mm",
+      "source": "estimated",
+      "ref": "Edson 2026-10-20 21:20 from photo + drawing links; docs/drawing say 40 (non-Lite, with top housing)",
+      "feature": "stack",
+      "confidence": "low",
+      "ask": "Underside of the base to the rotor face (the black disc with the four holes)?",
+      "ask_pt": "Do fundo da base até a face do rotor (o disco preto com os quatro furos)?",
+      "view": "side",
+      "tol": 1.0,
+      "derive": [
+        "base_h + can_h"
+      ]
+    },
+    {
+      "id": "corner_hole_d",
+      "what": "4 corner holes, diameter (mounting through-holes)",
+      "value": 4.85,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing Ø4.85",
+      "feature": "mounting through-hole",
+      "confidence": "medium",
+      "ask": "Corner hole, diameter?",
+      "ask_pt": "Furo do canto, diâmetro?",
+      "view": "bottom",
+      "marks": "corner-one",
+      "photo": "underside",
+      "tol": 0.25
+    },
+    {
+      "id": "corner_hole_cc",
+      "what": "4 corner holes, centre-to-centre, square",
+      "value": 32.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing 32; confirmed by Edson's words 22:08 'the outside holes are the ones we use' (not measured)",
+      "feature": "mounting through-hole",
+      "confidence": "medium",
+      "ask": "Corner holes, centre to centre (two neighbours)?",
+      "ask_pt": "Furos dos cantos, distância entre centros (dois vizinhos)?",
+      "view": "bottom",
+      "marks": "corners-cc",
+      "photo": "underside",
+      "tol": 0.3,
+      "why": "the base's towers and holes sit on this square"
+    },
+    {
+      "id": "corner_hole_cbore",
+      "what": "counterbore under each corner hole, Ø x depth",
+      "value": [
+        8.0,
+        1.5
+      ],
+      "unit": "mm",
+      "source": "estimated",
+      "ref": "from photos IMG_8018/8019; base v3 assumed 1.0 deep",
+      "feature": "mounting through-hole",
+      "confidence": "low"
+    },
+    {
+      "id": "corner_r",
+      "what": "base corner radius",
+      "value": 4.0,
+      "unit": "mm",
+      "source": "estimated",
+      "ref": "photos; drawing gives no radius",
+      "feature": "envelope",
+      "confidence": "low"
+    },
+    {
+      "id": "housing_screws",
+      "what": "4 screws on a 24 mm square under the base: the housing's own screws, NOT mounting holes",
+      "value": 24.0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-20 22:08, holding the motor: 'that 4 holes you put to fix the motor, are not really threated'",
+      "feature": "housing screw (do not use)",
+      "confidence": "high",
+      "ask": "Which holes go all the way through: the 4 corner holes, the 4 small ones, or both?",
+      "ask_pt": "Quais furos atravessam: os 4 dos cantos, os 4 pequenos, ou os dois?",
+      "options": [
+        "corners",
+        "small",
+        "both"
+      ],
+      "options_pt": [
+        "os dos cantos",
+        "os pequenos",
+        "os dois"
+      ],
+      "view": "bottom",
+      "marks": "all",
+      "photo": "underside"
+    },
+    {
+      "id": "small_holes",
+      "what": "4 small holes Ø2.6 near the housing screws: purpose unknown",
+      "value": 2.6,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing Ø2.6 on 24",
+      "feature": "unknown (do not use)",
+      "confidence": "medium"
+    },
+    {
+      "id": "rotor_bcd",
+      "what": "rotor face: 4 tapped M3 on a bolt circle, diameter",
+      "value": 20.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "drawing Ø20 (ambiguous: a '16' callout sits beside it) + Witness pointer notes",
+      "feature": "tapped hole",
+      "confidence": "medium",
+      "ask": "Rotor face: centre to centre of two opposite M3 holes (the bolt circle)?",
+      "ask_pt": "Face do rotor: distância entre centros de dois furos M3 opostos (o círculo de furos)?",
+      "view": "top",
+      "marks": "bcd",
+      "photo": "rotor",
+      "tol": 0.5
+    },
+    {
+      "id": "rotor_tap_depth",
+      "what": "rotor face: M3 thread depth",
+      "value": 2.5,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Witness notes; never measured",
+      "feature": "tapped hole",
+      "confidence": "medium",
+      "ask": "How deep does an M3 screw go into a rotor hole?",
+      "ask_pt": "Quanto um parafuso M3 entra num furo do rotor?",
+      "view": "rotor-section",
+      "marks": "one-hole",
+      "photo": "rotor",
+      "tol": 1.0
+    },
+    {
+      "id": "rotor_bore_d",
+      "what": "rotor face: centre bore",
+      "value": 12.6,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Witness notes; photo IMG_8017 shows a bore with a shaft inside",
+      "feature": "keep-out",
+      "confidence": "medium"
+    },
+    {
+      "id": "head_vs_can",
+      "what": "an M3 socket head (Ø5.5) in a corner hole vs the turning can edge (r 20.5 vs hole at r 22.6)",
+      "value": null,
+      "unit": "test",
+      "source": "assumed",
+      "ref": "two-drum README warning; never tried",
+      "feature": "keep-out (moving)",
+      "confidence": "low",
+      "ask": "An M3 head in a corner hole, with the can turning: does it clear?",
+      "ask_pt": "Uma cabeça M3 num furo do canto, com o corpo girando: passa livre?",
+      "options": [
+        "clears",
+        "touches"
+      ],
+      "options_pt": [
+        "passa livre",
+        "encosta"
+      ],
+      "view": "bottom",
+      "marks": "corner-one",
+      "photo": "underside"
+    },
+    {
+      "id": "ports_keepout",
+      "what": "Grove and power plugs on the base sides",
+      "value": null,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "'approx.' in make_two_drum.py",
+      "feature": "keep-out",
+      "confidence": "low"
+    }
+  ],
+  "shape": {
+    "kind": "stack",
+    "parts": [
+      {
+        "kind": "box",
+        "w": "base_w",
+        "d": "base_w",
+        "h": "base_h",
+        "r": "corner_r",
+        "z": 0,
+        "holes": [
+          {
+            "x": 16,
+            "y": 16,
+            "dia": "corner_hole_d",
+            "what": "mounting",
+            "cbore": {
+              "dia": 8,
+              "depth": 1.5
+            }
+          },
+          {
+            "x": -16,
+            "y": 16,
+            "dia": "corner_hole_d",
+            "what": "mounting",
+            "cbore": {
+              "dia": 8,
+              "depth": 1.5
+            }
+          },
+          {
+            "x": 16,
+            "y": -16,
+            "dia": "corner_hole_d",
+            "what": "mounting",
+            "cbore": {
+              "dia": 8,
+              "depth": 1.5
+            }
+          },
+          {
+            "x": -16,
+            "y": -16,
+            "dia": "corner_hole_d",
+            "what": "mounting",
+            "cbore": {
+              "dia": 8,
+              "depth": 1.5
+            }
+          }
+        ],
+        "features": [
+          {
+            "kind": "rect",
+            "x": -9,
+            "y": -20,
+            "w": 18,
+            "d": 2.5,
+            "h": 0,
+            "what": "ports"
+          }
+        ],
+        "pitch": "corner_hole_cc"
+      },
+      {
+        "kind": "cylinder",
+        "dia": "can_d",
+        "h": "can_h",
+        "z": "base_h",
+        "bore": "rotor_bore_d",
+        "holes": [
+          {
+            "x": 7.07,
+            "y": 7.07,
+            "dia": 2.5,
+            "depth": "rotor_tap_depth",
+            "what": "M3"
+          },
+          {
+            "x": -7.07,
+            "y": 7.07,
+            "dia": 2.5,
+            "depth": "rotor_tap_depth",
+            "what": "M3"
+          },
+          {
+            "x": 7.07,
+            "y": -7.07,
+            "dia": 2.5,
+            "depth": "rotor_tap_depth",
+            "what": "M3"
+          },
+          {
+            "x": -7.07,
+            "y": -7.07,
+            "dia": 2.5,
+            "depth": "rotor_tap_depth",
+            "what": "M3"
+          }
+        ]
+      }
+    ]
+  },
+  "shape_note": "hole positions are half of corner_hole_cc (32) and of rotor_bcd (20) at 45°; model.py reads the dims for sizes. Phase 1 makes positions follow the dims too."
+}

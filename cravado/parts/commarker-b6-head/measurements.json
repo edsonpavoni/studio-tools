@@ -1,0 +1,90 @@
+[
+  {
+    "id": "F-012",
+    "dim": "hold",
+    "what": "what the bracket holds on to",
+    "value": "yes, threaded holes",
+    "who": "Edson",
+    "at": "2026-10-21 22:54",
+    "instrument": "eyes",
+    "note": "Edson 22:54: one screw out or a bracket around the head; cravado chose the screws (located, no slip, the camera stays calibrated); clamp around the body is the fallback",
+    "extrapolated": []
+  },
+  {
+    "id": "F-013",
+    "dim": "screw",
+    "what": "the bottom-face screws (countersunk hex, flat heads), thread",
+    "value": "M5",
+    "who": "Edson",
+    "at": "2026-10-21 23:18",
+    "instrument": "eyes",
+    "note": "Edson 23:17",
+    "extrapolated": []
+  },
+  {
+    "id": "F-014",
+    "dim": "screw_cc",
+    "what": "the two flat cover screws between the barrel and the shelf, centre to centre",
+    "value": 44.0,
+    "who": "Edson",
+    "at": "2026-10-21 23:18",
+    "instrument": "caliper",
+    "note": "Edson 23:17: 52.5 over the two heads − 8.5 one head",
+    "extrapolated": []
+  },
+  {
+    "id": "F-015",
+    "dim": "barrel_drop",
+    "what": "the laser lens: how far it hangs below the head's bottom face",
+    "value": 15.0,
+    "who": "Edson",
+    "at": "2026-10-21 23:21",
+    "instrument": "caliper",
+    "note": "Edson 23:21",
+    "extrapolated": []
+  },
+  {
+    "id": "F-016",
+    "dim": "focus_h",
+    "what": "lens bottom to the work plane at focus",
+    "value": 300.0,
+    "who": "Edson",
+    "at": "2026-10-21 23:21",
+    "instrument": "caliper",
+    "note": "Edson 23:21: around 30 cm between the lens and the centre of the bed, in focus",
+    "extrapolated": []
+  },
+  {
+    "id": "F-017",
+    "dim": "back_screws",
+    "what": "the supporting shelf's back screws: how many the arm takes",
+    "value": "both",
+    "who": "Edson",
+    "at": "2026-10-22 00:18",
+    "instrument": "eyes",
+    "note": "Edson 00:17: the plate half-takes both screws (sketches C, D)",
+    "extrapolated": []
+  },
+  {
+    "id": "F-018",
+    "dim": "back_screw_cc",
+    "what": "the two back shelf screws, centre to centre",
+    "value": 44.0,
+    "who": "Edson",
+    "at": "2026-10-22 00:24",
+    "instrument": "caliper",
+    "note": "same screws as Edson 23:17: 52.5 over the two heads − 8.5 one head (not re-measured)",
+    "extrapolated": []
+  },
+  {
+    "id": "F-019",
+    "dim": "back_head_d",
+    "what": "those screws' heads, diameter",
+    "value": 8.5,
+    "who": "Edson",
+    "at": "2026-10-22 00:24",
+    "instrument": "caliper",
+    "note": "Edson 23:17: the one head in his 52.5 − 8.5 (not re-measured)",
+    "extrapolated": []
+  }
+]

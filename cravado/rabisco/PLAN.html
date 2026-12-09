@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rascunho — iPad graphite, Claude Code inbox</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="rascunho--ipad-graphite-claude-code-inbox">rascunho — iPad
+graphite, Claude Code inbox</h1>
+<blockquote>
+<p><strong>v7, 21:45.</strong> Renamed <code>sketch</code> →
+<code>rascunho</code> (folder, <code>/rascunho</code> command, page
+title, server messages <code>New rascunho from the iPad:</code>, inbox
+files <code>rascunho-&lt;stamp&gt;.png</code>, LaunchAgent
+<code>art.edsonpavoni.rascunho</code>).</p>
+<p><strong>v6, 18:30 (reviewed, pictures to draw over, in git).</strong>
+Review fixes: autosave could mark a layer saved while a newer stroke on
+it was uploading; switching sheets did not wait for a save in flight; a
+smudge lifted toward the sheet's corner (streak); a third finger in a
+pinch made the view jump; strokes drawn before a tile loaded were wiped;
+a server restart made the page miss events; the palette highlight and
+the drawn colour disagreed after a reload; no save when the page went to
+the background. New: <code>POST /underlay</code> +
+<code>tools/place.py</code> + <code>/rascunho place</code>: a session
+puts a picture under a sheet and the iPad opens it to draw over; sends
+include the picture. Published in github.com/edsonpavoni/studio-tools
+(the 8bitpaint reference copies and anything derived from them stay
+out).</p>
+<p><strong>17:00: interface done.</strong> Edson closed the design at
+16:48 after the hamsa change. Handoff for the merge:
+<code>HANDOFF.md</code> + <code>design/UI-SPEC.md</code>.</p>
+<p><strong>15:27: built.</strong> Engine page live at <a
+href="http://edsons-macbook-pro.local:8880">http://edsons-macbook-pro.local:8880</a>
+(graphite rasteriser, smudge, undo, autosave, send verified end to end).
+UI prototype, separate, at http://localhost:8880/design/ (one bottom
+row, no boxes). Next: Edson's feel verdict on the iPad, the three design
+calls in <code>design/NOTES.md</code>, then merge the UI onto the
+engine.</p>
+<p><strong>v5, 17:10 (merged).</strong> The three pieces are one app:
+the <code>design/</code> interface, the <code>graphite/</code> engine
+(moved inside the tool from <code>studio/graphite/</code>), and this
+session's server and loop. <code>sheet.js</code> tiles the engine and
+gives it one density layer per colour; <code>app.js</code> binds
+everything. See README → Page.</p>
+</blockquote>
+<blockquote>
+<p><strong>v4, 16:05.</strong> Edson stopped the brush work here (v2 of
+our brush was "way worse"): the pencil engine now belongs to the
+<code>studio/graphite/</code> session and the UI to the
+<code>design/</code> session. This session owns the rest:
+<code>server.py</code>, the send → seen → reply loop
+(<code>client.js</code>, <code>/events</code>,
+<code>tools/reply.py</code>, the <code>/rascunho</code> command for
+every session), sheet history and thumbnails, the always-on install
+(<code>install.sh</code>, blocked on one macOS permission, see README →
+Always on).</p>
+</blockquote>
+<blockquote>
+<p><strong>v3, 14:50 (build started).</strong> Edson tested the
+candidates: <em>8bitpaint pencil</em> is the feel ("pencils, eraser and
+finger to smudge, and runs fast. We want that."). It is closed source,
+so we studied its technique
+(<code>research/08-8bitpaint-pencil-study.md</code>) and are building
+our own engine the same way: a per-pixel software rasteriser into RGBA
+tiles, tilt-ellipse dabs, a procedural paper height map fixed to the
+sheet, multiply build-up, dirty-rect <code>putImageData</code> per
+pointer event, all in plain JavaScript. <strong>Hokusai is now the
+fallback</strong>, not the core. Gestures decided: Pencil draws, one
+finger smudges, two fingers pan and zoom. Two agents are building:
+<code>server.py</code> (sessions, inbox, socket post, tile autosave) and
+the page (<code>index.html</code>, <code>sketch.js</code>,
+<code>brush.js</code>). The sections below describe the v2 (Hokusai)
+plan; Architecture › Sending and the Build order still hold.</p>
+</blockquote>
+<p><strong>Status 2026-10-20 (v2, graphite first): research done, plan
+written, nothing built.</strong> Seven research reports are in
+<code>research/</code> (links at the end). Edson's call, 14:37: <em>the
+experience of graphite, like the one I have on paper, is the entire
+point.</em> The v1 plan (clean vector pen first) is superseded by this
+one.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>A web page served from the Mac to Safari on the iPad Pro 12.9" 5th
+gen (M1, 120 Hz, Pencil 2). Pencil draws graphite, fingers pan and zoom.
+Pencil, a few colors, eraser, undo, an unbounded sheet of paper. One
+button: <strong>send to a Claude Code session</strong>, picked by the
+session's name (the one <code>/rename</code> gives). The drawing lands
+in that session's conversation as an image, and the session reads
+it.</p>
+<p>Target feel: the Pencil tool in Paper by FiftyThree. Grain, darkness
+from pressure, side-of-the-lead shading from tilt, strokes that build up
+where they overlap, no visible lag.</p>
+<h2 id="the-recommendation-in-one-paragraph">The recommendation in one
+paragraph</h2>
+<p><strong>Build on Hokusai, MyPaint's brush engine in the
+browser.</strong> Hokusai (MIT/Apache-2.0) is a Rust port of libmypaint
+compiled to WebAssembly: the same graphite brushes MyPaint and Krita
+paint with, pressure and tilt included, 188 of 196 stock brushes
+matching the original. Its surface is a hash map of 64 px tiles, so the
+sheet is unbounded by design. Its demo already looked right to Edson;
+its lag is in the demo page and the brush presets, not in the engine,
+and both are ours to change (see <em>Latency</em>). Around the engine: a
+page of plain JavaScript (no bundler), a 150-line Python server, and
+<strong>the inbox socket every running Claude Code session already
+has</strong> for sending.</p>
+<p>Fallback if Hokusai fails the feel spike on the device: a WebGL2
+stamp brush of our own (textured dabs, pressure to size and darkness,
+tilt to dab width, paper grain). More work, nothing packaged, but fully
+under control.</p>
+<h2 id="why-hokusai-and-not-the-others">Why Hokusai and not the
+others</h2>
+<p>Six candidates could be tested today
+(<code>research/06-graphite-demos.md</code>). Only two are open source
+and graphite-capable: Hokusai and Drawpile's browser build (GPL, a full
+desktop painter in WASM, impossible to strip to five buttons).
+Everything else is a textured stamp without tilt (Kleki, Chrome Canvas),
+closed source (8bitpaint pencil, pixiv Rascunho), or not real-time
+(p5.brush). The libmypaint JavaScript ports from 2013 to 2022 are dead
+or unlicensed. Vector pens (perfect-freehand, tldraw, Excalidraw,
+Quickdraw) make clean ink, not graphite; they were the v1 plan and
+remain documented in <code>research/01-libraries.md</code> and
+<code>research/02-apps.md</code>.</p>
+<h2
+id="latency-what-the-demo-does-wrong-and-what-we-do-instead">Latency:
+what the demo does wrong and what we do instead</h2>
+<p>From the demo's source (<code>research/07-hokusai-latency.md</code>),
+ranked by felt impact:</p>
+<ol type="1">
+<li><strong>Brush lag is deliberate.</strong> Every brush the demo ships
+has MyPaint's <code>slow_tracking</code> on (the "brush" preset trails
+45 px behind the pen at 1000 px/s; charcoal 20 px). Pencil presets from
+MyPaint's own library (ramon 2B, ramon B, tanda 2B, deevad 4H) ship with
+it at 0. We ship pencils with <code>slow_tracking</code> and
+<code>slow_tracking_per_dab</code> at 0 and offer smoothing as a
+toggle.</li>
+<li><strong>The demo rebuilds the whole picture on every pointer
+event.</strong> It converts every painted pixel from linear to sRGB with
+three <code>powf</code> calls, copies the buffer three times, and
+<code>putImageData</code>s the entire canvas. We call the engine's
+<code>begin_atomic/end_atomic</code>, read back only the dirty 64 px
+tiles, convert through a lookup table, and upload only those tiles. This
+is what makes a full-resolution 2732 by 2048 sheet affordable.</li>
+<li><strong>WebKit dispatches pointer events once per frame, 60 Hz by
+default.</strong> Unavoidable, with two mitigations: draw
+<code>getPredictedEvents()</code> as a light tail on an overlay canvas
+(never committed to the engine), and turn off Settings › Safari ›
+Advanced › Feature Flags › "Prefer Page Rendering Updates Near 60fps" on
+the iPad for 120 Hz. Chrome on iPad is the same WebKit engine, so test
+in Safari.</li>
+<li><strong>The demo runs at 720 by 480 with no device-pixel
+scaling</strong>, blurry and with the brush twice as large as intended.
+We size the backing store at CSS pixels × devicePixelRatio.</li>
+<li>Minor: filter <code>pointerType === "pen"</code> (the demo lets
+fingers draw), use the zero-copy pixel pointer.</li>
+</ol>
+<p>Ink &amp; Switch measured 50 to 70 ms motion-to-photon even from a
+native wrapper around Safari; the floor is the platform's, the rest is
+ours.</p>
+<h2 id="architecture">Architecture</h2>
+<pre><code>iPad Safari (home-screen web app)            Mac
+┌──────────────────────────────┐   http    ┌──────────────────────────────────┐
+│ index.html + sketch.js       │ ───────▶  │ server.py  :8880  (0.0.0.0)      │
+│ hokusai_wasm.{js,wasm}       │           │  GET  /            the page      │
+│ brushes/*.myb (pencils)      │           │  GET  /sessions    named sessions│
+│ pencil · colors · eraser     │           │  POST /send        png + json    │
+│ undo · unbounded tiled sheet │           │  POST /autosave    tiles         │
+│ SEND ▸ picks a session       │           └──────┬───────────────────────────┘
+└──────────────────────────────┘                  │ writes inbox/&lt;session&gt;/&lt;stamp&gt;.png
+                                                  │ writes one JSON line into
+                                                  ▼ /tmp/cc-socks/&lt;pid&gt;.sock
+                                           ┌──────────────────────────────────┐
+                                           │ Claude Code session &quot;book&quot;       │
+                                           │  › message: New rascunho from the iPad: …   │
+                                           │  Read(png) → sees the drawing    │
+                                           └──────────────────────────────────┘</code></pre>
+<p>URL on the iPad: <code>http://edsons-macbook-pro.local:8880</code>
+(Bonjour name, resolves from iPadOS). Plain http is enough for pointer
+events, canvas, WebAssembly, fetch and home-screen install.</p>
+<h3 id="engine-and-page">Engine and page</h3>
+<ul>
+<li><strong>Toolchain.</strong> <code>rustup</code> is installed on the
+Mac but no toolchain is active and <code>wasm-pack</code> is missing.
+Setup is <code>rustup default stable</code>,
+<code>rustup target add wasm32-unknown-unknown</code>,
+<code>brew install wasm-pack</code>. The built
+<code>hokusai_wasm.js</code> + <code>.wasm</code> (190 KB) are committed
+into <code>studio/rascunho/engine/</code>, so the tool runs without Rust
+afterwards; Rust is only needed to rebuild.</li>
+<li><strong>Our fork of the wasm crate.</strong> One small Rust change:
+expose dirty tiles (the engine tracks them, the wrapper never reports
+them) and a tile read-back through a linear-to-sRGB lookup table.
+Everything else is the upstream crate untouched.</li>
+<li><strong>Brushes.</strong> Three or four MyPaint pencils vendored as
+<code>.myb</code> with lag settings zeroed: ramon 2B (soft), tanda 2B,
+deevad 4H (hard), plus one charcoal. A long press on the pencil button
+opens the few sliders that matter (size, hardness, grain), the way
+FiftyThree tuned Paper with in-app sliders.</li>
+<li><strong>Sheet.</strong> The engine's tile map is unbounded; the page
+keeps a viewport (offset, zoom) over tile space. Tiles are drawn as
+textures into a WebGL canvas (or <code>drawImage</code> of per-tile
+bitmaps), only re-uploaded when dirty. Zoom is raster, like Paper.</li>
+<li><strong>Input.</strong> Pointer Events,
+<code>pointerType === "pen"</code> draws, <code>"touch"</code> only pans
+and zooms (two fingers). <code>touch-action: none</code>, non-passive
+<code>touchstart/touchmove/gesturestart</code> preventDefault, no inputs
+near the sheet (Scribble). Coalesced events are read for x, y, pressure,
+tilt and time only (iOS 18.2 ships them without <code>pointerId</code>).
+Tilt from <code>tiltX/Y</code>; <code>altitudeAngle</code> is available
+on 18.2+.</li>
+<li><strong>Eraser.</strong> A MyPaint brush in eraser mode: real
+partial erasing, like rubbing graphite off.</li>
+<li><strong>Undo.</strong> Raster undo the MyPaint way: snapshot the
+tiles a stroke touches before it starts, restore on undo. Memory stays
+bounded by a stroke count.</li>
+<li><strong>Persistence.</strong> Dirty tiles autosave to the server as
+PNG tiles; reload restores the sheet. A "new sheet" button archives the
+old one.</li>
+<li><strong>Colors.</strong> Graphite black plus four: the brush takes
+any color; Paper's palette is the reference.</li>
+<li><strong>Export.</strong> PNG of the drawn region (bounding box of
+painted tiles + margin, white sheet) composed on the page from the
+tiles, plus a JSON of the raw input points per stroke for the
+record.</li>
+</ul>
+<h3 id="sending">Sending</h3>
+<ol type="1">
+<li>Tap <strong>Send</strong>. The page fetches <code>/sessions</code>:
+the server scans <code>~/.claude/sessions/*.json</code>, keeps entries
+whose <code>nameSource</code> is <code>user</code> (renamed sessions
+only; auto-derived names collide), whose pid is alive and whose socket
+exists. Names like <code>book</code>, <code>today</code>,
+<code>oracle</code>.</li>
+<li>Tap a name. The page POSTs the PNG (+ json).</li>
+<li>The server writes
+<code>inbox/&lt;session&gt;/rascunho-YYYY-MM-DD_HH-MM-SS.png</code>
+(history kept, like claude-shot's <code>shots/</code>), connects to the
+session's <code>messagingSocketPath</code> and writes one line:
+<code>{"type":"user","message":{"content":"New rascunho from the iPad: &lt;abs path&gt;.png. Read it."},"from":"rascunho","msg_id":"&lt;uuid&gt;","priority":"next"}</code></li>
+<li>The session shows a dim "message from rascunho" line, starts a turn
+if idle (or picks it up between tool calls), reads the PNG and sees the
+drawing.</li>
+</ol>
+<p><strong>One-time setting.</strong> Sessions here run with permissions
+bypassed, and a bypass-mode session <em>holds</em> a cross-session
+message behind an approval dialog that expires in 5 minutes.
+<code>"crossSessionInbound": "accept"</code> in
+<code>~/.claude/settings.json</code> makes delivery unattended. The
+socket is owner-only on Edson's own machine.</p>
+<p><strong>Fallback (Superset-only).</strong>
+<code>superset terminals send --local --workspace … --terminal … --text "Read &lt;path&gt;"</code>
+types into the pane the session lives in. Works without the setting;
+fails for sessions not started from Superset.</p>
+<p>Rejected: Monitor on a folder (each session must arm it, lapses every
+30 min), claude-shot-style paste (frontmost window only),
+<code>claude -p --resume</code> (forks the transcript), channels
+(research preview, every session restarted with a flag). Details in
+<code>research/04-send-to-session.md</code>.</p>
+<h2 id="build-order">Build order</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><strong>Socket spike.</strong> 20 lines of Python post a line into a
+throwaway session's socket.</td>
+<td>A test session shows the message and reads a PNG. Confirms wire
+format, <code>from</code> field, the settings gate.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>Feel spike.</strong> Toolchain set up, Hokusai demo page
+patched: pencil presets with lag zeroed, DPR-scaled canvas, pen-only
+input, dirty-tile read-back. Served to the iPad.</td>
+<td>Edson draws for ten minutes in Safari (60 fps flag off) and says
+whether it is graphite. Decides Hokusai vs own WebGL brush.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sheet: viewport over tiles, two-finger pan/zoom, undo,
+autosave.</td>
+<td>Reload the page, the drawing is still there.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tools: pencils, colors, eraser, new sheet. Home-screen manifest,
+icon, safe areas.</td>
+<td>Works as a home-screen app, no Safari chrome.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Send: <code>/sessions</code>, <code>/send</code>, inbox files,
+socket post.</td>
+<td>A drawing made on the iPad is read by a named session within
+seconds.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>README, <code>/tools</code> entry, studio registry.</td>
+<td>Same turn as step 4.</td>
+</tr>
+</tbody>
+</table>
+<p>Step 0 is half an hour. Step 1 is a day, most of it the Rust change
+and the read-back. Steps 2 to 4 are two days.</p>
+<h2 id="decisions-open-edson">Decisions open (Edson)</h2>
+<ol type="1">
+<li><strong>The setting:</strong> OK to add
+<code>crossSessionInbound: accept</code> to
+<code>~/.claude/settings.json</code>? Without it every drawing waits
+behind a 5-minute approval dialog in the target session.</li>
+<li><strong>Session list:</strong> renamed sessions only (recommended),
+or every running session.</li>
+<li><strong>Folder name:</strong> <code>studio/rascunho/</code> is
+provisional. <code>paper</code> and <code>graphite</code> were the other
+candidates.</li>
+<li><strong>iPadOS version</strong> on the 5th gen 12.9: 18.2 or newer
+is needed for coalesced events and Pencil angles.</li>
+</ol>
+<h2 id="test-these-now-safari-on-the-ipad">Test these now (Safari on the
+iPad)</h2>
+<ul>
+<li>8bitpaint pencil, <a
+href="https://minordaimyo.net/8bitpaintpencil/">https://minordaimyo.net/8bitpaintpencil/</a>
+: closed source, but the closest graphite feel found on the web (paper
+texture, tilt shading). The feel reference.</li>
+<li>Hokusai demo, <a
+href="http://reearth.github.io/hokusai/">http://reearth.github.io/hokusai/</a>
+: pick <em>charcoal</em>; the shipped brushes all carry the tracking lag
+described above.</li>
+<li>Drawpile Web, <a
+href="https://web.drawpile.net/">https://web.drawpile.net/</a> : host a
+passworded session, brush category Tanda, <em>2B pencil</em>. What
+MyPaint's pencil looks like on this iPad.</li>
+</ul>
+<h2 id="research-reports">Research reports</h2>
+<ul>
+<li><code>research/01-libraries.md</code> drawing libraries and ink
+engines (vector pens)</li>
+<li><code>research/02-apps.md</code> full open-source apps as fork
+bases</li>
+<li><code>research/03-ipad-safari.md</code> iPad Safari and Pencil
+constraints, do/don't list</li>
+<li><code>research/04-send-to-session.md</code> how to post into a named
+Claude Code session</li>
+<li><code>research/05-graphite-brushes.md</code> graphite engines:
+p5.brush, ink-stroke-modeler, libmypaint ports, Paper's history</li>
+<li><code>research/06-graphite-demos.md</code> what can be tested
+today</li>
+<li><code>research/07-hokusai-latency.md</code> the demo's lag, from its
+source</li>
+</ul>
+<p class="foot">PLAN.md</p>
+</main>
+</body>
+</html>

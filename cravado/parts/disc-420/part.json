@@ -1,0 +1,40 @@
+{
+  "id": "disc-420",
+  "name": "The sculpture's disc, Ø420 (Edson's)",
+  "status": "caliper-verified",
+  "status_note": "Edson's disc in front of the drums. proto2 (2026-10-25) needs 3 new M3 holes per drum on r23.7 round each drum axis (axes ±95 from the centre, 25 below it); the old holes were r24. Drill through the printed lid as the template (its holes are Ø3.4).",
+  "sources": {
+    "proto2": "cravado 2026-10-25 12:15, make_proto2.py: lid flange r26.88, screws r23.68"
+  },
+  "dims": [
+    {
+      "id": "d",
+      "what": "diameter",
+      "value": 420.0,
+      "unit": "mm",
+      "source": "drawing",
+      "ref": "band-bench design (Ø420 disc)",
+      "confidence": "medium"
+    },
+    {
+      "id": "t",
+      "what": "thickness where the lid screws pass",
+      "value": 5.2,
+      "unit": "mm",
+      "source": "measured",
+      "confidence": "high",
+      "ask": "Disc thickness where the drum lids screw on?",
+      "ask_pt": "Espessura do disco onde as tampas dos tambores parafusam?",
+      "tol": 0.2,
+      "why": "M3 screw length: disc + lid flange 2 + nut 2.4, and the screw ends must stay clear of the drum (1.6 under the disc)",
+      "view": "file:t.svg",
+      "ref": "Edson 2026-10-25 12:41",
+      "prev": {
+        "value": null,
+        "source": "assumed",
+        "ref": null,
+        "confidence": "low"
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-kind="console">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cravado · the arrows</title>
+<link rel="icon" type="image/png" href="../icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a tray of seals laid out to choose one: the two marks on cravado's seam (freeze: the view comes into the
+     drawing; send: the drawing goes to the conversation), cut in the same hand as the Alchemy sigils: one heavy even stroke,
+     square ends, circle, triangle, square, bar, chevron. Nigredo, no vessels: the marks are the only thing on the page. */
+  body{background:var(--bg);margin:0;padding:28px var(--edge) 80px;-webkit-user-select:none;user-select:none}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  header h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-name);margin:0}
+  header p{margin:0;color:var(--quiet);font-size:var(--fs-meta);max-width:760px;line-height:1.5}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0 26px}
+  .controls button{min-height:var(--hit);text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta)}
+  .controls button.on{color:var(--fg);border-color:var(--fg)}
+  .controls .label{margin-right:4px}
+  .sigils{display:flex;gap:18px;align-items:center;margin:4px 0 0;flex-wrap:wrap}
+  .sigils img{width:28px;height:28px;filter:invert(1);opacity:.55}
+  h2{font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:400;margin:34px 0 14px;border-top:1px solid var(--rule);padding-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px 22px}
+  .opt{cursor:pointer;padding:12px 0 0;border-top:1px solid var(--rule);transition:border-color var(--t) var(--ease)}
+  .opt.picked{border-top-color:var(--accent)}
+  .opt .head{display:flex;align-items:baseline;gap:10px}
+  .opt .k{font-family:var(--mono);color:var(--faint);font-size:var(--fs-meta)}
+  .opt.picked .k{color:var(--accent)}
+  .opt .nm{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg)}
+  .opt .why{font-size:var(--fs-meta);color:var(--quiet);line-height:1.45;margin:4px 0 12px;min-height:38px}
+  .big{display:flex;gap:26px;align-items:center;margin-bottom:14px}
+  .big figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .big svg{width:96px;height:96px}
+  .big figcaption{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  /* a slice of the real screen, at real size: drawing left, 3D top right, chat bottom right, the two tabs on the seam */
+  .mock{position:relative;height:260px;border:1px solid var(--rule);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+  .mock .l{position:relative;border-right:1px solid var(--rule-strong)}
+  .mock .r{display:grid;grid-template-rows:1fr 1fr}
+  .mock .r>div{position:relative} .mock .r>div:first-child{border-bottom:1px solid var(--rule)}
+  .mock .chalk{position:absolute;inset:0;width:100%;height:100%}
+  .mock .lines{position:absolute;left:58px;top:22px;right:12px;display:flex;flex-direction:column;gap:8px}
+  .mock .lines i{display:block;height:1px;background:var(--faint)} .mock .lines i:nth-child(2){width:70%} .mock .lines i:nth-child(3){width:85%}
+  .tab{position:absolute;z-index:3;width:var(--hit);height:72px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--quiet);color:var(--fg);padding:0;cursor:pointer;transition:transform var(--t) var(--ease),opacity var(--t) var(--ease)}
+  .tab svg{width:26px;height:26px}
+  .tab.f{left:calc(50% - var(--hit));top:calc(25% - 36px);border-right:0}
+  .tab.s{left:50%;top:calc(75% - 36px);border-left:0}
+  .tab:active,.tab.lift.f{transform:translateX(-6px)} .tab.lift.s{transform:translateX(6px);opacity:.5}
+  .tab.off{color:var(--faint);border-color:var(--rule)}
+  /* tab shapes */
+  [data-shape=round] .tab.f{border-radius:36px 0 0 36px} [data-shape=round] .tab.s{border-radius:0 36px 36px 0}
+  [data-shape=square] .tab{border-radius:0}
+  [data-shape=bare] .tab{border:0;background:var(--bg);height:56px}
+  [data-shape=bare] .tab.f{top:calc(25% - 28px)} [data-shape=bare] .tab.s{top:calc(75% - 28px)}
+  [data-shape=point] .tab{border:0;background:transparent;width:52px}
+  [data-shape=point] .tab::before{content:"";position:absolute;inset:0;background:var(--quiet)}
+  [data-shape=point] .tab::after{content:"";position:absolute;inset:1px;background:var(--bg)}
+  [data-shape=point] .tab.f::before,[data-shape=point] .tab.f::after{clip-path:polygon(100% 0,100% 100%,0 50%)}
+  [data-shape=point] .tab.s::before,[data-shape=point] .tab.s::after{clip-path:polygon(0 0,100% 50%,0 100%)}
+  [data-shape=point] .tab svg{position:relative;z-index:1;width:20px;height:20px}
+  [data-shape=point] .tab.f{left:calc(50% - 52px)} [data-shape=point] .tab.f svg{margin-left:16px} [data-shape=point] .tab.s svg{margin-right:16px}
+  .ink-aurum .tab,.ink-aurum .big svg{color:var(--accent)}
+  .note{color:var(--faint);font-size:var(--fs-meta);margin-top:40px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>the arrows</h1>
+  <p>The two marks on the seam. <b>freeze ←</b> brings the 3D view into the drawing. <b>send →</b> carries the drawing into the conversation. Every option below is drawn in the Alchemy set's hand: one stroke weight, square ends, only circle, triangle, square, bar and chevron. Tap a tab to feel it; tap an option to mark it. Then tell me the letter and the shape.</p>
+</header>
+<div class="sigils" id="sigils"></div>
+<div class="controls">
+  <span class="label">tab</span>
+  <button data-shape="round" class="on">half-round</button><button data-shape="square">square</button><button data-shape="point">the tab is the arrow</button><button data-shape="bare">bare mark</button>
+  <span class="label" style="margin-left:16px">ink</span>
+  <button data-ink="bone" class="on">bone</button><button data-ink="aurum">aurum</button>
+  <span class="label" style="margin-left:16px">send</span>
+  <button data-state="ready" class="on">ready</button><button data-state="off">empty board</button>
+</div>
+<div id="root"></div>
+<p class="note">Glyphs are inline SVG on a 48 grid, stroke 4.5 with square ends (the icons' weight at 512 px is about 1/11 of the glyph, close to this at tab size). Whatever is picked becomes the two marks in cravado 0.2 and goes into jeitinho's notes as cravado's seam.</p>
+<script>
+// each option: [key, name, why, freeze-svg-body, send-svg-body]. Drawn in a 48 box; stroke = currentColor.
+const S = 'fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"';
+const F = 'fill="currentColor" stroke="none"';
+const mirror = (b) => `<g transform="translate(48 0) scale(-1 1)">${b}</g>`;
+const OPTS = [
+  ['A', 'the arrow', 'Plain and literal: a bar and a head. The baseline, what is there now, redrawn in the set\'s weight.',
+    `<path ${S} d="M40 24H10M22 12 10 24 22 36"/>`],
+  ['B', 'the chevron', 'Only the head. The bar is the seam itself: the tab already sits on a line.',
+    `<path ${S} d="M30 8 14 24 30 40"/>`],
+  ['C', 'strategy\'s crossing', 'Two chevrons overlapping, as rascunho\'s sigil crosses its bars. Movement with a second beat: it pushes.',
+    `<path ${S} d="M36 10 22 24 36 38M24 10 10 24 24 38"/>`],
+  ['D', 'the triangle', 'The alchemical triangle laid on its side. The set\'s most common shape, pointing.',
+    `<path ${S} d="M38 9V39L11 24Z"/>`],
+  ['E', 'understand\'s eye', 'The triangle with the dot inside (trilha\'s sigil): freeze carries the eye, the view. Send carries a bar, a stroke of drawing.',
+    `<path ${S} d="M38 8V40L10 24Z"/><circle ${F} cx="29" cy="24" r="4.5"/>`,
+    mirror(`<path ${S} d="M38 8V40L10 24Z"/>`) + `<path ${S} d="M15 24H22"/>`],
+  ['F', 'cravado\'s target', 'cravado\'s own sigil (integrity, the concentric circles) with a chevron leaving it. The tool itself moves the thing.',
+    `<circle ${S} cx="31" cy="24" r="11"/><circle ${F} cx="31" cy="24" r="3.5"/><path ${S} d="M13 16 6 24 13 32"/>`],
+  ['G', 'harmony\'s half', 'The split circle (jeitinho\'s sigil), filled on the side it goes to: one half becomes the other.',
+    `<circle ${S} cx="24" cy="24" r="16"/><path ${S} d="M24 8V40"/><path ${F} d="M24 8A16 16 0 0 0 24 40Z"/>`],
+  ['H', 'the frame', 'The square of path and forno, a frame: a picture is taken (freeze) or handed over (send). The chevron sits inside it.',
+    `<path ${S} d="M8 8H40V40H8Z"/><path ${S} d="M28 16 20 24 28 32"/>`],
+  ['I', 'the wall', 'A bar with a triangle against it: the seam as a wall the thing crosses. Freeze lands against the drawing, send leaves from it.',
+    `<path ${S} d="M10 8V40"/><path ${F} d="M38 10V38L18 24Z"/>`],
+  ['J', 'salt and sun', 'Two old signs, not arrows: freeze is the frame with a bar (salt, what is fixed); send is the sun, the circle with its dot (what is given). Direction comes from the tab, not the mark.',
+    `<path ${S} d="M9 9H39V39H9Z"/><path ${S} d="M9 24H39"/>`,
+    `<circle ${S} cx="24" cy="24" r="15"/><circle ${F} cx="24" cy="24" r="4.5"/>`],
+];
+const svg = (b) => `<svg viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`;
+let shape = 'round', picked = null, state = 'ready';
+try { picked = localStorage.getItem('cravado.arrows.pick'); } catch {}
+function card(o) {
+  const [k, nm, why, fb, sb] = o, send = sb || mirror(fb);
+  return `<div class="opt ${picked === k ? 'picked' : ''}" data-k="${k}">
+    <div class="head"><span class="k">${k}</span><span class="nm">${nm}</span></div>
+    <div class="why">${why}</div>
+    <div class="big"><figure>${svg(fb)}<figcaption>freeze</figcaption></figure><figure>${svg(send)}<figcaption>send</figcaption></figure></div>
+    <div class="mock" data-shape="${shape}">
+      <div class="l"><svg class="chalk" viewBox="0 0 200 260" preserveAspectRatio="none"><path d="M30 190 C70 150 110 175 160 120" fill="none" stroke="var(--fg)" stroke-width="1.2" opacity=".75"/><path d="M40 90 L95 70 L150 92 L95 112 Z" fill="none" stroke="var(--warn)" stroke-width="1.1" opacity=".8"/></svg></div>
+      <div class="r"><div><svg class="chalk" viewBox="0 0 200 130"><path d="M80 50 L110 38 L140 50 L110 62 Z M80 50 V80 L110 92 V62 M140 50 V80 L110 92" fill="none" stroke="var(--quiet)" stroke-width="1"/></svg></div><div><div class="lines"><i></i><i></i><i></i></div></div></div>
+      <button class="tab f" title="freeze">${svg(fb)}</button>
+      <button class="tab s ${state === 'off' ? 'off' : ''}" title="send">${svg(send)}</button>
+    </div></div>`;
+}
+function render() {
+  document.getElementById('root').innerHTML = `<h2>ten pairs · tab: ${shape}</h2><div class="grid">${OPTS.map(card).join('')}</div>`;
+  document.querySelectorAll('.opt').forEach((el) => el.onclick = (e) => {
+    if (e.target.closest('.tab')) { const t = e.target.closest('.tab'); t.classList.add('lift'); setTimeout(() => t.classList.remove('lift'), 260); return; }
+    picked = picked === el.dataset.k ? null : el.dataset.k; try { localStorage.setItem('cravado.arrows.pick', picked || ''); } catch {} render();
+  });
+}
+document.querySelectorAll('[data-shape]').forEach((b) => b.tagName === 'BUTTON' && (b.onclick = () => { shape = b.dataset.shape; document.querySelectorAll('.controls [data-shape]').forEach((x) => x.classList.toggle('on', x === b)); render(); }));
+document.querySelectorAll('[data-ink]').forEach((b) => b.onclick = () => { document.body.classList.toggle('ink-aurum', b.dataset.ink === 'aurum'); document.querySelectorAll('[data-ink]').forEach((x) => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('[data-state]').forEach((b) => b.onclick = () => { state = b.dataset.state; document.querySelectorAll('[data-state]').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+// the set they come from, quietly at the top
+document.getElementById('sigils').innerHTML = ['strategy', 'understand', 'integrity', 'harmony', 'path', 'enemy'].map((n) => `<img src="sigils/${n}.png" alt="${n}" title="${n}">`).join('');
+render();
+</script>
+</body>
+</html>

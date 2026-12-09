@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="pt" data-kind="instrument" data-face="nigredo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>cravado</title>
+<meta name="apple-mobile-web-app-title" content="cravado">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest?v=portrait">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=2">   <!-- the home-screen icon (04:41: the portrait page had lost it); ?v= makes iOS fetch it afresh -->
+<link rel="icon" type="image/png" href="/icon-180.png?v=2">
+<link rel="stylesheet" href="studio.css">
+<script src="motion.js"></script>
+<style>
+/* what is this thing? cravado held upright: the work on top (the lists; then the 3d and the 2d of a project's parts),
+   the sheet of paper below it, and the paper is rabisco itself, not a copy (Edson 2026-10-26 22:26, drawing rascunho-2026-10-26_22-46-35).
+   No terminal on the face: the tool is used beside the Mac. A study: v2/index.html stays as it was until he picks this. */
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--sans)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-bottom:1px solid var(--rule);flex:none}
+header .sig{width:22px;height:22px;opacity:.9;flex:none}
+header .name{font-family:var(--serif);font-size:var(--fs-body)}
+header .crumb{font-size:var(--fs-meta);color:var(--quiet);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .crumb a{color:var(--quiet);border:0;text-decoration:none}
+header .crumb b{font-weight:400;color:var(--fg)}
+header button{min-width:var(--hit);height:var(--hit);border:0;background:transparent;color:var(--quiet);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+header button.on{color:var(--fg)}
+header button[hidden]{display:none}
+header button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* the version in the bar is the button (research/4-versions: Figma, GitHub, Fusion): mono number, ▾, a panel drops under the bar */
+header .crumb{display:flex;align-items:center;gap:0;overflow:hidden}
+header .crumb b,header .crumb a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header .crumb .sep{margin:0 6px;flex:none}
+header .crumb .ver,header .crumb .viewing,header .crumb .mkcur{flex:none}
+.ver{border:0;background:transparent;font:var(--fs-meta) var(--mono);color:var(--fg);padding:0 2px;cursor:pointer;height:var(--hit);text-transform:none;letter-spacing:0}
+.ver i{font-style:normal;color:var(--quiet);margin-left:4px}
+.viewing{font-size:var(--fs-label);color:var(--warn);margin-left:8px}
+.mkcur{border:0;background:transparent;color:var(--fg);font-size:var(--fs-meta);text-transform:none;letter-spacing:0;margin-left:10px;cursor:pointer;height:var(--hit);white-space:nowrap;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#verpanel{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 52px);z-index:18;background:var(--bg);border-bottom:1px solid var(--rule-strong);max-height:62vh;overflow:auto;
+  padding:6px 20px 0;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+#verpanel.on{opacity:1;transform:none;pointer-events:auto}
+.vmaj{display:flex;align-items:baseline;gap:12px;padding:12px 0 4px;cursor:pointer}
+.vmaj .n{font:var(--fs-meta) var(--mono);color:var(--quiet);width:40px}
+.vmaj .t{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg)}
+.vmaj .fold{margin-left:auto;font-size:var(--fs-label);color:var(--faint)}
+.vrow{display:grid;grid-template-columns:14px 52px 1fr 10px 64px;gap:10px;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);cursor:pointer;padding-left:10px}
+.vrow .cur{width:6px;height:6px;border-radius:50%;background:var(--accent);visibility:hidden} .vrow.current .cur{visibility:visible}
+.vrow .n{font:var(--fs-meta) var(--mono);color:var(--quiet)} .vrow.current .n,.vrow.view .n{color:var(--fg)}
+.vrow .t{font-family:var(--serif);font-size:var(--fs-meta);color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .vrow.view .t{color:var(--fg)}
+.vrow .d{font:var(--fs-label) var(--mono);color:var(--faint);text-align:right}
+.vrow.parked .t::after{content:" · parked";color:var(--faint);font-family:var(--sans)}
+.vnew{display:flex;gap:28px;align-items:center;padding:12px 0 14px;border-top:1px solid var(--rule-strong);margin-top:10px;font-size:var(--fs-meta);color:var(--quiet)}
+.vnew button{border:0;background:transparent;color:var(--fg);font-size:var(--fs-meta);text-transform:none;letter-spacing:0;min-height:var(--hit);cursor:pointer;padding:0}
+.vnew button span{font-family:var(--mono);color:var(--quiet);margin-left:4px}
+.vnew .said{margin-left:auto;font-size:var(--fs-label);color:var(--faint)}
+header .lang[hidden]{display:none}
+header .lang{font:var(--fs-label) var(--mono);letter-spacing:.08em;border:1px solid var(--rule)}
+
+/* the two halves. The seam is a 1px rule; the halves are equal until he asks otherwise */
+#work{flex:1 1 50%;min-height:0;display:flex;position:relative}
+#paper{flex:1 1 50%;min-height:0;border-top:1px solid var(--rule);position:relative;background:var(--bg)}
+
+/* home: projects | studio parts, side by side */
+.cols{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;padding:14px 20px;overflow:auto}
+.cols .label{display:block;margin:4px 0 6px}
+.row{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:var(--hit);box-sizing:border-box}
+.row .nm{font-family:var(--serif);font-size:var(--fs-body)}
+.row.studio .nm{font-family:var(--sans);font-size:var(--fs-meta)}
+.row .n{font:var(--fs-label) var(--mono);color:var(--faint);white-space:nowrap}
+.row .sub{grid-column:2/4;font-size:var(--fs-label);color:var(--quiet)}
+.sq{width:8px;height:8px;display:inline-block;background:var(--rule-strong)}
+.sq.red{background:var(--bad)} .sq.amber,.sq.check,.sq.flag{background:var(--warn)} .sq.green{background:var(--ok)}
+
+/* project: the 3d and the 2d of the same parts, chosen by two words in the bar (sim left for its own tool, 01:02); a panel at the right
+   folds away (trilha 0.3's .fold) */
+#stage{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.views{display:flex;gap:0;flex:none;margin-right:6px}   /* in the bar, at the right (Edson 00:46): the views gain the strip's height */
+.views[hidden]{display:none}
+.views button{border:0;background:transparent;font:var(--fs-meta) var(--mono);letter-spacing:.04em;text-transform:none;color:var(--quiet);height:var(--hit);padding:0 10px;position:relative;cursor:pointer}
+.views button.on{color:var(--fg)}
+.views button::after{content:"";position:absolute;left:10px;right:10px;bottom:8px;height:1px;background:var(--fg);opacity:0;transition:opacity var(--t-quick) var(--ease)}
+.views button.on::after{opacity:1}
+.pane{flex:1;min-height:0;position:relative;display:none}
+.pane.on{display:flex;flex-direction:column}
+.pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#side{width:min(300px,36%);flex:none;border-left:1px solid var(--rule);box-sizing:border-box;display:flex;flex-direction:column;min-height:0}
+/* cravado-fast (2026-11-04): the drawer has two tabs, parts (as it was) and params (the part scripts' numbers, capitu's layout) */
+#side .stabs{display:flex;flex:none;border-bottom:1px solid var(--rule);padding:0 8px}
+#side .stabs button{border:0;background:transparent;font:var(--fs-meta) var(--mono);letter-spacing:.04em;text-transform:none;color:var(--quiet);height:var(--hit);padding:0 10px;position:relative;cursor:pointer}
+#side .stabs button.on{color:var(--fg)}
+#side .stabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:8px;height:1px;background:var(--fg);opacity:0;transition:opacity var(--t-quick) var(--ease)}
+#side .stabs button.on::after{opacity:1}
+.sbody{flex:1;min-height:0;overflow:auto;padding:12px 16px;box-sizing:border-box;position:relative}
+.sbody[hidden]{display:none}
+#work.folded #side{display:none}
+#side .row{grid-template-columns:14px 1fr;padding:8px 0;min-height:36px}
+#side .row .nm{font-size:var(--fs-meta);font-family:var(--sans)}
+#side .row.on .nm{color:var(--fg)} #side .row:not(.on) .nm{color:var(--quiet)}
+#side .label{display:block;margin:14px 0 4px} #side .label:first-child{margin-top:2px}
+#ppanel .ptop{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:-6px -12px 2px 0}   /* its arrow on the same line as the measure panel’s (02:03) */
+#side{position:relative} #sparts.stacked{overflow:hidden}
+#ppanel{position:absolute;inset:0;background:var(--bg);overflow:auto;padding:12px 16px;box-sizing:border-box}
+#ppanel.enter{animation:min var(--t) var(--ease-out) both} #ppanel.leave{animation:mout 200ms var(--ease-in) both}
+#work{overflow:hidden}
+#ppanel .pback{border:0;background:transparent;color:var(--quiet);min-width:var(--hit);min-height:var(--hit);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+header .crumb .go{cursor:pointer}
+#side .mk{font:var(--fs-label) var(--mono);color:var(--faint)}
+/* params (capitu's .prm, index.html 127–132): sliders first; the note, the default and an exact field behind a tap on the row */
+.pscript{margin:0 0 18px}
+.pscript .ph{display:flex;flex-direction:column;gap:2px;margin:4px 0 0}
+.pscript .ph .t{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg);flex:1;min-width:0;line-height:1.3}
+.pscript .ph .f{font:var(--fs-label) var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.pscript .st{font:var(--fs-label) var(--mono);color:var(--quiet);min-height:16px;margin:2px 0 4px}
+.pscript .st.busy{color:var(--busy)} .pscript .st.ok{color:var(--ok)} .pscript .st.bad{color:var(--bad);font-family:var(--sans);white-space:pre-wrap}
+.pscript .acts{display:flex;gap:4px;margin:6px 0 0}
+.pscript .acts button{border:0;background:transparent;color:var(--quiet);font-size:var(--fs-meta);text-transform:none;letter-spacing:0;min-height:var(--hit);padding:0 8px 0 0;cursor:pointer}
+.pscript .acts button.go{color:var(--fg)} .pscript .acts button:disabled{opacity:.35}
+#side .prm{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;padding:8px 0 4px;border-bottom:1px solid var(--rule);cursor:pointer}
+#side .prm .w{font-size:var(--fs-meta);color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .prm .v{font:var(--fs-meta) var(--mono);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+#side .prm .v small{color:var(--quiet);margin-left:3px;font-size:var(--fs-label)}
+#side .prm.moved .v{color:var(--warn)}   /* away from its default: wants a look (accept writes the print files) */
+#side .prm input[type=range]{grid-column:1/3;width:100%;accent-color:var(--fg);margin:2px 0;height:var(--hit);cursor:pointer}
+#side .prm .more{grid-column:1/3;font-size:var(--fs-label);color:var(--quiet);line-height:1.45;padding:0 0 6px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+#side .prm .more[hidden]{display:none}
+#side .prm .more .n{grid-column:1/3}
+#side .prm .more .d{font-family:var(--mono)}
+#side .prm .more input{width:96px;min-height:var(--hit);box-sizing:border-box;border:1px solid var(--rule-strong);background:transparent;color:var(--fg);font:var(--fs-meta) var(--mono);padding:0 8px;text-align:right}
+#side .pnone{font-size:var(--fs-meta);color:var(--faint);line-height:1.45;margin:6px 0}
+/* the session's latest words, quiet over the 3D (the back end's status line) */
+#say3d.busy{color:var(--busy)}
+#say3d{position:absolute;left:12px;right:12px;top:8px;z-index:3;font:var(--fs-label) var(--mono);color:var(--quiet);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* measuring (Edson 01:14): a part's measures in the panel, open ones first, then every measure already taken; a measure opens over the
+   stage: its drawing with the dimension lit, the question and why it matters in his language, the keypad or the choices, ok and undo */
+.mlist .mh{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px}
+.mlist .mh .label{margin:0}
+.mlist .mh .c{font-size:var(--fs-label);color:var(--quiet);line-height:1.35}
+.mrow{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:36px;box-sizing:border-box}
+.mrow .w{font-size:var(--fs-meta);color:var(--fg);line-height:1.35}
+.mrow .v{font:var(--fs-meta) var(--mono);color:var(--fg);white-space:nowrap}
+.mrow .s{grid-column:2/4;font-size:var(--fs-label);color:var(--faint)}
+.mrow .ask{font:var(--fs-label) var(--mono);color:var(--warn);margin-left:6px}
+.mrow.on{background:var(--surface)}
+.sq.measured{background:var(--quiet)} .sq.high{background:var(--ok)} .sq.medium{background:var(--warn)} .sq.low{background:var(--bad)}
+.mdone{font-size:var(--fs-meta);color:var(--ok);margin:10px 0 0}
+#measure{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr);gap:0}
+/* a measure comes in from the right, over the model, and leaves the same way (Edson 01:58); only on opening and closing, never on a re-draw */
+#measure.enter{animation:min var(--t) var(--ease-out) both} #measure.leave{animation:mout 200ms var(--ease-in) both}
+@keyframes min{from{transform:translateX(100%)}to{transform:none}} @keyframes mout{from{transform:none}to{transform:translateX(100%)}}
+#stage,#shelf .stage{overflow:hidden}
+@media (prefers-reduced-motion:reduce){#measure.enter,#measure.leave,#ppanel.enter,#ppanel.leave{animation:none}}
+#measure .fig{width:100%;height:100%;object-fit:contain;padding:12px;box-sizing:border-box;min-height:0}
+#measure .col{border-left:1px solid var(--rule);padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#measure .q{font-family:var(--serif);font-size:var(--fs-name);line-height:1.2}
+#measure .why{font-size:var(--fs-meta);color:var(--quiet);line-height:1.45}
+#measure .now{font:var(--fs-meta) var(--mono);color:var(--quiet)}
+#measure .now b{font-weight:400;color:var(--fg);font-size:var(--fs-body)}
+#measure .val{font:var(--fs-name) var(--mono);text-align:right;border:1px solid var(--fg);min-height:var(--hit);padding:6px 12px;font-variant-numeric:tabular-nums}
+#measure .val.empty{color:var(--faint);border-color:var(--rule-strong)}
+#measure .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#measure .pad button{min-height:40px}
+#measure .pad button,#measure .opts button{min-height:40px;font:var(--fs-body) var(--mono);color:var(--fg);background:transparent;border:1px solid var(--rule);text-transform:none;letter-spacing:0;cursor:pointer}
+#measure .opts{display:flex;flex-direction:column;gap:6px} #measure .opts button{font:var(--fs-meta) var(--sans);text-align:left;padding:8px 12px}
+#measure .opts button.on{border-color:var(--fg)}
+#measure .acts{display:flex;gap:8px;align-items:center}
+#measure .mtop{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 0}
+#measure .mtop button{border:0;background:transparent;color:var(--quiet);font-size:var(--fs-meta);min-height:36px;min-width:36px;display:flex;align-items:center;justify-content:center;padding:0;text-transform:none;letter-spacing:0;cursor:pointer}
+#measure .mtop .lng{font:var(--fs-label) var(--mono);letter-spacing:.08em;border:1px solid var(--rule-strong);padding:0 10px}
+#measure .vrow2{display:flex;gap:8px;align-items:stretch} #measure .vrow2 .val{flex:1}
+#measure .vrow2 .ok{border:1px solid var(--fg);background:transparent;color:var(--fg);padding:0 18px;font-size:var(--fs-meta);text-transform:none;letter-spacing:0;cursor:pointer} #measure .vrow2 .ok:disabled{opacity:.3}
+#measure .acts button{border:1px solid var(--rule-strong);background:transparent;color:var(--fg);min-height:var(--hit);padding:0 18px;font-size:var(--fs-meta);text-transform:none;letter-spacing:0;cursor:pointer}
+#measure .acts button.ok{border-color:var(--fg)} #measure .acts button:disabled{opacity:.3}
+
+#measure .err{color:var(--bad);font-size:var(--fs-meta)}
+#measure .expect{font:var(--fs-label) var(--mono);color:var(--faint)}
+#shelf{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
+#shelf .stage{position:relative;min-width:0} #shelf .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#shelf aside{border-left:1px solid var(--rule);overflow:auto;padding:12px 16px}
+
+/* the 2d (01:14, real): a version's cut parts from their own drawings (a flat pattern, a laser job), drawn as made; drag to pan, pinch or
+   wheel to zoom, a double tap fits. The drawing keeps its own colours: they are its layers (cut, fold, engrave) */
+#q2d{background:var(--bg);overflow:hidden;touch-action:none}
+#q2d .sheet{position:absolute;inset:0}
+#q2d .sheet svg{width:100%;height:100%;display:block}
+#q2d .cap2{position:absolute;left:12px;bottom:8px;font:var(--fs-label) var(--mono);color:var(--faint);pointer-events:none}
+#q2d .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:var(--fs-meta);text-align:center;padding:20px}
+#side .lay{display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:center;font-size:var(--fs-meta);padding:6px 0;cursor:pointer;color:var(--fg)}
+#side .lay.off{color:var(--faint)} #side .lay i{width:10px;height:2px;display:inline-block}
+
+/* the 2d, the same face as v2 */
+.flat{position:absolute;inset:0;width:100%;height:100%;display:block}
+.flat .grid line{stroke:var(--rule);stroke-width:1} .flat .grid line.g5{stroke:var(--rule-strong)}
+.flat .part path,.flat .part circle{fill:none;stroke:var(--fg);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.flat .part.red path:first-child{stroke:var(--bad)} .flat .part.amber path:first-child{stroke:var(--warn)}
+.flat .part line.bend{stroke:var(--quiet);stroke-dasharray:7 4}
+.flat .dim line{stroke:var(--quiet);stroke-width:1} .flat .dim text{font:11px var(--mono);fill:var(--quiet)}
+.flat .dim.lit line{stroke:var(--warn);stroke-width:1.5} .flat .dim.lit text{fill:var(--warn);font-size:13px}
+.flatcap{position:absolute;left:14px;bottom:10px;font-size:var(--fs-label);color:var(--faint);pointer-events:none}
+
+/* the paper: rabisco at night (its own night: cravado's black, cravado's inks), send on its top edge between capture and the comment */
+#paper iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.pc{position:absolute;z-index:2;top:4px;width:var(--hit);height:var(--hit);border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}   /* the glyph case (jeitinho, 2026-10-27): 20 px, 1.5 */
+.pc:disabled{opacity:.45;cursor:default} .pc[hidden]{display:none}
+.pc.cap{left:8px;color:var(--fg)} #paper.day .pc.cap{color:#4a4845}   /* capture has no hue (23:52): the paper's ink, white at night, grey by day */ .pc.com{right:56px;color:var(--bad);touch-action:none}   /* notes, then rabisco's own night switch at the far right (23:16) */
+
+/* capture (his drawing: "select and put onto, draw on top, the same style as cmd+shift+4"): the page dims a little, a crosshair, a box in
+   busy blue with its size; on release the box's pixels go under the pencil on rabisco's sheet. Box = hairline, no fill (vow 1) */
+#shade{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.28);cursor:crosshair;touch-action:none;display:none}
+#shade.on{display:block}
+#shade .hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center;font-size:var(--fs-meta);color:var(--fg);pointer-events:none}
+#shade .box{position:absolute;border:1px solid var(--fg);display:none;pointer-events:none}
+#shade .box span{position:absolute;right:0;top:100%;margin-top:4px;font:var(--fs-label) var(--mono);color:var(--fg);white-space:nowrap}
+#shade .box.go{transition:opacity var(--t) var(--ease-out);opacity:0}
+
+/* notes: a red pin dragged from its corner to any place; a card beside it, the keyboard (its mic dictates), send. Sent pins go quiet */
+#pins{position:fixed;inset:0;z-index:15;pointer-events:none}
+/* notes, armed: a tap on the pin arms the page (Safari may never hand a drag to the button); the next tap anywhere places the note */
+#aim{position:fixed;inset:0;z-index:19;cursor:crosshair;touch-action:none;display:none;background:rgba(0,0,0,.18)}
+#aim.on{display:block}
+#aim .hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center;font-size:var(--fs-meta);color:var(--bad);pointer-events:none}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:1.5px solid var(--bad);border-radius:50%;box-sizing:border-box;pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;font:10px var(--mono);color:var(--bad);background:transparent;cursor:pointer;touch-action:none}
+.pin::before{content:"";position:absolute;inset:-11px}                 /* 44 px under a finger */
+.pin.sent{border-color:var(--quiet);color:var(--quiet)}
+.pin.ghost{pointer-events:none;opacity:.9}
+.card{position:absolute;width:280px;pointer-events:auto;background:var(--bg);border:1px solid var(--rule-strong);padding:10px 12px;box-sizing:border-box}
+.card .where{font:var(--fs-label) var(--mono);color:var(--faint);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card textarea{width:100%;min-height:64px;resize:none;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--fg);font:var(--fs-body)/1.4 var(--sans);padding:0 0 6px;outline:none;box-sizing:border-box}
+.card .acts{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.card button{border:0;background:transparent;color:var(--quiet);font:var(--fs-label)/1 var(--sans);text-transform:none;letter-spacing:.02em;min-height:32px;padding:0 4px;cursor:pointer}   /* small words (23:46) */
+.card .right{display:flex;align-items:center;gap:6px}
+.card .mic{border:1px solid var(--rule-strong);border-radius:50%;width:32px;height:32px;min-height:32px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--quiet)}
+.card .mic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5}
+.card .mic.on{color:var(--bad);border-color:var(--bad)}   /* listening: a still red ring, as in v2 */
+.card button.go{color:var(--fg)} .card button:disabled{opacity:.35}
+.card .said{font-size:var(--fs-meta);color:var(--fg);line-height:1.4;white-space:pre-wrap}
+.card .state{font:var(--fs-label) var(--mono);color:var(--faint)}   /* his drawing's inks: capture in blue, comments in red */
+.empty{color:var(--faint);font-size:var(--fs-meta);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <svg class="sig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+  <a class="name" href="#/" style="border:0;color:var(--fg);text-decoration:none">cravado</a>
+  <span class="crumb" id="crumb"></span>
+  <nav class="views" id="views" hidden></nav>
+  <button id="lang" class="lang" title="PT / EN"></button>
+  <button id="fold" title="painel" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+</header>
+<div id="verpanel"></div>
+<main id="work"></main>
+<section id="paper">
+  <!-- cravado-fast: the paper is rabisco as on the real page, but the fork's own copy (F/rabisco, :8490): its send goes to this server's
+       /api/chat, never into a Claude session, and this server's answers come back to it as rabisco's reply card -->
+  <iframe id="rabisco" allow="microphone; clipboard-read; clipboard-write"></iframe>   <!-- microphone: rabisco is another port (another origin); the note's dictation needs the grant (04:06) -->
+  <button class="pc cap" id="capture" title="capturar: arraste uma caixa sobre o que quer desenhar por cima"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></button>
+</section>
+
+<div id="shade"><div class="hint"></div><div class="box"><span></span></div></div>
+<script type="module">
+// sim left cravado (Edson 2026-10-27 01:02): cravado is 3d and 2d of projects and parts; simulation becomes its own tool, researched apart
+// (research/5-sim-fit.md, sims/orbit2.js kept as the evidence). Nothing of it is wired here.
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const api = (u) => fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now()).then((r) => r.ok ? r.json() : null).catch(() => null);
+const HOST = location.hostname;
+const keyOf = (path) => path.split('/').slice(-3, -2)[0];
+const store = { get: (k, d) => { try { const v = localStorage.getItem('cravado.portrait.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+                set: (k, v) => { try { localStorage.setItem('cravado.portrait.' + k, JSON.stringify(v)); } catch {} } };
+let LANG = 'en';   // English until he asks (01:21): the switch sits in the measure panel, a choice that is not kept
+const WORDS = { pt: { projects: 'projetos', studio: 'peças do estúdio', asm: 'montagens', parts: 'peças', toMeasure: 'a medir', none: 'nenhum projeto ainda', noAsm: 'nenhuma montagem ainda' },
+                en: { projects: 'projects', studio: 'studio parts', asm: 'assemblies', parts: 'parts', toMeasure: 'to measure', none: 'no project yet', noAsm: 'no assembly yet' } };
+// PT/EN only where something is measured (Edson 2026-10-27 01:14): elsewhere the page speaks English and the switch is hidden
+let MEASURING = false;
+const UL = () => (MEASURING ? LANG : 'en');
+const W = (k) => WORDS[UL()][k] || WORDS.en[k] || k;
+const nm = (o) => (o && (UL() === 'pt' && o.name_pt ? o.name_pt : o.name)) || '';
+
+// the paper: rabisco, on its own server; at night, send at the top. Loaded once, never reloaded when the work above changes.
+// cravado-fast: the fork's own rabisco on :8490 (F/rabisco), not the real one on :8880; its only session is "cravado-fast", which
+// sends to this server's /api/chat (the fork rabisco routes every name there anyway)
+$('#rabisco').src = `//${HOST}:8880/?night=1&send=top${store.get('session', null) ? '&to=' + encodeURIComponent(store.get('session', null)) : ''}`;   // 2026-11-09 Edson: back to the studio rabisco, any session he picks (the drawing-session paper on :8490 is off); the last session picked, kept here
+addEventListener('message', (e) => {
+  if (!e.data) return;
+  if (e.data.rabisco === 'night') $('#paper').classList.toggle('day', !e.data.on);
+  if (e.data.rabisco === 'mode') $('#capture').hidden = e.data.mode === 'grid';   // no capture over rabisco's gallery (00:50)
+  if (e.data.rabisco === 'session' && e.data.name) store.set('session', e.data.name);
+});
+
+const paintLang = () => { $('#lang').hidden = true; document.documentElement.lang = UL(); };   // the bar's switch is retired: PT/EN lives in the measure panel (01:21)
+paintLang();
+$('#lang').onclick = () => { LANG = LANG === 'pt' ? 'en' : 'pt'; store.set('lang', LANG); paintLang(); route(); };
+$('#fold').onclick = () => { const f = !$('#work').classList.contains('folded'); $('#work').classList.toggle('folded', f); $('#fold').classList.toggle('on', !f); store.set('folded', f); };
+
+let PROJECTS = [], ASM = [], shown = {}, flat = null;
+async function load() {
+  const j = await api('/api/job');
+  ASM = (await api('/api/assemblies')) || [];
+  PROJECTS = await Promise.all(((j && j.projects) || []).map(async (p) => {
+    const job = await api('/api/job?project=' + encodeURIComponent(p.path));
+    const mine = ASM.filter((a) => a.project_path === p.path);
+    const w = mine.filter((a) => !a.stale).map((a) => a.worst);
+    return { ...p, key: keyOf(p.path), open: job ? job.open : 0, asm: mine,
+             worst: w.includes('red') ? 'red' : w.includes('amber') || w.includes('check') ? 'amber' : w.length ? 'green' : '' };
+  }));
+  // cravado-fast: the fork's sandbox copy of a project has the same folder name as the real one (band-bench): it gets its own key,
+  // so #/p/<key> always opens the sandbox and never the real ledger
+  const seen = new Set();
+  for (const p of PROJECTS) { if (/(^|\/)cravado-fast\/sandbox\//.test(p.path)) p.key += '-sandbox'; let k = p.key, i = 2; while (seen.has(k)) k = p.key + '-' + i++; p.key = k; seen.add(k); }
+}
+
+function home() {
+  shown = {};
+  $('#crumb').innerHTML = '';
+  $('#fold').hidden = true; $('#views').hidden = true; $('#work').classList.remove('folded');
+  $('#work').innerHTML = `<div class="cols"><div><span class="label">${W('projects')}</span>${PROJECTS.map((p) => `
+      <div class="row" data-go="#/p/${p.key}"><i class="sq ${p.worst}"></i><span class="nm">${esc(nm(p))}</span><span class="n">${p.open ? p.open + ' ' + W('toMeasure') : ''}</span>
+      <span class="sub">${p.asm.length} ${p.asm.length === 1 ? 'assembly' : W('asm')}${(() => { const c = p.asm.length ? versionsOf(p).find((v) => v.a.folder === currentOf(p)) : null; return c ? ` · <span style="font-family:var(--mono)">${vName(c)}</span>` : ''; })()}</span></div>`).join('') || `<p class="empty">${W('none')}</p>`}</div>
+    <div id="slist"><span class="label">${W('studio')}</span></div></div>`;
+  api('/api/parts').then((s) => {
+    const list = (s && (s.parts || s)) || [];
+    $('#slist') && $('#slist').insertAdjacentHTML('beforeend', list.map((x) => `<div class="row studio" data-go="#/s/${encodeURIComponent(x.id)}"><i class="sq ${x.flag ? 'amber' : 'green'}"></i><span class="nm">${esc(x.sku && x.sku.length < 22 ? x.sku : x.name)}</span><span class="n"></span></div>`).join(''));
+    wire();
+  });
+  wire();
+}
+
+// ================================================================ versions (Edson 2026-10-26 23:20 / 10-27 00:10)
+// A prototype's name is its version: v<major>.<minor>, minor in steps of 10; a new idea is a new major. The long name becomes the title.
+// MOCK (UI phase): the numbers live here, not yet in assembly.json (research/4-versions: proto {major, minor, title, state}); band-bench is
+// numbered by Edson's own prototype names (2, 2b, 3A, 3B), the rest of a project in the order it was made. Current is kept on this iPad.
+const PROTO = { 'band-bench': {
+  'two-drum': [1, 0], 'drum-guide': [1, 10, 'archived'], 'drum-v4': [1, 20, 'parked'], 'two-drum-gim': [1, 30],
+  proto2: [2, 0], proto2b: [2, 10], proto3a: [3, 0], proto3b: [3, 10], 'motor-columns': [0, 0, 'archived'], ribbon: [0, 0, 'archived'], _current: 'proto3a' } };
+const vName = (v) => `v${v.major}.${String(v.minor).padStart(2, '0')}`;
+const vTitle = (a) => (a.proto && a.proto.title) ? (LANG === 'pt' && a.proto.title_pt ? a.proto.title_pt : a.proto.title) : nm(a).replace(/^(prototype|protótipo)\s+\S+\s+·\s+/i, '');
+function versionsOf(p) {
+  const map = PROTO[p.key] || {}, out = [];
+  for (const a of p.asm) {                 // the real number first (assembly.json "proto"), the mock only until the files carry it
+    if (a.proto && Number.isInteger(a.proto.major)) { out.push({ a, major: a.proto.major, minor: a.proto.minor || 0, state: a.proto.state || (a.stale ? 'archived' : 'live') }); continue; }
+    const m = map[a.folder]; if (m) out.push({ a, major: m[0], minor: m[1], state: m[2] || (a.stale ? 'archived' : 'live') }); }
+  // a project not yet numbered: v1.00, v1.10, … in the order its prototypes were made
+  p.asm.filter((a) => !map[a.folder] && !(a.proto && Number.isInteger(a.proto.major))).sort((x, y) => String(x.created || '').localeCompare(String(y.created || '')))
+    .forEach((a, i) => out.push({ a, major: 1, minor: i * 10, state: a.stale ? 'archived' : 'live' }));
+  return out.sort((x, y) => (y.major - x.major) || (y.minor - x.minor));
+}
+// the iPad's choice holds only while the server's current is the one it was made over; a new p.current (projects.json) wins
+const currentOf = (p) => ((!p.current || store.get('current.' + p.key + '.on', null) === p.current) && store.get('current.' + p.key, null)) || p.current || (PROTO[p.key] || {})._current || (versionsOf(p).find((v) => v.state === 'live') || {}).a?.folder;
+const VW = { pt: { viewing: 'vendo', make: 'tornar atual', minor: '+ menor', major: '+ maior', from: 'nova a partir de', archived: 'arquivadas', versions: 'versões', said: 'o cravado faz a cópia · ainda não ligado' },
+             en: { viewing: 'viewing', make: 'make current', minor: '+ minor', major: '+ major', from: 'new from', archived: 'archived', versions: 'versions', said: 'the cravado session makes the copy · not wired yet' } };
+const V = (k) => VW[UL()][k];
+let openMajors = null;
+function renderVersions(p, viewing) {
+  const all = versionsOf(p), cur = currentOf(p), live = all.filter((v) => v.state !== 'archived'), arch = all.filter((v) => v.state === 'archived');
+  const seen = all.find((v) => v.a.folder === viewing) || all.find((v) => v.a.folder === cur);
+  const majors = [...new Set(live.map((v) => v.major))].sort((a, b) => b - a);
+  if (!openMajors || openMajors.key !== p.key) openMajors = { key: p.key, set: new Set([seen ? seen.major : majors[0]]) };
+  const row = (v) => `<div class="vrow ${v.a.folder === cur ? 'current' : ''} ${seen && v.a.folder === seen.a.folder ? 'view' : ''} ${v.state}" data-v="${v.a.folder}">
+      <i class="cur"></i><span class="n">${vName(v)}</span><span class="t">${esc(vTitle(v.a))}</span><i class="sq ${v.a.worst || ''}"></i><span class="d">${esc(String(v.a.created || '').slice(5, 10).replace('-', '.'))}</span></div>`;
+  const nextMinor = seen ? Math.max(...all.filter((v) => v.major === seen.major).map((v) => v.minor)) + 10 : 10;
+  const nextMajor = (majors[0] || 0) + 1;
+  $('#verpanel').innerHTML = majors.map((m) => {
+    const vs = live.filter((v) => v.major === m), head = vs.find((v) => v.minor === 0) || vs[vs.length - 1], open = openMajors.set.has(m);
+    return `<div class="vmaj" data-maj="${m}"><span class="n">v${m}</span><span class="t">${esc(head ? vTitle(head.a) : '')}</span><span class="fold">${open ? '' : `▸ ${vs.length}`}</span></div>${open ? vs.map(row).join('') : ''}`;
+  }).join('') + (arch.length ? `<div class="vmaj" data-maj="arch"><span class="n"></span><span class="t" style="color:var(--quiet)">${V('archived')}</span><span class="fold">${openMajors.set.has('arch') ? '' : `▸ ${arch.length}`}</span></div>${openMajors.set.has('arch') ? arch.map(row).join('') : ''}` : '')
+    + `<div style="height:10px"></div>`;   // the new-version line is out (Edson 00:17): a new version is made by the session
+  $('#verpanel').querySelectorAll('[data-maj]').forEach((h) => h.onclick = () => { const m = h.dataset.maj === 'arch' ? 'arch' : +h.dataset.maj; openMajors.set.has(m) ? openMajors.set.delete(m) : openMajors.set.add(m); renderVersions(p, viewing); });
+  $('#verpanel').querySelectorAll('[data-v]').forEach((r) => r.onclick = () => { $('#verpanel').classList.remove('on'); location.hash = `#/p/${p.key}/a/${r.dataset.v}/v/${shown.view || '3d'}`; });   // a tap views it
+}
+addEventListener('pointerdown', (e) => { const vp = $('#verpanel'); if (vp.classList.contains('on') && !vp.contains(e.target) && !e.target.closest('.ver')) vp.classList.remove('on'); });
+
+// a project: #/p/<key>[/a/<folder>][/v/3d|2d]
+async function projectScreen(key, folder, view, partName, dimKey) {
+  const p = PROJECTS.find((x) => x.key === key); if (!p) return home();
+  const live = p.asm.filter((a) => !a.stale);
+  const cur = currentOf(p);
+  const a = p.asm.find((x) => x.folder === folder) || p.asm.find((x) => x.folder === cur) || live[0] || p.asm[0];
+  view = ['3d', '2d', 'params'].includes(view) ? view : '3d';
+  const pane = view === '2d' ? '2d' : '3d';   // params keeps the 3D showing and opens the drawer on its params tab
+  const base = `#/p/${key}/a/${a ? a.folder : ''}`;
+  const vs = versionsOf(p), va = a && vs.find((v) => v.a.folder === a.folder);
+  $('#crumb').innerHTML = `<span class="sep">›</span><b class="go" data-go="#/p/${key}/a/${a ? a.folder : ''}/v/${view}">${esc(nm(p))}</b>${va ? `<span class="sep">›</span><button class="ver">${vName(va)}<i>▾</i></button>${a.folder !== cur ? `<span class="viewing">${V('viewing')}</span><button class="mkcur">${V('make')}</button>` : ''}` : ''}`;
+  const vb = $('#crumb .ver'); if (vb) vb.onclick = () => { const vp = $('#verpanel'); if (vp.classList.contains('on')) { vp.classList.remove('on'); return; } renderVersions(p, a.folder); vp.classList.add('on'); };
+  const mk = $('#crumb .mkcur'); if (mk) mk.onclick = () => { store.set('current.' + key, a.folder); store.set('current.' + key + '.on', p.current || null); route(); };
+  $('#fold').hidden = false; $('#views').hidden = false;
+  if (view === 'params') store.set('folded', false);
+  const folded = store.get('folded', false); $('#work').classList.toggle('folded', folded); $('#fold').classList.toggle('on', !folded);
+  if (shown.key !== key) {        // the frame of the project is built once; the views keep their state when switched
+    $('#views').innerHTML = ['3d', '2d'].map((v) => `<button data-v="${v}">${v}</button>`).join('');
+    $('#work').innerHTML = `<div id="stage">
+      <div class="pane" id="q3d"></div><div class="pane" id="q2d"></div></div><aside id="side"><nav class="stabs"><button data-t="parts">parts</button><button data-t="params">params</button></nav><div class="sbody" id="sparts"></div><div class="sbody" id="sparams" hidden></div></aside>`;
+    shown = { key };
+  }
+  document.querySelectorAll('.views button').forEach((b) => { b.classList.toggle('on', b.dataset.v === pane);   // /v/params: the 3D lit, the drawer on params
+ b.onclick = () => { location.hash = `${base}/v/${b.dataset.v}`; }; });
+  document.querySelectorAll('.pane').forEach((el) => el.classList.toggle('on', el.id === 'q' + pane));
+  // the drawer's tabs are the route: params ⇄ v/params, parts ⇄ the pane it came from (3d unless the 2d is showing)
+  const tab = view === 'params' ? 'params' : 'parts';
+  document.querySelectorAll('#side .stabs button').forEach((b) => { b.classList.toggle('on', b.dataset.t === tab);
+    b.onclick = () => { if (b.dataset.t === tab) return; location.hash = `${base}/v/${b.dataset.t === 'params' ? 'params' : (shown.lastPane || '3d')}`; }; });
+  $('#sparts').hidden = tab !== 'parts'; $('#sparams').hidden = tab !== 'params';
+  if (view !== 'params') shown.lastPane = view;
+  if (tab === 'params' && a) paramsTab(a);
+  // cravado-fast: the viewer from this origin (the real page loads :8874's), so the fork's own files show and the page can drive it
+  const src = a ? `/view.html?assembly=${encodeURIComponent(a.path)}&row=1&lang=${LANG}` : '';
+  shown.base = base;
+  if (shown.src !== src) { SEL = { name: null, step: 0 }; $('#q3d').innerHTML = src ? `<iframe src="${esc(src)}"></iframe><div id="say3d"></div>` : `<p class="empty">${W('noAsm')}</p>`; shown.src = src; watchChanges(a); }
+  const full = a ? (shown.full && shown.full.path === a.path ? shown.full : await api('/api/assembly?path=' + encodeURIComponent(a.path))) : null;
+  if (full) { full.path = a.path; shown.full = full; }
+  shown.view = view;
+  MEASURING = !!partName; paintLang();
+  if (view === '2d' && !partName) { await flatView({ p, a, full, base, cutName: shown.cut2d }); wire(); return; }
+  if (partName && full) { const it = (full.items || []).find((i) => i.name === partName || i.studio === partName); if (it) { await measureScreen({ p, a, it, base, view, dimKey, key, live, full }); wire(); return; } }
+  $('#measure')?.remove();
+  if (openPart && view !== 'params' && SEL.name) { const w = v3d(); SEL = { name: null, step: 0 }; if (w) w.select(null, null, true); }   // the sheet's back arrow deselects and puts the view back
+  if (openPart) openPart = null;
+  $('#sparts')?.classList.remove('stacked');
+  sideParts(key, live, a, full, base, view);
+  wire();
+}
+function sideParts(key, live, a, full, base, view) {
+  if (view === 'params') view = '3d';   // a part tapped from the drawer opens over the 3D
+  const parts = full ? (full.items || []).filter((i) => i.kind === 'part') : [];
+  const studio = full ? (full.items || []).filter((i) => i.kind === 'studio') : [];
+  $('#sparts').innerHTML = `${a ? `<p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 6px">${esc(vTitle(a))}</p>` : ''}
+    ${parts.length ? `<span class="label">${W('parts')}</span>${parts.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${encodeURIComponent(i.name)}"><i class="sq ${i.status}"></i><span class="nm">${esc(i.name)} <span class="mk">${esc(i.make || '')}</span></span></div>`).join('')}` : ''}
+    ${studio.length ? `<span class="label">${W('studio')}</span>${studio.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${encodeURIComponent(i.studio)}"><i class="sq ${i.shelf && i.shelf.flag ? 'amber' : 'green'}"></i><span class="nm">${esc(i.name)}</span></div>`).join('')}` : ''}`;
+  wire();
+}
+
+// ================================================================ the picture of a region of the screen
+// What can be read: the 3D (the viewer's own snapshot, same origin), the 2D (its SVG, with the page's styles inlined). Lists and words are left black for now (Safari has no way to photograph HTML; flagged to Edson). rabisco's paper is another
+// server, so it cannot be read from here.
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function flatCss() {
+  const c = getComputedStyle(document.documentElement), v = (n) => c.getPropertyValue(n).trim();
+  return `.grid line{stroke:${v('--rule')};stroke-width:1} .grid line.g5{stroke:${v('--rule-strong')}}
+    .part path,.part circle{fill:none;stroke:${v('--fg')};stroke-width:1.2} .part.red path:first-child{stroke:${v('--bad')}} .part.amber path:first-child{stroke:${v('--warn')}}
+    .part line.bend{stroke:${v('--quiet')};stroke-dasharray:7 4} .dim line{stroke:${v('--quiet')};stroke-width:1} .dim text{font:11px monospace;fill:${v('--quiet')}}
+    .dim.lit line{stroke:${v('--warn')}} .dim.lit text{fill:${v('--warn')}}`;
+}
+async function picture(box) {           // box: {x, y, w, h} in page CSS px → PNG data URL
+  const c = document.createElement('canvas'); c.width = Math.round(box.w * DPR); c.height = Math.round(box.h * DPR);
+  const g = c.getContext('2d'); g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#000'; g.fillRect(0, 0, c.width, c.height);
+  const put = (img, r) => g.drawImage(img, (r.left - box.x) * DPR, (r.top - box.y) * DPR, r.width * DPR, r.height * DPR);
+  const hit = (r) => r.width && r.left + r.width > box.x && r.left < box.x + box.w && r.top + r.height > box.y && r.top < box.y + box.h;   // r may be a plain {left, top, width, height} (the 3D stage): no right/bottom (00:22, the black capture)
+  const f3 = document.querySelector('#q3d.on iframe');
+  if (f3) { const fr = f3.getBoundingClientRect(), win = f3.contentWindow;
+    try { const st = win.document.querySelector('.cv-stage'), sr = st.getBoundingClientRect();
+      const r = { left: fr.left + sr.left, top: fr.top + sr.top, width: sr.width, height: sr.height };
+      if (hit(r) && win.cravado) put(await loadImg(win.cravado.snapshot()), r); } catch (e) { console.warn('3d capture', e); } }
+  const svg = document.querySelector('#q2d.on svg');
+  if (svg && hit(svg.getBoundingClientRect())) { const r = svg.getBoundingClientRect(), k = svg.cloneNode(true);
+    k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height);
+    if (svg.classList.contains('flat')) k.insertAdjacentHTML('afterbegin', `<style>${flatCss()}</style>`);
+    put(await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k))), r); }
+  return c.toDataURL('image/png');
+}
+function regionAt(x, y) {               // what the point is on, and where inside it
+  const tries = [['3d', '#q3d.on'], ['2d', '#q2d.on'], ['panel', '#side'], ['paper', '#paper'], ['list', '#work']];
+  for (const [name, sel] of tries) { const el = document.querySelector(sel); if (!el) continue; const r = el.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return { name, x: Math.round(x - r.left), y: Math.round(y - r.top), w: Math.round(r.width), h: Math.round(r.height) }; }
+  return { name: 'page', x: Math.round(x), y: Math.round(y), w: innerWidth, h: innerHeight };
+}
+
+// ================================================================ capture
+const shade = $('#shade'), sbox = shade.querySelector('.box');
+const CAPW = { pt: { hint: 'arraste uma caixa sobre o que quer desenhar por cima · toque para sair', landed: 'sob o lápis' }, en: { hint: 'drag a box over what you want to draw on · tap to leave', landed: 'under the pencil' } };
+$('#capture').onclick = () => { shade.querySelector('.hint').textContent = CAPW[LANG].hint; sbox.style.display = 'none'; sbox.classList.remove('go'); shade.classList.add('on'); };
+let cap0 = null;
+shade.addEventListener('pointerdown', (e) => { cap0 = { x: e.clientX, y: e.clientY }; try { shade.setPointerCapture(e.pointerId); } catch {} });   // a refused capture must not stop the box (battery 03:15)
+shade.addEventListener('pointermove', (e) => {
+  if (!cap0) return;
+  const x = Math.min(cap0.x, e.clientX), y = Math.min(cap0.y, e.clientY), w = Math.abs(e.clientX - cap0.x), h = Math.abs(e.clientY - cap0.y);
+  Object.assign(sbox.style, { display: 'block', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  sbox.querySelector('span').textContent = `${Math.round(w)} × ${Math.round(h)}`;
+});
+shade.addEventListener('pointerup', async (e) => {
+  const a = cap0; cap0 = null; if (!a) return;
+  const box = { x: Math.min(a.x, e.clientX), y: Math.min(a.y, e.clientY), w: Math.abs(e.clientX - a.x), h: Math.abs(e.clientY - a.y) };
+  if (box.w < 12 || box.h < 12) { shade.classList.remove('on'); return; }          // a tap leaves
+  shade.style.background = 'transparent'; shade.querySelector('.hint').textContent = '';
+  const png = await picture(box);
+  $('#rabisco').contentWindow.postMessage({ rabisco: 'underlay', png, from: 'cravado', note: $('#crumb').textContent || 'cravado' }, '*');   // the fork rabisco (:8490)
+  sbox.classList.add('go');                                                           // the box fades: it has gone under the pencil
+  setTimeout(() => { shade.classList.remove('on'); shade.style.background = ''; }, 320);
+});
+
+// notes are rabisco's (Edson 23:48): on the paper only, sent with the drawing. cravado keeps capture.
+
+
+// ================================================================ the 2d
+// Which parts have a 2d: those made by cut or engrave (or with a "flat" in assembly.json). Their drawing is found in the assembly's folder:
+// the item's "flat", else <model stem>.svg, else flat.svg (one cut part). Read through cravado's /file/ door (read-only).
+const svgCache = new Map();
+async function fetchSvg(rel) { if (svgCache.has(rel)) return svgCache.get(rel); const r = await fetch('/file/' + rel.split('/').map(encodeURIComponent).join('/')).catch(() => null); const t = r && r.ok ? await r.text() : null; svgCache.set(rel, t); return t; }
+async function cutParts(a, full) {
+  const dir = a.path.replace(/\/[^/]+$/, ''), items = (full && full.items || []).filter((i) => i.kind === 'part' && (i.flat || ['cut', 'engrave'].includes(i.make)));
+  const out = [];
+  for (const it of items) {
+    const stem = (it.file || '').replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+    const tries = [it.flat, items.length === 1 || /sheet|flat/i.test(it.name) ? 'flat.svg' : null, stem && stem + '.svg'].filter(Boolean);   // the likeliest first: fewer 404s
+    let svg = null, file = null; for (const t of tries) { svg = await fetchSvg(dir + '/' + t); if (svg) { file = t; break; } }
+    out.push({ it, svg, file, dir });
+  }
+  return out;
+}
+// a layer's name from its colour, as the studio's drawings use them (the copper flat's legend: gold = cut, blue = bend; grey dashed = the stock)
+function layerName(c, dashed) {
+  const h = c.replace('#', ''), v = h.length === 3 ? h.split('').map((x) => x + x).join('') : h, [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16));
+  if (Math.abs(r - g) < 12 && Math.abs(g - b) < 12) return dashed ? 'stock sheet' : 'guide';
+  if (b > r && b > g) return dashed ? 'bend' : 'engrave';
+  if (r > 200 && g > 150 && b < 160) return 'cut';
+  if (r > g && r > b) return dashed ? 'mark' : 'cut';
+  return dashed ? 'dashed ' + c : c;
+}
+let view2d = null;   // {vb: [x, y, w, h], fit: [...]}
+async function flatView({ p, a, full, base, cutName }) {
+  $('#measure')?.remove();
+  const cuts = a ? await cutParts(a, full) : [], cur = cuts.find((c) => c.it.name === cutName && c.svg) || cuts.find((c) => c.svg);
+  const pane = $('#q2d');
+  if (!cur) { pane.innerHTML = `<div class="none">${cuts.length ? 'no 2d drawing found for this version’s cut parts' : 'no cut or engraved parts in this version'}</div>`; }
+  else if (pane.dataset.file !== cur.dir + '/' + cur.file) {
+    pane.dataset.file = cur.dir + '/' + cur.file;
+    pane.innerHTML = `<div class="sheet">${cur.svg.replace(/<\?xml[^>]*>/, '')}</div><div class="cap2"></div>`;
+    const svg = pane.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); svg.style.background = 'transparent';
+    const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
+    view2d = { vb: vb.slice(), fit: vb.slice() };
+    const unit = /mm/.test(cur.svg.slice(0, 400)) ? 'mm' : '';
+    pane.querySelector('.cap2').textContent = `${cur.it.name} · ${cur.file} · ${+vb[2].toFixed(1)} × ${+vb[3].toFixed(1)} ${unit}`;
+    pan2d(pane, svg);
+  }
+  // the panel: the cut parts of this version, then the layers of the one shown (raio's data-name groups, or the drawing's stroke colours)
+  const svg = pane.querySelector('svg');
+  const groups = svg ? [...svg.querySelectorAll('g[data-name]')] : [];
+  const layers = groups.length ? groups.map((g) => ({ el: [g], name: g.dataset.name.toLowerCase(), color: g.getAttribute('stroke') || '#888' }))
+    : svg ? Object.values([...svg.querySelectorAll('path,line,polyline,polygon,circle,rect')].reduce((m, el) => { const c = el.getAttribute('stroke'); if (c && c !== 'none') { (m[c] = m[c] || { el: [], name: layerName(c, !!el.getAttribute('stroke-dasharray')), color: c }).el.push(el); } return m; }, {})) : [];
+  $('#sparts').innerHTML = `${a ? `<p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 6px">${esc(vTitle(a))}</p>` : ''}
+    <span class="label">cut parts</span>${cuts.map((c) => `<div class="row ${cur && c === cur ? 'on' : ''}" data-cut="${esc(c.it.name)}"><i class="sq ${c.it.status || ''}"></i><span class="nm">${esc(c.it.name)} <span class="mk">${esc(c.file || 'no drawing')}</span></span></div>`).join('') || '<p class="faint" style="font-size:var(--fs-meta);margin:4px 0">none</p>'}
+    ${layers.length ? `<span class="label">layers</span>${layers.map((l, i) => `<div class="lay" data-l="${i}"><i style="background:${esc(l.color)}"></i><span>${esc(l.name)}</span></div>`).join('')}` : ''}`;
+  $('#sparts').querySelectorAll('[data-cut]').forEach((r) => r.onclick = () => { shown.cut2d = r.dataset.cut; route(); });
+  $('#sparts').querySelectorAll('[data-l]').forEach((r) => r.onclick = () => { const l = layers[+r.dataset.l], off = !r.classList.contains('off'); r.classList.toggle('off', off); l.el.forEach((e) => e.style.display = off ? 'none' : ''); });
+}
+function pan2d(pane, svg) {           // drag pans, wheel or pinch zooms, a double tap fits (the drawing's own units)
+  const set = () => svg.setAttribute('viewBox', view2d.vb.join(' '));
+  const toUnits = (dx, dy) => { const r = svg.getBoundingClientRect(), s = Math.max(view2d.vb[2] / r.width, view2d.vb[3] / r.height); return [dx * s, dy * s]; };
+  const zoom = (k, cx, cy) => { const r = svg.getBoundingClientRect(), [w, h] = [view2d.vb[2], view2d.vb[3]], s = Math.max(w / r.width, h / r.height);
+    const ux = view2d.vb[0] + (cx - r.left - (r.width - w / s) / 2) * s, uy = view2d.vb[1] + (cy - r.top - (r.height - h / s) / 2) * s;
+    view2d.vb = [ux - (ux - view2d.vb[0]) * k, uy - (uy - view2d.vb[1]) * k, w * k, h * k]; set(); };
+  const pts = new Map(); let lastTap = 0, pinch = null;
+  pane.onpointerdown = (e) => { e.preventDefault(); pts.set(e.pointerId, [e.clientX, e.clientY]); try { pane.setPointerCapture(e.pointerId); } catch {}
+    if (pts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { view2d.vb = view2d.fit.slice(); set(); } lastTap = now; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
+  pane.onpointermove = (e) => { if (!pts.has(e.pointerId)) return; const was = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { const [dx, dy] = toUnits(e.clientX - was[0], e.clientY - was[1]); view2d.vb[0] -= dx; view2d.vb[1] -= dy; set(); }
+    else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom(pinch / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; } };
+  pane.onpointerup = pane.onpointercancel = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  // the trackpad as on the board (01:32: "only zoom"): two fingers scroll = pan, a pinch (ctrl + wheel) = zoom; a mouse wheel zooms
+  pane.onwheel = (e) => { e.preventDefault();
+    const mouse = e.deltaMode === 1 || (Math.abs(e.deltaX) < 0.01 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+    if (e.ctrlKey) zoom(Math.exp(e.deltaY * 0.01), e.clientX, e.clientY);
+    else if (mouse) zoom(Math.exp(e.deltaY * 0.0015), e.clientX, e.clientY);
+    else { const [dx, dy] = toUnits(e.deltaX, e.deltaY); view2d.vb[0] += dx; view2d.vb[1] += dy; set(); } };
+  pane.style.cursor = 'grab';
+}
+
+// ================================================================ measuring
+const SOURCED = ['measured', 'extrapolated', 'intent'];
+const MW = { pt: { open: 'a medir', taken: 'medidas', all: 'tudo medido', ok: 'ok', undo: 'desfazer', back: 'voltar', now: 'agora', why: 'por quê', expect: 'esperado', contact: 'contato', measuredByMe: 'medido por mim', failed: 'não enviado: tente de novo', none: 'nenhuma medida nesta peça' },
+             en: { open: 'to measure', taken: 'measures', all: 'all measured', ok: 'ok', undo: 'undo', back: 'back', now: 'now', why: 'why', expect: 'expected', contact: 'contact', measuredByMe: 'measured by me', failed: 'not sent: try again', none: 'no measures on this part' } };
+const M = (k) => MW[LANG][k];
+let PT = null; fetch('pt.json').then((r) => r.json()).then((j) => { PT = j; }).catch(() => {});
+const tWhat = (d) => (LANG === 'pt' ? (d.what_pt || (PT && PT.what[d.what]) || d.what) : d.what);
+const tWhy = (a, d) => { const why = (a && a.why) || (d && d.why) || ''; if (!why) return ''; return LANG === 'pt' ? ((a && a.why_pt) || (d && d.why_pt) || (PT && PT.why[why]) || why) : why; };
+const tAsk = (a, d) => (a ? (LANG === 'pt' ? (a.ask_pt || a.ask) : a.ask) : tWhat(d));
+const tOpts = (a) => (a ? (LANG === 'pt' ? (a.options_pt || (a.options || []).map((o) => (PT && PT.opt[o]) || o)) : a.options) || [] : []);
+const fmtV = (v) => (v == null ? '—' : Array.isArray(v) ? v.map(fmtV).join(' × ') : typeof v === 'number' ? (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(2))) : String(v));
+const trustOf = (d) => d.source === 'measured' ? 'measured' : (d.source === 'extrapolated' || d.source === 'intent' || d.confidence === 'high') ? 'high' : d.confidence === 'medium' ? 'medium' : 'low';
+const srcWord = (d) => d.source === 'measured' ? M('measuredByMe') : (LANG === 'pt' && PT && PT.source[d.source]) || (d.source || '');
+const tVal = (v) => (LANG === 'pt' && typeof v === 'string' && PT && PT.opt[v]) || v;
+const partCache = new Map();
+async function partData(id, fresh) { if (fresh || !partCache.has(id)) partCache.set(id, await api('/api/part?id=' + encodeURIComponent(id))); return partCache.get(id); }
+const figCache = new Map();
+async function figure(part, dim) {
+  const key = part + ':' + dim; if (figCache.has(key)) return figCache.get(key);
+  const r = await fetch(`/api/figure?part=${encodeURIComponent(part)}&dim=${encodeURIComponent(dim)}`).catch(() => null);
+  if (!r || !r.ok) { figCache.set(key, null); return null; }
+  const css = getComputedStyle(document.documentElement), c = (n) => css.getPropertyValue(n).trim();
+  const svg = (await r.text()).replace('>', `><style>line,rect,circle,path{fill:none;stroke:${c('--fg')};stroke-width:1.2;vector-effect:non-scaling-stroke}.q,.dim,.hid{stroke:${c('--quiet')}}.hid{stroke-dasharray:4 3}.cl{stroke:${c('--faint')};stroke-dasharray:9 3 2 3}.lit{stroke:${c('--warn')};stroke-width:2}text{font:11px ui-monospace,Menlo,monospace;fill:${c('--quiet')};stroke:none}text.lit{fill:${c('--warn')};font-size:13px}text.q,text.cap{fill:${c('--faint')}}</style>`);
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); figCache.set(key, url); return url;
+}
+// the measures behind a part: a project part's contact rows (each row needs part:dim), or every dimension of a studio part
+async function measuresOf(ctx) {
+  const job = ctx.project ? await api('/api/job?project=' + encodeURIComponent(ctx.project)) : null;
+  const asks = (job && job.asks) || [], groups = [];
+  const askOf = (pid, did) => asks.find((x) => x.part === pid && x.dim === did);
+  if (ctx.it && ctx.it.kind === 'part') {
+    const rows = ((job && job.rows) || []).filter((r) => (ctx.it.rows || []).includes(r.id));
+    for (const r of rows) {
+      const items = [];
+      for (const need of r.needs || []) { const [pid, did] = need.split(':'); const pd = await partData(pid); const d = pd && (pd.dims || []).find((x) => x.id === did); if (d) items.push({ pid, part: pd, d, a: askOf(pid, did) }); }
+      groups.push({ head: r.id, status: r.status, text: (LANG === 'pt' && r.a_pt ? r.a_pt : r.a) || '', items });
+    }
+  } else {
+    const pid = ctx.it ? ctx.it.studio : ctx.studio, pd = await partData(pid);
+    groups.push({ head: M('taken'), text: pd && pd.sku ? pd.sku : '', items: ((pd && pd.dims) || []).map((d) => ({ pid, part: pd, d, a: askOf(pid, d.id) || (d.ask ? { ask: d.ask, ask_pt: d.ask_pt, why: d.why, why_pt: d.why_pt, options: d.options, options_pt: d.options_pt, kind: d.options ? 'choice' : 'number', unit: d.unit } : null) })) });
+  }
+  for (const g of groups) for (const m of g.items) m.open = !!m.a && !SOURCED.includes(m.d.source);
+  return groups;
+}
+function listHtml(groups, hrefOf, cur) {
+  const all = groups.flatMap((g) => g.items), seenK = new Set(), open = all.filter((m) => m.open && !seenK.has(m.pid + ':' + m.d.id) && seenK.add(m.pid + ':' + m.d.id));
+  if (!all.length) return `<p class="empty">${M('none')}</p>`;
+  const row = (m) => `<div class="mrow ${cur === m.pid + ':' + m.d.id ? 'on' : ''}" data-go="${hrefOf(m)}"><i class="sq ${trustOf(m.d)}"></i>
+      <span class="w">${esc(tWhat(m.d))}${m.open ? `<span class="ask">${M('open')}</span>` : ''}</span><span class="v">${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</span>
+      <span class="s">${esc(srcWord(m.d))}${m.part && groups.length > 1 ? ' · ' + esc(m.part.sku || m.part.name) : ''}</span></div>`;
+  // open ones first, then everything already taken (Edson 01:14: a fully measured part shows its measurements)
+  return `<div class="mlist">${open.length ? `<div class="mh"><span class="label">${M('open')} · ${open.length}</span></div>${open.map(row).join('')}` : `<p class="mdone">${M('all')}</p>`}
+    ${groups.map((g) => { const done = g.items.filter((m) => !m.open); return done.length ? `<div class="mh"><span class="label">${esc(g.head)}</span>${g.status ? `<i class="sq ${g.status}"></i>` : ''}<span class="c">${esc(g.text)}</span></div>${done.map(row).join('')}` : ''; }).join('')}</div>`;
+}
+const keyed = {};                 // what is being typed, per part:dim
+function measurePanel(host, m, ctx, onBack, onChanged) {
+  const k = m.pid + ':' + m.d.id, st = keyed[k] = keyed[k] || {}, a = m.a, choice = a && (a.kind === 'choice' || (tOpts(a).length && !a.unit));
+  const draw = () => {
+    host.innerHTML = `<img class="fig" alt="" style="visibility:hidden" onload="this.style.visibility=''"><div class="col">
+      <div class="mtop"><button class="lng" title="PT / EN">${LANG === 'pt' ? 'EN' : 'PT'}</button><button class="close" title="${M('back')}" aria-label="${M('back')}"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button></div>
+      <div class="q">${esc(tAsk(a, m.d))}</div>
+      ${tWhy(a, m.d) ? `<div class="why">${esc(tWhy(a, m.d))}</div>` : ''}
+      <div class="now">${M('now')} <b>${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</b> · ${esc(srcWord(m.d))}</div>
+      ${a && a.expect && a.expect.lo != null ? `<div class="expect">${M('expect')} ${fmtV(a.expect.lo)} – ${fmtV(a.expect.hi)} ${esc(a.unit || m.d.unit || '')}</div>` : ''}
+      ${m.open ? (choice ? `<div class="opts">${tOpts(a).map((o, i) => `<button data-i="${i}" class="${st.val === (a.options || [])[i] ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
+        : `<div class="vrow2"><div class="val ${st.val ? '' : 'empty'}">${esc(st.val || '0.00')} <span style="font-size:var(--fs-label);color:var(--faint)">${esc((a && a.unit) || m.d.unit || 'mm')}</span></div><button class="ok" ${st.val ? '' : 'disabled'}>${M('ok')}</button></div>
+           <div class="pad">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map((x) => `<button data-k="${x}">${x}</button>`).join('')}</div>`) : ''}
+      ${st.err ? `<div class="err">${esc(st.err)}</div>` : ''}
+      <div class="acts">${m.open && choice ? `<button class="ok" ${st.val ? '' : 'disabled'}>${M('ok')}</button>` : ''}${m.d.source === 'measured' ? `<button class="undo">${M('undo')}</button>` : ''}</div></div>`;
+    // the measure's drawing with the dimension lit; where the server has none (a side not drawn, e.g. the iPad's thickness), the part's
+    // own 3D in its place, never an empty frame (01:31: Safari drew the empty picture as a black box)
+    figure(m.pid, m.d.id).then((u) => { const f = host.querySelector('.fig'); if (!f) return;
+      if (u) { f.src = u; return; }
+      const v = document.createElement('iframe'); v.className = 'fig'; v.style.border = '0'; v.src = `/view.html?part=${encodeURIComponent(m.pid)}&row=touch&lang=${LANG}`; f.replaceWith(v); });
+    host.querySelectorAll('.pad button').forEach((b) => b.onclick = () => { const x = b.dataset.k; let v = st.val || '';
+      if (x === '⌫') v = v.slice(0, -1); else if (x === '.') { if (!v.includes('.')) v = (v || '0') + '.'; } else if (v.replace('.', '').length < 6) v += x;
+      st.val = v; draw(); });
+    host.querySelectorAll('.opts button').forEach((b) => b.onclick = () => { st.val = (a.options || [])[+b.dataset.i]; draw(); });
+    const ok = host.querySelector('.ok');
+    if (ok) ok.onclick = async () => {
+      ok.disabled = true; const value = choice ? st.val : Number(st.val);
+      const r = await fetch('/api/measure', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: m.pid, dim: m.d.id, value, status: 'measured', project: ctx.project || undefined }) }).then((x) => x.json()).catch(() => null);
+      if (!r || r.error) { st.err = (r && r.error) || M('failed'); draw(); return; }
+      delete keyed[k]; partCache.delete(m.pid); onChanged();
+    };
+    const un = host.querySelector('.undo');
+    if (un) un.onclick = async () => { await fetch('/api/undo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: m.pid, dim: m.d.id, project: ctx.project || undefined }) }).catch(() => null); partCache.delete(m.pid); onChanged(); };
+    host.querySelector('.close').onclick = onBack;
+    host.querySelector('.lng').onclick = () => { LANG = LANG === 'pt' ? 'en' : 'pt'; route(); };   // translate only when asked: the question, why, the names
+  };
+  draw();
+}
+let openPart = null;
+function leave(host, href) { host.classList.remove('enter'); host.classList.add('leave'); setTimeout(() => { location.hash = href; }, 190); }
+// a part of a project: the 3D stays; the panel lists its measures; a measure opens over the stage
+async function measureScreen({ p, a, it, base, view, dimKey, key, live, full }) {
+  if (view === 'params') view = '3d';
+  const href = `${base}/v/${view}/part/${encodeURIComponent(it.kind === 'studio' ? it.studio : it.name)}`;
+  $('#crumb').insertAdjacentHTML('beforeend', `<span class="sep">›</span><b>${esc(it.name)}</b>`);
+  const list = `${base}/v/${view}`;   // back to the version's parts (01:59: "no proper way to go back to the part list")
+  const ctx = { project: p.path, it };
+  const groups = await measuresOf(ctx);
+  // a newer route ran while the measures loaded (the back arrow tapped fast, another row): this sheet is stale, so it neither selects nor
+  // draws (it used to select the piece over the parts list, the others left ghosted)
+  { let h = location.hash; try { h = decodeURIComponent(h); } catch {} if (!h.includes('/part/' + (it.kind === 'studio' ? it.studio : it.name))) return; }
+  const enter = openPart !== it.name; openPart = it.name;
+  if (SEL.name !== it.name) { SEL = { name: it.name, step: 1 }; const w = v3d(); if (w) Promise.resolve(w.ready).then(() => { if (SEL.name === it.name) w.select(it.name, 'select', true); }); }   // the row's tap = the 3D's first tap
+  // the part is a sheet laid over the version's parts (02:09): the list stays underneath, the part slides over it from the right
+  sideParts(key, live, a, full, base, view);
+  const sd = $('#sparts'), pp = document.createElement('div'); pp.id = 'ppanel'; sd.scrollTop = 0; sd.appendChild(pp); sd.classList.add('stacked');
+  pp.innerHTML = `<div class="ptop"><p style="font-family:var(--serif);font-size:var(--fs-body);margin:0;display:flex;align-items:baseline;gap:10px"><i class="sq ${it.kind === 'part' ? (it.status || '') : (it.shelf && it.shelf.flag ? 'amber' : 'green')}" title="${esc(it.status || '')}"></i>${esc(it.name)}</p><button class="pback" title="parts" aria-label="back to the parts"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button></div>
+    <p style="font-size:var(--fs-label);color:var(--quiet);margin:0 0 6px">${esc(it.kind === 'part' ? (it.make || '') : (it.studio || ''))}</p>${listHtml(groups, (m) => `${href}/d/${encodeURIComponent(m.pid + ':' + m.d.id)}`, dimKey)}`;
+  if (enter) pp.classList.add('enter');
+  pp.querySelector('.pback').onclick = () => { pp.classList.remove('enter'); pp.classList.add('leave'); setTimeout(() => { location.hash = list; }, 190); };
+  const had = !!$('#measure'); $('#measure')?.remove();
+  const m = dimKey && groups.flatMap((g) => g.items).find((x) => x.pid + ':' + x.d.id === dimKey);
+  if (m) {
+    const host = document.createElement('div'); host.id = 'measure'; if (!had) host.className = 'enter'; $('#stage').appendChild(host);
+    measurePanel(host, m, ctx, () => leave(host, href), () => { shown.full = null; route(); });
+  }
+}
+// a studio part from the home list: its model, its measures, the same measure panel (no project: derived dims follow the shelf)
+async function shelfScreen(id, dimKey) {
+  const wasM = !!$('#measure');
+  MEASURING = true; paintLang(); shown = {};
+  $('#fold').hidden = true; $('#views').hidden = true; $('#work').classList.remove('folded');
+  const pd = await partData(id, true);
+  $('#crumb').innerHTML = `<span class="sep">›</span><b>${esc(pd ? pd.name : id)}</b>`;
+  const groups = await measuresOf({ studio: id }), href = `#/s/${encodeURIComponent(id)}`;
+  $('#work').innerHTML = `<div id="shelf"><div class="stage" id="stage"><iframe src="/view.html?part=${encodeURIComponent(id)}&row=1&lang=${LANG}"></iframe></div>
+    <aside><p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 4px">${esc(pd ? pd.name : id)}</p>${listHtml(groups, (m) => `${href}/d/${encodeURIComponent(m.pid + ':' + m.d.id)}`, dimKey)}</aside></div>`;
+  const m = dimKey && groups.flatMap((g) => g.items).find((x) => x.pid + ':' + x.d.id === dimKey);
+  if (m) { const host = document.createElement('div'); host.id = 'measure'; if (!wasM) host.className = 'enter'; $('#stage').appendChild(host); measurePanel(host, m, { studio: id }, () => leave(host, href), () => route()); }
+  wire();
+}
+
+// ================================================================ params (cravado-fast, 2026-11-04, Edson: "3D, 2D and parameters …
+// a tab inside of the drawer, one with the parts and another one with parameters, the same layout style that we use in capitu").
+// Each part script of the version shows its PARAMS: a slider per number, the value in mono with its unit; a tap on the row shows the
+// note, the default and a field for an exact number. A move waits 150 ms, then one POST per script (the newest value wins, one in
+// flight); the answer names the files it rebuilt and only those are swapped in the 3D. accept writes the fine print files.
+const asmFolder = (a) => String(a.path || '').replace(/\/assembly\.json$/, '');   // the folder's path under 0000 AI (the guard below reads it)
+// API-FORK.md: a = the assembly's folder NAME (proto52), pinned to its project with &project=<ledger> (the real band-bench has a proto52 too)
+const projOf = (a) => (PROJECTS.find((p) => p.asm.includes(a)) || {}).path || a.project_path || '';
+const aq = (a) => 'a=' + encodeURIComponent(a.folder) + (projOf(a) ? '&project=' + encodeURIComponent(projOf(a)) : '');
+const ab = (a) => ({ a: a.folder, ...(projOf(a) ? { project: projOf(a) } : {}) });
+const FORK_ONLY = /./;     // 0.3 (merged 2026-11-05): the sliders build the real project's part scripts; the server keeps them inside a known project
+const PS = { folder: null, a: null, scripts: [], busy: {}, again: {}, timers: {} };
+const decs = (step) => { const t = String(step ?? 1); return t.includes('.') ? t.split('.')[1].length : 0; };
+const fmtP = (v, step) => (v == null || Number.isNaN(+v) ? '—' : (+v).toFixed(Math.min(4, decs(step))));
+const justLoaded = new Map();                          // file → when the page itself swapped it (the poll does not swap it twice)
+function viewerReload(files) {
+  const f = $('#q3d iframe'), w = f && f.contentWindow; if (!w) return;
+  for (const x of files || []) justLoaded.set(x, Date.now());
+  try { if (w.cravado && w.cravado.reload) { w.cravado.reload(files && files.length ? files : null); return; } } catch {}
+  w.postMessage({ cravado: 'reload', files: files && files.length ? files : null }, '*');
+}
+const post = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async (r) => { const j = await r.json().catch(() => ({})); return r.ok ? j : { ...j, ok: false, error: j.error || `${r.status} ${r.statusText}` }; })
+  .catch((e) => ({ ok: false, error: 'the server did not answer' }));
+function stLine(el, cls, text) { el.classList.remove('busy', 'ok', 'bad'); if (cls) el.classList.add(cls); motion.say(el, text); }
+async function paramsTab(a, force) {
+  const host = $('#sparams'), folder = asmFolder(a), selKey = folder + '|' + (SEL.name || '');
+  if (!force && PS.folder === folder && host.dataset.for === selKey) return;
+  PS.folder = folder; PS.a = a; host.dataset.for = selKey;
+  if (!host.children.length || force !== 'quiet') host.innerHTML = `<p class="pnone">reading the part scripts…</p>`;
+  const j = await api('/api/params?' + aq(a));
+  if (PS.folder !== folder) return;
+  if (host.dataset.for !== selKey) return;          // the selection moved while this was read: its own call draws
+  const all = (j && j.scripts) || [];
+  // cravado-fast (Edson 2026-11-04): the tab follows the selection. Nothing selected: one quiet line and the pieces that have
+  // parameters, as taps that select them. A piece selected: the scripts that build it (/api/params part), and of a script that
+  // builds both sides, only the params not named for the other side (left/right in the name or the label)
+  const owners = [...new Set(all.flatMap((sc) => [].concat(sc.part || [])))];
+  if (j && all.length && !SEL.name) {
+    host.innerHTML = `<p class="pnone">select a piece to see its parameters</p>` + owners.map((n) => `<div class="row" data-pick="${esc(n)}"><i class="sq"></i><span class="nm">${esc(n)}</span></div>`).join('');
+    host.querySelectorAll('[data-pick]').forEach((r) => r.onclick = () => pickPiece(r.dataset.pick)); return;
+  }
+  const side = /\bleft\b/i.test(SEL.name || '') ? 'left' : /\bright\b/i.test(SEL.name || '') ? 'right' : null, other = side && (side === 'left' ? 'right' : 'left');
+  const otherRe = other && new RegExp(`\\b${other}\\b|(^|_)${other}(_|$)`, 'i');
+  const scripts = all.filter((sc) => [].concat(sc.part || []).includes(SEL.name)).map((sc) => ({ ...sc, params: otherRe ? (sc.params || []).filter((q) => !otherRe.test(q.name) && !otherRe.test(q.label || '')) : sc.params }));
+  PS.scripts = scripts;
+  if (j && all.length && !scripts.length) { host.innerHTML = `<p class="pnone">${esc(SEL.name)} has no parameters.</p><p class="pnone"><button class="pclr" style="border:0;background:transparent;color:var(--quiet);padding:0;font:inherit;text-transform:none;letter-spacing:0;cursor:pointer;min-height:var(--hit)">pieces with parameters</button></p>`; host.querySelector('.pclr').onclick = () => pickPiece(null); return; }
+  if (!j) { host.innerHTML = `<p class="pnone">no params here yet: the server has no /api/params for this version.</p>`; return; }
+  if (!scripts.length) { host.innerHTML = `<p class="pnone">no part script of this version declares PARAMS yet.</p>`; return; }
+  const safe = FORK_ONLY.test(folder);
+  host.innerHTML = (safe ? '' : `<p class="pnone" style="color:var(--warn)">a real project: the sliders are shown, not sent (only the fork's sandbox is rebuilt from here).</p>`)
+    + scripts.map((sc, si) => `<div class="pscript" data-si="${si}">
+      <div class="ph"><span class="t">${esc(SEL.name || [].concat(sc.part || []).join(' · ') || sc.script)}</span><span class="f">${esc(String(sc.script || '').split('/').pop())}</span></div>
+      <div class="st"></div>
+      ${(sc.params || []).map((q, qi) => { const v = q.value ?? q.default; return `<div class="prm${q.default != null && +v !== +q.default ? ' moved' : ''}" data-qi="${qi}">
+        <span class="w" title="${esc(q.name)}">${esc(q.label || q.name)}</span><span class="v"><b style="font-weight:400">${fmtP(v, q.step)}</b><small>${esc(q.unit || '')}</small></span>
+        <input type="range" min="${esc(q.min ?? 0)}" max="${esc(q.max ?? 100)}" step="${esc(q.step ?? 'any')}" value="${esc(v)}" aria-label="${esc(q.label || q.name)}" ${safe ? '' : 'disabled'}>
+        <div class="more" hidden>${q.note ? `<span class="n">${esc(q.note)}</span>` : ''}<span>default <span class="d">${fmtP(q.default, q.step)} ${esc(q.unit || '')}</span> · ${fmtP(q.min, q.step)}–${fmtP(q.max, q.step)}</span>
+          <input type="number" inputmode="decimal" min="${esc(q.min ?? '')}" max="${esc(q.max ?? '')}" step="${esc(q.step ?? 'any')}" value="${esc(v)}" ${safe ? '' : 'disabled'}></div></div>`; }).join('')}
+      <div class="acts"><button class="rs" ${safe ? '' : 'disabled'}>reset</button><button class="go acc" ${safe ? '' : 'disabled'}>accept → print files</button></div></div>`).join('');
+  host.querySelectorAll('.pscript').forEach((box) => {
+    const si = +box.dataset.si, sc = scripts[si], st = box.querySelector('.st');
+    box.querySelectorAll('.prm').forEach((row) => {
+      const q = sc.params[+row.dataset.qi], rg = row.querySelector('input[type=range]'), nb = row.querySelector('input[type=number]');
+      const set = (v, from) => { q.value = +v; row.querySelector('.v b').textContent = fmtP(v, q.step); if (from !== rg) rg.value = v; if (from !== nb) nb.value = v;
+        row.classList.toggle('moved', q.default != null && +v !== +q.default); schedule(si, box); };
+      rg.addEventListener('input', () => set(rg.value, rg));
+      nb.addEventListener('change', () => { let v = +nb.value; if (Number.isNaN(v)) return; if (q.min != null) v = Math.max(+q.min, v); if (q.max != null) v = Math.min(+q.max, v); set(v, nb); nb.value = v; });
+      row.addEventListener('click', (e) => { if (e.target.closest('input')) return; const m = row.querySelector('.more'); if (m.hidden) motion.show(m); else motion.hide(m); });
+    });
+    box.querySelector('.rs').onclick = async () => {
+      stLine(st, 'busy', 'resetting…');
+      const r = await post('/api/params/reset', { ...ab(a), script: sc.script });
+      if (!r.ok) { stLine(st, 'bad', r.error || 'not reset'); return; }
+      viewerReload(r.files || null); await paramsTab(a, 'quiet');
+      const st2 = $(`#sparams .pscript[data-si="${si}"] .st`); if (st2) stLine(st2, 'ok', `reset${r.ms != null ? ` · rebuilt ${Math.round(r.ms)} ms` : ''}`);
+    };
+    box.querySelector('.acc').onclick = async (e) => {
+      const b = e.currentTarget; b.disabled = true; stLine(st, 'busy', 'writing the print files…');
+      const r = await post('/api/params/accept', { ...ab(a), script: sc.script });
+      b.disabled = false;
+      if (!r.ok) { stLine(st, 'bad', r.error || 'not accepted'); return; }
+      stLine(st, 'ok', `print files written${r.files ? ` · ${r.files.length}` : ''}${r.ms != null ? ` · ${(r.ms / 1000).toFixed(1)} s` : ''}`);
+      if (r.files && r.files.length) viewerReload(r.files);
+    };
+  });
+}
+// ================================================================ the selection (cravado-fast, Edson 2026-11-04): a tap on a piece in
+// the 3D works like its name in the drawer. The viewer owns the cycle (viz.js select: 1 select · 2 isolate · 3 deselect and back) and
+// tells the page; on the parts tab the first tap opens the piece's sheet (the row's door) and the deselect goes back to the list; on the
+// params tab nothing navigates, the tab shows the selected piece's parameters
+let SEL = { name: null, step: 0 };
+function v3d() { const f = $('#q3d iframe'); try { return (f && f.contentWindow && f.contentWindow.cravado) || null; } catch { return null; } }
+function paintSel() {
+  document.querySelectorAll('#sparts .row[data-name]').forEach((r) => r.classList.toggle('on', r.dataset.name === SEL.name));
+  if ($('#sparams') && !$('#sparams').hidden && PS.a) paramsTab(PS.a);
+}
+function pickPiece(name) {                           // from the params tab: select (or clear) without leaving the tab
+  const w = v3d(), r = w ? w.select(name, name ? 'select' : null, true) : null;
+  SEL = { name: name || null, step: name ? (r ? r.step : 1) : 0 }; paintSel();
+}
+addEventListener('message', (e) => {
+  const m = e.data; if (!m || m.cravado !== 'select') return;
+  const f = $('#q3d iframe'); if (!f || e.source !== f.contentWindow) return;   // only the project's 3D (not a measure's figure)
+  SEL = { name: m.name || null, step: m.step || 0 };
+  const onParts = $('#sparts') && !$('#sparts').hidden, it = shown.full && (shown.full.items || []).find((i) => i.name === SEL.name);
+  if (onParts && shown.base) {
+    if (SEL.step === 1 && it) { const want = `${shown.base}/v/3d/part/${encodeURIComponent(it.kind === 'studio' ? it.studio : it.name)}`; if (location.hash !== want) { location.hash = want; return; } }
+    else if (!SEL.name && openPart) { location.hash = `${shown.base}/v/3d`; return; }
+  }
+  paintSel();
+});
+
+function schedule(si, box) { clearTimeout(PS.timers[si]); PS.timers[si] = setTimeout(() => rebuild(si, box), 150); }
+async function rebuild(si, box) {
+  if (PS.busy[si]) { PS.again[si] = true; return; }   // one in flight per script; the newest values go when it lands
+  const sc = PS.scripts[si], st = box.querySelector('.st'), folder = PS.folder; if (!sc || !FORK_ONLY.test(folder)) return;
+  PS.busy[si] = true; stLine(st, 'busy', 'rebuilding…');
+  const r = await post('/api/params', { ...ab(PS.a), script: sc.script, values: Object.fromEntries(sc.params.map((q) => [q.name, q.value ?? q.default])) });
+  PS.busy[si] = false;
+  if (PS.folder !== folder) return;
+  if (!r.ok) stLine(st, 'bad', r.error || 'not rebuilt');
+  else { stLine(st, '', `rebuilt ${r.ms != null ? Math.round(r.ms) + ' ms' : ''}`); if (r.files && r.files.length) viewerReload(r.files); }
+  if (PS.again[si]) { PS.again[si] = false; rebuild(si, box); }
+}
+
+// ================================================================ the 3D refreshes by itself (cravado-fast): every second while the
+// page is seen, /api/changes says which models of the shown version changed since the last look; only those are swapped (viz.js
+// reload: camera, layers and selection stay). Its status line (the session's latest words) sits quietly over the 3D.
+let watch = null, watching = false;
+function watchChanges(a) { watch = a ? { q: aq(a), src: shown.src, since: Date.now() / 1000 } : null; }
+async function pollChanges() {
+  const w = watch; if (!w || watching || shown.src !== w.src || document.visibilityState !== 'visible') return;
+  watching = true;
+  try {
+    const j = await api('/api/changes?' + w.q + '&since=' + w.since);
+    if (!j || watch !== w) return;
+    if (j.now != null) w.since = j.now;
+    const say = $('#say3d'), words = (UL() === 'pt' && j.status_pt) || (typeof j.status === 'string' ? j.status : '') || '';
+    if (say) { motion.say(say, words); say.classList.toggle('busy', !!j.busy); }   // busy blue while the runner works on this project (hue code: hands off)
+    const files = (j.files || []).filter((f) => !(justLoaded.get(f) > Date.now() - 1500));
+    if (files.length) {
+      viewerReload(files);
+      if (files.some((f) => /(^|\/)assembly\.json$/.test(f))) { shown.full = null; if (!$('#sparts').hidden && !$('#measure') && !openPart) route(); }
+    }
+  } finally { watching = false; }
+}
+setInterval(pollChanges, 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pollChanges(); });
+
+function wire() { document.querySelectorAll('[data-go]').forEach((el) => el.onclick = () => { location.hash = el.dataset.go; }); }
+let IN_HAND = null;
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  const at = (k) => { const i = h.indexOf(k); return i > 0 && h[i + 1] ? decodeURIComponent(h[i + 1]) : null; };
+  if (h[0] === 'p' && h[1]) {
+    // 0.3: the paper sends to the server's project in hand, so opening a project here makes it the one in hand
+    const pj = PROJECTS.find((p) => p.key === h[1]);
+    if (pj && pj.path !== IN_HAND) { IN_HAND = pj.path; fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: pj.path }) }).catch(() => {}); }
+    return projectScreen(h[1], at('a'), at('v'), at('part'), at('d'));
+  }
+  if (h[0] === 's' && h[1]) return shelfScreen(decodeURIComponent(h[1]), at('d'));
+  MEASURING = false; paintLang();
+  home();
+}
+addEventListener('hashchange', route);
+await load(); route();
+</script>
+</body>
+</html>

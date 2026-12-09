@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cravado · prototype versions (recommendation, 2026-10-26)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="cravado--prototype-versions-recommendation-2026-10-26">cravado ·
+prototype versions (recommendation, 2026-10-26)</h1>
+<h2 id="what-the-others-do">What the others do</h2>
+<ul>
+<li><strong>Shapr3D</strong> (iPad CAD): versions live behind a
+long-press on the project, "Show Versions", one flat list (number, date,
+device), one explicit action: <em>Restore as Latest</em>. Viewing and
+promoting are separate.</li>
+<li><strong>Onshape</strong>: a version graph (branches fork at a
+version); powerful, but a graph is wide and fiddly at finger scale.
+Useful idea: versions are read-only, and each branch records where it
+forked from.</li>
+<li><strong>Figma</strong>: branch picker is opened from the file name
+in the toolbar; the main file is the anchor, branches sit under it.</li>
+<li><strong>Fusion 360</strong>: the version is part of the file name in
+the title bar (V7), history in a side list.</li>
+<li><strong>GitHub branch picker</strong>: tap the name, a list drops
+with a filter field, current marked with a check, a "default"
+badge.</li>
+<li><strong>Apple HIG</strong>: a list of mutually exclusive choices =
+pop-up (selection) menu; on a wide view a popover is fine; actions do
+not belong mixed in with choices unless separated.</li>
+</ul>
+<p>Takeaway: the name in the bar <em>is</em> the button (Figma, GitHub,
+Fusion), a grouped list beats a graph on a tablet (Shapr3D), and "look"
+must not equal "make current" (Shapr3D's Restore as Latest).</p>
+<h2 id="recommended-interaction">Recommended interaction</h2>
+<p>Breadcrumb: <code>cravado › band-bench › v3.20 ▾</code>. The version
+segment is mono, the ▾ is the only hint. Tap it: a panel drops under the
+bar (fade + 4 px lift), full width of the 1px-ruled header, 2-level
+list: majors are serif group heads (with their approach in a few words),
+minors are 44 px rows under them.</p>
+<pre><code>cravado › band-bench › v3.20 ▾
+┌──────────────────────────────────────────────────────────┐
+│ v3  drum around the motor                                │
+│  ● v3.20  five tips under one screwed clamp   ok  oct 26 │ ← current (dot, aurum)
+│    v3.10  five lanes from one mouth           ok  oct 26 │
+│    v3.00  drums around the motors            bad  oct 25 │
+│ v2  GIM4305, drum on top                                 │
+│    v2.10  five strips in one slot            bad  oct 25 │
+│    v2.00  two drums on GIM4305              warn  oct 25 │
+│ v1  first motor, winding drum            ▸ 3 versions    │ ← older majors folded
+│ ──────────────────────────────────────────────────────── │
+│ archived ▸ 2                                             │
+│ ──────────────────────────────────────────────────────── │
+│ new from v3.20:   + minor (v3.30)     + major (v4.00)    │
+└──────────────────────────────────────────────────────────┘</code></pre>
+<ul>
+<li>Row = mono number · serif one-line title (the old long name) · gate
+word in its hue (ok green / warn yellow / bad red, plain if no gate) ·
+date. Newest first inside each major; current major open, older majors
+folded.</li>
+<li><strong>Tap a row = view it.</strong> The bar then reads
+<code>v3.10 · viewing</code>, and a single lowercase action appears in
+the bar: <code>make current</code>. Current is changed only by that
+explicit word (no confirm dialog; it is reversible).</li>
+<li><strong>Long-press a row</strong> (or Mac right-click):
+<code>make current</code>, <code>rename</code>,
+<code>archive</code>.</li>
+<li><strong>New</strong>: the bottom row always forks from what you are
+<em>viewing</em> and names the number it will get. <code>+ minor</code>
+copies the assembly and asks for the one-line title;
+<code>+ major</code> does the same and also asks for the approach line
+of the new group.</li>
+<li>On the Mac the same panel opens from a click; arrow keys +
+return.</li>
+</ul>
+<h2 id="numbering-rule">Numbering rule</h2>
+<ul>
+<li><code>v&lt;major&gt;.&lt;minor&gt;</code>, minor always <strong>two
+digits</strong>, steps of <strong>10</strong>: v1.00 → v1.10 → v1.20. A
+new approach: v2.00.</li>
+<li>Why .10 and not .01: it is Edson's own example, and it leaves room
+for an in-between sibling (v3.15 forked from v3.10 later) without
+renumbering.</li>
+<li>Pitfall: v1.1 and v1.10 look equal as decimals and v1.100 breaks the
+width. So: never write v1.1; store <strong>two integers</strong>
+(<code>major</code>, <code>minor</code>) and sort on them, never on the
+string; reaching v1.90 is the hint that it is a new major (v1.91..99
+remain if not).</li>
+<li>The long descriptive name becomes <code>title</code> (subtitle under
+the number); the number is the name.</li>
+</ul>
+<h2 id="two-words-two-things">Two words, two things</h2>
+<p>The prototype number is the <strong>version</strong> (v3.20). An
+assembly's internal snapshots become <strong>revisions</strong>, written
+<code>r3</code> (engineering drawings already say "rev"). Full address:
+<code>v3.20 r3</code>. Rename <code>assembly.json</code>
+<code>version</code>/<code>versions</code> to
+<code>rev</code>/<code>revs</code> (read the old keys as a fallback
+once).</p>
+<h2 id="data-shape">Data shape</h2>
+<p><code>assembly.json</code> adds:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;proto&quot;</span><span class="er">:</span> <span class="fu">{</span> <span class="dt">&quot;major&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span> <span class="dt">&quot;minor&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;five tips under one screwed clamp&quot;</span><span class="fu">,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>           <span class="dt">&quot;approach&quot;</span><span class="fu">:</span> <span class="st">&quot;drum around the motor&quot;</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;proto3b&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>           <span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;live&quot;</span> <span class="fu">}</span>            <span class="er">//</span> <span class="er">live</span> <span class="er">|</span> <span class="er">parked</span> <span class="er">|</span> <span class="er">archived</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;rev&quot;</span><span class="er">:</span> <span class="st">&quot;r2&quot;</span><span class="er">,</span> <span class="st">&quot;revs&quot;</span><span class="er">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;r&quot;</span><span class="fu">:</span> <span class="st">&quot;r1&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span> <span class="fu">}</span><span class="ot">]</span></span></code></pre></div>
+<p><code>approach</code> is read from the <code>.00</code> of each
+major. Project file (<code>project.json</code>) adds
+<code>"current": "proto3a"</code> (the folder, so renumbering never
+breaks it). The gate colour stays computed (<code>worst</code>); folders
+keep their names.</p>
+<h2 id="proposed-band-bench-mapping-edson-decides---uncertain">Proposed
+band-bench mapping (Edson decides; ? = uncertain)</h2>
+<table>
+<thead>
+<tr>
+<th>folder</th>
+<th>proposed</th>
+<th>title</th>
+<th>gate</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>two-drum</td>
+<td>v1.00</td>
+<td>two drums (first motor, winding drum v3)</td>
+<td>bad</td>
+<td>origin of drum v3 + key v4</td>
+</tr>
+<tr>
+<td>drum-guide</td>
+<td>v1.10 · archived</td>
+<td>drum guide (cheeks that turn)</td>
+<td>bad</td>
+<td>superseded by drum-v4</td>
+</tr>
+<tr>
+<td>drum-v4</td>
+<td>v1.20 · parked ?</td>
+<td>radial slots, ribbons do not wind</td>
+<td>bad</td>
+<td>could be its own major; parked Oct 25</td>
+</tr>
+<tr>
+<td>two-drum-gim</td>
+<td>v2.00 ?</td>
+<td>two drums on GIM4305</td>
+<td>warn</td>
+<td>motor change; drum+key kept, so could be v1.30</td>
+</tr>
+<tr>
+<td>proto2</td>
+<td>v2.10</td>
+<td>five strips in one slot</td>
+<td>bad</td>
+<td></td>
+</tr>
+<tr>
+<td>proto2b</td>
+<td>v3.00 ?</td>
+<td>drums around the motors</td>
+<td>bad</td>
+<td>Edson named it "2b"; the cup around the motor is a new architecture,
+so a major. Alt: v2.20</td>
+</tr>
+<tr>
+<td>proto3b</td>
+<td>v3.10</td>
+<td>five lanes from one mouth</td>
+<td>ok</td>
+<td>from proto2b's mouth</td>
+</tr>
+<tr>
+<td>proto3a</td>
+<td>v3.20 · <strong>current ?</strong></td>
+<td>five tips under one screwed clamp, cut drum</td>
+<td>ok</td>
+<td>latest, green, already r2. No slot at all, so could be v4.00</td>
+</tr>
+<tr>
+<td>motor-columns</td>
+<td>archived</td>
+<td>motor columns</td>
+<td>n/a</td>
+<td>stale, wrong motor model</td>
+</tr>
+<tr>
+<td>ribbon</td>
+<td>archived</td>
+<td>ribbon</td>
+<td>n/a</td>
+<td>stale, wrong motor model</td>
+</tr>
+</tbody>
+</table>
+<p>Alternative if Edson keeps his own naming: proto2 v2.00, proto2b
+v2.10, proto3a v3.00, proto3b v3.10, which puts 3A and 3B as the two
+siblings of approach 3.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Shapr3D, Project Versions: <a
+href="https://support.shapr3d.com/hc/en-us/articles/16074344685468">https://support.shapr3d.com/hc/en-us/articles/16074344685468</a></li>
+<li>Onshape, Versions and history: <a
+href="https://cad.onshape.com/help/Content/Document/versions_and_history.htm">https://cad.onshape.com/help/Content/Document/versions_and_history.htm</a></li>
+<li>Onshape, Branching primer: <a
+href="https://cad.onshape.com/help/Content/Primer/branching.htm">https://cad.onshape.com/help/Content/Primer/branching.htm</a></li>
+<li>Figma, View and manage branches: <a
+href="https://help.figma.com/hc/en-us/articles/360063144053">https://help.figma.com/hc/en-us/articles/360063144053</a></li>
+<li>Apple HIG, Pull-down buttons: <a
+href="https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons">https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons</a></li>
+<li>Apple HIG, Pop-up buttons: <a
+href="https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons">https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons</a></li>
+<li>Apple HIG, Popovers: <a
+href="https://developer.apple.com/design/human-interface-guidelines/popovers">https://developer.apple.com/design/human-interface-guidelines/popovers</a></li>
+</ul>
+<p class="foot">RECOMMENDATION.md</p>
+</main>
+</body>
+</html>

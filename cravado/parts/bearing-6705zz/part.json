@@ -1,0 +1,125 @@
+{
+ "id": "bearing-6705zz",
+ "name": "Deep-groove ball bearing 6705ZZ (25 x 32 x 4)",
+ "sku": "6705ZZ",
+ "status": "datasheet",
+ "status_note": "uxcell 6705ZZ, Amazon order placed 2026-10-28, arriving Fri 2026-10-30 (oracle 08:09). Two per lid in v5.10 (proto51). Datasheet until Edson's calipers: OD, bore, width, and the two race lands the printed shoulders press on. | 2026-10-30 08:12: printed on the maker's numbers by Edson's word (intent), calipers to confirm.",
+ "sources": {
+  "catalogue": "6705 = 25 x 32 x 4 mm (ISO thin-section 67xx)",
+  "order": "Amazon 111-1329264-6773019, uxcell, $14.69"
+ },
+ "shape": {
+  "kind": "cylinder",
+  "dia": "od",
+  "h": "w",
+  "z": 0,
+  "bore": "id"
+ },
+ "dims": [
+  {
+   "id": "od",
+   "what": "outer ring, diameter",
+   "value": 32.0,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "maker listing (uxcell 6705ZZ, image Edson sent); Edson 2026-10-30 08:12: \"we can use this mearuments. Lets print the entire thing, including the hubs\". VERIFY with calipers when the bearings land (today).",
+   "feature": "press into the hub housing Ø32.1",
+   "confidence": "medium",
+   "ask": "Outer ring, diameter? (calipers across the outside, 2 spots, give both)",
+   "ask_pt": "Anel externo, diâmetro?",
+   "view": "bearing",
+   "tol": 0.05,
+   "why": "the hub's housing (R22)",
+   "prev": {
+    "value": 32.0,
+    "source": "datasheet",
+    "ref": "ISO 6705",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "id",
+   "what": "bore",
+   "value": 25.0,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "maker listing (uxcell 6705ZZ, image Edson sent); Edson 2026-10-30 08:12: \"we can use this mearuments. Lets print the entire thing, including the hubs\". VERIFY with calipers when the bearings land (today).",
+   "feature": "slides on the printed sleeve Ø25",
+   "confidence": "medium",
+   "ask": "Bore, diameter? (calipers' inside jaws)",
+   "ask_pt": "Furo, diâmetro? (bicos internos)",
+   "view": "bearing",
+   "tol": 0.05,
+   "why": "the sleeve (R23)",
+   "prev": {
+    "value": 25.0,
+    "source": "datasheet",
+    "ref": "ISO 6705",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "w",
+   "what": "width",
+   "value": 4.0,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "maker listing (uxcell 6705ZZ, image Edson sent); Edson 2026-10-30 08:12: \"we can use this mearuments. Lets print the entire thing, including the hubs\". VERIFY with calipers when the bearings land (today).",
+   "feature": "the stack: flange, bearing, spacer, bearing, cap",
+   "confidence": "medium",
+   "ask": "Width, ring face to ring face?",
+   "ask_pt": "Largura, de face a face do anel?",
+   "view": "bearing",
+   "tol": 0.05,
+   "why": "the stack heights (R24)",
+   "prev": {
+    "value": 4.0,
+    "source": "datasheet",
+    "ref": "ISO 6705",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "inner_land",
+   "what": "inner ring, outside diameter (where the shield starts)",
+   "value": 27.3,
+   "unit": "mm",
+   "source": "intent",
+   "confidence": "low",
+   "ref": "not on the listing; Edson's 08:12 go to print. Design made safe instead: flange, spacer and cap end at Ø26.6, so any inner ring ≥ Ø26.6 carries them and the shield is never touched. VERIFY today.",
+   "feature": "sleeve flange and cap press on the inner ring only",
+   "ask": "Inner ring: its outside diameter, where the metal shield starts?",
+   "ask_pt": "Anel interno: diâmetro externo, onde começa a blindagem?",
+   "view": "bearing",
+   "tol": 0.2,
+   "why": "the flange (Ø29.2) and cap (Ø27) must touch the inner ring, never the shield (R25)",
+   "prev": {
+    "value": null,
+    "source": "assumed",
+    "ref": "not published; the design assumes the inner ring reaches Ø29.2 (sleeve flange r 14.6)",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "outer_land",
+   "what": "outer ring, inside diameter (where the shield ends)",
+   "value": 29.8,
+   "unit": "mm",
+   "source": "intent",
+   "confidence": "low",
+   "ref": "not on the listing; Edson's 08:12 go to print. Design made safe instead: the hub shoulder starts at Ø30.6, so any outer ring with inside ≤ Ø30.6 carries it and the shield is never touched. VERIFY today.",
+   "feature": "the hub's shoulder presses on the outer ring only",
+   "ask": "Outer ring: its inside diameter, where the shield ends?",
+   "ask_pt": "Anel externo: diâmetro interno, onde termina a blindagem?",
+   "view": "bearing",
+   "tol": 0.2,
+   "why": "the hub's shoulder (Ø30) must touch the outer ring, never the shield (R25)",
+   "prev": {
+    "value": null,
+    "source": "assumed",
+    "ref": "not published; the design assumes the outer ring starts inside Ø30 (hub shoulder r 15.0)",
+    "confidence": "low"
+   }
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>cravado · studio parts</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? the shelf of studio parts: every bought part on one line, a flag where a measure that matters
+     is missing, three small numbers for how much of it is trusted. instrument · nigredo · no vessels. */
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;gap:14px;padding:10px var(--edge) 8px;border-bottom:1px solid var(--rule)}
+  header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}   /* the sigil + the name go home (Edson, 13:48) */
+  header img{width:28px;height:28px;opacity:.9}
+  header .name{font-size:var(--fs-body)}
+  header .right{margin-left:auto;display:flex;gap:6px}
+  header button{min-height:var(--hit);min-width:var(--hit)}
+  main{padding:6px var(--edge) 60px}
+  .head{display:grid;grid-template-columns:14px 1.4fr .8fr .8fr 1.6fr .7fr;gap:0 14px;padding:12px 0 8px;border-bottom:1px solid var(--rule-strong)}
+  .row{display:grid;grid-template-columns:14px 1.4fr .8fr .8fr 1.6fr .7fr;gap:0 14px;align-items:baseline;min-height:var(--hit);padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer;font-size:var(--fs-meta);color:var(--quiet)}
+  .row:hover .nm{color:var(--accent)}
+  @media (max-width:760px){.head{display:none}.row{grid-template-columns:14px 1fr auto}.row .sku,.row .st,.row .when{display:none}.row .miss{grid-column:2/4}}
+  .sq{width:8px;height:8px;display:inline-block;background:var(--faint);vertical-align:middle}
+  .sq.flag{background:var(--warn)} .sq.ok{background:var(--ok)}
+  .nm{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg)}
+  .nm small{display:block;font-family:var(--mono);font-size:var(--fs-label);color:var(--faint);letter-spacing:.06em;margin-top:2px}
+  .conf{font-family:var(--mono);font-variant-numeric:tabular-nums;display:flex;gap:10px}
+  .conf i{display:inline-block;width:6px;height:6px;margin-right:5px;vertical-align:middle}
+  .conf .b i{background:var(--quiet)} .conf .h i{background:var(--ok)} .conf .m i{background:var(--warn)} .conf .l i{background:var(--bad)}
+  .miss{color:var(--warn)} .miss.fine{color:var(--faint)}
+  .miss i{font-style:normal;color:var(--faint)}
+  .when{font-family:var(--mono);color:var(--faint);white-space:nowrap}
+  .legend{margin:14px 0 0;color:var(--faint);font-size:var(--fs-label);letter-spacing:.06em}
+  .empty{color:var(--faint);padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="home"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
+  <span class="quiet" id="crumb">studio parts</span>
+  <div class="right">
+    <button onclick="location.href='/?new=1'" id="newBtn">new part</button>
+    <button id="lang">pt</button>
+  </div>
+</header>
+<main>
+  <div class="head label"><span></span><span id="hName">part</span><span id="hStatus">status</span><span id="hConf">trust</span><span id="hMiss">missing</span><span id="hWhen">measured</span></div>
+  <div id="list"></div>
+  <div class="legend" id="legend"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const state = { lang: 'en', parts: [] };
+try { state.lang = localStorage.getItem('cravado.lang') || 'en'; } catch (e) {}
+const UI = {
+  en: { crumb: 'studio parts', home: 'home', newpart: 'new part', part: 'part', status: 'status', trust: 'trust', missing: 'to measure', measured: 'measured', fine: 'nothing missing', unsolved: 'unsolved', noshape: 'no shape yet', none: 'no studio parts yet',
+        legend: '■ measured by me · ■ high: printed on a drawing or datasheet, or extrapolated · ■ medium: a listing or a scaled reference · ■ low: estimated from a photo · flag: a low dimension that touches something and is not measured', datasheet: 'datasheet', 'partly measured': 'partly measured', 'caliper-verified': 'caliper-verified', 'from-photos': 'from photos' },
+  pt: { crumb: 'peças do estúdio', home: 'início', newpart: 'peça nova', part: 'peça', status: 'estado', trust: 'confiança', missing: 'a medir', measured: 'medida', fine: 'nada faltando', unsolved: 'sem resolver', noshape: 'sem forma ainda', none: 'nenhuma peça do estúdio ainda',
+        legend: '■ alta: impressa num desenho ou numa ficha técnica, ou medida · ■ média: um anúncio ou uma referência escalada · ■ baixa: estimada de uma foto · bandeira: uma dimensão baixa que toca algo e não foi medida', datasheet: 'ficha técnica', 'partly measured': 'parcialmente medida', 'caliper-verified': 'verificada no paquímetro', 'from-photos': 'das fotos' },
+};
+const U = k => UI[state.lang][k] || k;
+function render() {
+  $('#lang').textContent = state.lang === 'en' ? 'pt' : 'en';
+  $('#crumb').textContent = U('crumb'); $('#newBtn').textContent = U('newpart');
+  $('#hName').textContent = U('part'); $('#hStatus').textContent = U('status'); $('#hConf').textContent = U('trust'); $('#hMiss').textContent = U('missing'); $('#hWhen').textContent = U('measured');
+  $('#legend').textContent = U('legend');
+  $('#list').innerHTML = state.parts.length ? state.parts.map(p => `<div class="row" data-id="${p.id}">
+      <i class="sq ${p.flag ? 'flag' : p.counts.measured ? 'ok' : ''}"></i>
+      <span class="nm">${p.name}<small>${p.id}${p.sku ? ' · ' + p.sku : ''}</small></span>
+      <span class="st">${U(p.status)}</span>
+      <span class="conf"><span class="b"><i></i>${p.counts.measured}</span><span class="h"><i></i>${p.counts.high - p.counts.measured}</span><span class="m"><i></i>${p.counts.medium}</span><span class="l"><i></i>${p.counts.low}</span></span>
+      <span class="miss ${p.flag ? '' : 'fine'}">${p.flag ? (p.missing.length ? p.missing.join(', ') : U('noshape')) : U('fine')}${p.unsolved.length ? ` <i>· ${U('unsolved')}: ${p.unsolved.join(', ')}</i>` : ''}</span>
+      <span class="when">${p.last_measured || '—'}</span></div>`).join('') : `<div class="empty">${U('none')}</div>`;
+  $('#list').querySelectorAll('.row').forEach(r => r.onclick = () => location.href = 'part.html?id=' + r.dataset.id);
+}
+async function load() { state.parts = await (await fetch('/api/parts?t=' + Date.now())).json(); render(); }
+$('#lang').onclick = () => { state.lang = state.lang === 'en' ? 'pt' : 'en'; try { localStorage.setItem('cravado.lang', state.lang); } catch (e) {} render(); };
+load();
+</script>
+</body>
+</html>

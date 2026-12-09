@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rascunho — handoff (2026-10-20, 17:00) · **merged at 17:10, see
+README → Page**</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="rascunho--handoff-2026-10-20-1700--merged-at-1710-see-readme--page">rascunho
+— handoff (2026-10-20, 17:00) · <strong>merged at 17:10, see README →
+Page</strong></h1>
+<blockquote>
+<p>The merge described below is done: <code>index.html</code> +
+<code>ui.js</code> + <code>style.css</code> + <code>palette.json</code>
+(from <code>design/</code>) over <code>app.js</code> +
+<code>sheet.js</code> on <code>graphite/engine/</code>. The first engine
+page is in <code>legacy-v1/</code>. This page stays as the record of the
+three pieces.</p>
+</blockquote>
+<p>Start here. This page says what exists in
+<code>studio/rascunho/</code>, who made it, what is verified, and what
+the next session does to put the finished interface on a drawing engine.
+Everything is served by one local server: http://localhost:8880/ on the
+Mac, <a
+href="http://edsons-macbook-pro.local:8880/">http://edsons-macbook-pro.local:8880/</a>
+on the iPad (fallback <a
+href="http://192.168.204.92:8880/">http://192.168.204.92:8880/</a>).</p>
+<h2 id="the-tool-in-one-paragraph">The tool in one paragraph</h2>
+<p>An iPad web page with a graphite pencil feel (Pencil draws, one
+finger smudges, two fingers pan and zoom) on an unbounded sheet, and a
+<strong>send</strong> that drops the drawing into a running Claude Code
+session chosen by name. The session receives it through the inbox socket
+every Claude Code session already has, reads the PNG and can reply to
+the iPad. Edson's reference for the feel is the closed-source
+<em>8bitpaint pencil</em> (studied, not copied); his reference for the
+look is a minimal phone mock-up (<code>design/reference.jpg</code>).</p>
+<h2 id="three-pieces-three-states">Three pieces, three states</h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Where</th>
+<th>State</th>
+<th>Made by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Server</strong></td>
+<td><code>server.py</code>, <code>client.js</code>, <code>tools/</code>,
+<code>install.sh</code></td>
+<td>Done and verified. Sessions list, inbox, socket post, tile autosave,
+thumbnails, sheets rename/delete, send status, replies and a long-poll
+event stream. See <code>README.md</code> → Server, Always on, Replying,
+client.js.</td>
+<td>This session (first version), then extended by the <em>sketch
+inbox</em> session (replies, events, launchd).</td>
+</tr>
+<tr>
+<td><strong>Engine page</strong></td>
+<td><code>index.html</code>, <code>sketch.js</code>,
+<code>brush.js</code>, <code>style.css</code>,
+<code>manifest.webmanifest</code>, <code>icon-180.png</code></td>
+<td>Working, used by Edson on the iPad since 15:15. Software-rasterised
+graphite into 256 px RGBA tiles, tilt ellipse, paper grain, smudge,
+eraser, undo, autosave, grid overlay, send. Its UI is a
+<strong>placeholder bar</strong>. See <code>README.md</code> →
+Page.</td>
+<td>This session.</td>
+</tr>
+<tr>
+<td><strong>Interface</strong></td>
+<td><code>design/</code></td>
+<td><strong>Done</strong> (Edson, 16:48: "after this the interface is
+done"). A standalone clickable prototype with no engine, plus the spec
+<code>design/UI-SPEC.md</code>.</td>
+<td>This session.</td>
+</tr>
+</tbody>
+</table>
+<p>Not merged yet: the interface sits beside the engine page, by Edson's
+instruction ("here just the UI, we merge later"). A second graphite
+engine is being built by another session in
+<code>studio/graphite/</code>; either engine can take this
+interface.</p>
+<h2 id="what-the-next-session-does-the-merge">What the next session does
+(the merge)</h2>
+<p>Read <code>design/UI-SPEC.md</code> end to end (≈2,500 words,
+sections a–l). It is written so an engine can implement the interface
+without reading <code>ui.js</code>: laws, row measurements, every
+control with its tap / long-press / slide / double-tap behaviour,
+colours and <code>palette.json</code>, brush-size steps, the paper grid,
+the gallery contract, the send unit end to end, the full
+<code>window.rascunhoUI</code> API, and a merge recipe (section k) with
+the binding pseudo-code. Then:</p>
+<ol type="1">
+<li>Copy <code>design/index.html</code>, <code>style.css</code>,
+<code>ui.js</code>, <code>palette.json</code> beside the engine, replace
+the empty <code>#sheet</code> div with the engine's canvases (z-order in
+section k), delete the engine's placeholder bar.</li>
+<li>Bind <code>window.rascunhoUI</code> callbacks to the engine:
+<code>onTool</code>, <code>onSize</code>, <code>onColour</code>,
+<code>onUndo</code>, <code>onNew</code>, <code>onGrid</code>,
+<code>onOpenSheet</code>, <code>onSession</code>, <code>onSend</code>.
+Feed it <code>setSessions</code> (from <code>client.js</code>
+<code>api.sessions()</code>), <code>setSheets</code> (from
+<code>api.sheets()</code>, thumbnails via <code>api.thumbUrl</code>),
+<code>setSending</code> / <code>setSent</code> around
+<code>api.send</code>.</li>
+<li>Use <code>client.js</code> for every server call (never raw
+<code>fetch</code>); subscribe to <code>/events</code> for
+<code>seen</code> and <code>reply</code>, which the spec's send unit and
+the README's "behaviours the server already supports" describe.</li>
+<li>Test on the iPad the touch-only behaviours no desktop test reaches
+(section l): long-press timings, double-tap reset, two-finger tap undo,
+slide-to-size with the Pencil.</li>
+</ol>
+<h2 id="verified-facts-the-merge-can-rely-on">Verified facts the merge
+can rely on</h2>
+<ul>
+<li>Send path: a session named with <code>/rename</code> receives the
+drawing within milliseconds and reads it without any prompt. Verified
+twice on throwaway sessions, including bypass-permissions mode with
+<code>"crossSessionInbound": "accept"</code> in
+<code>~/.claude/settings.json</code> (set 2026-10-20 with Edson's
+approval, backup beside it).</li>
+<li>Engine cost: well under 0.1 ms per Pencil event at default size on
+the Mac; grid overlay costs nothing while drawing; export never contains
+the grid.</li>
+<li>iPad: Pro 12.9" 5th gen (M1, 120 Hz, Pencil 2: pressure and tilt, no
+hover). For 120 Hz page updates turn off Settings › Safari › Advanced ›
+Feature Flags › "Prefer Page Rendering Updates Near 60fps". Safari and
+Chrome on iPad are the same engine.</li>
+<li>Platform limits that shaped the code are in
+<code>research/03-ipad-safari.md</code> (Do / Don't list at the
+end).</li>
+</ul>
+<h2 id="decisions-edson-made-today-so-nobody-re-asks">Decisions Edson
+made today (so nobody re-asks)</h2>
+<ul>
+<li>Graphite is the entire point; vector pens (perfect-freehand, tldraw,
+Excalidraw, Quickdraw) are out. Hokusai (MyPaint in wasm) is the
+fallback engine, not the core.</li>
+<li>Gestures: Pencil draws, one finger smudges, two fingers pan and
+zoom.</li>
+<li>Row along the bottom, no boxes: undo and grid on the left; 2H HB 4B
+eraser as words plus the five colour dots centred; new sheet, all sheets
+and "send to book ↗" on the right. Pencil silhouettes were tried and
+dropped for words.</li>
+<li>Colours: <code>design/palette.json</code> is the single source.
+Quick five: black, Rich Azure, Soft Deep Teal, Soft Deep Violet, Shaded
+Red. A dotted ring opens the full list of twenty.</li>
+<li>Brush size: slide up or down on the tool word, four steps (S M L
+XL), hairline shows it; double-tap resets.</li>
+<li>Send: sentence "send to book ↗", tap the name to switch session, tap
+the arrow to send; on success the arrow becomes the Oracle hamsa for 2
+s.</li>
+<li>Grid on the paper: off / dots / lines, 5 mm, lines soft (4 % / 8 %),
+dots stronger (12 % / 18 %).</li>
+<li>Edge insets 56 px, send a step smaller than first tried.</li>
+</ul>
+<h2 id="folder-map">Folder map</h2>
+<pre><code>studio/rascunho/
+  HANDOFF.md          this page
+  README.md           how to run; Server, Always on, Replying, client.js, Page sections
+  PLAN.md             the research-to-build plan (v1 vector pen → v2 Hokusai → v3 own graphite engine)
+  serve.sh            renders the docs to HTML and starts server.py on 8880 (skips if running)
+  install.sh          always-on LaunchAgent (needs Full Disk Access for /bin/zsh, not granted yet)
+  server.py           the Mac side, Python stdlib
+  client.js           the page&#39;s contract with the server
+  index.html sketch.js brush.js style.css manifest.webmanifest icon-180.png   the engine page
+  test-drawing.png    desktop export of the engine (mouse, synthetic pressure and tilt)
+  design/             the finished interface: UI-SPEC.md, index.html, style.css, ui.js, palette.json,
+                      send.html (send-unit exploration, e chosen), reference.jpg, shot-*.png
+  research/           eight reports: libraries, apps, iPad Safari, send-to-session, graphite brushes,
+                      graphite demos, Hokusai latency, 8bitpaint technique
+  tools/              test_send.py (socket post), reply.py, stitch_sheet.py, render tests
+  inbox/&lt;session&gt;/    every drawing sent (history, git-ignored); inbox/log.jsonl
+  sheets/&lt;id&gt;/        autosaved tiles and thumbnails
+  replies/            replies from sessions to the iPad</code></pre>
+<p>Rendered copies of every Markdown page:
+http://localhost:8880/HANDOFF.html, <code>/README.html</code>,
+<code>/PLAN.html</code>, <code>/design/UI-SPEC.html</code>,
+<code>/research/*.html</code>.</p>
+<p class="foot">HANDOFF.md</p>
+</main>
+</body>
+</html>

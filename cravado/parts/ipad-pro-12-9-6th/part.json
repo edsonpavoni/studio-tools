@@ -1,0 +1,321 @@
+{
+  "id": "ipad-pro-12-9-6th",
+  "name": "iPad Pro 12.9-inch (6th generation, M2, 2022)",
+  "sku": "A2436 / A2764 / A2437 / A2766",
+  "status": "partly measured",
+  "status_note": "Solved from Apple's own dimensional drawing (2022-10-26, 5 sheets) and the tech specs page, 2026-10-26. Two anchors still to be measured on Edson's unit (protocol rule 2): the long edge and the thickness. One assumption to settle: what is on the glass (a protector changes 'flush').",
+  "sources": {
+    "apple-drawing": "drawings/2026-10-26_2_apple-dimensional-drawing-ipad-pro-12.9-6th.pdf · Apple, Accessory Design Guidelines, dimensional drawing, 6 sheets dated 2022-10-26 (sheet 1 front/edges, 2 back/camera/side, 3 magnets, 4 sections and corner profile, 5 antenna keepout). Crops read at 300 dpi in drawings/crops/.",
+    "apple-specs": "https://support.apple.com/en-us/111841 · tech specs: 280.6 x 214.9 x 6.4 mm, 682 g (rounded values of the drawing)",
+    "apple-adg": "drawings/2026-10-26_1_apple-accessory-design-guidelines.pdf · Accessory Design Guidelines 2026-09-21 (case rules; it points to the drawing above)",
+    "edson": "drawings/2026-10-26_notes.md · the spec he pasted 2026-10-26 19:11 (uses the rounded numbers; camera 'top right in landscape' and '~1.5 mm proud' differ from the drawing: see cam_corner and lens_h)"
+  },
+  "frame_note": "The part's frame is the BACK view, centred on the glass: x -107.5..107.5 (to the right in the back view), y -140.33..140.33 (up), z 0 = glass, z 6.44 = back housing; the camera turret stands on the back at the top-left (x -103.55, y 102.07). From the front the camera is behind the top-RIGHT corner. In landscape with the port on the right the camera is at the top-LEFT.",
+  "shape": {
+    "kind": "box",
+    "w": "width",
+    "d": "length",
+    "h": "thickness",
+    "r": "corner_r",
+    "features": [
+      {
+        "kind": "rect",
+        "x": "cam_x - width/2",
+        "y": "length/2 - cam_y - cam_w",
+        "w": "cam_w",
+        "d": "cam_w",
+        "h": "cam_h",
+        "what": "camera turret (base outline)"
+      },
+      {
+        "kind": "cyl",
+        "x": -94.38,
+        "y": 127.21,
+        "dia": 8.83,
+        "h": "lens_h",
+        "what": "ultra wide lens window (94.38 / 127.21 from the centre lines, sheet 2)"
+      },
+      {
+        "kind": "cyl",
+        "x": -94.38,
+        "y": 115.19,
+        "dia": 8.83,
+        "h": "lens_h",
+        "what": "wide lens window (sheet 2)"
+      }
+    ]
+  },
+  "dims": [
+    {
+      "id": "length",
+      "what": "long edge, overall (housing)",
+      "value": 280.66,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 (280.66); specs say 280.6",
+      "feature": "the pocket's long side",
+      "confidence": "high",
+      "tol": 0.3,
+      "ask": "The iPad's long edge, overall, no case?",
+      "ask_pt": "A borda longa do iPad, total, sem capa?",
+      "why": "anchors Apple's drawing (one overall measure); the pocket is this + 1.0"
+    },
+    {
+      "id": "width",
+      "what": "short edge, overall (housing)",
+      "value": 215.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 (215.00); specs say 214.9",
+      "feature": "the pocket's short side",
+      "confidence": "high",
+      "tol": 0.3
+    },
+    {
+      "id": "thickness",
+      "what": "thickness, glass to back housing (not over the camera)",
+      "value": 6.45,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-27 02:29",
+      "feature": "pocket depth: glass flush with the border",
+      "confidence": "high",
+      "tol": 0.2,
+      "ask": "Thickness at an edge, glass to back, no case?",
+      "ask_pt": "Espessura numa borda, do vidro ao fundo, sem capa?",
+      "why": "anchors the drawing (one functional measure); the pocket is this deep plus 0.06",
+      "prev": {
+        "value": 6.44,
+        "source": "datasheet",
+        "ref": "Apple drawing sheet 2 'system thickness 6.44'; specs say 6.4",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "screen_film_t",
+      "what": "anything on the glass: a protector's thickness (0 = bare glass)",
+      "value": 0,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-26 19:45 · Edson, chat 2026-10-26 19:44: \"Nothing is on the glass.\" (relayed by the wedge session, his words verbatim)",
+      "feature": "flush contact: glass level vs the border",
+      "confidence": "high",
+      "ask": "Is there a film or protector on the glass? Its thickness (0 if bare)?",
+      "ask_pt": "Tem película ou protetor no vidro? A espessura (0 se nu)?",
+      "why": "the pocket depth is thickness + film: with a film and no allowance the glass would stand proud of the border",
+      "prev": {
+        "value": 0,
+        "source": "assumed",
+        "ref": "assumed bare; a Paperlike-type film is about 0.2, a glass protector about 0.3",
+        "confidence": "low"
+      },
+      "view": "shape-side"
+    },
+    {
+      "id": "corner_r",
+      "what": "corner, equivalent radius (Apple's corner is a squircle; a circle of this radius lies just outside it, max 0.03 inside at two points)",
+      "value": 12.8,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 4 detail U, points (0,18.79) (0.10,12.38) (1.79,6.26) (6.26,1.79) (12.38,0.10) (18.79,0); circle fitted through (1.79,6.26)",
+      "feature": "pocket corner radius = this + 0.5",
+      "confidence": "medium"
+    },
+    {
+      "id": "corner_s",
+      "what": "corner profile: where the curve leaves the straight edge",
+      "value": 18.79,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 4 detail U",
+      "feature": "nothing (the circle above covers it)",
+      "confidence": "high"
+    },
+    {
+      "id": "edge_r",
+      "what": "housing edge round, glass side and back side",
+      "value": 1.12,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 4 detail AB (0.00 / 0.08 / 0.43 / 1.12 profile all around)",
+      "feature": "nothing",
+      "confidence": "high"
+    },
+    {
+      "id": "cam_x",
+      "what": "camera turret base, from the side housing edge (back view, left side)",
+      "value": 3.95,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 details B and AF: 'housing sidewall edge to turret sidewall edge' 3.95 (base) / 5.73 (vertical wall)",
+      "feature": "camera recess in the pocket floor",
+      "confidence": "high"
+    },
+    {
+      "id": "cam_y",
+      "what": "camera turret base, from the top housing edge",
+      "value": 3.95,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 detail AF (3.95 from the top)",
+      "feature": "camera recess",
+      "confidence": "high"
+    },
+    {
+      "id": "cam_w",
+      "what": "camera turret, base outline (square), each side",
+      "value": 34.31,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 details B / AF: 34.31 base, 32.54 at the vertical wall (the 1.77 tall fillet between)",
+      "feature": "camera recess: 40 x 40 covers 3.95 + 34.31 = 38.26 from the corner",
+      "confidence": "high"
+    },
+    {
+      "id": "cam_h",
+      "what": "camera turret, proud of the back housing",
+      "value": 1.77,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 detail AE (profile all around: 0.00 / 0.10 / 0.76 / 1.77)",
+      "feature": "camera recess depth (the lenses are taller, see lens_h)",
+      "confidence": "high"
+    },
+    {
+      "id": "lens_h",
+      "what": "lens windows (sapphire), proud of the back housing: the tallest point of the iPad's back",
+      "value": 2.07,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2: '2X 2.07 RCAM windows to HSG backside' (8.51 from the glass side); flash window 1.70",
+      "feature": "camera recess depth: 2.5 leaves 0.43",
+      "confidence": "high",
+      "prev": {
+        "value": 1.5,
+        "source": "assumed",
+        "ref": "Edson's pasted spec 'roughly 1.5 mm' (an LLM's number)",
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "cam_corner",
+      "what": "which corner holds the camera, seen from the glass in portrait",
+      "value": "top-right",
+      "unit": "",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 (back view: top-left) mirrored to the front",
+      "feature": "camera recess corner: in landscape with the port on the right the camera is TOP-LEFT (Edson's spec said top-right)",
+      "confidence": "high"
+    },
+    {
+      "id": "port_x",
+      "what": "USB-C / Thunderbolt port, centre from the side edge, on the bottom (short) edge",
+      "value": 107.5,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 bottom view: connector 103.30 .. 111.70 (centred, 8.40 wide)",
+      "feature": "cable channel in the right wall",
+      "confidence": "high"
+    },
+    {
+      "id": "port_w",
+      "what": "USB-C port opening, width",
+      "value": 8.4,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 (111.70 - 103.30)",
+      "feature": "cable channel width",
+      "confidence": "high"
+    },
+    {
+      "id": "port_z",
+      "what": "USB-C port centre, from the glass",
+      "value": 3.22,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 4 section V-V (3.22, = mid thickness)",
+      "feature": "cable channel floor",
+      "confidence": "high"
+    },
+    {
+      "id": "spk_a",
+      "what": "speaker grilles on the short edges: start, from each corner (4 grilles, 2 per edge)",
+      "value": 43.28,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 top and bottom views: 2X 43.28 SPK, 1 mm keepout",
+      "feature": "speaker grooves in the left and right walls",
+      "confidence": "high"
+    },
+    {
+      "id": "spk_b",
+      "what": "speaker grilles: end, from each corner",
+      "value": 66.37,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1: 2X 66.37 SPK (top edge), 2X 66.30 (bottom edge)",
+      "feature": "speaker grooves",
+      "confidence": "high"
+    },
+    {
+      "id": "btn_top_a",
+      "what": "top button (sleep/wake) on the top short edge: its near end from the right corner (front view)",
+      "value": 12.72,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1 top view: 12.72 and 11.96 (length) sleep/wake button",
+      "feature": "button relief in the left wall",
+      "confidence": "high"
+    },
+    {
+      "id": "btn_top_l",
+      "what": "top button, length",
+      "value": 11.96,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 1",
+      "feature": "button relief",
+      "confidence": "high"
+    },
+    {
+      "id": "btn_vol_a",
+      "what": "volume buttons on the right long edge (front view): the (+) button starts, from the top corner",
+      "value": 19.54,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 side view: 19.54, (+) 10.06 long, 2.00 gap, (-) at 31.60, 10.06 long",
+      "feature": "button relief in the top wall",
+      "confidence": "high"
+    },
+    {
+      "id": "btn_vol_b",
+      "what": "volume buttons: the (-) button ends, from the top corner",
+      "value": 41.66,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 (31.60 + 10.06)",
+      "feature": "button relief",
+      "confidence": "high"
+    },
+    {
+      "id": "pencil_edge",
+      "what": "Apple Pencil magnet strip: on the right long edge (front view), the inductive window near its middle",
+      "value": "right long edge",
+      "unit": "",
+      "source": "datasheet",
+      "ref": "Apple drawing sheet 2 side view 'inductive charging window'",
+      "feature": "the top wall of the pocket covers it: the Pencil cannot park on the iPad while docked",
+      "confidence": "high"
+    },
+    {
+      "id": "weight",
+      "what": "weight (Wi-Fi model)",
+      "value": 682,
+      "unit": "g",
+      "source": "datasheet",
+      "ref": "Apple specs",
+      "feature": "nothing",
+      "confidence": "high"
+    }
+  ]
+}

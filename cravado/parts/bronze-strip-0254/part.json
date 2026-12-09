@@ -1,0 +1,160 @@
+{
+ "id": "bronze-strip-0254",
+ "name": "Phosphor bronze ribbon, 0.254 thick, cut 20 wide by hand",
+ "sku": "McMaster 9020K13",
+ "status": "caliper-verified",
+ "status_note": "Arrived 2026-10-24 17:26 (relayed by oracle). Edson cuts the strips by hand from ~19:30, so the width is his cut, not a catalogue number: it is the one measure the drum guide waits on.",
+ "sources": {
+  "arrival": "oracle 2026-10-24 17:27: 'Bronze arrived (17:26, McMaster 9020K13, 0.254 mm). Edson cuts strips from ~19:30.'",
+  "ask": "Edson 2026-10-24 02:47 via oracle: drum guide 'designed for the real material, phosphor bronze 0.254 mm x 30 mm'",
+  "width_20": "Edson 2026-10-25 03:29 (relayed by 3dprinter): 'im cutting the ribbons in 2cm ribbons, so ask the drumm to adjust. Also lets print just one to test'"
+ },
+ "dims": [
+  {
+   "id": "w_max",
+   "what": "cut strip, widest point along one strip",
+   "value": 20,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:34",
+   "feature": "edge between the drum's two cheeks",
+   "confidence": "high",
+   "ask": "Cut bronze strip: widest point along one strip?",
+   "ask_pt": "Fita de bronze cortada: ponto mais largo ao longo de uma fita?",
+   "tol": 0.1,
+   "why": "the drum channel (plate top to top cheek) = widest strip + 0.4",
+   "view": "file:w_max.svg",
+   "prev": {
+    "value": 20.0,
+    "source": "assumed",
+    "ref": "Edson 2026-10-25 03:29 via 3dprinter: 'im cutting the ribbons in 2cm ribbons' (nominal; the cut strip is not measured)",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "w_min",
+   "what": "cut strip, narrowest point along one strip",
+   "value": 20.0,
+   "unit": "mm",
+   "source": "assumed",
+   "ref": "Edson 2026-10-25 03:29 via 3dprinter: 'im cutting the ribbons in 2cm ribbons' (nominal; the cut strip is not measured)",
+   "feature": "play between the cheeks (how far a strip can lean)",
+   "confidence": "low"
+  },
+  {
+   "id": "t",
+   "what": "thickness",
+   "value": 0.254,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "McMaster 9020K13, as relayed by oracle 17:27 (catalogue page not read by cravado)",
+   "feature": "slot 0.8 and key pocket 2.5 (key + strip)",
+   "confidence": "medium"
+  },
+  {
+   "id": "stack5_t",
+   "what": "five strips stacked, pinched flat with the caliper",
+   "value": 1.27,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:38",
+   "feature": "proto2 drum slot 1.77 and pocket 3.62 (stack + key 1.8 + 0.55)",
+   "confidence": "high",
+   "ask": "Five cut strips stacked, pinched flat in the caliper: how thick?",
+   "ask_pt": "Cinco fitas empilhadas, apertadas no paquímetro: qual a espessura?",
+   "tol": 0.05,
+   "why": "the slot is stack + 0.5 and the pocket stack + key + 0.55; a thicker stack makes the key too tight",
+   "view": "file:stack5_t.svg",
+   "prev": {
+    "value": 1.27,
+    "source": "assumed",
+    "ref": "5 × 0.254 nominal (candidate A, Edson 12:04 '1 row, 5 strips it is!')",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "notch_a",
+   "what": "notch start, from the strip's end (pocket end)",
+   "value": 5,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:39",
+   "feature": "floor tooth + key tooth span 4.7–8.3",
+   "confidence": "high",
+   "ask": "On a cut strip: from its end to where the notch STARTS?",
+   "ask_pt": "Numa fita cortada: da ponta até onde o entalhe COMEÇA?",
+   "tol": 0.2,
+   "why": "both teeth sit inside the notch with 0.2 each side",
+   "view": "file:notch_a.svg",
+   "prev": {
+    "value": 4.5,
+    "source": "drawing",
+    "ref": "Edson 2026-10-25 03:12 notch drawing (v4e)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "notch_b",
+   "what": "notch end, from the strip's end",
+   "value": 9,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:39",
+   "feature": "teeth span 4.7–8.3",
+   "confidence": "high",
+   "tol": 0.2,
+   "view": "file:notch_b.svg",
+   "ask": "From the same end to where the notch ENDS?",
+   "ask_pt": "Da mesma ponta até onde o entalhe TERMINA?",
+   "why": "both teeth sit inside the notch with 0.2 each side",
+   "prev": {
+    "value": 8.5,
+    "source": "drawing",
+    "ref": "Edson 2026-10-25 03:12 notch drawing (v4e)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "notch_d",
+   "what": "UPPER notch depth into the width (the key's side)",
+   "value": 5,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:39",
+   "feature": "key tooth 2.9 tall",
+   "confidence": "high",
+   "ask": "Notch depth into the strip's width?",
+   "ask_pt": "Profundidade do entalhe na largura da fita?",
+   "tol": 0.2,
+   "why": "the key tooth is notch depth − 0.4 tall; a shallower notch stops the key from seating",
+   "view": "file:notch_d.svg"
+  },
+  {
+   "id": "notch_d_low",
+   "what": "LOWER notch depth into the width (the floor side)",
+   "value": 7.3,
+   "unit": "mm",
+   "source": "design",
+   "ref": "Edson 2026-10-25 20:56 drawing chat_2026-10-25_20-56-30.png: floor tooth drawn ~1.5x taller -> 6.9, notch = tooth + 0.4",
+   "feature": "proto2 floor tooth 6.9 tall",
+   "confidence": "low",
+   "ask": "The deeper LOWER notch you cut: how deep into the strip's width?",
+   "ask_pt": "O entalhe de BAIXO, mais fundo: qual a profundidade na largura da fita?",
+   "tol": 0.2,
+   "why": "the floor tooth is this depth − 0.4 tall; a shallower notch keeps the strips from sitting down",
+   "prev": {
+    "value": 5,
+    "source": "measured",
+    "ref": "Edson 2026-10-25 12:39 (both edges 5)",
+    "confidence": "high"
+   }
+  }
+ ],
+ "shape": {
+  "kind": "box",
+  "w": "w_max",
+  "d": 120,
+  "h": "t",
+  "r": 0
+ }
+}

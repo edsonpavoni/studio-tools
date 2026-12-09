@@ -1,0 +1,90 @@
+{
+ "id": "commarker-b6-shield",
+ "name": "ComMarker B6 shield (escudo), the folded L guard",
+ "sku": "B6 escudo",
+ "status": "caliper-verified",
+ "status_note": "From Edson's board drawing (2026-10-22 06:17): an L-folded sheet, 200 wide, a 63 return, 290 tall. It stands free and always falls over; a printed foot will hold it. The sheet thickness is not known yet: it decides the foot's slot.",
+ "sources": {
+  "edson": "board drawing 2026-10-22 06:17 (drawings/2026-10-22_edson-board.png)"
+ },
+ "shape_note": "Two flat faces (face 200 along -x, return 63 along +y) joined by a rounded bend (bend_ri inside, bend_ri + sheet_t outside), 3 mm plastic. The 10 mm lip in the first drawing is not modelled.",
+ "dims": [
+  {
+   "id": "face_w",
+   "what": "main face, width",
+   "value": 200,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "Edson's drawing 06:17",
+   "confidence": "high"
+  },
+  {
+   "id": "return_d",
+   "what": "return (the short side), from the big face's outer surface to the return's end",
+   "value": 62.3,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-22 08:19 (drawn on the board: 'real measure of the green wall, face to face')",
+   "confidence": "high",
+   "prev": {
+    "value": 63,
+    "source": "intent",
+    "ref": "Edson's drawing 06:17"
+   }
+  },
+  {
+   "id": "height",
+   "what": "height",
+   "value": 290,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "Edson's drawing 06:17",
+   "confidence": "high"
+  },
+  {
+   "id": "lip_d",
+   "what": "lip at the free end of the main face, bent toward the return side",
+   "value": 10,
+   "unit": "mm",
+   "source": "intent",
+   "ref": "Edson's drawing 06:17 (top view, '10')",
+   "confidence": "medium",
+   "ask": "The lip at the free end of the big face: how deep?",
+   "ask_pt": "A aba na ponta livre da face grande: qual a profundidade?",
+   "why": "the foot clips around it",
+   "tol": 1.0
+  },
+  {
+   "id": "sheet_t",
+   "what": "sheet thickness",
+   "value": 3,
+   "unit": "mm",
+   "source": "measured",
+   "confidence": "high",
+   "ask": "Sheet thickness, at the bottom edge?",
+   "ask_pt": "Espessura da chapa, na borda de baixo?",
+   "why": "the foot's slot is this plus a sliding gap",
+   "tol": 0.3,
+   "ref": "Edson 2026-10-22 06:25",
+   "prev": {
+    "value": 1.0,
+    "source": "estimate",
+    "ref": null,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "bend_ri",
+   "what": "the fold's bend, inside radius",
+   "value": 3.0,
+   "unit": "mm",
+   "source": "estimate",
+   "confidence": "medium",
+   "ref": "Edson's photo 06:56 (drawings/2026-10-22_photo-bend.jpg), read by the 3dprinter session: inside ≈ 3, outside ≈ 6 (about 1× the thickness)",
+   "ask": "The fold's bend, inside radius (a radius gauge, or a drill bit that just fits)?",
+   "ask_pt": "A dobra, raio interno (calibre de raio, ou uma broca que encaixa)?",
+   "why": "the foot's slot turns the corner on this bend",
+   "tol": 1.0
+  }
+ ]
+}

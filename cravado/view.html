@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cravado · view</title>
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? the viewer alone: a model on black, nothing else, for any page on any port to put in an iframe.
+     instrument · nigredo · no header, no vessel. The keys and the tap row are the whole chrome. */
+  html,body{height:100%;overflow:hidden}
+  #v{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<script type="module">
+import { mount, bridge } from './viz.js?v=20261105d';
+const q = new URLSearchParams(location.search);
+const models = [];
+for (const p of q.getAll('part')) models.push({ part: p });
+for (const f of q.getAll('file')) models.push({ file: f });
+for (const s of q.getAll('src')) models.push({ src: s });
+for (const a of q.getAll('assembly')) models.push({ assembly: a });
+let marks = null;
+try { marks = q.get('marks') ? JSON.parse(q.get('marks')) : null; } catch (e) {}
+if (marks && models.length) models[0].marks = marks;
+if (q.get('lang')) document.documentElement.lang = q.get('lang');
+const v = mount(document.getElementById('v'), {
+  models, view: +(q.get('view') || 7), grid: q.get('grid') !== '0', edges: q.get('edges') !== '0',
+  units: q.get('units') || 'mm', layers: q.get('layers') === '0' ? false : q.get('layers') === '1' ? true : undefined,
+  row: q.get('row') === '0' ? false : q.get('row') === 'touch' ? 'touch' : true, lang: q.get('lang') || undefined,
+  fitbox: (() => { try { return q.get('fitbox') ? JSON.parse(q.get('fitbox')) : undefined; } catch (e) { return undefined; } })(),   // frame this box, caption the parts (forno's bed)
+});
+bridge(v);
+window.cravado = v;
+</script>
+</body>
+</html>

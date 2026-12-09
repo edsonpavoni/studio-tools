@@ -1,0 +1,128 @@
+[
+  {
+    "id": "F-001",
+    "card": "C2",
+    "dim": "hole_d",
+    "object": "camera board, one mounting hole",
+    "inputs": {
+      "bit": 2.4
+    },
+    "value": 2.4,
+    "value2": null,
+    "who": "Edson",
+    "at": "2026-10-21 21:18",
+    "instrument": "caliper"
+  },
+  {
+    "id": "F-002",
+    "dim": "hole_cc",
+    "what": "4 mounting holes, centre to centre, square",
+    "value": 28,
+    "who": "Edson",
+    "at": "2026-10-21 22:31",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": [
+      "hole_inset"
+    ]
+  },
+  {
+    "id": "F-003",
+    "dim": "hole_cc",
+    "what": "4 mounting holes, centre to centre, square",
+    "value": 28,
+    "who": "Edson",
+    "at": "2026-10-21 22:32",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-004",
+    "dim": "hole_cc",
+    "what": "4 mounting holes, centre to centre, square",
+    "value": 28,
+    "who": "Edson",
+    "at": "2026-10-21 22:32",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-005",
+    "dim": "board_t",
+    "what": "board thickness",
+    "value": 1.6,
+    "who": "Edson",
+    "at": "2026-10-21 22:36",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-006",
+    "dim": "holder_h",
+    "what": "M12 lens holder, height above the board",
+    "value": 11.9,
+    "who": "Edson",
+    "at": "2026-10-21 22:42",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-007",
+    "dim": "lens_h",
+    "what": "lens front above the board (total height)",
+    "value": 24,
+    "who": "Edson",
+    "at": "2026-10-21 22:42",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-008",
+    "dim": "back_h",
+    "what": "tallest component on the back of the board",
+    "value": 1.6,
+    "who": "Edson",
+    "at": "2026-10-21 22:44",
+    "instrument": "caliper",
+    "note": "there is also the cable plug 6.5mm tall from the base of the board to the begining of the cables",
+    "extrapolated": []
+  },
+  {
+    "id": "F-009",
+    "dim": "holder_d",
+    "what": "M12 lens holder, outside diameter",
+    "value": 13.5,
+    "who": "Edson",
+    "at": "2026-10-21 22:47",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-010",
+    "dim": "lens_d",
+    "what": "lens barrel, outside diameter",
+    "value": 14,
+    "who": "Edson",
+    "at": "2026-10-21 22:48",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-011",
+    "dim": "usb_edge",
+    "what": "which edge the USB connector leaves from",
+    "value": "bottom",
+    "who": "Edson",
+    "at": "2026-10-21 22:49",
+    "instrument": "eyes",
+    "note": "bottom right, lookind from the back",
+    "extrapolated": []
+  }
+]

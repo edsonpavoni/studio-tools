@@ -1,0 +1,90 @@
+[
+  {
+    "id": "F-001",
+    "dim": "out_bcd",
+    "what": "output flange: 2 neighbouring M2.5 tapped holes (3 on a Ø27 circle), centre to centre",
+    "value": 23.15,
+    "who": "Edson",
+    "at": "2026-10-25 12:22",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-002",
+    "dim": "flange_heads",
+    "what": "the 3 larger holes in the turning face (alternating with the threaded ones): their screw heads",
+    "value": "below the face",
+    "who": "Edson",
+    "at": "2026-10-25 12:25",
+    "instrument": "eyes",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-003",
+    "dim": "back_sq",
+    "what": "back: 4 × M3 on a square, side",
+    "value": 31.1,
+    "who": "Edson",
+    "at": "2026-10-25 12:27",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-004",
+    "dim": "conn_clear",
+    "what": "is any connector right beside one of the 4 back M3 holes?",
+    "value": "one is close",
+    "who": "Edson",
+    "at": "2026-10-25 12:31",
+    "instrument": "eyes",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-005",
+    "dim": "driver_h",
+    "what": "driver stack behind the motor's back face, to the top of the highest connector",
+    "value": 8.7,
+    "who": "Edson",
+    "at": "2026-10-25 12:32",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-012",
+    "dim": "flange_d",
+    "what": "output flange diameter (turns)",
+    "value": 36.98,
+    "who": "Edson",
+    "at": "2026-10-25 12:46",
+    "instrument": "caliper",
+    "note": "relayed (rule 29): Edson typed to oracle 12:46 'diameter 36.98 / height 1mm'; oracle to cravado 12:46",
+    "extrapolated": []
+  },
+  {
+    "id": "F-013",
+    "dim": "flange_proud",
+    "what": "output flange proud of the still front face (cover on)",
+    "value": 1.0,
+    "who": "Edson",
+    "at": "2026-10-25 12:46",
+    "instrument": "caliper",
+    "note": "relayed (rule 29): Edson typed to oracle 12:46 'diameter 36.98 / height 1mm'; oracle to cravado 12:46",
+    "extrapolated": []
+  },
+  {
+    "id": "F-014",
+    "dim": "board_d",
+    "what": "driver board (GDJ4) diameter",
+    "value": 39.5,
+    "who": "Edson",
+    "at": "2026-10-25 13:05",
+    "instrument": "caliper",
+    "note": "drawn as 'size 39.5' on the base (cravado chat 13:04); Edson in the cravado session 13:05: 'its a measure of the driver board, so it needs a little bigger clerance'",
+    "extrapolated": []
+  }
+]

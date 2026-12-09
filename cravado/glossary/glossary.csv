@@ -1,0 +1,600 @@
+en,pt_br,domain,note,source
+caliper,paquímetro,mechanical,cravado-core,nsk-abc-11
+clearance,folga,mechanical,cravado-core; PT-PT: folga (same),kicad-po; fc-br; nsk-abc-08
+press fit,ajuste prensado,mechanical,cravado-core; chão de fábrica,fp-ajustes
+press fit,ajuste por prensagem,mechanical,cravado-core; NSK wording,nsk-abc-11
+interference fit,ajuste com interferência,mechanical,cravado-core; formal; NSK also says ajuste apertado,nsk-abc-08
+sliding fit,ajuste deslizante,mechanical,cravado-core,fp-ajustes
+location fit,ajuste intermediário,mechanical,cravado-core; formal; better than 'ajuste localizado'; NBR 6158 says ajuste incerto,nsk-abc-08
+location fit,ajuste localizado,mechanical,"cravado-core; check; cravado's current word, not found in any source; prefer ajuste intermediário",cravado-ui
+transition fit,ajuste incerto,mechanical,"formal; NBR 6158 term per summaries, (unverified)",ws-nbr6158
+through hole,furo passante,mechanical,cravado-core; evitar: 'Atravessando tudo' (FreeCAD 'Through all'),kicad-po
+thread,rosca,fastener,cravado-core; evitar: fio (fio = wire); evitar: Discussão (Bambu mistranslation),orca-po; fc-br; tc2000-em1-a06
+counterbore,rebaixo,drawing,cravado-core; PT-PT: Rebaixo,fc-br; fc-pt
+countersunk,escareado,fastener,cravado-core; as in cabeça escareada,tc2000-em1-a08
+countersink (to),escarear,drawing,cravado-core; PT-PT: Escarear,fc-br; fc-pt
+centre-to-centre / centre-to-centre distance,distância entre centros,drawing,cravado-core; formal; WEG uses it for foot-hole spacing,weg-50032749
+centre-to-centre,centro a centro,drawing,cravado-core; check; cravado's casual form; no source found; prefer distância entre centros,cravado-ui
+bolt circle diameter (PCD),diâmetro do círculo de furação,drawing,cravado-core; check; no authoritative BR source fetched; seen as 'diâmetro do círculo do parafuso (BCD)' on a PT-BR calculator,calculover-ptbr
+bolt circle,círculo de parafusos,drawing,cravado-core; check; weak source,calculover-ptbr
+pitch diameter (gear),diâmetro primitivo,mechanical,cravado-core; formal; gear term; using it for a bolt circle collides with the gear meaning,tc2000-em2-a33
+rotor face,face do rotor,motor,"cravado-core; check; rotor and face are attested separately, the compound is not",weg-50032749; fc-br
+rotor,rotor,motor,cravado-core,weg-50032749
+bearing (rolling),rolamento,bearing,cravado-core; evitar: mancal for the bearing itself (see mancal),nsk-abc-01; tc2000-em1-a17
+outer ring,anel externo,bearing,cravado-core,nsk-abc-01; tc2000-em1-a17
+inner ring,anel interno,bearing,cravado-core,nsk-abc-01; tc2000-em1-a17
+pin,pino,fastener,cravado-core,tc2000-em1-a05
+lid / cap / end cover,tampa,mechanical,cravado-core; WEG uses tampa for the motor endshield; coupling covers too,weg-50032749; tc2000-em2-a39
+drum,tambor,mechanical,cravado-core,weg-50032749
+base,base,mechanical,cravado-core; PrusaSlicer uses Base for 'Bottom',prusa-po
+flange,flange,mechanical,cravado-core; masculine in BR use (o flange) (unverified),weg-50032749; tc2000-em2-a39
+boss,ressalto,mechanical,"cravado-core; check; NSK uses ressalto for a shaft shoulder, not a boss",nsk-abc-11
+standoff / spacer,espaçador,electronics,"cravado-core; check; trade listings only, no BR catalog fetched; chão de fábrica: espaçador sextavado",ws-standoff
+boss / standoff,torre,mechanical,cravado-core; check; cravado's current word; collides with 'torre de purga' (prime tower) in slicers,cravado-ui
+bushing / sleeve,bucha,mechanical,cravado-core; also = wall plug (bucha de nylon),tc2000-em1-a15
+nut,porca,fastener,cravado-core; evitar: noz (machine translation),tc2000-em1-a10; ifsc-parafusos
+screw head,cabeça do parafuso,fastener,cravado-core,ifsc-parafusos
+keep-out (zone),zona de exclusão,pcb,cravado-core; check; KiCad shows 'área de isolamento'; evitar: Manter fora,cravado-ui; kicad-po
+keepout area,área de isolamento,pcb,cravado-core; KiCad wording,kicad-po
+print orientation,orientação de impressão,3d-print,cravado-core; slicers say Orientação / Orientação automática,prusa-po; bambu-po
+print orientation (casual),como está deitado,3d-print,cravado-core; check; chão de fábrica; cravado's casual form; slicers say 'apoiar na face',cravado-ui
+3D printing / printing,impressão 3D,3d-print,cravado-core,orca-po
+laser cutting,corte a laser,laser,"cravado-core; LaserGRBL: Teste de Corte, Velocidade de corte",lasergrbl
+engraving,gravação,laser,cravado-core; LaserGRBL also uses gravar for flashing firmware,lasergrbl
+shaft,eixo,mechanical,chão de fábrica; used for fixed and rotating shafts,tc2000-em2-a27
+"shaft (rotating, transmits torque)",árvore,mechanical,formal; unverified: the eixo (fixed) / árvore (rotating) split comes from textbooks,tc2000-em2-a27
+spindle (machine tool),eixo-árvore,cnc,formal,tc2000-em2-a27
+fixed axle,eixo fixo,mechanical,,tc2000-em2-a27
+solid shaft,eixo maciço,mechanical,,tc2000-em2-a27
+hollow shaft,eixo vazado,mechanical,,tc2000-em2-a27
+splined shaft,eixo estriado,mechanical,,tc2000-em2-a27
+threaded shaft,eixo roscado,mechanical,,tc2000-em2-a27
+tapered shaft,eixo cônico,mechanical,,tc2000-em2-a27
+flexible shaft,eixo flexível,mechanical,,tc2000-em2-a27
+journal,espiga,mechanical,,tc2000-em2-a27
+crank,manivela,mechanical,,tc2000-em2-a27
+hub,cubo,mechanical,,tc2000-em2-a39; tc2000-em1-a18
+coupling,acoplamento,mechanical,,tc2000-em2-a39
+flexible coupling,acoplamento elástico,mechanical,,tc2000-em2-a39
+rigid coupling,acoplamento rígido,mechanical,,tc2000-em2-a39
+universal joint,junta universal,mechanical,,tc2000-em2-a39
+sleeve (coupling),luva,mechanical,check; meaning taken from coupling lesson,tc2000-em2-a39
+oil seal / lip seal,retentor,mechanical,chão de fábrica,weg-50032749; tc2000-em2-a39
+sealing,vedação,mechanical,,tc2000-em1-a18
+gasket,junta,mechanical,check; junta also means joint,tc2000-em2-a39
+key,chaveta,mechanical,,tc2000-em1-a13
+keyway / keyseat,rasgo da chaveta,mechanical,,tc2000-em1-a13
+taper key,chaveta de cunha,mechanical,,tc2000-em1-a13
+parallel key,chaveta paralela,mechanical,also lingueta,tc2000-em1-a13
+woodruff key,chaveta meia-lua,mechanical,also chaveta de disco (tipo woodruff),tc2000-em1-a13
+dowel pin,cavilha,fastener,,tc2000-em1-a05; orca-po
+cotter pin,cupilha,fastener,also contrapino,tc2000-em1-a05
+cotter pin,contrapino,fastener,,tc2000-em1-a05
+spring pin / roll pin,pino elástico,fastener,also pino tubular partido,tc2000-em1-a05
+grooved pin,pino ranhurado,fastener,,tc2000-em1-a05
+cylindrical pin,pino cilíndrico,fastener,,tc2000-em1-a05
+threaded pin,pino roscado,fastener,,tc2000-em1-a05
+rivet,rebite,fastener,,tc2000-em1-a13
+retaining ring / circlip,anel elástico,fastener,formal,tc2000-em1-a12
+circlip (trade name),anel Seeger,fastener,check; chão de fábrica; brand used as generic,unsourced
+spring,mola,mechanical,,tc2000-em1-index
+compression spring,mola de compressão,mechanical,check,unsourced
+extension spring,mola de tração,mechanical,check,unsourced
+torsion spring,mola de torção,mechanical,check,unsourced
+guide / slideway,guia,mechanical,,tc2000-em1-index
+linear guide,guia linear,mechanical,check; trade usage,ws-stepper
+gear,engrenagem,mechanical,PT-PT FreeCAD leaves 'Gear',tc2000-em2-a32; fc-br
+pinion,pinhão,mechanical,,tc2000-em2-a32
+rack,cremalheira,mechanical,,tc2000-em2-a32
+worm,rosca sem-fim,mechanical,,tc2000-em2-a32
+worm wheel,coroa,mechanical,,tc2000-em2-a32
+module (gear),módulo,mechanical,,tc2000-em2-a33
+pitch circle (gear),circunferência primitiva,mechanical,,tc2000-em2-a33
+tooth,dente,mechanical,,tc2000-em2-a33
+involute gear,engrenagem de envolvente,mechanical,,fc-br
+spur gear,engrenagem cilíndrica de dentes retos,mechanical,check,unsourced
+bevel gear,engrenagem cônica,mechanical,check,unsourced
+sprocket,roda dentada,mechanical,,fc-br
+chain,corrente,mechanical,collides with electric current,tc2000-em2-index
+pulley,polia,mechanical,PT-PT FreeCAD leaves 'Pulley',tc2000-em2-a28; fc-br
+belt,correia,mechanical,,tc2000-em2-a28
+V-belt,correia em V,mechanical,also correia trapezoidal,tc2000-em2-a28
+flat belt,correia plana,mechanical,,tc2000-em2-a28
+timing belt,correia dentada,mechanical,chão de fábrica: GT2 belt = correia GT2 (unverified),tc2000-em2-a28
+stepped pulley,polia escalonada,mechanical,,tc2000-em2-a28
+cam,came,mechanical,,tc2000-em2-index
+lead screw,fuso,mechanical,,tc2000-em2-a31
+trapezoidal thread,rosca trapezoidal,mechanical,,tc2000-em2-a31
+square thread,rosca quadrada,mechanical,,tc2000-em2-a31
+lead screw nut,castanha,mechanical,chão de fábrica; e.g. castanha T8 anti folga,ws-stepper
+backlash,folga,mechanical,chão de fábrica: 'anti folga',ws-stepper
+interference,interferência,mechanical,,nsk-abc-08
+fit,ajuste,mechanical,,nsk-abc-08
+clearance fit,ajuste com folga,mechanical,formal; NSK also says ajuste folgado,nsk-abc-08
+tight fit,ajuste apertado,mechanical,chão de fábrica,nsk-abc-08
+running fit,ajuste rotativo,mechanical,,fp-ajustes
+loose fit,ajuste livre,mechanical,,fp-ajustes
+force fit,ajuste forçado,mechanical,,fp-ajustes
+tolerance,tolerância,mechanical,,orca-po; fc-br
+tolerance grade,classe IT,mechanical,,nsk-abc-08
+chamfer,chanfro,mechanical,,orca-po; fc-br; nsk-abc-11
+fillet,filete,drawing,CAD UI term; PT-PT: boleado; collides with filete = thread ridge; unverified: chão de fábrica says raio / arredondamento,orca-po; fc-br; fc-pt
+edge rounding radius,raio de arredondamento,mechanical,,ifsc-parafusos
+radius,raio,drawing,,fc-br
+depth,profundidade,drawing,,fc-br
+thickness,espessura,drawing,,fc-br; kicad-po
+hole,furo,mechanical,,orca-po; fc-br; kicad-po
+blind hole,furo cego,mechanical,check,unsourced
+threaded hole / tapped hole,furo roscado,mechanical,,tc2000-em1-a07
+slot,rasgo,mechanical,FreeCAD CAM says Ranhura,fc-br
+groove,ranhura,mechanical,PT-PT: Gorne,fc-br; fc-pt
+pocket (CAD feature),cavidade,drawing,check; evitar: Perfuração (FreeCAD pt-BR),fc-pt
+rib,nervura,mechanical,check,unsourced
+face,face,drawing,,fc-br
+edge,aresta,drawing,PT-PT: Borda,fc-br; fc-pt
+part,peça,mechanical,PrusaSlicer/Bambu say Parte,orca-po
+assembly,montagem,mechanical,,orca-po; bambu-po
+sketch,esboço,drawing,check; evitar: Desenho (FreeCAD pt-BR),unsourced
+extrude,extrusão,drawing,PT-PT: Extrair,fc-br; fc-pt
+sweep,varredura,drawing,,fc-br
+mirror,espelhar,drawing,,orca-po; prusa-po
+pattern,padrão,drawing,,orca-po; fc-br
+linear pattern,padrão linear,drawing,,fc-br
+polar pattern,padrão polar,drawing,,fc-br
+datum plane,plano de referência,drawing,,fc-br
+datum,elemento de referência,drawing,,fc-br
+constraint,restrição,drawing,,fc-br
+offset,deslocamento,drawing,PT-PT: Deslocamento paralelo,fc-br; fc-pt
+taper angle,ângulo de conicidade,drawing,,fc-br
+draft angle,ângulo de saída,drawing,check; evitar: Projeto (FreeCAD pt-BR); evitar: Calado do Navio (FreeCAD pt-PT),unsourced
+section view,vista de seção,drawing,PT-PT: Secção,fc-br; fc-pt
+section,seção,drawing,PT-PT: Secção,fc-br; fc-pt
+detail view,vista de detalhe,drawing,check; FreeCAD pt-BR says Visão Detalhada,fc-pt
+view,vista,drawing,PT-PT FreeCAD: Ver,fc-br
+top view,vista superior,drawing,,tc2000-em1-a13
+front view,vista frontal,drawing,check,unsourced
+side view,vista lateral,drawing,check,unsourced
+first-angle projection,1º diedro,drawing,check; Brazil uses 1st angle (NBR 10067),unsourced
+third-angle projection,3º diedro,drawing,check,unsourced
+hatch,hachura,drawing,NBR 12298,fc-br; ws-desenho
+centerline,linha de centro,drawing,check; FreeCAD pt-BR says Linha central,fc-br
+leader line,linha de chamada,drawing,check; PT-PT FreeCAD uses it; pt-BR FreeCAD says linha de anotação,fc-pt
+dimension (on a drawing),cota,drawing,check; formal; FreeCAD says Dimensão; NBR 10126 = cotagem,ws-desenho
+dimensioning,cotagem,drawing,formal; NBR 10126,ws-desenho
+scale,escala,drawing,,orca-po; prusa-po
+sheet,folha,drawing,PT-PT FreeCAD: Folha de desenho for Page,kicad-po; fc-pt
+title block,legenda,drawing,check,unsourced
+surface roughness,rugosidade,drawing,check,unsourced
+nominal size,dimensão nominal,drawing,,ws-nbr6158
+weld,solda,mechanical,check; collides with electronics solder; soldagem = welding process,ufam-solda
+screw,parafuso,fastener,,tc2000-em1-a06; ciser-escala
+bolt,parafuso,fastener,BR uses parafuso for bolt and screw; parafuso e porca,ifsc-parafusos
+machine screw,parafuso máquina,fastener,,ciser-escala
+hex head screw / hex bolt,parafuso sextavado,fastener,chão de fábrica,ciser-escala
+hex head screw / hex bolt,parafuso de cabeça sextavada,fastener,formal,ifsc-parafusos
+socket head cap screw,parafuso Allen,fastener,chão de fábrica,tc2000-em1-a08; ml-ciser
+socket head cap screw,parafuso de cabeça cilíndrica com sextavado interno,fastener,formal,tc2000-em1-a08; ciser-escala
+set screw / grub screw,parafuso Allen sem cabeça,fastener,chão de fábrica; check,tc2000-em1-a08
+set screw / grub screw,parafuso sem cabeça com sextavado interno,fastener,formal,tc2000-em1-a08
+countersunk flat head screw,parafuso de cabeça escareada,fastener,,tc2000-em1-a08
+button head screw,parafuso de cabeça abaulada,fastener,check,ws-fasteners
+pan head,cabeça panela,fastener,,ciser-escala
+flat head,cabeça chata,fastener,,ciser-escala
+round head,cabeça redonda,fastener,,ciser-escala
+cheese head / cylindrical head,cabeça cilíndrica,fastener,,ciser-escala; tc2000-em1-a08
+self-tapping screw,parafuso autoatarraxante,fastener,Ciser writes AUTO ATARRAXANTE,ciser-escala
+self-drilling point,ponta broca,fastener,,ciser-escala
+wood screw,parafuso para madeira,fastener,,ciser-escala
+chipboard screw,parafuso chipboard,fastener,,ciser-escala
+carriage bolt,parafuso francês,fastener,check,ciser-escala
+stud,prisioneiro,fastener,,tc2000-em1-a07
+threaded rod,barra roscada,fastener,,ciser-escala
+wall plug / anchor,bucha de nylon,fastener,,ciser-escala
+expansion anchor,bucha de expansão,fastener,,ciser-escala
+hex nut,porca sextavada,fastener,,ciser-escala
+nylon-insert lock nut,porca travante,fastener,chão de fábrica,ml-ciser
+self-locking nut,porca autotravante,fastener,formal,ciser-escala
+jam nut / lock nut,contraporca,fastener,,tc2000-em1-a07; weg-50032749
+lock nut,porca de trava,fastener,,tc2000-em1-a10
+wing nut,porca borboleta,fastener,,ciser-escala; tc2000-em1-a10
+knurled nut,porca recartilhada,fastener,,tc2000-em1-a10
+acorn nut / cap nut,porca cega,fastener,,tc2000-em1-a10
+square nut,porca quadrada,fastener,,ciser-escala
+round nut,porca redonda,fastener,,tc2000-em1-a10
+rivet nut,porca rebitada,fastener,,tc2000-em1-a10
+castle nut,porca castelo,fastener,check,unsourced
+T-nut,porca T,fastener,check,unsourced
+washer,arruela,fastener,PT-PT: anilha (unverified),tc2000-em1-a11; ws-fasteners
+flat washer,arruela lisa,fastener,,tc2000-em1-a11; ml-ciser
+split lock washer / spring washer,arruela de pressão,fastener,,tc2000-em1-a11
+tooth lock washer,arruela dentada,fastener,,tc2000-em1-a11
+serrated washer,arruela serrilhada,fastener,,tc2000-em1-a11
+wave washer,arruela ondulada,fastener,,tc2000-em1-a11
+lock washer,arruela de travamento,fastener,,tc2000-em1-a11
+sealing washer,arruela de vedação,fastener,,ciser-escala
+Phillips drive,fenda Phillips,fastener,,ciser-escala
+slotted drive,fenda simples,fastener,,ciser-escala
+combination drive,fenda combinada,fastener,,ciser-escala
+hex socket,sextavado interno,fastener,,tc2000-em1-a08; ifsc-parafusos
+Torx drive,Torx,fastener,check,unsourced
+hex key / Allen key,chave Allen,fastener,check,unsourced
+open-end wrench,chave de boca,fastener,,ifsc-parafusos
+box / ring wrench,chave estria,fastener,,ifsc-parafusos
+screwdriver,chave de fenda,fastener,,nsk-abc-11
+adjustable wrench,chave inglesa,fastener,,nsk-abc-11
+hammer,martelo,mechanical,,nsk-abc-11
+plastic mallet,martelo de plástico,mechanical,,nsk-abc-11
+external thread,rosca externa,fastener,,tc2000-em1-a06
+internal thread,rosca interna,fastener,,tc2000-em1-a06
+metric thread,rosca métrica,fastener,,tc2000-em1-a06
+coarse thread,rosca normal,fastener,,tc2000-em1-a06
+fine thread,rosca fina,fastener,check,unsourced
+right-hand thread,rosca direita,fastener,,tc2000-em1-a06
+left-hand thread,rosca esquerda,fastener,,tc2000-em1-a06
+Whitworth thread,rosca Whitworth,fastener,,tc2000-em1-a06
+full thread,rosca inteira,fastener,,ciser-escala
+partial thread,rosca parcial,fastener,,ciser-escala
+wood-screw thread,rosca soberba,fastener,,ciser-escala
+thread pitch,passo,fastener,evitar: Passo do dente (FreeCAD pt-BR),tc2000-em1-a06
+thread crest,crista,fastener,,tc2000-em1-a06
+thread root,raiz,fastener,,tc2000-em1-a06
+thread ridge / thread,filete,fastener,collides with CAD fillet,tc2000-em1-a06
+thread length,comprimento da rosca,fastener,,ifsc-parafusos
+usable length (screw),comprimento útil,fastener,,ifsc-parafusos
+screw diameter,diâmetro do parafuso,fastener,,ifsc-parafusos
+head height,altura da cabeça,fastener,,ifsc-parafusos
+head diameter,diâmetro da cabeça,fastener,,ifsc-parafusos
+width across flats,medida entre faces,fastener,,ifsc-parafusos
+width across corners,distância entre vértices,fastener,,ifsc-parafusos
+socket depth,profundidade do encaixe da chave,fastener,,ifsc-parafusos
+tightening,aperto,fastener,,ifsc-parafusos
+tapping (threading a hole),rosqueamento,fastener,,tc2000-em1-a08
+tap (tool),macho,fastener,check,unsourced
+die (threading),cossinete,fastener,check,unsourced
+zinc plated,zincado,material,check,unsourced
+bearing housing / bearing support,mancal,bearing,chão de fábrica; mancal = the support; formal: mancal de rolamento / de deslizamento,tc2000-em1-a17
+plain bearing,mancal de deslizamento,bearing,,tc2000-em1-a17; nsk-abc-01
+rolling-element bearing,mancal de rolamento,bearing,formal,tc2000-em1-a17
+ball bearing,rolamento de esferas,bearing,,tc2000-em1-a17
+deep groove ball bearing,rolamento rígido de esferas,bearing,,nsk-abc-01
+angular contact ball bearing,rolamento de esferas de contato angular,bearing,,nsk-abc-01; tc2000-em1-a18
+self-aligning ball bearing,rolamento autocompensador de esferas,bearing,,nsk-abc-index
+spherical roller bearing,rolamento autocompensador de rolos,bearing,,ws-abf
+tapered roller bearing,rolamento de rolos cônicos,bearing,,nsk-abc-01; tc2000-em1-a17
+needle roller bearing,rolamento de agulhas,bearing,,tc2000-em1-a17
+cylindrical roller bearing,rolamento de rolos cilíndricos,bearing,check,unsourced
+thrust bearing,rolamento axial,bearing,,nsk-abc-index; tc2000-em1-a18
+cage,gaiola,bearing,,nsk-abc-01
+rolling elements,elementos rolantes,bearing,,nsk-abc-01
+balls,esferas,bearing,,nsk-abc-01
+rollers,rolos,bearing,,nsk-abc-01
+raceway,pista,bearing,check,unsourced
+"shield (bearing, Z)",placa de blindagem,bearing,Telecurso: blindagem (placa),tc2000-em1-a18
+sealed bearing (RS),rolamento vedado,bearing,,tc2000-em1-a18
+internal clearance,folga interna,bearing,,nsk-abc-08
+preload,pré-carga,bearing,,nsk-abc-09; nsk-abc-01
+radial load,carga radial,bearing,,nsk-abc-01
+axial / thrust load,carga axial,bearing,,nsk-abc-01
+combined load,carga combinada,bearing,,nsk-abc-01
+moment load,carga de momento,bearing,,nsk-abc-01
+housing (bearing seat),alojamento,bearing,,nsk-abc-08
+shaft shoulder,ressalto,bearing,,nsk-abc-11
+adapter sleeve,bucha de fixação,bearing,,nsk-abc-11
+withdrawal sleeve,bucha de desmontagem,bearing,,nsk-abc-11
+shaft lock nut (bearing),porca de eixo,bearing,,nsk-abc-11
+three-jaw puller,extrator de três garras,bearing,,nsk-abc-11
+induction heater,aquecedor por indução,bearing,,nsk-abc-11
+grease,graxa,bearing,,nsk-abc-index
+lubrication,lubrificação,bearing,,nsk-abc-01
+stiffness,rigidez,bearing,,nsk-abc-01
+pressed steel cage,gaiola de aço prensado,bearing,,nsk-abc-01
+machined brass cage,gaiola de latão usinado,bearing,,nsk-abc-01
+polymer cage,gaiola de resina sintética,bearing,,nsk-abc-01
+mounting,montagem,bearing,,nsk-abc-index
+dismounting,desmontagem,bearing,,nsk-abc-index
+micrometer,micrômetro,mechanical,PT-PT: micrómetro (unverified),nsk-abc-11
+feeler gauge,medidor de folga,mechanical,check; chão de fábrica may say calibrador de lâminas,nsk-abc-11
+surface plate,placa de superfície,mechanical,check; chão de fábrica: desempeno,nsk-abc-11
+electric motor,motor elétrico,motor,,weg-50032749
+induction motor,motor de indução,motor,,weg-50032749
+squirrel-cage rotor,rotor de gaiola,motor,,weg-50032749
+stator,estator,motor,,weg-50032749
+motor frame / housing,carcaça,motor,,weg-50032749
+shaft end,ponta de eixo,motor,,weg-50032749
+winding,enrolamento,motor,,weg-50032749
+coil,bobina,motor,,weg-50032749
+terminal box,caixa de ligação,motor,,weg-50032749
+nameplate,placa de identificação,motor,,weg-50032749
+rated power,potência nominal,motor,,weg-50032749
+rated voltage,tensão nominal,motor,,weg-50032749
+rated current,corrente nominal,motor,,weg-50032749
+starting current,corrente de partida,motor,,weg-50032749
+rated speed,rotação nominal,motor,,weg-50032749
+rotational speed / rpm,rotação,motor,,weg-50032749; tc2000-em2-a28
+torque,torque,motor,chão de fábrica; PT-PT: binário (unverified),weg-50032749
+torque,conjugado,motor,formal; WEG,weg-50032749
+starting torque,conjugado de partida,motor,,weg-50032749
+rated torque,conjugado nominal,motor,,weg-50032749
+efficiency,rendimento,motor,,weg-50032749
+power factor,fator de potência,motor,,weg-50032749
+service factor,fator de serviço,motor,,weg-50032749
+insulation class,classe de isolamento,motor,,weg-50032749
+degree of protection (IP),grau de proteção,motor,,weg-50032749
+mounting arrangement,forma construtiva,motor,,weg-50032749
+cooling fan (motor),ventilador,motor,,weg-50032749
+fan cover,tampa defletora,motor,,weg-50032749
+endshield,tampa,motor,,weg-50032749
+slip,escorregamento,motor,,weg-50032749
+duty cycle (motor),regime de serviço,motor,,weg-50032749
+poles,polos,motor,,weg-50032749
+single-phase,monofásico,electrical,,weg-50032749
+three-phase,trifásico,electrical,,weg-50032749
+star connection,estrela,electrical,,weg-50032749
+delta connection,triângulo,electrical,,weg-50032749
+variable frequency drive,inversor de frequência,motor,,weg-50032749
+soft starter,soft-starter,motor,,weg-50032749
+contactor,contator,electrical,,weg-50032749
+overload relay,relé de sobrecarga,electrical,,weg-50032749
+circuit breaker,disjuntor,electrical,,weg-50032749
+brake,freio,motor,,weg-50032749
+permanent magnets,ímãs permanentes,motor,,weg-50032749
+gear reducer,redutor,motor,,weg-50032749
+motor feet,pés,motor,,weg-50032749
+stepper motor,motor de passo,motor,,ws-stepper
+servo motor,servomotor,motor,,ws-stepper
+stepper driver,driver,motor,check; trade usage keeps English,unsourced
+microstepping,micropasso,motor,check,unsourced
+phase current,corrente de fase,motor,check,unsourced
+holding torque,torque de retenção,motor,check,unsourced
+voltage,tensão,electrical,formal; chão de fábrica also says voltagem (unverified),weg-50032749; kicad-po
+current,corrente,electrical,evitar: Atual (KiCad context error),weg-50032749; kicad-po
+power,potência,electrical,KiCad uses Energia for the power-symbol sense,weg-50032749
+power (supply rail),alimentação,electrical,,ufam-proto; weg-50032749
+power supply,fonte,electrical,chão de fábrica,ufam-proto
+power supply,fonte de alimentação,electrical,formal,kicad-po
+bench power supply,fonte de bancada,electrical,,ufam-proto
+battery,bateria,electrical,,ufam-proto; weg-50032749
+capacitor,capacitor,electronics,PT-PT: condensador (unverified),weg-50032749
+inductor,indutor,electronics,,weg-50032749
+diode,diodo,electronics,PT-PT: díodo (unverified),weg-50032749
+relay,relé,electrical,,weg-50032749
+fuse,fusível,electrical,,weg-50032749
+switch,chave,electrical,check; chão de fábrica; also interruptor; evitar: Comuta (KiCad),weg-50032749
+push button,botão,electrical,,weg-50032749; ufam-solda
+binding post / terminal block,borne,electrical,,ufam-proto; weg-50032749
+wire,fio,electrical,,kicad-po; ufam-proto
+cable,cabo,electrical,,ufam-proto
+ground / earth,terra,electrical,,weg-50032749
+grounding,aterramento,electrical,,weg-50032749
+short circuit,curto-circuito,electrical,,weg-50032749
+integrated circuit (IC),circuito integrado (CI),electronics,,ufam-proto
+breadboard,protoboard,electronics,chão de fábrica,ufam-proto
+jumper wire / jumper,jumper,electronics,,ufam-proto; kicad-po
+male jumper,jumper macho,electronics,,ufam-proto
+bus strip / rail,barramento,electronics,,ufam-proto; kicad-po
+contact matrix (breadboard),matriz de contatos,electronics,,ufam-proto
+connector,conector,electronics,,kicad-po; orca-po
+microcontroller,microcontrolador,electronics,check,unsourced
+multimeter,multímetro,electronics,check,unsourced
+potentiometer,potenciômetro,electronics,check; PT-PT: potenciómetro,unsourced
+pin header,barra de pinos,electronics,check,unsourced
+soldering iron,ferro de solda,electronics,,ufam-solda
+soldering station,estação de solda,electronics,,ufam-solda
+solder (alloy),estanho,electronics,chão de fábrica,ufam-solda
+solder,solda,electronics,formal-ish; also weld,ufam-solda
+to solder,soldar,electronics,,ufam-solda
+soldering,soldagem,electronics,,ufam-solda
+iron tip,ponta do ferro,electronics,,ufam-solda
+cleaning sponge,esponja,electronics,,ufam-solda
+iron stand,suporte do ferro de solda,electronics,,ufam-solda
+temperature control,controle de temperatura,electronics,,ufam-solda
+electronic board,placa eletrônica,electronics,,ufam-solda
+flux,fluxo de solda,electronics,check,unsourced
+desoldering pump,sugador de solda,electronics,check,unsourced
+desoldering braid,malha dessoldadora,electronics,check,unsourced
+cold joint,solda fria,electronics,check,unsourced
+PCB,placa,pcb,chão de fábrica,kicad-po
+PCB,PCI,pcb,formal; KiCad,kicad-po
+printed circuit board,placa de circuito impresso,pcb,KiCad writes 'impressa' (grammar slip),kicad-po
+track / trace,trilha,pcb,,kicad-po
+pad,ilha,pcb,formal; KiCad; chão de fábrica says pad (unverified),kicad-po
+via,via,pcb,,kicad-po
+footprint,footprint,pcb,KiCad keeps English,kicad-po
+symbol,símbolo,pcb,,kicad-po
+schematic,esquema,pcb,,kicad-po
+schematic (adj.),esquemático,pcb,,kicad-po
+net,rede,pcb,,kicad-po
+copper,cobre,pcb,,kicad-po
+copper zone / pour,zona com cobre,pcb,,kicad-po
+zone,zona,pcb,,kicad-po
+solder mask,máscara de solda,pcb,,kicad-po
+solder paste,pasta de solda,pcb,,kicad-po
+silkscreen,serigrafia,pcb,,kicad-po
+drill / drilling,furação,pcb,,kicad-po
+plated,banhado,pcb,"evitar: Platina (KiCad, for Plating)",kicad-po
+through-hole (PTH),furo passante (PTH),pcb,,kicad-po
+non-plated hole (NPTH),furo mecânico (NPTH),pcb,,kicad-po
+annular ring,anel anular,pcb,,kicad-po
+thermal relief,alívio térmico,pcb,,kicad-po
+clearance (PCB),isolamento,pcb,KiCad also uses Folga,kicad-po
+creepage,fuga,pcb,check; formal may be distância de escoamento,kicad-po
+board stackup,empilhamento da placa,pcb,,kicad-po
+core (laminate),núcleo,pcb,,kicad-po
+board thickness,espessura da placa,pcb,,kicad-po
+edge clearance,isolamento da borda,pcb,,kicad-po
+board outline (Edge.Cuts),contorno da placa,pcb,check; evitar: Cortes da rebarba (KiCad),unsourced
+rule area,área de regras,pcb,check; evitar: Regra da região (KiCad),unsourced
+bill of materials (BOM),lista de materiais,pcb,,kicad-po
+datasheet,ficha técnica,electronics,,kicad-po
+test point,ponto de teste,pcb,,kicad-po
+differential pair,par diferencial,pcb,,kicad-po
+routing,roteamento,pcb,,kicad-po
+ratsnest,emaranhado,pcb,KiCad; chão de fábrica keeps ratsnest (unverified),kicad-po
+Gerber files,arquivos Gerber,pcb,PT-PT: ficheiros,kicad-po
+layer,camada,pcb,,kicad-po; orca-po
+top layer,camada de cima,pcb,,kicad-po
+bottom layer,camada de baixo,pcb,,kicad-po
+reference designator,designador de referência,pcb,,kicad-po
+no connect,não conectado,pcb,,kicad-po
+design rules checker (DRC),verificador das regras do desenho,pcb,,kicad-po
+placement,posicionamento,pcb,,kicad-po
+hole size,tamanho do furo,pcb,,kicad-po
+track width,largura da trilha,pcb,,kicad-po
+via size,tamanho da via,pcb,,kicad-po
+printer,impressora,3d-print,,orca-po
+print (noun),impressão,3d-print,cravado-core,orca-po
+print (verb),imprimir,3d-print,,orca-po
+nozzle,bico,3d-print,evitar: bocal (Bambu),orca-po; bambu-po
+nozzle diameter,diâmetro do bico,3d-print,,orca-po; bambu-po
+nozzle temperature,temperatura do bico,3d-print,,orca-po
+extruder,extrusora,3d-print,,orca-po; prusa-po; bambu-po
+hotend,hotend,3d-print,kept in English,orca-po
+filament,filamento,3d-print,,orca-po; prusa-po
+spool,carretel,3d-print,check,unsourced
+bed,mesa,3d-print,,orca-po; prusa-po; bambu-po
+bed temperature,temperatura da mesa,3d-print,,prusa-po
+heated bed,mesa aquecida,3d-print,check,unsourced
+bed leveling,nivelamento da mesa,3d-print,,orca-po
+bed shape,formato da mesa,3d-print,,prusa-po; bambu-po
+build plate,placa,3d-print,,orca-po
+textured PEI plate,placa PEI texturizada,3d-print,,orca-po; bambu-po
+plate type,tipo de placa,3d-print,,bambu-po
+printable area,área de impressão,3d-print,Bambu: área imprimível,orca-po
+layer height,altura da camada,3d-print,,orca-po; prusa-po
+first layer,primeira camada,3d-print,,orca-po; prusa-po
+infill,preenchimento,3d-print,,orca-po; prusa-po
+sparse infill,preenchimento esparso,3d-print,Bambu: preenchimento interno,orca-po
+solid infill,preenchimento sólido,3d-print,,prusa-po
+infill density,densidade,3d-print,,orca-po; prusa-po
+fill pattern,padrão de preenchimento,3d-print,,prusa-po
+gap fill,preenchimento de vão,3d-print,,orca-po; prusa-po
+wall,parede,3d-print,,orca-po
+perimeter,perímetro,3d-print,,prusa-po
+outer wall,parede externa,3d-print,,orca-po
+inner wall,parede interna,3d-print,,orca-po
+wall loops,voltas da parede,3d-print,,orca-po
+top surface,superfície superior,3d-print,,orca-po
+bottom surface,superfície inferior,3d-print,,orca-po
+shell,casca,3d-print,,orca-po
+support,suporte,3d-print,,orca-po
+support material,material de suporte,3d-print,,prusa-po; bambu-po
+tree support,suporte árvore,3d-print,Bambu string is 'Suporte Arvore.',bambu-po
+support interface,interface de suporte,3d-print,,orca-po
+support enforcer,reforço de suporte,3d-print,,bambu-po
+support blocker,bloqueador de suporte,3d-print,,bambu-po
+brim,borda,3d-print,Orca,orca-po
+brim,aba,3d-print,PrusaSlicer,prusa-po
+skirt,saia,3d-print,,orca-po; prusa-po
+raft,jangada,3d-print,Prusa: estrado,orca-po; bambu-po
+bridge,ponte,3d-print,,orca-po; prusa-po
+overhang,saliência,3d-print,,orca-po
+seam,costura,3d-print,,orca-po; bambu-po
+ironing,alisamento,3d-print,Prusa: passar ferro; evitar: Engomar (Bambu),orca-po
+retraction,retração,3d-print,,orca-po; prusa-po
+retraction length,distância de retração,3d-print,,orca-po
+travel,deslocamento,3d-print,evitar: Viagem (Bambu),orca-po; prusa-po
+wipe,limpeza,3d-print,,orca-po
+prime tower,torre de purga,3d-print,collides with cravado 'torre',orca-po; bambu-po
+wipe tower,torre de limpeza,3d-print,,prusa-po
+flushing volumes,volumes de purga,3d-print,,orca-po
+cooling,resfriamento,3d-print,,orca-po; prusa-po
+"fan (small, printer)",ventoinha,3d-print,Bambu: ventilador,orca-po
+part cooling fan,ventoinha de resfriamento de peças,3d-print,,orca-po
+fan speed,velocidade da ventoinha,3d-print,,orca-po
+chamber temperature,temperatura da câmara,3d-print,,bambu-po
+speed,velocidade,3d-print,,orca-po
+flow,fluxo,3d-print,,orca-po
+flow ratio,taxa de fluxo,3d-print,,orca-po
+extrusion multiplier,multiplicador de extrusão,3d-print,,prusa-po
+max volumetric speed,velocidade volumétrica máxima,3d-print,,bambu-po
+pressure advance,pressure advance,3d-print,Orca keeps English; Bambu: avanço de pressão,orca-po; bambu-po
+line width,largura da linha,3d-print,,orca-po; bambu-po
+extrusion width,largura de extrusão,3d-print,,prusa-po
+extrusion,extrusão,3d-print,,orca-po
+elephant foot compensation,compensação do pé de elefante,3d-print,,bambu-po; prusa-po
+shrinkage,encolhimento,3d-print,check; chão de fábrica may say contração,bambu-po
+warping,empenamento,3d-print,check,unsourced
+stringing,fiapos,3d-print,check,unsourced
+fuzzy skin,textura difusa,3d-print,,orca-po
+spiral vase,vaso espiral,3d-print,,prusa-po; bambu-po
+slice,fatiar,3d-print,,orca-po; prusa-po
+slicing,fatiamento,3d-print,,prusa-po
+slicer,fatiador,3d-print,check,unsourced
+mesh,malha,3d-print,,orca-po
+negative part,peça negativa,3d-print,,orca-po
+cut,cortar,3d-print,,orca-po; prusa-po
+rotate,rotacionar,3d-print,Bambu: girar,orca-po; prusa-po
+arrange,organizar,3d-print,Prusa: arranjar,orca-po; bambu-po
+drop to bed,soltar na mesa,3d-print,,orca-po
+lay on face,apoiar na face,3d-print,,orca-po
+place on face,colocar em uma face,3d-print,,prusa-po
+auto orient,orientação automática,3d-print,,bambu-po
+orientation,orientação,3d-print,,prusa-po
+plug (cut connector),pino,3d-print,Bambu: plugue,orca-po
+emboss,relevo,3d-print,,orca-po
+hardened steel,aço endurecido,material,,orca-po; bambu-po
+stainless steel,aço inoxidável,material,chão de fábrica: inox,bambu-po
+stainless (trade),inox,material,chão de fábrica,ciser-escala
+brass,latão,material,,bambu-po; nsk-abc-01
+steel,aço,material,,tc2000-em2-a27
+aluminium,alumínio,material,,weg-50032749
+rubber,borracha,material,,tc2000-em2-a39
+leather,couro,material,,tc2000-em2-a28
+nylon,nylon,material,also náilon (unverified),ciser-escala
+wood,madeira,material,,ciser-escala
+acrylic,acrílico,material,check,unsourced
+plywood,compensado,material,check,unsourced
+MDF,MDF,material,check,ws-laser-capes
+cast iron,ferro fundido,material,check,unsourced
+humidity,umidade,3d-print,PT-PT: humidade (unverified),bambu-po
+laser engraving,gravação a laser,laser,,lasergrbl
+cutting speed,velocidade de corte,laser,,lasergrbl
+engraving speed,velocidade de gravação,laser,,lasergrbl
+laser power,potência,laser,,lasergrbl
+cutting test,teste de corte,laser,,lasergrbl
+focus test,teste de foco,laser,,lasergrbl
+focus,foco,laser,,lasergrbl; ws-laser-capes
+dithering,pontilhamento,laser,,lasergrbl
+centerline (vectorizing),linha central,laser,,lasergrbl
+line-to-line tracing,rastreamento linha por linha,laser,,lasergrbl
+jog speed,velocidade de jog,laser,,lasergrbl
+outline / contour,contorno,laser,,lasergrbl
+fill (raster),preenchimento,laser,,lasergrbl
+flash firmware,gravar firmware,laser,gravar collides with engraving,lasergrbl
+passes,passadas,laser,check; LaserGRBL says Passagem,lasergrbl
+air assist,assistência de ar,laser,check,unsourced
+lens,lente,laser,check,unsourced
+kerf,kerf,laser,check; also largura de corte; no BR source found,unsourced
+exhaust,exaustão,laser,check,ws-laser-capes
+milling,fresamento,cnc,,ws-fresamento
+end mill,fresa de topo,cnc,,ws-fresamento
+climb milling,fresamento concordante,cnc,evitar: Subir (FreeCAD CAM),ws-fresamento
+conventional milling,fresamento discordante,cnc,FreeCAD CAM: Convencional,ws-fresamento
+feed per tooth,avanço por dente,cnc,,ws-fresamento
+feed,avanço,cnc,,fc-cam
+feed rate,velocidade de avanço,cnc,check; evitar: Taxa de alimentação (FreeCAD CAM),unsourced
+spindle,spindle,cnc,check; chão de fábrica for router spindles; evitar: Eixo motor,unsourced
+spindle speed,rotação,cnc,check; FreeCAD CAM: Velocidade do eixo,fc-cam
+tool,ferramenta,cnc,,fc-cam
+toolpath,percurso da ferramenta,cnc,check,unsourced
+stock (raw material),bloco bruto,cnc,check; evitar: Padrão (FreeCAD CAM),unsourced
+stock allowance,sobremetal,cnc,also sobrematerial,ws-fresamento
+roughing,desbaste,cnc,,ws-ufv
+finishing,acabamento,cnc,,ws-ufv
+depth of cut,profundidade de corte,cnc,check,unsourced
+chip,cavaco,cnc,,ws-fresamento
+coolant,líquido de refrigeração,cnc,PT-PT: Refrigerante; unverified: chão de fábrica fluido de corte,fc-cam; fc-pt
+drilling,furação,cnc,FreeCAD CAM: Perfuração,kicad-po; fc-cam
+job,tarefa,cnc,check,fc-cam
+dwell,espera,cnc,,fc-cam
+holding tabs,pontes de fixação,cnc,check; evitar: Etiqueta de fixação (FreeCAD CAM),unsourced
+CNC router,router CNC,cnc,chão de fábrica,ws-stepper
+lathe,torno,cnc,,tc2000-em2-a31
+turning,torneamento,cnc,,tc2000-em2-a27
+milling machine,fresadora,cnc,,tc2000-em2-a31
+grinding,retífica,cnc,,tc2000-em2-a27
+drill bit,broca,cnc,,tc2000-em1-a05; ciser-escala
+reamer,alargador,cnc,,tc2000-em1-a15
+drill press,furadeira,cnc,check; furadeira = drill in general,weg-50032749
+vise,morsa,cnc,check,unsourced
+bracket / mount,suporte,mechanical,,tc2000-em1-a17

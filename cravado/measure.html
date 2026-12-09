@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>cravado · measure</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? the bench where one number is asked at a time: one drawing with one dimension lit, one question,
+     one keypad. Edson types, the tool keeps it (blue: measured by him) and works out the rest (green: extrapolated).
+     Rebuilt 2026-10-21 21:46 on his words: "one measure per ask, the least amount of measures, straightforward."
+     instrument · nigredo · no vessels. */
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  /* embed=1: the ask alone inside the part page: no header, no dots, one column, the page grows to its content */
+  body.embed{height:auto;overflow:visible} html:has(body.embed){height:auto;overflow:visible}
+  body.embed header,body.embed .dots{display:none}
+  body.embed main{overflow:visible;padding:0 4px 8px}
+  body.embed .sheet{grid-template-columns:1fr;gap:12px;padding-top:4px}
+  body.embed .fig{max-height:460px;max-width:460px}
+  body.embed .pad{max-width:420px}
+  header{display:flex;align-items:center;gap:14px;padding:10px var(--edge) 8px;border-bottom:1px solid var(--rule);flex:none}
+  header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}
+  header img{width:28px;height:28px;opacity:.9}
+  header .name{font-size:var(--fs-body)}
+  header .job{color:var(--quiet);font-size:var(--fs-meta)}
+  header .right{margin-left:auto;display:flex;gap:6px}
+  header button{min-height:var(--hit);min-width:var(--hit)}
+  .dots{display:flex;gap:4px;padding:10px var(--edge);flex:none;overflow-x:auto}
+  .dots button{flex:1;min-width:48px;height:var(--hit);border:1px solid var(--rule);color:var(--faint);letter-spacing:.08em;padding:0;font-family:var(--mono)}
+  .dots button.done{color:var(--quiet);border-color:var(--rule-strong)}
+  .dots button.done.out{color:var(--warn)}
+  .dots button.cant{color:var(--faint);text-decoration:line-through}
+  .dots button.on{color:var(--fg);border-color:var(--fg)}
+  main{flex:1;overflow:auto;padding:0 var(--edge);-webkit-overflow-scrolling:touch}
+  .sheet{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--gap);padding-top:14px}
+  .sheet[hidden]{display:none}
+  .sheet.withpart{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(300px,.9fr)}
+  @media (max-width:1100px){.sheet.withpart{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)} .sheet.withpart .ppanel{grid-column:1/3}}
+  @media (max-width:700px){.sheet,.sheet.withpart{grid-template-columns:1fr}}
+  .fig{position:relative;aspect-ratio:1/1;overflow:hidden;max-height:calc(100vh - 150px);max-width:calc(100vh - 150px);width:100%}
+  .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.35) brightness(.78);border:1px solid var(--rule)}
+  .fig svg{position:absolute;inset:0;width:100%;height:100%}
+  .fig .lit{stroke:var(--accent);fill:none;stroke-width:1.6}
+  .fig .ash{stroke:var(--quiet);fill:none;stroke-width:1;opacity:.75}
+  .fig .ash-dot{fill:var(--quiet);opacity:.75}
+  .fig text{font:3px var(--mono);fill:var(--accent);letter-spacing:.06em}
+  .fig text.q{fill:var(--quiet)}
+  .fig .src{position:absolute;left:10px;bottom:8px;font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.06em}
+  .dwg line,.dwg rect,.dwg circle{fill:none;stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke}
+  .dwg .q{stroke:var(--quiet)} .dwg .hid{stroke:var(--quiet);stroke-dasharray:4 3} .dwg .cl{stroke:var(--faint);stroke-dasharray:9 3 2 3}
+  .dwg .dim{stroke:var(--quiet)} .dwg .lit{stroke:var(--accent);stroke-width:1.4}
+  .dwg text{font:10px var(--mono);fill:var(--quiet);letter-spacing:.04em;stroke:none !important}
+  .dwg text.lit{fill:var(--accent);font-size:12px} .dwg text.q{fill:var(--faint);font-size:9px} .dwg text.cap{fill:var(--faint);font-size:9px;letter-spacing:.08em}
+  .fig .sw{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+  .fig .sw button{min-height:var(--hit);min-width:var(--hit);background:var(--bg)}
+  .fig.drop{outline:1px solid var(--accent)}
+  .text .code{font-family:var(--mono);color:var(--quiet);font-size:var(--fs-meta)}
+  .text .title{margin:2px 0 10px}
+  .text .obj{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:12px}
+  .text .row{display:grid;grid-template-columns:72px 1fr;gap:4px 12px;font-size:var(--fs-meta);margin-top:10px}
+  .text .row .label{padding-top:3px}
+  .text .row .v{color:var(--quiet)}
+  .inputs{margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
+  .inp{display:flex;align-items:center;min-height:var(--hit);border:1px solid var(--fg);padding:0 14px;gap:12px}
+  .inp .l{flex:1;color:var(--quiet);font-size:var(--fs-meta)}
+  .inp .val{font-family:var(--mono);font-size:var(--fs-name);min-width:90px;text-align:right;font-variant-numeric:tabular-nums}
+  .inp .val.empty{color:var(--faint)}
+  .inp .unit{color:var(--faint);font-size:var(--fs-label)}
+  .choice{display:flex;gap:6px;flex-wrap:wrap}
+  .choice button{min-height:var(--hit);flex:1;text-transform:none;letter-spacing:.02em;font-size:var(--fs-meta)}
+  .range{margin-top:10px;font-size:var(--fs-meta);color:var(--quiet);min-height:20px}
+  .range.ok{color:var(--ok)} .range.bad{color:var(--warn)}
+  .fact{margin-top:8px;font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--quiet);min-height:16px}
+  .fact b{color:var(--quiet);font-weight:400}
+  .fact i{font-style:normal;color:var(--ok)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+  .pad button{height:52px;font:var(--fs-name) var(--mono);letter-spacing:0;text-transform:none;color:var(--fg);border-color:var(--rule)}
+  .pad button.k{color:var(--quiet);font-size:var(--fs-meta)}
+  .acts{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:6px;margin:12px 0 6px}
+  .acts button{height:var(--hit)}
+  .acts button.go{color:var(--fg);border-color:var(--quiet)}
+  .acts button.go:disabled{color:var(--faint);border-color:var(--rule);cursor:default}
+  .acts button.undo{color:var(--faint)}
+  .shots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .shots img{width:64px;height:64px;object-fit:cover;border:1px solid var(--rule-strong)}
+  /* the part beside the ask: the model as it is now, every dimension with its colour */
+  .ppanel{min-width:0}
+  .ppanel .pv{width:100%;aspect-ratio:1/1;max-height:46vh;border:0;display:block}
+  .ppanel .pn{display:flex;align-items:baseline;gap:10px;margin:10px 0 6px}
+  .ppanel .pn a{border:0;color:var(--fg);font-family:var(--serif);font-size:var(--fs-body)}
+  .ppanel .pn span{color:var(--faint);font-size:var(--fs-label);font-family:var(--mono);letter-spacing:.06em}
+  .ppanel .dl{display:grid;grid-template-columns:14px 1fr auto;gap:0 10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit)}
+  .ppanel .dl.open{color:var(--fg)} .ppanel .dl.cur{color:var(--accent)}
+  .ppanel .dl .sq{width:8px;height:8px;display:inline-block;background:var(--faint)}
+  .ppanel .dl.measured .sq{background:var(--quiet)} .ppanel .dl.high .sq{background:var(--ok)} .ppanel .dl.medium .sq{background:var(--warn)} .ppanel .dl.low .sq{background:var(--bad)}
+  .ppanel .dl .v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ppanel .dl .v i{font-style:normal;color:var(--faint);margin-left:6px}
+  .ppanel .dl[data-ask]{cursor:pointer}
+  .ppanel .lg{margin-top:8px;color:var(--faint);font-size:var(--fs-label);letter-spacing:.06em}
+  .ledger{padding:14px 0 30px}
+  .ledger .head{display:flex;gap:16px;align-items:baseline;margin-bottom:8px}
+  .ledger .count{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet)}
+  .rowl{display:grid;grid-template-columns:14px 1fr auto;gap:0 12px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit)}
+  .rowl .sq{width:8px;height:8px;background:var(--bad);display:inline-block}
+  .rowl.amber .sq{background:var(--warn)} .rowl.green .sq{background:var(--ok)} .rowl.check .sq{background:var(--warn);outline:1px solid var(--fg)}
+  .rowl.green{color:var(--fg)}
+  .rowl .n{font-family:var(--mono);color:var(--faint)}
+  .rowl.red .n{color:var(--bad)}
+  .rowl .ab{display:flex;gap:10px;flex-wrap:wrap}
+  .rowl .ab i{font-style:normal;color:var(--faint)}
+  .done-all{padding:24px 0;color:var(--fg)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="home"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
+  <span class="job" id="job">…</span>
+  <div class="right">
+    <button id="partBtn">part</button>
+    <button id="ledgerBtn">contacts</button>
+    <button id="lang">pt</button>
+  </div>
+</header>
+<div class="dots" id="dots"></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<main>
+  <div class="sheet" id="sheet"></div>
+  <div class="ledger" id="ledger" hidden></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const PROJ = (() => { const q = new URLSearchParams(location.search).get('project'); if (q) return q; try { return localStorage.getItem('cravado.project') || ''; } catch (e) { return ''; } })();
+const PQ = PROJ ? '&project=' + encodeURIComponent(PROJ) : '';
+const state = { job: null, i: 0, lang: 'en', val: '', choice: null, showLedger: false, photo: false, part: false, parts: {}, embed: Q.get('embed') === '1' };
+if (state.embed) document.body.classList.add('embed');
+try { state.lang = localStorage.getItem('cravado.lang') || 'en'; } catch (e) {}
+try { state.part = !state.embed && localStorage.getItem('cravado.measure.part') === '1'; } catch (e) {}
+
+/* photo overlays: where the lit dimension sits on each photo (fractions of the square crop). Only the band-bench motor has them. */
+const UNDER = { src: 'project/photos/2026-10-20_roller485-lite-underside_crop.jpg', label: 'motor A · IMG_8019',
+  corners: [[.107,.286],[.723,.071],[.902,.705],[.268,.875]], screws: [[.295,.340],[.598,.250],[.714,.625],[.410,.723]], small: [[.195,.335],[.670,.190],[.810,.620],[.350,.840]] };
+const ROTOR = { src: 'project/photos/2026-10-20_roller485-lite-rotor-face_crop.jpg', label: 'motor A · IMG_8017', c: [.51,.425], r: .145, holes: [[.39,.325],[.625,.325],[.39,.525],[.63,.525]] };
+const P = p => [(p[0]*100).toFixed(1), (p[1]*100).toFixed(1)];
+const ring = (p, r, cls) => { const [x,y] = P(p); return `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`; };
+const line = (a, b, cls) => { const [x1,y1] = P(a), [x2,y2] = P(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`; };
+const FIG_PT = { '? centre to centre': '? distância entre centros', 'corners': 'cantos', 'screws': 'parafusos', 'small': 'pequenos', 'this one': 'este', 'Ø ? over two heads': 'Ø ? por fora de duas cabeças', 'depth ?': 'profundidade ?' };
+const txt = (p, s, cls = '') => { const [x,y] = P(p); if (state.lang === 'pt' && FIG_PT[s]) s = FIG_PT[s]; return `<text x="${x}" y="${y}" class="${cls}">${s}</text>`; };
+const DWG = {};   // part:dim → svg; '' = this part has no drawing
+async function fetchDwg(a) {
+  const k = a.part + ':' + a.dim; if (DWG[k] !== undefined) return;
+  DWG[k] = '';
+  try { const r = await fetch(`/api/figure?part=${encodeURIComponent(a.part)}&dim=${encodeURIComponent(a.dim)}&t=${Date.now()}`); if (r.ok) DWG[k] = (await r.text()).replace('<svg ', '<svg class="dwg" '); } catch (e) {}
+  render();
+  if (state.embed) setTimeout(postSize, 50);
+}
+function figure(a) {
+  const m = a.marks, wantPhoto = state.photo && a.photo;
+  const sw = a.view && a.photo ? `<div class="sw"><button id="swDwg" class="${wantPhoto ? '' : 'on'}">${U('drawing')}</button><button id="swPhoto" class="${wantPhoto ? 'on' : ''}">${U('photo')}</button></div>` : '';
+  if (!wantPhoto) {
+    if (DWG[a.part + ':' + a.dim] === undefined) fetchDwg(a);
+    const dwg = DWG[a.part + ':' + a.dim];
+    // no drawing for this part yet (a part from photos): its photos are the drawing
+    if (dwg === '' && (a.photos || []).length) { const k = (state.ph || 0) % a.photos.length; return `<img src="project/${a.photos[k].path}${PQ}" alt="" style="filter:none"><span class="src">${a.photos[k].path.split('/').pop()}${a.photos.length > 1 ? ` · ${k + 1}/${a.photos.length} · tap` : ''}</span>`; }
+    return (dwg || '') + sw;
+  }
+  let s = '';
+  if (a.photo === 'underside') {
+    const litCorners = (m === 'all' || m === 'corners-cc');
+    UNDER.corners.forEach((p, i) => s += ring(p, 4.2, (litCorners || (m === 'corner-one' && i === 0)) ? 'lit' : 'ash'));
+    UNDER.screws.forEach(p => s += ring(p, 2.4, 'ash'));
+    UNDER.small.forEach(p => s += `<circle cx="${P(p)[0]}" cy="${P(p)[1]}" r="1.3" class="ash-dot"/>`);
+    if (m === 'corners-cc') s += line(UNDER.corners[0], UNDER.corners[1], 'lit') + txt([.36,.12], '? centre to centre');
+    if (m === 'all') s += txt([.05,.17], 'corners') + txt([.33,.30], 'screws', 'q') + txt([.14,.40], 'small', 'q');
+    if (m === 'corner-one') s += txt([.04,.22], 'this one');
+    return `<img src="${UNDER.src}" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none">${s}</svg><span class="src">${UNDER.label}</span>` + sw;
+  }
+  if (a.photo === 'rotor') {
+    ROTOR.holes.forEach((p, i) => s += ring(p, 2.2, (m === 'bcd' || (m === 'one-hole' && i === 0)) ? 'lit' : 'ash'));
+    if (m === 'bcd') s += ring(ROTOR.c, ROTOR.r * 100, 'lit') + line(ROTOR.holes[0], ROTOR.holes[3], 'lit') + txt([.56,.22], 'Ø ? over two heads');
+    if (m === 'one-hole') s += txt([.18,.30], 'depth ?');
+    return `<img src="${ROTOR.src}" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none">${s}</svg><span class="src">${ROTOR.label}</span>` + sw;
+  }
+  return sw;
+}
+
+const num = v => { if (v === undefined || v === null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const fmt = n => (n === null || n === undefined) ? '—' : typeof n !== 'number' ? String(n) : (state.lang === 'pt' ? n.toFixed(2).replace('.', ',') : n.toFixed(2));
+const L = (o, k) => (state.lang === 'pt' && o && o[k + '_pt'] !== undefined && o[k + '_pt'] !== null) ? o[k + '_pt'] : (o ? o[k] : undefined);
+const UI = {
+  en: { home: 'home', part: 'part', contacts: 'contacts', now: 'now', why: 'why', inRange: 'in range', outside: 'outside · read again?', expect: 'expect', measured: 'measured by me', extrapolated: 'extrapolated', cant: "can't measure", undo: 'undo', ok: 'ok →', again2: 'measure again →',
+        red: 'red', amber: 'amber', green: 'green', done: 'Every dimension answered. The parts are modelled; the session can now draw.', whyCant: 'Why? (optional)', photo: 'photo', drawing: 'drawing', sending: 'sending…', trust: 'measured · high · medium · low', tomeasure: 'to measure', later: 'more may follow an answer', uses: 'uses', open: 'open', of: 'of' },
+  pt: { home: 'início', part: 'peça', contacts: 'contatos', now: 'agora', why: 'por quê', inRange: 'na faixa', outside: 'fora · leia de novo?', expect: 'esperado', measured: 'medido por mim', extrapolated: 'extrapolado', cant: 'não dá para medir', undo: 'desfazer', ok: 'ok →', again2: 'medir de novo →',
+        red: 'vermelho', amber: 'âmbar', green: 'verde', done: 'Todas as dimensões respondidas. As peças estão modeladas; a sessão pode desenhar.', whyCant: 'Por quê? (opcional)', photo: 'foto', drawing: 'desenho', sending: 'enviando…', trust: 'medida · alta · média · baixa', tomeasure: 'a medir', later: 'outras podem vir depois de uma resposta', uses: 'usa', open: 'abertas', of: 'de' },
+};
+const U = k => UI[state.lang][k];
+const srcWord = s => s === 'measured' ? U('measured') : s === 'extrapolated' ? U('extrapolated') : s;
+function postSize() { const a = state.job && state.job.asks[state.i]; if (a) parent.postMessage({ cravado: 'card-size', card: a.part + ':' + a.dim, height: document.documentElement.scrollHeight }, '*'); }
+
+function render() {
+  const job = state.job; if (!job) return;
+  document.documentElement.lang = state.lang;
+  $('#job').textContent = (L(job, 'project') || '') + (job.asks ? ` · ${job.open} ${U('tomeasure')}${job.pending ? ` · ${U('later')}` : ''}` : '');
+  $('#lang').textContent = state.lang === 'en' ? 'pt' : 'en';
+  $('#ledgerBtn').textContent = U('contacts');
+  $('#partBtn').textContent = U('part'); $('#partBtn').classList.toggle('on', state.part);
+  $('#dots').innerHTML = job.asks.map((a, i) => `<button class="${[a.answered ? 'done' : '', a.answered && a.in_range === false ? 'out' : '', a.cant && !a.answered ? 'cant' : '', i === state.i ? 'on' : ''].join(' ')}" data-i="${i}">${a.id}</button>`).join('');
+  $('#dots').querySelectorAll('button').forEach(b => b.onclick = () => { state.i = +b.dataset.i; state.val = ''; state.choice = null; state.showLedger = false; render(); });
+  $('#ledger').hidden = !state.showLedger; $('#sheet').hidden = state.showLedger;
+  $('#ledgerBtn').classList.toggle('on', state.showLedger);
+  renderLedger(job);
+  if (state.showLedger) return;
+  const a = job.asks[state.i];
+  if (!a) { $('#sheet').innerHTML = `<div class="done-all">${job.asks.length ? U('done') : ''}</div>`; return; }
+  const f = a.fact, e = a.expect;
+  const v = a.kind === 'choice' ? state.choice : num(state.val);
+  let rangeTxt = '', rangeCls = '';
+  if (e && !a.answered) { rangeTxt = `${U('expect')} ${fmt(e.lo)} – ${fmt(e.hi)} ${a.unit}`; if (v !== null) { const ok = v >= e.lo && v <= e.hi; rangeCls = ok ? 'ok' : 'bad'; rangeTxt = (ok ? U('inRange') : U('outside')) + ' · ' + rangeTxt; } }
+  const canGo = a.kind === 'choice' ? !!state.choice : v !== null;
+  const nowTxt = a.answered
+    ? `<b>${fmt(a.value)} ${a.unit}</b> · ${srcWord(a.source)} · ${a.ref || ''}`
+    : (a.value !== null && a.value !== undefined ? `${fmt(a.value)} ${a.unit} · ${a.source} · ${a.ref || ''}` : `— · ${a.ref || ''}`);
+  const factTxt = f && !f.withdrawn ? (f.status === 'measured'
+      ? `<b>${f.id}</b> · ${fmt(f.value)} ${a.kind === 'choice' ? '' : a.unit} · ${U('measured')} · ${f.at}${(f.extrapolated || []).length ? ` · <i>${U('extrapolated')}: ${f.extrapolated.join(', ')}</i>` : ''}`
+      : `${f.id} · ${U('cant')} · ${f.at}${f.note ? ' · ' + f.note : ''}`) : '';
+  const input = a.kind === 'choice'
+    ? `<div class="choice">${a.options.map((o, i) => `<button data-opt="${o}" class="${state.choice === o ? 'on' : ''}">${(L(a, 'options') || a.options)[i]}</button>`).join('')}</div>`
+    : `<div class="inp on"><span class="l">${L(a, 'what')}</span><span class="val ${state.val ? '' : 'empty'}">${state.val ? (state.lang === 'pt' ? state.val.replace('.', ',') : state.val) : (state.lang === 'pt' ? '0,00' : '0.00')}</span><span class="unit">${a.unit}</span></div>`;
+  $('#sheet').innerHTML = `
+    <div class="fig">${figure(a)}</div>
+    <div class="text">
+      <div class="code">${a.id} · ${a.part_name}</div>
+      <div class="name title">${L(a, 'ask')}</div>
+      <div class="row">
+        <span class="label">${U('now')}</span><span class="v">${nowTxt}</span>
+        ${a.why ? `<span class="label">${U('why')}</span><span class="v">${L(a, 'why')}</span>` : ''}
+      </div>
+      <div class="inputs">${input}</div>
+      <div class="range ${rangeCls}">${rangeTxt}</div>
+      <div class="fact">${factTxt}</div>
+      ${(a.photos || []).length ? `<div class="shots">${a.photos.map(p => `<a href="project/${p.path}${PQ}" target="_blank"><img src="project/${p.path}${PQ}" alt=""></a>`).join('')}</div>` : ''}
+      ${a.kind === 'number' ? `<div class="pad">${['7','8','9','4','5','6','1','2','3'].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button data-k="." class="k">${state.lang === 'pt' ? ',' : '.'}</button><button data-k="0">0</button><button data-k="bs" class="k">⌫</button></div>` : ''}
+      <div class="acts">
+        <button id="cant">${U('cant')}</button>
+        <button id="shot">${U('photo')}</button>
+        <button id="undo" class="undo" ${f && !f.withdrawn ? '' : 'disabled'}>${U('undo')}</button>
+        <button id="go" class="go" ${canGo ? '' : 'disabled'}>${a.answered ? U('again2') : U('ok')}</button>
+      </div>
+    </div>`;
+  $('#sheet').classList.toggle('withpart', state.part);
+  if (state.part) { $('#sheet').insertAdjacentHTML('beforeend', `<div class="ppanel" id="ppanel"></div>`); renderPart(a); }
+  $('#sheet').querySelectorAll('.choice button').forEach(b => b.onclick = () => { state.choice = b.dataset.opt; render(); });
+  $('#sheet').querySelectorAll('.pad button').forEach(b => b.onclick = () => key(b.dataset.k));
+  $('#go').onclick = () => submit(a, 'measured', v);
+  $('#cant').onclick = () => submit(a, 'cant', null);
+  $('#undo').onclick = () => post('/api/undo', { part: a.part, dim: a.dim }).then(j => { after(j); if (state.embed) parent.postMessage({ cravado: 'fact', part: a.part, dim: a.dim }, '*'); });
+  $('#shot').onclick = () => $('#file').click();
+  const sd = $('#swDwg'), sp = $('#swPhoto');
+  if (sd) sd.onclick = () => { state.photo = false; render(); };
+  if (sp) sp.onclick = () => { state.photo = true; render(); };
+  const fig = $('#sheet .fig');
+  if (fig.querySelector('img') && !a.photo) fig.onclick = () => { state.ph = (state.ph || 0) + 1; render(); };
+  fig.ondragover = ev => { ev.preventDefault(); fig.classList.add('drop'); };
+  fig.ondragleave = () => fig.classList.remove('drop');
+  fig.ondrop = ev => { ev.preventDefault(); fig.classList.remove('drop'); const file = ev.dataTransfer.files[0]; if (file) sendPhoto(a, file); };
+  if (state.embed) requestAnimationFrame(postSize);
+}
+
+function key(k) {
+  let v = state.val || '';
+  if (k === 'bs') v = v.slice(0, -1);
+  else if (k === '.') { if (!v.includes('.')) v = (v || '0') + '.'; }
+  else { if (v.replace('.', '').length >= 6) return; v += k; }
+  state.val = v; render();
+}
+function after(j) {
+  const cur = state.job.asks[state.i];
+  state.job = j; state.val = ''; state.choice = null;
+  const i = j.asks.findIndex(a => cur && a.part === cur.part && a.dim === cur.dim); if (i >= 0) state.i = i;
+  if (cur) { delete state.parts[cur.part]; const pf = $('#ppanel iframe'); if (pf) pf.contentWindow.location.reload(); }
+  render();
+}
+async function submit(a, status, v) {
+  let note = '';
+  if (status === 'cant') { note = prompt(U('whyCant')) || ''; }
+  const j = await post('/api/measure', { part: a.part, dim: a.dim, value: v, status, note });
+  if (j.error) { alert(j.error); return; }
+  after(j);
+  if (state.embed) { parent.postMessage({ cravado: 'fact', part: a.part, dim: a.dim }, '*'); return; }
+  const next = j.asks.findIndex((k, idx) => idx > state.i && !k.answered && !k.cant);
+  if (next >= 0) setTimeout(() => { state.i = next; state.val = ''; state.choice = null; render(); }, 900);
+}
+function renderLedger(job) {
+  const k = job.counts || {};
+  const rows = job.rows.map(r => `<div class="rowl ${r.status}"><span class="sq"></span>
+      <span class="ab"><span>${L(r, 'a')}</span><i>↔</i><span>${L(r, 'b')}</span>${r.note ? `<i>· ${L(r, 'note')}</i>` : ''}</span>
+      <span class="n">${r.fit}${r.design !== null && r.design !== undefined ? ' · ' + r.design : ''} · ${(r.ask_ids || []).join(' ') || r.needs.join(' ')}</span></div>`).join('');
+  const allDone = job.asks.length && job.asks.every(a => a.answered || a.cant);
+  $('#ledger').innerHTML = `<div class="head"><span class="label">${U('contacts')}</span>
+      <span class="count"><span class="bad">${k.red || 0} ${U('red')}</span> · <span class="warn">${(k.amber || 0) + (k.check || 0)} ${U('amber')}</span> · <span class="ok">${k.green || 0} ${U('green')}</span> · ${job.open} ${U('open')} ${U('of')} ${job.asks.length}</span></div>${rows}
+      ${allDone ? `<div class="done-all">${U('done')}</div>` : ''}`;
+  $('#ledger').querySelectorAll('.rowl').forEach((el, i) => el.onclick = () => { const ids = job.rows[i].ask_ids || []; const j = job.asks.findIndex(a => ids.includes(a.id) && !a.answered); if (j >= 0) { state.i = j; state.showLedger = false; render(); } });
+}
+async function renderPart(a) {
+  const pid = a.part;
+  if (!state.parts[pid]) {
+    state.parts[pid] = { loading: true };
+    try { state.parts[pid] = await (await fetch('/api/part?id=' + pid + '&t=' + Date.now())).json(); } catch (e) { state.parts[pid] = { id: pid, dims: [] }; }
+    const cur = state.job && state.job.asks[state.i];
+    if (cur && cur.part === pid) renderPart(cur);
+    return;
+  }
+  const part = state.parts[pid]; if (part.loading) return;
+  const el = $('#ppanel'); if (!el) return;
+  const cls = d => d.source === 'measured' ? 'measured' : (d.source === 'extrapolated' || d.confidence === 'high') ? 'high' : d.confidence === 'medium' ? 'medium' : 'low';
+  const order = { low: 0, medium: 1, high: 2, measured: 3 };
+  const dims = (part.dims || []).slice().sort((x, y) => (x.ask && !['measured', 'extrapolated'].includes(x.source) ? -1 : 0) - (y.ask && !['measured', 'extrapolated'].includes(y.source) ? -1 : 0) || order[cls(x)] - order[cls(y)]);
+  const n = { measured: 0, high: 0, medium: 0, low: 0 }; dims.forEach(d => n[cls(d)]++);
+  const askOf = d => (state.job.asks.find(k => k.part === pid && k.dim === d.id) || {}).id;
+  const prev = el.querySelector('iframe');
+  el.innerHTML = `${!part.shape ? `<div class="lg" style="margin:0 0 8px">${state.lang === 'pt' ? 'sem modelo ainda: a forma vem das respostas' : 'no model yet: the shape comes from the answers'}</div>` : prev && prev.dataset.pid === pid ? '' : `<iframe class="pv" data-pid="${pid}" src="view.html?part=${encodeURIComponent(pid)}&row=0&lang=${state.lang}"></iframe>`}
+    <div class="pn"><a href="part.html?id=${pid}">${part.name || pid}</a><span>${n.measured} · ${n.high} · ${n.medium} · ${n.low} <i>${U('trust')}</i></span></div>
+    ${dims.map(d => `<div class="dl ${cls(d)} ${d.ask && !['measured', 'extrapolated'].includes(d.source) ? 'open' : ''} ${d.id === a.dim ? 'cur' : ''}" ${askOf(d) ? `data-ask="${askOf(d)}"` : ''}><i class="sq"></i><span>${L(d, 'what')}${askOf(d) ? ` <i class="faint mono">${askOf(d)}</i>` : ''}</span><span class="v">${fmt(d.value)} ${d.unit || ''}<i>${srcWord(d.source)}</i></span></div>`).join('')}
+    <div class="lg">${U('tomeasure')}: ${dims.filter(d => askOf(d) && !['measured', 'extrapolated'].includes(d.source) && !d.cant).map(d => askOf(d)).join(', ') || '—'}</div>`;
+  if (part.shape && prev && prev.dataset.pid === pid) el.prepend(prev);
+  el.querySelectorAll('.dl[data-ask]').forEach(r => r.onclick = () => { const i = state.job.asks.findIndex(k => k.id === r.dataset.ask); if (i >= 0) { state.i = i; state.val = ''; state.choice = null; render(); } });
+}
+async function sendPhoto(a, file) {
+  $('#shot').textContent = U('sending');
+  const r = await fetch(`/api/photo?part=${encodeURIComponent(a.part)}&dim=${encodeURIComponent(a.dim)}${PQ}`, { method: 'POST', headers: { 'Content-Type': file.type || 'image/jpeg' }, body: file });
+  const keep = state.val, keepC = state.choice; state.job = await r.json(); state.val = keep; state.choice = keepC; render();
+}
+async function post(url, body) { if (PROJ) body = Object.assign({ project: PROJ }, body); const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
+async function load() {
+  const r = await fetch('/api/job?t=' + Date.now() + PQ); state.job = await r.json();
+  const asks = state.job.asks || [];
+  const wantAsk = Q.get('ask'), wantPart = Q.get('part'), wantDim = Q.get('dim');
+  let i = -1;
+  if (wantAsk) i = asks.findIndex(a => a.id === wantAsk);
+  if (i < 0 && wantPart && wantDim) i = asks.findIndex(a => a.part === wantPart && a.dim === wantDim);
+  if (i < 0) i = asks.findIndex(a => !a.answered && !a.cant);
+  state.i = i >= 0 ? i : 0;
+  render();
+}
+$('#file').onchange = e => { const f = e.target.files[0]; if (f) sendPhoto(state.job.asks[state.i], f); e.target.value = ''; };
+$('#lang').onclick = () => { state.lang = state.lang === 'en' ? 'pt' : 'en'; try { localStorage.setItem('cravado.lang', state.lang); } catch (e) {} Object.keys(DWG).forEach(k => delete DWG[k]); render(); };
+$('#ledgerBtn').onclick = () => { state.showLedger = !state.showLedger; render(); };
+$('#partBtn').onclick = () => { state.part = !state.part; try { localStorage.setItem('cravado.measure.part', state.part ? '1' : '0'); } catch (e) {} render(); };
+document.addEventListener('keydown', e => {
+  if (state.showLedger || !state.job) return;
+  const a = state.job.asks[state.i]; if (!a || a.kind !== 'number') { if (e.key === 'Enter') { const g = $('#go'); if (g && !g.disabled) g.click(); } return; }
+  if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === '.' || e.key === ',') key('.'); else if (e.key === 'Backspace') key('bs');
+  else if (e.key === 'Enter') { const g = $('#go'); if (g && !g.disabled) g.click(); }
+});
+load();
+setInterval(() => { if (!state.showLedger) return; fetch('/api/job?t=' + Date.now() + PQ).then(r => r.json()).then(j => { state.job = j; render(); }); }, 5000);
+</script>
+</body>
+</html>

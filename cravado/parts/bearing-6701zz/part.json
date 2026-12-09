@@ -1,0 +1,65 @@
+{
+  "id": "bearing-6701zz",
+  "name": "Deep-groove ball bearing 6701ZZ (12 x 18 x 4)",
+  "sku": "6701ZZ",
+  "status": "datasheet",
+  "status_note": "ISO standard part. One anchor measurement (outer ring) makes the rest 'datasheet ✓anchored'. Not in bd_warehouse's catalogue (stops at 10 mm bore): modelled from these numbers. 61801 is a different bearing (12 x 21 x 5).",
+  "sources": {
+    "catalogue": "6701 = 12 x 18 x 4 mm, multiple retailers; OD tolerance about +0/-0.0075",
+    "on_hand": "Edson 2026-10-20: 'bearings on hand: 6701ZZ (12 x 18 x 4)'"
+  },
+  "dims": [
+    {
+      "id": "od",
+      "what": "outer ring, diameter",
+      "value": 18.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "ISO 6701",
+      "feature": "press surface (into a printed hub)",
+      "confidence": "high",
+      "ask": "Outer ring, diameter?",
+      "ask_pt": "Anel externo, diâmetro?",
+      "view": "bearing",
+      "tol": 0.05,
+      "why": "the caliper check (18.00) and the lid hub's press fit"
+    },
+    {
+      "id": "id",
+      "what": "bore",
+      "value": 12.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "ISO 6701",
+      "feature": "slip surface (printed pin)",
+      "confidence": "high"
+    },
+    {
+      "id": "w",
+      "what": "width",
+      "value": 4.0,
+      "unit": "mm",
+      "source": "datasheet",
+      "ref": "ISO 6701",
+      "feature": "stack",
+      "confidence": "high"
+    },
+    {
+      "id": "chamfer",
+      "what": "ring chamfer",
+      "value": 0.2,
+      "unit": "mm",
+      "source": "assumed",
+      "ref": "typical 0.2–0.3; not published",
+      "feature": "edge",
+      "confidence": "low"
+    }
+  ],
+  "shape": {
+    "kind": "cylinder",
+    "dia": "od",
+    "h": "w",
+    "z": 0,
+    "bore": "id"
+  }
+}

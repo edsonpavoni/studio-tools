@@ -1,0 +1,83 @@
+{
+ "id": "wall-screw",
+ "name": "Wall screw for the keyholes (Edson's)",
+ "sku": null,
+ "status": "assumed",
+ "status_note": "The v5.20 base hangs on 3 screws left in the wall, through keyholes (Edson 22:29: \"a hole that a screw head can enter, and the gravity puts the screw body in a smaller orifice\"). Which screw and anchor is Edson's; the keyhole is drawn on these guesses.",
+ "sources": {},
+ "shape": {
+  "kind": "stack",
+  "parts": [
+   {
+    "kind": "cylinder",
+    "dia": "shank_d",
+    "h": "shank_l",
+    "z": 0
+   },
+   {
+    "kind": "cylinder",
+    "dia": "head_d",
+    "h": "head_h",
+    "z": "shank_l"
+   }
+  ]
+ },
+ "dims": [
+  {
+   "id": "head_d",
+   "what": "head diameter",
+   "value": 8.0,
+   "unit": "mm",
+   "source": "assumed",
+   "ref": "assumed: a common #8 / 4 mm pan or round head wood screw, until Edson's calipers",
+   "confidence": "low",
+   "ask": "Screw head, diameter?",
+   "ask_pt": "Cabeça do parafuso, diâmetro?",
+   "tol": 0.1,
+   "why": "the keyhole's entry and the pocket behind the slot",
+   "feature": "base keyholes"
+  },
+  {
+   "id": "head_h",
+   "what": "head height",
+   "value": 3.0,
+   "unit": "mm",
+   "source": "assumed",
+   "ref": "assumed: a common #8 / 4 mm pan or round head wood screw, until Edson's calipers",
+   "confidence": "low",
+   "ask": "Screw head, height (from under the head to its top)?",
+   "ask_pt": "Cabeça, altura?",
+   "tol": 0.1,
+   "why": "the pocket's depth behind the lip",
+   "feature": "base keyholes"
+  },
+  {
+   "id": "shank_d",
+   "what": "shank diameter, under the head",
+   "value": 4.0,
+   "unit": "mm",
+   "source": "assumed",
+   "ref": "assumed: a common #8 / 4 mm pan or round head wood screw, until Edson's calipers",
+   "confidence": "low",
+   "ask": "Shank diameter just under the head?",
+   "ask_pt": "Diâmetro do corpo logo abaixo da cabeça?",
+   "tol": 0.1,
+   "why": "the slot's width",
+   "feature": "base keyholes"
+  },
+  {
+   "id": "shank_l",
+   "what": "how far the screw stands out of the wall when hung (under the head)",
+   "value": 5.0,
+   "unit": "mm",
+   "source": "assumed",
+   "ref": "assumed: a common #8 / 4 mm pan or round head wood screw, until Edson's calipers",
+   "confidence": "low",
+   "ask": "Screwed into the wall: how much shank shows between the wall and the head?",
+   "ask_pt": "Parafusado na parede: quanto do corpo fica de fora até a cabeça?",
+   "tol": 0.1,
+   "why": "the lip's thickness: the base slides between wall and head",
+   "feature": "base keyholes"
+  }
+ ]
+}

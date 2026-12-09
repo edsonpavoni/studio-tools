@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rascunho — UI spec (handoff)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="rascunho--ui-spec-handoff">rascunho — UI spec (handoff)</h1>
+<p>The definitive description of the rascunho tool's interface, written
+so an engine session can implement it without reading
+<code>ui.js</code>. The prototype in this folder
+(<code>index.html</code>, <code>style.css</code>, <code>ui.js</code>,
+<code>palette.json</code>) is the reference implementation; open
+http://localhost:8880/design/ on the iPad. <code>send.html</code> is the
+record of the send-unit exploration (Edson chose variant e).
+Screenshots: <code>shot-landscape.png</code> (row, dot grid on),
+<code>shot-colours.png</code> (full colour list),
+<code>shot-grid.png</code> (all sheets), <code>shot-sent.png</code>
+(hamsa after a send).</p>
+<h2 id="a--intent-and-laws">a · intent and laws</h2>
+<p>A sheet of warm paper with a graphite pencil, for an iPad 12.9" in
+both orientations. The interface is one row of marks along the bottom
+edge; everything else is paper. Laws: <strong>no boxes</strong> (no
+bars, panels, borders, pills, shadows, dialogs); controls are thin line
+glyphs, small lowercase words or plain dots sitting directly on the
+paper; one humanist sans (<code>-apple-system</code>), small, never
+bold; quiet grey for words and captions
+(<code>--ink-quiet #9a958c</code>), ink (<code>--ink #2a2a2a</code>)
+only where something is active or is <em>the thing</em> (the active tool
+word, the session name, the send arrow, the hamsa); captions appear and
+fade, nothing stays; feedback is a small dignified motion (a lift, a
+tick, a cross-fade), never a flash. Weight is allowed in exactly two
+places: the active tool's hairline and the send sentence's ink
+words.</p>
+<p>Paper: <code>--paper #f5f2eb</code>, fresh sheet
+<code>--paper-clean #faf8f3</code>, grain = an SVG
+<code>feTurbulence</code> layer (<code>#grain</code>, z 50, 5.5 %
+multiply, <code>pointer-events: none</code>), no dot grid on the sheet
+itself.</p>
+<h2 id="b--the-row">b · the row</h2>
+<p>One row along the bottom, a CSS grid <code>1fr auto 1fr</code>
+(<code>#row</code>), its centre line <code>--edge</code> (56 px) above
+the safe-area inset (<code>--sab</code>) and <code>--edge</code> in from
+both sides (glyph boxes overhang by 14 px so the drawn marks align to
+the inset). Height <code>--sab + 2·--edge</code>. Three groups:
+<code>#left</code> (justify start), <code>#centre</code> (justify
+centre: centred on the screen, whatever the side groups weigh),
+<code>#right</code> (justify end). Column gap <code>--gap-groups</code>
+30 px.</p>
+<table>
+<thead>
+<tr>
+<th>variable</th>
+<th>landscape</th>
+<th>portrait / ≤1200 px</th>
+<th>≤900 px</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--edge</code> side + bottom inset</td>
+<td>56 px</td>
+<td>56</td>
+<td>56</td>
+</tr>
+<tr>
+<td><code>--edge-top</code> (grid view)</td>
+<td>28 px</td>
+<td>28</td>
+<td>28</td>
+</tr>
+<tr>
+<td><code>--hit</code> control box</td>
+<td>48 px</td>
+<td>48</td>
+<td>48</td>
+</tr>
+<tr>
+<td><code>--glyph</code> drawn line glyph</td>
+<td>20 px, stroke <code>--stroke</code> 1.3 px</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--dot</code> / <code>--dot-on</code> colour dot</td>
+<td>17 / 22 px (ring: 3 px paper + 1 px own colour)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--dot-hit</code> dot target width</td>
+<td>44 px</td>
+<td>40</td>
+<td>36</td>
+</tr>
+<tr>
+<td><code>--gap-groups</code></td>
+<td>30 px</td>
+<td>22</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>--send-air</code> before the send unit</td>
+<td>40 px</td>
+<td>24</td>
+<td>24</td>
+</tr>
+<tr>
+<td><code>--fs</code> captions, <code>--fs-tool</code> tool words</td>
+<td>12.5 / 14 px</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>.group</code> inner gap</td>
+<td>4 px</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Order, left to right: <strong>left</strong> undo <code>↶</code>,
+paper grid <code>#</code> · <strong>centre</strong>
+<code>2H HB 4B eraser</code>, five quick dots, the chosen dot (when
+present), the dotted ring · <strong>right</strong> new <code>+</code>,
+all sheets <code>::</code>, then after <code>--send-air</code> the
+sentence <code>send to book ↗</code>. In grid (gallery) mode the whole
+row fades out and a single <code>←</code> sits top-right at
+<code>--edge-top</code>.</p>
+<h2 id="c--controls">c · controls</h2>
+<table>
+<thead>
+<tr>
+<th>control</th>
+<th>mark</th>
+<th>where</th>
+<th>tap</th>
+<th>long-press (420 ms)</th>
+<th>slide</th>
+<th>double-tap</th>
+<th>state / feedback</th>
+<th>persisted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>undo</td>
+<td><code>↶</code> line glyph</td>
+<td>left</td>
+<td><code>onUndo()</code>; glyph flicks (−28°, 0.45 s)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>caption "or tap with two fingers" shown once, 1.2–5.2 s after first
+load</td>
+<td><code>rascunho.hint.undo</code></td>
+</tr>
+<tr>
+<td>paper grid</td>
+<td><code>#</code> hairlines; 3×3 dots in dot mode; <code>#</code> at 38
+% when off</td>
+<td>left</td>
+<td>cycles off → dots → lines → off, <code>onGrid(mode)</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td><code>#aid</code> layer + the glyph itself change</td>
+<td>— (engine may persist)</td>
+</tr>
+<tr>
+<td>tool word</td>
+<td><code>2H</code> <code>HB</code> <code>4B</code> <code>eraser</code>,
+14 px</td>
+<td>centre</td>
+<td>selects, <code>onTool(id)</code></td>
+<td>opens the hardness / grain / smoothing hairlines beside it
+(prototype only; drop if the engine has no such params)</td>
+<td>up/down steps its size (see f), <code>onSize(id, step)</code> on
+release</td>
+<td>resets size to M, <code>onSize(id, 1)</code></td>
+<td>active = ink + hairline whose thickness is its size; others 50 %;
+<code>.tick</code> dims the line for 160 ms on each step</td>
+<td><code>rascunho.sizes</code></td>
+</tr>
+<tr>
+<td>quick colour ×5</td>
+<td>plain dot</td>
+<td>centre</td>
+<td>picks, <code>onColour(hex)</code></td>
+<td>list closed: opens the full list; list open: assigns the current
+colour to this slot, <code>onQuickChange([hex×5])</code>, caption "saved
+to the row"</td>
+<td></td>
+<td></td>
+<td>active = 22 px with a ring in its own colour</td>
+<td><code>rascunho.quick</code></td>
+</tr>
+<tr>
+<td>chosen colour</td>
+<td>sixth dot, only after a pick from the full list</td>
+<td>centre</td>
+<td>picks it again</td>
+<td></td>
+<td></td>
+<td></td>
+<td>ring while active; stays until replaced</td>
+<td>—</td>
+</tr>
+<tr>
+<td>all colours</td>
+<td>dotted ring (SVG circle, 16 dots, quiet grey)</td>
+<td>centre</td>
+<td>opens / closes the full list</td>
+<td></td>
+<td></td>
+<td></td>
+<td>ring darkens while open</td>
+<td>—</td>
+</tr>
+<tr>
+<td>new sheet</td>
+<td><code>+</code></td>
+<td>right</td>
+<td><code>onNew()</code> after a 220 ms wash of clean paper over the
+sheet</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>all sheets</td>
+<td><code>::</code></td>
+<td>right</td>
+<td>gallery fades in, row fades out</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>back</td>
+<td><code>←</code> top-right, grid mode only</td>
+<td></td>
+<td>returns to the sheet</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>send to</td>
+<td>the words, quiet</td>
+<td>right</td>
+<td>sends (see i)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>session name</td>
+<td>ink word</td>
+<td>right</td>
+<td>the other running sessions rise above it as a list; tap one:
+<code>onSession(name)</code>, the word rewrites</td>
+<td></td>
+<td></td>
+<td></td>
+<td>dims while sending</td>
+<td>— (<code>rascunho.lastSession</code> is the server's
+suggestion)</td>
+</tr>
+<tr>
+<td>send arrow</td>
+<td><code>↗</code> 13 px ink</td>
+<td>right</td>
+<td>sends</td>
+<td></td>
+<td></td>
+<td></td>
+<td>sending 30 %; sent → hamsa 2 s</td>
+<td></td>
+</tr>
+<tr>
+<td>past sheet</td>
+<td><code>&lt;figure&gt;</code> with a date</td>
+<td>gallery</td>
+<td><code>onOpenSheet(id)</code>, back to the sheet</td>
+<td></td>
+<td></td>
+<td></td>
+<td>edge darkens while pressed</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Every control is ≥ 44 px tall; words shorter than 44 px get invisible
+<code>::before</code> extensions (overlapping, never visible spacing).
+Captions (<code>.caption</code>): "sent to book", "saved to the row",
+the undo hint; <code>toast(text)</code> lasts 1.8 s.</p>
+<h2 id="d--gestures-on-the-sheet-and-how-the-row-stays-out-of-the-way">d
+· gestures on the sheet, and how the row stays out of the way</h2>
+<p>The engine owns the sheet: Pencil draws, one finger smudges, two
+fingers pan/zoom, two-finger tap = undo, three-finger tap = redo (the
+row has no redo mark; redo is gesture-only). The row must never start a
+stroke or eat one:</p>
+<ul>
+<li>every control calls <code>setPointerCapture</code> on
+<code>pointerdown</code> (tool words do, because the size slide travels
+far); the sheet never sees the gesture;</li>
+<li><code>#ui</code> is <code>pointer-events: none</code>; only the
+controls (<code>.ctl</code>, <code>.tool</code>, <code>.colour</code>,
+<code>.pdot</code>, <code>#sessions .item</code>,
+<code>#params.on .param</code>) are <code>auto</code>. <strong>Bug to
+avoid:</strong> a hidden panel whose children are
+<code>pointer-events: auto</code> swallows strokes in its area. The
+parameter rows were doing this (an invisible strip above the row ate
+taps) until the rule became <code>#params.on .param</code>;</li>
+<li>extended targets are pseudo-elements of the control, so they capture
+too;</li>
+<li><code>touch-action: none</code> on body and the sheet,
+<code>-webkit-user-select: none</code>,
+<code>-webkit-touch-callout: none</code>, <code>contextmenu</code>
+prevented (long-press), no <code>&lt;input&gt;</code> anywhere
+(Scribble), <code>viewport-fit=cover</code>, <code>100dvh</code>;</li>
+<li>the two-finger-tap-undo listener in <code>ui.js</code> is attached
+to <code>#sheet</code> for the prototype only; the engine replaces
+it.</li>
+</ul>
+<h2 id="e--colours">e · colours</h2>
+<p><code>palette.json</code> is the single source:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;quick&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;black&quot;</span><span class="ot">,</span> <span class="st">&quot;rich-azure&quot;</span><span class="ot">,</span> <span class="st">&quot;soft-deep-teal&quot;</span><span class="ot">,</span> <span class="st">&quot;soft-deep-violet&quot;</span><span class="ot">,</span> <span class="st">&quot;shaded-red&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;black&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Graphite black&quot;</span><span class="fu">,</span> <span class="dt">&quot;hex&quot;</span><span class="fu">:</span> <span class="st">&quot;#2A2A2A&quot;</span> <span class="fu">},</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;palettes&quot;</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Industrial Carbon and Azure&quot;</span><span class="fu">,</span> <span class="dt">&quot;colours&quot;</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;rich-azure&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Rich Azure&quot;</span><span class="fu">,</span> <span class="dt">&quot;hex&quot;</span><span class="fu">:</span> <span class="st">&quot;#165C7D&quot;</span> <span class="fu">}</span><span class="ot">,</span> <span class="er">…</span> <span class="er">×</span><span class="dv">5</span> <span class="ot">]</span> <span class="fu">}</span><span class="ot">,</span> <span class="er">…</span> <span class="er">×</span><span class="dv">4</span> <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<p><code>ui.js</code> fetches it (<code>cache: no-store</code>),
+resolves every id to a hex (<code>rascunhoUI.colours</code>), and builds
+the quick row from <code>quick</code> (black first) unless
+<code>localStorage rascunho.quick</code> holds five hexes.
+<code>style.css</code> keeps five <code>--c-quick-*</code> fallbacks
+used only if the fetch fails. Hexes are compared lowercase;
+<code>onColour</code> always sends a lowercase <code>#rrggbb</code>.</p>
+<p>Full list: four columns (<code>.pcol</code>, 110 px) of five
+<code>.pdot</code> (44×40 targets, 17 px dots), palette order, name
+beneath in 11 px quiet type; rises centred over the dots
+(<code>#palette</code>, absolute, <code>bottom: 100%</code>), fades in
+0.3 s; a tap picks and closes; a tap elsewhere closes. A pick that is
+not one of the quick five becomes the <strong>chosen</strong> sixth dot
+(<code>#chosen.has</code>) with the ring; picking a quick dot moves the
+ring and leaves the sixth in place. Reassign: with the list open,
+long-press a quick dot → that slot takes the current colour, the sixth
+disappears if it was that colour, <code>rascunho.quick</code> is
+written, <code>onQuickChange</code> fires.
+<code>setQuick([five ids or hexes])</code> does the same without the
+hook.</p>
+<h2 id="f--brush-size">f · brush size</h2>
+<p>Four steps per tool, <code>state.sizes[id] ∈ 0..3</code> = S, M, L,
+XL, default 1 (M), kept in <code>rascunho.sizes</code>. Slide on the
+word: sliding starts after 8 px of mostly vertical travel (a mostly
+horizontal move &gt; 14 px cancels), one step per 24 px
+(<code>FAKE.sizeStepPx</code>), up = bigger, clamped; the hairline
+thickness follows live (<code>SIZE_LINE = [1, 2, 3.5, 5]</code> px,
+<code>--line</code> on the word, the line is as wide as the word); an
+inactive word becomes active when the slide starts; release commits once
+(<code>onSize(id, step)</code>). Double-tap (two taps within 320 ms)
+resets to 1. Suggested engine mapping: multiply the tool's preset size
+by <strong>0.6 / 1 / 1.6 / 2.4</strong>. The engine reads
+<code>rascunhoUI.sizes</code> at startup.</p>
+<h2 id="g--paper-grid">g · paper grid</h2>
+<p><code>#aid</code>, a fixed layer between the sheet and the row (z 2,
+<code>pointer-events: none</code>), driven by
+<code>body[data-grid="off|dots|lines"]</code>, pure CSS gradients. Step
+<code>--aid-step</code> 19 px = 5 mm at the iPad's 1366 px width (make
+it 5 mm for real if the engine knows the DPI); a stronger mark every
+5th. Lines: <code>--aid-line-minor</code> 4 % ink,
+<code>--aid-line-major</code> 8 %, 1 px. Dots:
+<code>--aid-dot-minor</code> 12 %, <code>--aid-dot-major</code> 18 %,
+radius <code>--aid-dot-r</code> 0.9 px (≈ 1.75 px). The grid is
+screen-space only: it does not pan or zoom with the sheet and
+<strong>must not be exported</strong> (it is not part of the drawing).
+Hidden in the gallery.</p>
+<h2 id="h--all-sheets">h · all sheets</h2>
+<p><code>setSheets(list)</code> with
+<code>[{ id, date: 'YYYY-MM-DD', src? }]</code>, newest first (the
+server's <code>GET /sheets</code> gives <code>updated</code> and
+<code>thumb</code>; map <code>thumb</code> → <code>src</code>). Each
+sheet is a <code>&lt;figure data-id&gt;</code> with <code>.page</code>
+(4:3, <code>--paper-clean</code>, a 1 px edge at 7 % ink) holding
+<code>&lt;img&gt;</code> (shown when <code>src</code> is set,
+<code>object-fit: cover</code>) and a fake SVG doodle (shown only
+without <code>src</code>), and a <code>&lt;figcaption&gt;</code> "20
+oct". Columns: 5 at ≥ 1300 px landscape, 4 otherwise, 3 in portrait; the
+gallery scrolls (<code>touch-action: pan-y</code>). Tap a sheet →
+<code>onOpenSheet(id)</code> and the UI returns to draw mode; the engine
+loads it. <code>+</code> in the gallery also returns to draw mode and
+fires <code>onNew()</code>. Dates are shown lowercase, day + month
+only.</p>
+<h2 id="i--the-send-unit-end-to-end">i · the send unit, end to end</h2>
+<p>The sentence <code>send to</code> (quiet) <code>book</code> (ink)
+<code>↗</code> (ink), one word space apart (<code>gap: .28em</code>,
+measured 3.5 px), at the row's right end after <code>--send-air</code>.
+Targets: words 67×56 and 53×56, arrow 49×56 via <code>::before</code>
+extensions.</p>
+<ul>
+<li><strong>name</strong> tap → <code>#sessions</code> rises above the
+word (column-reverse, 40 px rows, staggered 50 ms) with the other names;
+tap one → <code>onSession(name)</code>, the word rewrites, the list
+fades. The engine fills the names with
+<code>setSessions(names, connected?)</code> from
+<code>GET /sessions</code> (<code>[{name, status, …}]</code>); refresh
+them when the list opens or on a timer.</li>
+<li><strong>send</strong> (tap "send to" or <code>↗</code>) →
+<code>onSend(session)</code>; the UI enters <em>sending</em>
+(<code>#sendgroup.sending</code>: arrow 30 %, name 50 %) and ignores
+further taps until <code>setSent</code>. The engine does
+<code>POST /send</code> with the PNG body and
+<code>X-Session: &lt;name&gt;</code> (optionally <code>X-Note</code>,
+<code>X-Sheet</code>), reply
+<code>{ok, id, path, session, delivered, detail}</code> (see
+<code>../README.md</code> → Server; <code>client.js</code> wraps it as
+<code>api.send(blob, session, {note, sheet})</code>).</li>
+<li><strong>success</strong> (<code>setSent(true)</code> when
+<code>ok &amp;&amp; delivered</code>) → <code>↗</code> cross-fades (150
+ms) into the <strong>hamsa</strong>, the OracleEars menu-bar icon
+(inline SVG, 16 px, ink, the eye cut out with an SVG mask so paper shows
+through, 1 px pupil), stays 2 s, cross-fades back; caption "sent to
+<name>" fades.</li>
+<li><strong>failure</strong> (<code>setSent(false, detail)</code>:
+<code>ok: false</code>, <code>delivered: false</code>, network error) →
+the arrow stays, the caption shows <code>detail</code> (e.g.
+"ambiguous", "book is not running") or "not sent to <name>".</li>
+<li>The later <code>seen</code> event from <code>/events</code> can
+reuse <code>toast("book saw your drawing")</code>.</li>
+</ul>
+<p>With no <code>onSend</code> handler bound, the prototype fakes
+success 400 ms after the tap.</p>
+<h2 id="j--windowrascunhoui">j · <code>window.rascunhoUI</code></h2>
+<p>Callbacks (each returns an unsubscribe function; several listeners
+allowed):</p>
+<pre><code>onTool(fn)        fn(id)            id: &#39;2h&#39; | &#39;hb&#39; | &#39;4b&#39; | &#39;eraser&#39;         on tap / when a slide activates a word
+onColour(fn)      fn(hex)           lowercase &#39;#rrggbb&#39;                        quick dot, chosen dot or full-list pick
+onSize(fn)        fn(id, step)      step 0..3                                   on release of a slide, on double-tap reset
+onUndo(fn)        fn()                                                           undo glyph, two-finger tap (prototype)
+onNew(fn)         fn()                                                           after the 220 ms wash
+onSend(fn)        fn(session)       the connected name                          tap on &quot;send to&quot; or ↗ (already in sending state)
+onSession(fn)     fn(name)                                                      a name picked from the list
+onOpenSheet(fn)   fn(id)                                                        a gallery sheet tapped (UI already back in draw mode)
+onGrid(fn)        fn(mode)          &#39;off&#39; | &#39;dots&#39; | &#39;lines&#39;                   paper-grid glyph tapped
+onQuickChange(fn) fn([hex×5])                                                   a quick slot reassigned</code></pre>
+<p>Setters (visual only, never fire hooks):
+<code>setSessions(names[], connected?)</code>,
+<code>setSheets([{id,date,src?}])</code>, <code>setSending(bool)</code>,
+<code>setSent(ok, detail?)</code>, <code>setQuick([×5])</code>,
+<code>setSize(id, step)</code>, <code>setGrid(mode)</code>,
+<code>setTool(id)</code>, <code>setColour(hexOrId)</code>,
+<code>setMode('draw'|'grid')</code>, <code>openColours()</code>,
+<code>closeColours()</code>, <code>toast(text)</code>.</p>
+<p>Getters: <code>state</code>
+(<code>{mode, tool, colour, quick, chosen, sizes, grid, session, sessions, sheets, sending, params}</code>),
+<code>quick</code>, <code>sizes</code>, <code>colours</code> (id →
+hex).</p>
+<p>Startup order for an engine: (1) bind every <code>onX</code>; (2)
+<code>api.sessions()</code> →
+<code>setSessions(names, localStorage rascunho.lastSession)</code>; (3)
+<code>api.sheets()</code> → <code>setSheets(...)</code>; (4) read
+<code>state.tool</code>, <code>state.colour</code>, <code>sizes</code>,
+<code>state.grid</code> and configure the brush; (5) the UI has already
+restored quick colours and sizes from <code>localStorage</code> by then
+(<code>loadPalette()</code> resolves within the first frame; wait for
+<code>document.readyState</code> or a microtask before step 4).</p>
+<h2 id="k--merge-recipe">k · merge recipe</h2>
+<ul>
+<li>Keep <code>#sheet</code> as the engine's root: a full-screen, empty
+<code>&lt;div id="sheet"&gt;</code> with
+<code>touch-action: none</code>; replace or fill it with the engine's
+canvases. Everything the UI uses sits above it: <code>#aid</code> (z 2),
+<code>#wash</code> (the new-sheet veil), <code>#ui</code> (z 10,
+controls), <code>#grid</code> (z 5, gallery), <code>#grain</code> (z
+50). Keep that order; do not put canvases above <code>#aid</code>.</li>
+<li>Delete the engine's placeholder bar (the pill bar) and any of its
+own colour/size controls; keep its gesture code.</li>
+<li>Copy <code>style.css</code> whole (the variables at the top are the
+only numbers), <code>index.html</code>'s <code>&lt;body&gt;</code>
+markup, <code>ui.js</code>, <code>palette.json</code>.
+<code>send.html</code> and the screenshots are not needed at
+runtime.</li>
+<li>Binding, roughly:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { api<span class="op">,</span> subscribe } <span class="im">from</span> <span class="st">&#39;../client.js&#39;</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> ui <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="at">rascunhoUI</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onTool</span>(id <span class="kw">=&gt;</span> brush<span class="op">.</span><span class="fu">setTool</span>(id<span class="op">,</span> ui<span class="op">.</span><span class="at">sizes</span>[id]))<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onSize</span>((id<span class="op">,</span> step) <span class="kw">=&gt;</span> brush<span class="op">.</span><span class="fu">setSize</span>(id<span class="op">,</span> [<span class="fl">0.6</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">1.6</span><span class="op">,</span> <span class="fl">2.4</span>][step]))<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onColour</span>(hex <span class="kw">=&gt;</span> brush<span class="op">.</span><span class="fu">setColour</span>(hex))<span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onUndo</span>(() <span class="kw">=&gt;</span> history<span class="op">.</span><span class="fu">undo</span>())<span class="op">;</span>            <span class="co">// three-finger tap → history.redo() stays in the engine</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onNew</span>(() <span class="kw">=&gt;</span> sheet<span class="op">.</span><span class="fu">create</span>())<span class="op">;</span>  ui<span class="op">.</span><span class="fu">onOpenSheet</span>(id <span class="kw">=&gt;</span> sheet<span class="op">.</span><span class="fu">load</span>(id))<span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onGrid</span>(mode <span class="kw">=&gt;</span> aid<span class="op">.</span><span class="fu">set</span>(mode))<span class="op">;</span>           <span class="co">// or leave #aid to CSS; never draw it into the export</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onSession</span>(name <span class="kw">=&gt;</span> localStorage<span class="op">.</span><span class="fu">setItem</span>(<span class="st">&#39;rascunho.lastSession&#39;</span><span class="op">,</span> name))<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ui<span class="op">.</span><span class="fu">onSend</span>(<span class="kw">async</span> name <span class="kw">=&gt;</span> { <span class="cf">try</span> { <span class="kw">const</span> r <span class="op">=</span> <span class="cf">await</span> api<span class="op">.</span><span class="fu">send</span>(<span class="cf">await</span> sheet<span class="op">.</span><span class="fu">png</span>()<span class="op">,</span> name<span class="op">,</span> { <span class="dt">sheet</span><span class="op">:</span> sheet<span class="op">.</span><span class="at">id</span> })<span class="op">;</span> ui<span class="op">.</span><span class="fu">setSent</span>(r<span class="op">.</span><span class="at">ok</span> <span class="op">&amp;&amp;</span> r<span class="op">.</span><span class="at">delivered</span><span class="op">,</span> r<span class="op">.</span><span class="at">detail</span>)<span class="op">;</span> } <span class="cf">catch</span> (e) { ui<span class="op">.</span><span class="fu">setSent</span>(<span class="kw">false</span><span class="op">,</span> e<span class="op">.</span><span class="at">message</span>)<span class="op">;</span> } })<span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>api<span class="op">.</span><span class="fu">sessions</span>()<span class="op">.</span><span class="fu">then</span>(s <span class="kw">=&gt;</span> ui<span class="op">.</span><span class="fu">setSessions</span>(s<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="at">name</span>)<span class="op">,</span> localStorage<span class="op">.</span><span class="fu">getItem</span>(<span class="st">&#39;rascunho.lastSession&#39;</span>)))<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>api<span class="op">.</span><span class="fu">sheets</span>()<span class="op">.</span><span class="fu">then</span>(s <span class="kw">=&gt;</span> ui<span class="op">.</span><span class="fu">setSheets</span>(s<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> ({ <span class="dt">id</span><span class="op">:</span> x<span class="op">.</span><span class="at">id</span><span class="op">,</span> <span class="dt">date</span><span class="op">:</span> x<span class="op">.</span><span class="at">updated</span><span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">10</span>)<span class="op">,</span> <span class="dt">src</span><span class="op">:</span> x<span class="op">.</span><span class="at">thumb</span> }))))<span class="op">;</span></span></code></pre></div>
+<h2 id="l--known-limitations">l · known limitations</h2>
+<ul>
+<li>Touch-only behaviours were verified with synthetic pointer events,
+not fingers: long-press timing (420 ms), the slide's 8 px start
+threshold, double-tap at 320 ms, two-finger tap. Tune on the iPad.</li>
+<li><code>setPointerCapture</code> is wrapped in try/catch (synthetic
+events have no active pointer); real pointers capture.</li>
+<li>The hardness / grain / smoothing hairlines are placeholders with
+fake values (<code>FAKE.params</code>); drop them if the engine has
+nothing to bind.</li>
+<li>The paper grid is 19 CSS px, not a true 5 mm; it does not follow
+pan/zoom.</li>
+<li>The session list shows names only; <code>status</code> from
+<code>/sessions</code> (idle / busy) is not shown yet.</li>
+<li>The gallery's fake doodles are seeded SVG scribbles and vanish once
+<code>src</code> is set; no delete / rename in the UI (the server has
+both).</li>
+<li>First paint suppresses transitions until <code>body.ready</code>
+(set after the palette loads) so a page opened with
+<code>#dots</code>/<code>#colours</code> does not fade in; keep that if
+hash states are kept.</li>
+<li>Hash states are prototype conveniences only:
+<code>#grid #params #sessions #hint #dots #lines #colours #sent</code>.</li>
+</ul>
+<p class="foot">UI-SPEC.md</p>
+</main>
+</body>
+</html>

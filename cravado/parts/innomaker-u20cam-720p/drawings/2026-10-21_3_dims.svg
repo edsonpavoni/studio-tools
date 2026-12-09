@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" font-family="ui-monospace, Menlo, monospace" font-size="12">
+  <rect width="720" height="360" fill="#0b0b0b"/>
+  <g stroke="#e8e4da" fill="none" stroke-width="1">
+    <!-- top view: board 32 x 32 at 6 px/mm -->
+    <rect x="60" y="60" width="192" height="192" rx="12"/>
+    <circle cx="84" cy="84" r="6.6"/><circle cx="228" cy="84" r="6.6"/><circle cx="84" cy="228" r="6.6"/><circle cx="228" cy="228" r="6.6"/>
+    <rect x="102" y="102" width="108" height="108"/>
+    <circle cx="156" cy="156" r="42"/>
+    <rect x="120" y="246" width="72" height="12"/>
+    <!-- A: hole pitch -->
+    <line x1="84" y1="40" x2="228" y2="40" stroke="#c9a227"/>
+    <line x1="84" y1="34" x2="84" y2="46" stroke="#c9a227"/><line x1="228" y1="34" x2="228" y2="46" stroke="#c9a227"/>
+    <!-- side view at x 340..  -->
+    <rect x="340" y="200" width="192" height="10"/>
+    <rect x="382" y="100" width="108" height="100"/>
+    <rect x="400" y="80" width="72" height="20"/>
+    <rect x="360" y="210" width="20" height="12"/>
+    <!-- C thickness -->
+    <line x1="560" y1="200" x2="560" y2="210" stroke="#c9a227"/>
+    <!-- E lens height -->
+    <line x1="600" y1="80" x2="600" y2="200" stroke="#c9a227"/>
+    <line x1="594" y1="80" x2="606" y2="80" stroke="#c9a227"/><line x1="594" y1="200" x2="606" y2="200" stroke="#c9a227"/>
+    <!-- D barrel dia -->
+    <line x1="400" y1="66" x2="472" y2="66" stroke="#c9a227"/>
+    <line x1="400" y1="60" x2="400" y2="72" stroke="#c9a227"/><line x1="472" y1="60" x2="472" y2="72" stroke="#c9a227"/>
+    <!-- F back components -->
+    <line x1="340" y1="222" x2="340" y2="210" stroke="#c9a227"/>
+  </g>
+  <g fill="#c9a227">
+    <text x="156" y="30" text-anchor="middle">A · hole pitch, centre to centre (over two M2 screws, minus one screw Ø) · expected 25–28</text>
+    <text x="90" y="300">B · hole Ø: biggest drill shank that enters · expected 2.0–2.3</text>
+    <text x="568" y="208">C · board thickness · expected 1.0–1.6</text>
+    <text x="436" y="54" text-anchor="middle">D · lens ring outer Ø · expected 12–16</text>
+    <text x="612" y="144">E · board top → lens front · expected 15–25</text>
+    <text x="344" y="240">F · tallest part on the back · expected 0–4</text>
+  </g>
+  <g fill="#8a877f">
+    <text x="60" y="275">top: board 32 x 32, M12 holder, header on one edge</text>
+    <text x="340" y="275">side</text>
+    <text x="60" y="340">InnoMaker U20CAM-720P · the six numbers the bracket depends on · 2026-10-21</text>
+  </g>
+</svg>

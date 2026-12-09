@@ -1,0 +1,57 @@
+[
+  {
+    "id": "F-006",
+    "dim": "w_max",
+    "what": "cut strip, widest point along one strip",
+    "value": 20,
+    "who": "Edson",
+    "at": "2026-10-25 12:34",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-007",
+    "dim": "stack5_t",
+    "what": "five strips stacked, pinched flat with the caliper",
+    "value": 1.27,
+    "who": "Edson",
+    "at": "2026-10-25 12:38",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-008",
+    "dim": "notch_a",
+    "what": "notch start, from the strip's end (pocket end)",
+    "value": 5,
+    "who": "Edson",
+    "at": "2026-10-25 12:39",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-009",
+    "dim": "notch_b",
+    "what": "notch end, from the strip's end",
+    "value": 9,
+    "who": "Edson",
+    "at": "2026-10-25 12:39",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-010",
+    "dim": "notch_d",
+    "what": "notch depth into the width (each edge)",
+    "value": 5,
+    "who": "Edson",
+    "at": "2026-10-25 12:39",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  }
+]

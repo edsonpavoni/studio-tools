@@ -1,0 +1,521 @@
+{
+ "id": "gim4305-10",
+ "name": "Steadywin GIM4305-10 (10:1 gimbal motor + GDJ4 driver)",
+ "sku": "GIM4305-10",
+ "status": "caliper-verified",
+ "status_note": "Edson has 2 (decided 04:37, 2026-10-25). Everything from Steadywin's motor drawing, the GDJ4 board drawing (both pasted by Edson 05:20) and his photos 05:18-05:19. Five asks left: two caliper anchors (out_bcd, back_sq), the driver height, the flange's larger screw heads, connector vs post. z 0 of the model = the back of the driver stack.",
+ "sources": {
+  "drawing": "https://ae-pic-a1.aliexpress-media.com/kf/H29905227a2ce40acad86e0a362e8138fJ.jpg",
+  "listing": "https://aliexpress.us/item/3256803626072455.html",
+  "research": "artworks/sunrise-sunset/band-bench/research/GIM4305-2026-10-25.md",
+  "photos": "artworks/sunrise-sunset/band-bench/photos/2026-10-25_05-1*_gim4305*",
+  "driver_drawing": "artworks/sunrise-sunset/band-bench/research/gim4305_gdj4-driver-board-drawing.png (Edson pasted it in the cravado terminal, 2026-10-25 05:20): board Ø39 × 1.6; parts 2.51 on the outer side, 1.05 on the motor side; 4 × Ø3 on Ø25.5; two R4 edge notches",
+  "motor_drawing": "artworks/sunrise-sunset/band-bench/research/gim4305_motor-drawing.png (Edson pasted it in the cravado terminal, 2026-10-25 05:20): with cover 25 long, flange Ø37 1 proud; output 3-M2.5 on Ø27, 4 deep; front 3-M2.5 on Ø47.5, 5 deep; back 4-M3 on 31 × 31, 3 deep ('screw must not be too long, or the motor is damaged'); 8-M2.5 on Ø35 / Ø25.5, 3 deep; phase wires leave axially at the back at 6 o'clock, between the two lower M3 holes"
+ },
+ "dims": [
+  {
+   "id": "body_d",
+   "what": "body diameter",
+   "value": 53.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+   "feature": "clearance; base pad 60 × 60",
+   "confidence": "high"
+  },
+  {
+   "id": "body_h",
+   "what": "body length, back face to front face, front cover ON",
+   "value": 25.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png); the spec table says 26",
+   "feature": "stack height (base → rotor face)",
+   "confidence": "high"
+  },
+  {
+   "id": "body_h_nocover",
+   "what": "body length without the front cover",
+   "value": 22.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png) (lower view)",
+   "feature": "not used: the cover is fitted",
+   "confidence": "high"
+  },
+  {
+   "id": "flange_d",
+   "what": "output flange diameter (turns)",
+   "value": 36.98,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:46 · relayed (rule 29): Edson typed to oracle 12:46 'diameter 36.98 / height 1mm'; oracle to cravado 12:46",
+   "feature": "the drum sits on it; relief outside r 19.5",
+   "confidence": "high",
+   "ask": "Raised centre flange: its diameter?",
+   "ask_pt": "Flange central elevado: qual o diâmetro?",
+   "tol": 0.5,
+   "why": "the drum's relief starts at r19.5 (Ø39): the flange must fit inside it",
+   "view": "file:flange_d.svg",
+   "prev": {
+    "value": 37.0,
+    "source": "datasheet",
+    "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "flange_proud",
+   "what": "output flange proud of the still front face (cover on)",
+   "value": 1.0,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:46 · relayed (rule 29): Edson typed to oracle 12:46 'diameter 36.98 / height 1mm'; oracle to cravado 12:46",
+   "feature": "drum clearance (R14)",
+   "confidence": "high",
+   "seen": "silver front cover with 3 screws fitted, photo 05:19",
+   "ask": "Turning face: how far does the raised centre flange stand above the still front face?",
+   "ask_pt": "Face que gira: quanto o flange central sobe acima da face frontal parada?",
+   "tol": 0.3,
+   "why": "the drum's plate is relieved 1.5 deep outside it; it must never touch the still face",
+   "view": "file:flange_heads.svg",
+   "prev": {
+    "value": 1.0,
+    "source": "datasheet",
+    "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png); cover fitted per Edson's photos 2026-10-25 05:18-05:19 (band-bench/photos/2026-10-25_05-1*_gim4305*)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "out_bcd",
+   "what": "output flange: 2 neighbouring M2.5 tapped holes (3 on a Ø27 circle), centre to centre",
+   "value": 23.15,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:22",
+   "feature": "tapped hole (drum plate)",
+   "confidence": "high",
+   "ask": "Turning face: two of the 3 small threaded holes, centre to centre?",
+   "ask_pt": "Face que gira: dois dos 3 furos roscados pequenos, centro a centro?",
+   "tol": 0.4,
+   "why": "the drum's 3 screws (R13)",
+   "view": "file:out_bcd.svg",
+   "prev": {
+    "value": 23.38,
+    "source": "datasheet",
+    "ref": "Steadywin motor drawing: 3-M2.5 on Ø27 → 27 · sin 60° = 23.38",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "out_depth",
+   "what": "output flange M2.5 thread depth",
+   "value": 4.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png) ('3-M2.5 effective thread 4 mm')",
+   "feature": "M2.5 × 6 through the 3 mm drum plate = 3 in",
+   "confidence": "high"
+  },
+  {
+   "id": "flange_heads",
+   "what": "the 3 larger holes in the turning face (alternating with the threaded ones): their screw heads",
+   "value": "below the face",
+   "unit": "test",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:25",
+   "feature": "the drum plate lies on the flange",
+   "confidence": "high",
+   "ask": "The turning face's 3 larger holes: are the screws inside below the face, or do they stick out?",
+   "ask_pt": "Os 3 furos maiores da face que gira: os parafusos dentro ficam abaixo da face ou saem para fora?",
+   "options": [
+    "below the face",
+    "stick out"
+   ],
+   "options_pt": [
+    "abaixo da face",
+    "saem para fora"
+   ],
+   "why": "if they stick out, the drum plate needs 3 pockets",
+   "view": "file:flange_heads.svg",
+   "prev": {
+    "value": null,
+    "source": "assumed",
+    "ref": "Edson's photos 2026-10-25 05:18-05:19 (band-bench/photos/2026-10-25_05-1*_gim4305*): 3 larger holes with screws inside",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "centre_bearing",
+   "what": "centre of the turning face: small bearing + brass pin, recessed",
+   "value": null,
+   "unit": "note",
+   "source": "assumed",
+   "ref": "Edson's photos 2026-10-25 05:18-05:19 (band-bench/photos/2026-10-25_05-1*_gim4305*)",
+   "feature": "drum plate has a Ø14 × 1 recess there",
+   "confidence": "medium"
+  },
+  {
+   "id": "front_bcd",
+   "what": "still front ring: 3 × M2.5 (open; the cover's own screws use the other 3), bolt circle",
+   "value": 47.5,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+   "feature": "front mount option (not used)",
+   "confidence": "high"
+  },
+  {
+   "id": "front_depth",
+   "what": "front ring M2.5 thread depth",
+   "value": 5.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+   "feature": "front mount option",
+   "confidence": "high"
+  },
+  {
+   "id": "back_sq",
+   "what": "back: 4 × M3 on a square, side",
+   "value": 31.1,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:27",
+   "feature": "base posts (R15)",
+   "confidence": "high",
+   "ask": "Back of the motor: two neighbouring outer M3 holes, centre to centre?",
+   "ask_pt": "Traseira do motor: dois furos M3 de fora vizinhos, centro a centro?",
+   "tol": 0.4,
+   "why": "the base's 4 posts (R15)",
+   "view": "file:back_sq.svg",
+   "prev": {
+    "value": 31.0,
+    "source": "datasheet",
+    "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "back_thread",
+   "what": "back M3 thread depth: a longer screw damages the motor",
+   "value": 3.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png) note: '4-M3 thread depth 3 mm; the screw must not be too long, or the motor is damaged'",
+   "feature": "M3 × 16 from the base = 2 mm in",
+   "confidence": "high"
+  },
+  {
+   "id": "back_m25",
+   "what": "back: 8 × M2.5 (4 on Ø35, 4 on Ø25.5), thread depth 3",
+   "value": 3.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png) (circle assignment inferred)",
+   "feature": "the driver sits on the 4 on Ø25.5",
+   "confidence": "high"
+  },
+  {
+   "id": "back_m2",
+   "what": "back: 2 × M2 12 apart, thread depth 2.5 (encoder bracket)",
+   "value": 12.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+   "feature": "not used",
+   "confidence": "high"
+  },
+  {
+   "id": "enc_face",
+   "what": "encoder face Ø18, 2 mm from the magnet; magnet hole Ø6 (magnet Ø6 × 2.5), fits AS5047/8",
+   "value": 18.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png)",
+   "feature": "under the driver",
+   "confidence": "high"
+  },
+  {
+   "id": "wires",
+   "what": "phase wires U V W: leave the back at 6 o'clock, between the two lower M3 holes, into the driver's U V W pads",
+   "value": null,
+   "unit": "note",
+   "source": "datasheet",
+   "ref": "Steadywin motor drawing (research/gim4305_motor-drawing.png) + photos",
+   "feature": "base posts are on the diagonals, clear",
+   "confidence": "high"
+  },
+  {
+   "id": "board_d",
+   "what": "driver board (GDJ4) diameter",
+   "value": 39.5,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 13:05 · drawn as 'size 39.5' on the base (cravado chat 13:04); Edson in the cravado session 13:05: 'its a measure of the driver board, so it needs a little bigger clerance'",
+   "feature": "posts cut back inside r 20.3",
+   "confidence": "high",
+   "prev": {
+    "value": 39.0,
+    "source": "datasheet",
+    "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "board_t",
+   "what": "driver board thickness",
+   "value": 1.6,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png)",
+   "feature": "driver stack",
+   "confidence": "high"
+  },
+  {
+   "id": "board_parts_out",
+   "what": "driver parts height, outer side (no connectors)",
+   "value": 2.51,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png)",
+   "feature": "driver stack",
+   "confidence": "high"
+  },
+  {
+   "id": "board_parts_in",
+   "what": "driver parts height, motor side",
+   "value": 1.05,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png)",
+   "feature": "driver stack (the board stands at least this off the motor)",
+   "confidence": "high"
+  },
+  {
+   "id": "board_holes",
+   "what": "driver board: 4 × Ø3 on Ø25.5 (onto the motor's back M2.5 on Ø25.5); two R4 notches at the board's edge, opposite each other",
+   "value": 25.5,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png)",
+   "feature": "driver mount",
+   "confidence": "high"
+  },
+  {
+   "id": "connectors",
+   "what": "driver connectors (white, at the board edge, facing out): 24 V in, PWM, RS485/UART, CAN, debug, second encoder; U V W pads",
+   "value": null,
+   "unit": "note",
+   "source": "datasheet",
+   "ref": "GDJ4 board drawing (research/gim4305_gdj4-driver-board-drawing.png) + Edson's photos 2026-10-25 05:18-05:19 (band-bench/photos/2026-10-25_05-1*_gim4305*)",
+   "feature": "cables leave radially between the posts",
+   "confidence": "high",
+   "note": "2026-10-28: CAN header 'H' on motor 2 tore off in the v3.00 base (Trilha, photos studio/dtmf/inbox/Trilha/dtmf-2026-10-28_15-39-*.jpg). Every header + its cable needs clearance: R20."
+  },
+  {
+   "id": "driver_h",
+   "what": "driver stack behind the motor's back face, to the top of the highest connector",
+   "value": 8.7,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:32",
+   "feature": "base posts 12 (R16)",
+   "confidence": "high",
+   "ask": "With the driver on: from the motor's back face to the top of the highest connector, how tall?",
+   "ask_pt": "Com o driver montado: da face traseira do motor até o topo do conector mais alto, quanto?",
+   "tol": 2.0,
+   "why": "the base posts (12 now)",
+   "view": "file:driver_h.svg",
+   "prev": {
+    "value": 9.2,
+    "source": "assumed",
+    "ref": "1.05 + 1.6 + 2.51 (drawing) + ~4 for the white connectors (photos, not dimensioned)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "conn_clear",
+   "what": "is any connector right beside one of the 4 back M3 holes?",
+   "value": "one is close",
+   "unit": "test",
+   "source": "measured",
+   "ref": "Edson 2026-10-25 12:31",
+   "feature": "a Ø6 post stands on each hole",
+   "confidence": "high",
+   "ask": "Back: is any white connector within about 4 mm of one of the 4 outer M3 holes?",
+   "ask_pt": "Traseira: algum conector branco fica a menos de uns 4 mm de um dos 4 furos M3 de fora?",
+   "options": [
+    "all clear",
+    "one is close"
+   ],
+   "options_pt": [
+    "todos livres",
+    "um fica perto"
+   ],
+   "why": "a post there would hit it; three posts hold the motor",
+   "view": "file:conn_clear.svg",
+   "prev": {
+    "value": null,
+    "source": "assumed",
+    "ref": "Edson's photos 2026-10-25 05:18-05:19 (band-bench/photos/2026-10-25_05-1*_gim4305*): connector 'H' sits close to one hole",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "mass",
+   "what": "mass with driver",
+   "value": 150.0,
+   "unit": "g",
+   "source": "datasheet",
+   "ref": "Steadywin listing: 140 g, 150 g with driver",
+   "feature": "wall load",
+   "confidence": "high"
+  },
+  {
+   "id": "ratio",
+   "what": "gear ratio",
+   "value": 10.0,
+   "unit": ":1",
+   "source": "datasheet",
+   "ref": "GIM4305-10",
+   "feature": "—",
+   "confidence": "high"
+  },
+  {
+   "id": "conn_reach",
+   "what": "how far the edge headers + their plugs (cable in) reach from the board's centre, radius",
+   "value": null,
+   "unit": "mm",
+   "source": "assumed",
+   "confidence": "low",
+   "feature": "base window / cable relief (R20)",
+   "ask": "Driver back, plug in: from the board's centre to the outside of the farthest white plug, how far?",
+   "ask_pt": "Traseira do driver, plugue encaixado: do centro da placa até o lado de fora do plugue mais longe, quanto?",
+   "why": "the base's window has to clear the headers and plugs, not only the board (CAN header torn 2026-10-28)"
+  },
+  {
+   "id": "conn_angles",
+   "what": "where each header sits around the board, as clock positions with the phase wires at 6",
+   "value": null,
+   "unit": "note",
+   "source": "datasheet",
+   "confidence": "medium",
+   "ref": "GDJ4 board drawing (studio/trilha/library/gim4305-10/driver-drawing.png): power ~9-10, PWM 12, debug + 2nd encoder ~4-5, RS485 + CAN ~6-7 (drawing frame, not yet tied to the motor's M3 square)",
+   "feature": "cable relief between the posts (R20)"
+  }
+ ],
+ "shape": {
+  "kind": "stack",
+  "parts": [
+   {
+    "kind": "cylinder",
+    "dia": "board_d",
+    "h": "driver_h",
+    "z": 0
+   },
+   {
+    "kind": "cylinder",
+    "dia": "body_d",
+    "h": "body_h",
+    "z": "driver_h",
+    "holes": [
+     {
+      "x": 0.0,
+      "y": 23.75,
+      "dia": 2.1,
+      "depth": "front_depth",
+      "what": "front M2.5"
+     },
+     {
+      "x": -20.57,
+      "y": -11.88,
+      "dia": 2.1,
+      "depth": "front_depth",
+      "what": "front M2.5"
+     },
+     {
+      "x": 20.57,
+      "y": -11.88,
+      "dia": 2.1,
+      "depth": "front_depth",
+      "what": "front M2.5"
+     },
+     {
+      "x": -15.5,
+      "y": -15.5,
+      "dia": 0.2,
+      "depth": 0.2,
+      "what": "back M3",
+      "cbore": {
+       "dia": 2.5,
+       "depth": "back_thread"
+      }
+     },
+     {
+      "x": -15.5,
+      "y": 15.5,
+      "dia": 0.2,
+      "depth": 0.2,
+      "what": "back M3",
+      "cbore": {
+       "dia": 2.5,
+       "depth": "back_thread"
+      }
+     },
+     {
+      "x": 15.5,
+      "y": -15.5,
+      "dia": 0.2,
+      "depth": 0.2,
+      "what": "back M3",
+      "cbore": {
+       "dia": 2.5,
+       "depth": "back_thread"
+      }
+     },
+     {
+      "x": 15.5,
+      "y": 15.5,
+      "dia": 0.2,
+      "depth": 0.2,
+      "what": "back M3",
+      "cbore": {
+       "dia": 2.5,
+       "depth": "back_thread"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "cylinder",
+    "dia": "flange_d",
+    "h": "flange_proud",
+    "z": "driver_h + body_h",
+    "holes": [
+     {
+      "x": 0.0,
+      "y": 13.5,
+      "dia": 2.1,
+      "depth": "out_depth",
+      "what": "M2.5"
+     },
+     {
+      "x": -11.69,
+      "y": -6.75,
+      "dia": 2.1,
+      "depth": "out_depth",
+      "what": "M2.5"
+     },
+     {
+      "x": 11.69,
+      "y": -6.75,
+      "dia": 2.1,
+      "depth": "out_depth",
+      "what": "M2.5"
+     }
+    ]
+   }
+  ]
+ }
+}

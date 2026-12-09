@@ -1,0 +1,62 @@
+{
+ "id": "m3-heatset-insert",
+ "name": "M3 heat-set insert · Kadrick M2-M5 kit (520 pcs), M3 x 5",
+ "sku": "Kadrick M2/M3/M4/M5 threaded inserts kit, 520 pcs",
+ "status": "datasheet",
+ "status_note": "Edson 2026-10-27 18:04 (via oracle): \"I have multiple sizes. Really, a lot of diferent sizes, from 2mm to 7mm.\" Box label photo 18:07 (kadrick-box-label*.jpg): M3 pitch 0.5, Φd1 4.5 (top, wide end), Φd2 3.9 (bottom, lead-in); M3 lengths 3/4/5/6/8. Picked M3 x 5 for the 3A drums' radial holes (Ø4.0 x 6.3 deep). Box spec, not yet measured.",
+ "sources": {
+  "relay": "oracle 2026-10-25 02:53: 'M3 heat-set inserts are in the studio'",
+  "datasheet": "Kadrick box label, Edson's DtMF photo 2026-10-27 18:07"
+ },
+ "dims": [
+  {
+   "id": "d1",
+   "what": "outer Ø, top (knurl, wide end)",
+   "value": 4.5,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Kadrick box label Φd1",
+   "confidence": "high",
+   "ask": "M3 x 5 insert from the Kadrick kit: its outer Ø at the wide end (calipers)?",
+   "ask_pt": "Inserto M3 x 5 do kit Kadrick: o diâmetro externo na ponta larga (paquímetro)?",
+   "why": "melts into the 3A drums' Ø4.0 holes (R11)"
+  },
+  {
+   "id": "d2",
+   "what": "outer Ø, bottom (lead-in)",
+   "value": 3.9,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "Kadrick box label Φd2",
+   "confidence": "high"
+  },
+  {
+   "id": "len",
+   "what": "length H (the one picked)",
+   "value": 5.02,
+   "unit": "mm",
+   "source": "measured",
+   "ref": "Edson calipers 2026-10-27 18:17: 5.02, 5.01, 5.03 (3 of the batch); 18:45 \"5.02 mm the insert's length? Yes!\"",
+   "confidence": "high",
+   "answer": "5.02, 5.01, 5.03"
+  },
+  {
+   "id": "hole_d",
+   "what": "hole it goes in (3A drum radial holes)",
+   "value": 4.0,
+   "unit": "mm",
+   "source": "datasheet",
+   "ref": "between Φd2 3.9 (lead-in slips in) and Φd1 4.5 (0.25 a side melts in)",
+   "confidence": "high",
+   "derive": [
+    "d2 + 0.1"
+   ]
+  }
+ ],
+ "shape": {
+  "kind": "cylinder",
+  "dia": "d1",
+  "h": "len",
+  "z": 0
+ }
+}

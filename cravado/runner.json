@@ -1,0 +1,6 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "drawing_session": false,
+ "_": "2026-11-09 08:23 Edson: \"this idea of having a specific session that just draws, it's not the best idea. Let's roll back ... select any session that I want and send the drawing to that specific session\". drawing_session false = the paper is the studio rabisco (:8880, its session picker); /api/chat messages go to the live cravado session (0.2's socket), not the headless runner. true = the 0.3 drawing session."
+}

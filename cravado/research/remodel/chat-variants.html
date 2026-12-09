@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-kind="console">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>the chat on the board · variants</title>
+<link rel="stylesheet" href="../../v2/studio.css">
+<style>
+/* what is this thing? A sheet of seven boards, the same drawing and the same thread on each, the chat lying on the drawing seven
+   ways (Edson 2026-10-24 03:20: "this can turn to be a core element of our UI, make some variants for us to look at").
+   Each board is the size of the board on the iPad pane (470 css px wide), the type at its real size, Iosevka 13 as it is live now.
+   A study, not a tool: no sigil, no motion. The drawing is a picture of the board taken at 03:12, screened over each variant as the
+   real canvas is (black is nothing, the strokes stay), so what is under and what is over reads as it will. */
+@font-face{font-family:"Iosevka";src:url(../../v2/fonts/iosevka-latin-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Iosevka";src:url(../../v2/fonts/iosevka-latin-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"JetBrains Mono";src:url(../../v2/fonts/JetBrainsMono.ttf) format("truetype");font-weight:100 800}
+body{padding:28px var(--edge) 60px;max-width:1640px;margin:0 auto}
+h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-name);margin:0 0 4px}
+.lede{color:var(--quiet);font-size:var(--fs-meta);margin:0 0 28px;max-width:70ch;line-height:1.5}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,470px);gap:34px 28px;justify-content:start}
+figure{margin:0}
+figcaption{margin-top:10px;font-size:var(--fs-meta);color:var(--quiet);line-height:1.5;max-width:470px}
+figcaption b{font-weight:400;color:var(--fg);font-family:var(--mono);margin-right:8px}
+.brd{position:relative;width:470px;height:620px;background:var(--bg);overflow:hidden;border:1px solid var(--rule)}
+.brd>img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none;z-index:2}   /* the drawing, over everything */
+.tools{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:14px;padding:0 10px;color:var(--faint);font-size:12px;z-index:3;background:var(--bg)}
+.tools i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--fg)} .tools i.y{background:var(--warn)} .tools i.g{background:var(--ok)} .tools i.b{background:var(--busy)}
+.tools .on{color:var(--fg);border-bottom:1px solid var(--fg);line-height:1.2}
+/* the chat, the live rules in short */
+.chat{position:absolute;inset:0 0 44px 0;font-family:var(--chat-font,"Iosevka",var(--mono));font-size:13px;line-height:1.4;color:var(--quiet);z-index:1;display:flex;flex-direction:column;justify-content:flex-end}
+.chat .head{position:absolute;left:0;top:0;padding:8px 14px;font-size:11px;letter-spacing:.08em;color:var(--faint)}
+.chat .head::before{content:"● ";color:var(--rule-strong)}
+.msgs{display:flex;flex-direction:column;gap:2px;padding:0 14px 2px;width:62%;box-sizing:border-box;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 38%);mask-image:linear-gradient(to bottom,transparent,#000 38%)}
+.m{display:grid;grid-template-columns:40px 1fr;gap:0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m .t{color:var(--faint);font-size:11px;padding-top:1px}
+.m.me{color:var(--fg);margin-top:8px}
+.m.me .b::before{content:"❯ ";color:var(--fg)}
+.m .fn{color:var(--faint)}
+.compose{display:flex;align-items:center;padding:0 8px 0 14px;width:62%;box-sizing:border-box;height:44px;color:var(--fg)}
+.compose .ps{margin-right:6px}
+.compose .cur{display:inline-block;width:7px;height:14px;background:var(--fg);flex:none}
+.compose .hint{color:var(--faint);margin-left:8px;font-size:11px;flex:1}
+.compose .mic{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule-strong);flex:none}
+/* B · half drop: the terminal over the lower half of the board, the thread whole, the drawing over it */
+.v-half .chat{top:50%;background:color-mix(in srgb,var(--bg) 82%,transparent);border-top:1px solid var(--rule)}
+.v-half .msgs,.v-half .compose{width:100%;mask-image:none;-webkit-mask-image:none}
+.v-half .msgs{padding-top:6px;flex:1;min-height:0;justify-content:flex-end}
+.v-half .compose{border-top:1px solid var(--rule)}
+.v-half .head{top:auto;bottom:calc(100% + 0px);background:transparent}
+/* C · subtitle: the last exchange only, centred at the foot like a film's line; the rest on a tap */
+.v-sub .msgs{width:100%;padding:0 40px 10px;mask-image:none;-webkit-mask-image:none;align-items:center;text-align:center}
+.v-sub .m{display:block;max-width:40ch}
+.v-sub .m .t{display:none}
+.v-sub .m.it{color:var(--fg);font-size:15px;line-height:1.4}
+.v-sub .m.me{color:var(--quiet);font-size:12px;margin:0 0 6px}
+.v-sub .m .fn{display:none}
+.v-sub .compose{width:100%;justify-content:center} .v-sub .compose .hint{flex:0;white-space:nowrap;margin-right:12px}
+/* D · gutter: a column along the left edge, full height, the thread running up and fading, the prompt at its foot */
+.v-gut .msgs{width:40%;padding:0 12px 2px 14px;flex:1;justify-content:flex-end;mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);margin-top:34px}
+.v-gut .m{grid-template-columns:1fr} .v-gut .m .t{display:none}
+.v-gut .compose{width:40%;padding-right:0} .v-gut .compose .mic{width:28px;height:28px}
+/* E · feed: the newest line at the top, under the label, the older ones running down and fading, as a game's feed and quake's few lines */
+.v-feed .chat{justify-content:flex-start;padding-top:30px}
+.v-feed .compose{order:0;height:36px}
+.v-feed .msgs{order:1;flex-direction:column-reverse;justify-content:flex-end;mask-image:linear-gradient(to top,transparent,#000 38%);-webkit-mask-image:linear-gradient(to top,transparent,#000 38%);max-height:46%}
+/* F · whisper wall: the whole thread always on the board in faint ink, the newest in ink, no surface; the drawing over all of it */
+.v-wall .msgs{width:100%;padding:34px 14px 2px;flex:1;justify-content:flex-end;mask-image:none;-webkit-mask-image:none;color:var(--faint)}
+.v-wall .m.me{color:var(--faint)} .v-wall .m .t{color:var(--rule-strong)}
+.v-wall .m:nth-last-child(-n+2){color:var(--quiet)} .v-wall .m.me:nth-last-child(-n+2){color:var(--fg)} .v-wall .m:last-child{color:var(--fg)}
+.v-wall .compose{width:100%}
+/* G · the seam: the thread right-aligned against the seam, where freeze and send cross; the prompt at the bottom right */
+.v-seam .msgs{margin-left:auto;text-align:right;padding-right:16px;width:62%}
+.v-seam .m{grid-template-columns:1fr 40px} .v-seam .m .t{order:2;text-align:left} .v-seam .m .b{order:1}
+.v-seam .m.me .b::before{content:""} .v-seam .m.me .t::before{content:"❮ ";color:var(--fg)}
+.v-seam .compose{margin-left:auto;flex-direction:row-reverse;padding:0 16px 0 8px}
+.v-seam .compose .ps{margin:0 0 0 6px;transform:scaleX(-1)} .v-seam .compose .hint{text-align:right;margin:0 8px 0 0} .v-seam .compose .mic{margin-right:auto}
+.v-seam .head{left:auto;right:0}
+/* ---- the second sheet (Edson 03:57): seven ways for the terminal to collapse. Each board shows its rest; a tap opens it (the class
+   swaps to the open way), a tap closes it. The open ways are the ones above: full drop, half drop, game chat. */
+.brd[data-open]{cursor:pointer}
+.v-full .chat{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.v-full .msgs,.v-full .compose{width:100%;mask-image:none;-webkit-mask-image:none}
+.v-full .msgs{padding-top:40px;flex:1;min-height:0;justify-content:flex-end} .v-full .compose{border-top:1px solid var(--rule)}
+/* H · the line: the thread folded to its last line, one line, cut with an ellipsis; the prompt under it */
+.v-line .msgs{mask-image:none;-webkit-mask-image:none;width:100%}
+.v-line .m:not(:last-child),.v-line .fn{display:none}
+.v-line .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* I · the dot: nothing on the board but the label, with the count of what came while it was folded; the prompt folded too */
+.v-dot .msgs,.v-dot .compose{display:none}
+.v-dot .head::after{content:" · 2 new";color:var(--fg);letter-spacing:0}
+/* J · the tab: a tab on the bottom edge of the board, the word on it; pull it up and the terminal comes with it (half) */
+.v-tab .msgs,.v-tab .compose,.v-tab .head{display:none}
+.v-tab .chat::after{content:"chat";position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:5px 16px;border:1px solid var(--rule-strong);border-bottom:0;font-size:11px;letter-spacing:.08em;color:var(--quiet)}
+/* K · timed: only the prompt stays; a line shows when it arrives and leaves by itself a while later (a game's chat); here one is leaving */
+.v-timed .msgs{mask-image:none;-webkit-mask-image:none;width:100%}
+.v-timed .m:not(:last-child),.v-timed .fn{display:none}
+.v-timed .m:last-child{opacity:.3}
+/* L · the ruler: the thread folded to its times, a column of moments down the left edge; tap a time, the thread opens there */
+.v-ruler .msgs{mask-image:none;-webkit-mask-image:none;width:auto;flex:1;justify-content:flex-end;padding-top:40px;gap:6px}
+.v-ruler .b{display:none} .v-ruler .m{grid-template-columns:40px} .v-ruler .m.me{margin-top:10px} .v-ruler .m.me .t{color:var(--quiet)} .v-ruler .m:last-child .t{color:var(--fg)}
+/* M · the stack: each message folded to a hairline as long as it was, his in ink, the session's in the rule; a trace of the thread */
+.v-stack .msgs{mask-image:none;-webkit-mask-image:none;width:100%;gap:5px;padding-bottom:8px}
+.v-stack .m{display:block;height:1px;background:var(--rule-strong);width:var(--w)} .v-stack .m.me{background:var(--fg);margin-top:6px}
+.v-stack .m .t,.v-stack .m .b{display:none}
+/* N · the splitter: the terminal is a sash across the board, dragged to where the hand wants it: a third here, half, all, none; a handle on its edge */
+.v-split .chat{top:66%;background:color-mix(in srgb,var(--bg) 82%,transparent);border-top:1px solid var(--rule)}
+.v-split .chat::before{content:"";position:absolute;top:-2px;left:calc(50% - 18px);width:36px;height:3px;background:var(--quiet)}
+.v-split .msgs,.v-split .compose{width:100%;mask-image:none;-webkit-mask-image:none}
+.v-split .msgs{flex:1;justify-content:flex-end;padding-top:8px} .v-split .head{display:none}
+.v-half .chat::before{content:"";position:absolute;top:-2px;left:calc(50% - 18px);width:36px;height:3px;background:var(--quiet)}
+/* ---- the third sheet (Edson 04:09): N's sash crossed with K's fading, then a sash you drag, then the tools on top. */
+.v-sash .chat{top:var(--sash,66%);border-top:1px solid var(--rule)}
+.v-sash .msgs,.v-sash .compose{width:100%;mask-image:none;-webkit-mask-image:none}
+.v-sash .msgs{flex:1;min-height:0;justify-content:flex-end;padding-top:10px;mask-image:linear-gradient(to bottom,transparent,#000 36px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 36px)}   /* the thread fades into the sash's edge, never a hard cut */
+.v-sash .head{top:auto;bottom:100%;padding-bottom:6px}                                           /* the label rides on the sash's edge */
+.handle{position:absolute;top:-22px;left:0;right:0;height:44px;cursor:ns-resize;touch-action:none;z-index:4}   /* 44 under the finger; the bar is what shows */
+.handle::after{content:"";position:absolute;top:20px;left:calc(50% - 18px);width:36px;height:3px;background:var(--quiet)}
+.v-sash .m{transition:opacity var(--t-slow) var(--ease)}
+/* O · the sash, bare, the lines fading by age: the last in ink, each older one fainter, the oldest nearly gone; no surface at all */
+.v-age .m:nth-last-child(2){opacity:.8} .v-age .m:nth-last-child(3){opacity:.62} .v-age .m:nth-last-child(4){opacity:.48} .v-age .m:nth-last-child(5){opacity:.36} .v-age .m:nth-last-child(n+6){opacity:.25}
+/* P · the sleeping sash: a surface under it, and the whole sash dims a few seconds after the last line, waking on a touch or an arrival */
+.v-sleep .chat{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.v-sleep .msgs,.v-sleep .compose,.v-sleep .head{opacity:.38}
+/* Q · the settling sash: bare, fading by age, and the sash itself settles onto the last line after a while; it grows when a line arrives, then settles again. Here, settled. */
+.v-settle .chat{top:auto}
+.v-settle .m:not(:nth-last-child(-n+2)){display:none} .v-settle .m:nth-last-child(2){opacity:.5}
+.v-settle .m .fn{display:none} .v-settle .m .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-settle .msgs{padding-top:6px;mask-image:none;-webkit-mask-image:none}
+/* R · the drag: O's sash with a live handle; drag it where the hand wants it */
+/* S · tools on top: the drawing's tools along the top edge, the sash owns the bottom edge of the board; drag too */
+.v-top .tools{top:0;bottom:auto;border-bottom:1px solid var(--rule)}
+.v-top .chat{bottom:0}
+.v-top>img{top:44px;height:calc(100% - 44px)}
+/* ---- the fourth sheet (Edson 04:14): the drawing tools on the side, on his own print of the iPad (2732 × 2048, so 1366 × 1024 css px:
+   the tile is the iPad, one to one). The old row of tools at the foot of the board is blacked out; the rail is drawn in; the chat is the
+   sash of O (fading by age), draggable. The right half is his print as it was (the old chat column still in it). */
+.fit{position:relative;width:100%;max-width:1366px;aspect-ratio:1366/1024;overflow:hidden;border:1px solid var(--rule)}
+.ipad{position:absolute;left:0;top:0;width:1366px;height:1024px;transform-origin:0 0;background:var(--bg)}
+.ipad>img.base{position:absolute;left:0;top:0;width:1366px;height:1024px}
+.ipad .cover{position:absolute;left:0;top:950px;width:683px;height:74px;background:var(--bg)}
+.ipad .bb{position:absolute;left:0;top:75px;width:683px;height:875px;overflow:hidden}                /* the board's box: the chat and the rail live in it */
+.ipad .bb>img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none;z-index:2}
+.ipad .bb .chat{inset:0}
+.rail{position:absolute;top:0;bottom:0;width:48px;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-family:var(--mono);font-size:11px;color:var(--quiet);z-index:3}
+.rail span{height:40px;display:flex;align-items:center;justify-content:center;min-width:36px}
+.rail span.on{color:var(--fg)} .rail span.on b{font-weight:400;border-bottom:1px solid var(--fg);line-height:1.2}
+.rail i{display:block;width:12px;height:12px;border-radius:50%;background:var(--fg)} .rail i.y{background:var(--warn)} .rail i.g{background:var(--ok)} .rail i.b{background:var(--busy)} .rail span.pick i{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--fg)}
+.rail .gap{height:18px}
+.rail.l{left:0} .rail.r{right:0}
+.rl .chat{left:48px} .rr .chat{right:48px}
+.rail.seam{padding-top:0} .rail.seam .g1{margin-top:8px} .rail.seam .g2{margin-top:62px} .rail.seam .g3{margin-top:70px}   /* the three groups between the marks on the seam (freeze at 305, send at 768) */
+/* ---- the fifth sheet (Edson 04:33, on his print of 04:29): the tools in two columns at the bottom right of the board, the terminal at
+   the left as it is now; a tap on the prompt or on the text opens it to the whole screen; the first stroke folds it back. Live: tap, drag. */
+.ipad .cover2{position:absolute;left:0;top:830px;width:683px;height:194px;background:var(--bg)}
+.ipad .bb2{position:absolute;left:0;top:75px;width:683px;height:875px;overflow:hidden;pointer-events:none;z-index:3}
+.ipad .bb2>img{position:absolute;inset:0;width:100%;height:auto;mix-blend-mode:screen}
+.grid2{position:absolute;right:34px;bottom:4px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:auto;font-family:var(--mono);font-size:11px;color:var(--quiet);z-index:4}   /* two lines (04:44), not two columns */
+.grid2 .row{display:flex;align-items:center}
+.grid2 span{height:40px;min-width:36px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+.grid2 .inks{display:flex;align-items:center;cursor:pointer} .grid2 .inks i{margin:0 8px}
+.grid2 .inks.fold i:not(.pick){display:none}                                                 /* Y: the inks folded to the one in hand; a tap opens the four */
+.grid2 span.on{color:var(--fg)} .grid2 span.on b{font-weight:400;border-bottom:1px solid var(--fg);line-height:1.2}
+.grid2 i{display:block;width:12px;height:12px;border-radius:50%;background:var(--fg)} .grid2 i.y{background:var(--warn)} .grid2 i.g{background:var(--ok)} .grid2 i.b{background:var(--busy)} .grid2 i.pick{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--fg)}
+.grid2 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ipad .chat2{position:absolute;left:0;top:75px;width:683px;height:875px;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;font-family:var(--chat-font,"Iosevka",var(--mono));font-size:13px;line-height:1.4;color:var(--quiet);transition:background-color var(--t) var(--ease)}
+.ipad .chat2 .head{position:absolute;left:0;top:0;padding:8px 14px;font-size:11px;letter-spacing:.08em;color:var(--faint)} .ipad .chat2 .head::before{content:"● ";color:var(--rule-strong)}
+.ipad .chat2 .msgs{max-height:46%;cursor:pointer;justify-content:flex-end;width:54%;padding:0 6px 2px 8px}      /* narrower, and the text nearer the left edge (04:44) */
+.ipad .chat2 .m{grid-template-columns:34px 1fr}
+.ipad .chat2 .compose{width:54%;padding-left:8px}
+.ipad .chat2 .mic{display:flex;align-items:center;justify-content:center;color:var(--quiet)} .ipad .chat2 .mic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}   /* the end of the thread shows, the rest spills up under the mask */
+.ipad .chat2 .compose{cursor:text}
+.ipad.big .chat2{inset:0;width:auto;height:auto;background:color-mix(in srgb,var(--bg) 82%,transparent);justify-content:flex-start;padding-top:48px;z-index:5}
+.ipad.big .chat2 .msgs{max-height:none;flex:1;min-height:0;overflow:auto;width:auto;max-width:96ch;mask-image:none;-webkit-mask-image:none;padding:6px 20px 4px}
+.ipad.big .chat2 .compose{width:auto;max-width:96ch;padding-left:20px;border-top:1px solid var(--rule)}
+.ipad.big .chat2 .head{color:var(--fg);padding-left:20px}
+.ipad.big .bb2{z-index:6}                                                     /* the drawing stays on top of the open terminal too */
+@media (max-width:540px){ .sheet{grid-template-columns:1fr} .brd,figcaption{max-width:100%} }
+</style>
+</head>
+<body>
+<h1>the chat on the board</h1>
+<p class="lede">Seven ways for the terminal to lie on the drawing, the same thread and the same board on each, at the size of the iPad pane, Iosevka 13. The drawing is screened over every one of them, as the live canvas is: the strokes always on top. The label (● cravado) is the handle that drops the whole thread in A, C, D, E and G.</p>
+<div class="sheet" id="sheet"></div>
+<h1 style="margin-top:60px">and seven ways to collapse</h1>
+<p class="lede">Each board rests folded. Tap it: it opens the way its caption says. Tap again: it folds. What it folds to is the question; the open way is one of the seven above.</p>
+<div class="sheet" id="sheet2"></div>
+<h1 style="margin-top:60px">the sash, fading</h1>
+<p class="lede">N crossed with K: the terminal is a sash across the board, and what is on it fades. Then the sash with a live handle, drag it; and the drawing tools moved to the top edge so the sash owns the bottom. O, P and Q are still; R and S drag.</p>
+<div class="sheet" id="sheet3"></div>
+<h1 style="margin-top:60px">the tools on the side</h1>
+<p class="lede">On your print of the iPad, one to one: the row of tools leaves the foot of the board for a rail on one side, and the chat is the sash of O, draggable. The right half is the print as it was. Four ways: the rail at the left edge, the rail on the seam between the marks, the rail left with the words at the seam, and the tools split over both sides.</p>
+<div id="sheet4" style="display:grid;gap:40px"></div>
+<h1 style="margin-top:60px">the terminal on the left, the tools in two columns</h1>
+<p class="lede">On the print of 04:29, one to one, live. The tools leave the row for two columns at the bottom right of the board; signs is an icon. The terminal stays where and as big as it is now. Tap the prompt or the text: it opens to the whole screen, the drawing still over it. Draw a stroke anywhere (drag with the mouse, or the Pencil): it folds back.</p>
+<div id="sheet5" style="display:grid;gap:40px"></div>
+<script>
+const T = [
+  { who: 'me', t: '08:09', b: 'B6 · shield foot › B6 shield on its foot', fn: 'board.png' },
+  { who: 'it', t: '08:11', b: "v1.1, your cut away: the run under the return is gone along your curve. The foot is now just the fold and the reach behind the face, 26 × 47 × 30. Stamped.", fn: 'board.png' },
+  { who: 'me', t: '08:12', b: 'B6 · shield foot › B6 shield on its foot', fn: 'board.png' },
+  { who: 'it', t: '08:12', b: "v1.2, snuggier: the slot is 3.10 on the straights (was 3.15, the corner test felt perfect there), the extra room round the bend halved, 0.2 a side. Stamped." },
+  { who: 'me', t: '08:16', b: 'B6 · shield foot › B6 shield on its foot', fn: 'board.png' },
+  { who: 'it', t: '08:16', b: "v1.4: the low channel from your dash + hatch (7 tall, along the whole return, round the bend, 17 along the face, 23 behind it), the slot 3.10 snug, the top edges rounded 1.4. 26 × 94 × 7, one piece, stamped.", fn: 'board.png' },
+  { who: 'me', t: '08:19', b: 'real measure of the green wall, face to face', fn: 'board.png' },
+  { who: 'it', t: '08:19', b: "Got your measure: 62.3 face to face, now the shield's real size (measured, it was 63 from the first drawing). v1.5: the slot along the return and the bridge follow it, 0.7 shorter. Everything else as v1.4. Stamped." },
+];
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const one = (m) => `<div class="m ${m.who}"><span class="t">${m.t}</span><span class="b">${esc(m.b)}${m.fn ? `\n<span class="fn">▣ ${m.fn}</span>` : ''}</span></div>`;
+const lines = (n, rev) => { const l = T.slice(-n).map(one); return (rev ? l.reverse() : l).join(''); };
+const compose = `<div class="compose"><span class="ps">❯</span><span class="cur"></span><span class="hint">say something</span><span class="mic"></span></div>`;
+const tools = `<div class="tools"><span>undo</span><span>redo</span><span>2H</span><span class="on">HB</span><span>4B</span><span>eraser</span><i></i><i class="y"></i><i class="g"></i><i class="b"></i><span>signs</span><span>+</span></div>`;
+const V = [
+  { k: 'game', cap: 'game chat · as it is live now: the last lines at the bottom left, the older ones fading up; the Pencil goes through them; the whole thread drops on a tap of the label.', n: 4 },
+  { k: 'half', cap: 'half drop · the terminal takes the lower half of the board on a black surface, the thread whole and scrolling, the prompt under it; the drawing over the lot. The upper half stays bare for the drawing.', n: 8 },
+  { k: 'sub', cap: 'subtitle · only the last exchange, centred at the foot like a line of a film: his words small, the answer in ink at 15. Nothing else on the board until the label is tapped.', n: 2 },
+  { k: 'gut', cap: 'gutter · a column along the left edge, full height, the thread running up and fading at the top, no times, the prompt at its foot. The drawing keeps the right 60% to itself, but may cross.', n: 8 },
+  { k: 'feed', cap: 'feed · the newest at the top under the label, the prompt right there, the older lines running down and fading, like a game’s feed or quake’s few lines. The lower board, where the hand draws most, stays bare.', n: 4, rev: 1 },
+  { k: 'wall', cap: 'whisper wall · the whole thread always on the board, in faint ink, the last exchange in ink; no surface, no fade, the drawing over all of it. Nothing to drop: it is all there, quiet.', n: 8 },
+  { k: 'seam', cap: 'the seam · the thread right-aligned against the seam, where freeze and send cross between the drawing and the panes; the prompt at the bottom right, the mic at the left end of it.', n: 4 },
+];
+const C = [
+  { k: 'line', o: 'full', cap: 'the line · the thread folds to its last line, one line, cut short; the prompt under it. A tap, or a word typed, drops the whole thread.', n: 4 },
+  { k: 'dot', o: 'full', cap: 'the dot · nothing on the board but the label, and the count of what came while it was folded; even the prompt is away. The ` key or a tap on the label drops the thread; a word typed opens it too.', n: 4 },
+  { k: 'tab', o: 'half', cap: 'the tab · a tab on the bottom edge, the word on it; pull it up and the terminal comes with it to half the board. Nothing else at rest.', n: 8 },
+  { k: 'timed', o: 'full', cap: 'timed · only the prompt stays; a line shows when it arrives and leaves by itself a few seconds later, as a game’s chat does (one is leaving here). The label drops the whole thread when it is wanted.', n: 4 },
+  { k: 'ruler', o: 'full', cap: 'the ruler · the thread folds to its times, a column of moments down the left edge, his moments in quiet, the last in ink; tap a time and the thread opens at it.', n: 8 },
+  { k: 'stack', o: 'game', cap: 'the stack · each message folds to a hairline as long as it was, his in ink, the session’s in the rule: the thread as a trace. A tap unfolds the last lines (A).', n: 8 },
+  { k: 'split', o: 'half', cap: 'the splitter · the terminal is a sash across the board with a handle on its edge, dragged to where the hand wants it: a third here, half, all of it, none. The open way is where it was last left.', n: 8 },
+];
+const stackW = (m) => `style="--w:${Math.min(300, 20 + m.b.length * 1.1).toFixed(0)}px"`;
+const linesW = (n) => T.slice(-n).map((m) => one(m).replace('<div class="m ', `<div ${stackW(m)} class="m `)).join('');
+document.getElementById('sheet2').innerHTML = C.map((v, i) => `<figure><div class="brd v-${v.k}" data-rest="v-${v.k}" data-open="v-${v.o}">
+  <div class="chat"><span class="head">cravado</span><div class="msgs">${linesW(v.n)}</div>${compose}</div>
+  <img src="board-for-variants.png" alt="">${tools}</div>
+  <figcaption><b>${'HIJKLMN'[i]}</b>${v.cap}</figcaption></figure>`).join('');
+document.querySelectorAll('.brd[data-open]').forEach((b) => b.addEventListener('click', () => {
+  const open = b.classList.contains(b.dataset.open) && !b.classList.contains(b.dataset.rest) || b.classList.contains(b.dataset.open) && b.dataset.open !== b.dataset.rest;
+  b.classList.remove(b.dataset.open, b.dataset.rest); b.classList.add(open ? b.dataset.rest : b.dataset.open);
+}));
+const D = [
+  { k: 'v-sash v-age', cap: 'the sash, fading by age · N’s sash, bare, at a third; the last line in ink, each older one fainter, the oldest nearly gone. No surface: the drawing shows through everything.', n: 8, sash: '58%' },
+  { k: 'v-sash v-sleep', cap: 'the sleeping sash · a surface under the sash, and the whole of it dims a few seconds after the last line (K’s fade, on the sash instead of the line). A touch, a typed word or an arrival wakes it. Here, asleep.', n: 8, sash: '58%' },
+  { k: 'v-sash v-age v-settle', cap: 'the settling sash · bare, fading by age, and the sash itself settles onto the last line a while after it; a line arriving grows it to where it was, then it settles again. Here, settled.', n: 8 },
+  { k: 'v-sash v-age drag', cap: 'the drag · the sash of O with a live handle. Drag the bar: the sash follows the hand, from a few lines to all of the board. Where it is left is where it stays.', n: 8, sash: '50%' },
+  { k: 'v-sash v-age v-top drag', cap: 'tools on top · the drawing tools along the top edge of the board, where they do not meet the sash; the sash owns the bottom edge, prompt and all. Drag it too.', n: 8, sash: '62%' },
+];
+document.getElementById('sheet3').innerHTML = D.map((v, i) => `<figure><div class="brd ${v.k}">
+  <div class="chat" ${v.sash ? `style="--sash:${v.sash}"` : ''}><div class="handle"></div><span class="head">cravado</span><div class="msgs">${linesW(v.n)}</div>${compose}</div>
+  <img src="board-for-variants.png" alt="">${tools}</div>
+  <figcaption><b>${'OPQRS'[i]}</b>${v.cap}</figcaption></figure>`).join('');
+document.querySelectorAll('.drag').forEach((b) => {
+  const chat = b.querySelector('.chat'); let on = false;
+  const set = (e) => { const r = b.getBoundingClientRect(); const p = Math.max(0.06, Math.min(0.88, (e.clientY - r.top) / r.height)); chat.style.setProperty('--sash', (p * 100).toFixed(1) + '%'); };
+  b.addEventListener('pointerdown', (e) => { if (!e.target.closest('.handle')) return; on = true; try { b.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+  b.addEventListener('pointermove', (e) => { if (on) set(e); });
+  b.addEventListener('pointerup', () => { on = false; }); b.addEventListener('pointercancel', () => { on = false; });
+});
+const railL = `<div class="rail l"><span>undo</span><span>redo</span><span class="gap"></span><span>2H</span><span class="on"><b>HB</b></span><span>4B</span><span>eraser</span><span class="gap"></span><span class="pick"><i></i></span><span><i class="y"></i></span><span><i class="g"></i></span><span><i class="b"></i></span><span class="gap"></span><span>signs</span><span>+</span><span>⋯</span></div>`;
+const railSeam = `<div class="rail r seam"><span class="g1">undo</span><span>redo</span><span class="g2">2H</span><span class="on"><b>HB</b></span><span>4B</span><span>eraser</span><span class="pick"><i></i></span><span><i class="y"></i></span><span><i class="g"></i></span><span><i class="b"></i></span><span class="g3">signs</span><span>+</span><span>⋯</span></div>`;
+const railGrades = `<div class="rail l"><span>2H</span><span class="on"><b>HB</b></span><span>4B</span><span>eraser</span><span class="gap"></span><span class="pick"><i></i></span><span><i class="y"></i></span><span><i class="g"></i></span><span><i class="b"></i></span></div>`;
+const railActs = `<div class="rail r seam"><span class="g1">undo</span><span>redo</span><span class="g3" style="margin-top:430px">signs</span><span>+</span><span>⋯</span></div>`;
+const E = [
+  { cap: 'rail at the left edge · every tool of the row, top to bottom: undo redo · 2H HB 4B eraser · the four inks · signs + history. The sash runs from the rail to the seam.', rails: railL, cls: 'rl v-sash v-age drag', sash: '64%' },
+  { cap: 'rail on the seam · the tools beside the marks, in three groups: undo redo above freeze, grades and inks between the marks, signs + history under send. The hand’s tools where the hand crosses to the pane. The sash runs from the left edge to the rail.', rails: railSeam, cls: 'rr v-sash v-age drag', sash: '64%' },
+  { cap: 'rail left, words at the seam · the tools on the left edge and the chat as G, right-aligned against the seam, the prompt at the bottom right; the drawing between them.', rails: railL, cls: 'rl v-seam', sash: '' },
+  { cap: 'split · grades and inks on the left rail, the acts (undo redo · signs + history) on the seam; the sash between the two rails.', rails: railGrades + railActs, cls: 'rl rr v-sash v-age drag', sash: '64%' },
+];
+document.getElementById('sheet4').innerHTML = E.map((v, i) => `<figure><div class="fit"><div class="ipad"><img class="base" src="ipad-2026-10-24_04-13.jpg" alt=""><div class="cover"></div>
+  <div class="bb ${v.cls}"><div class="chat" ${v.sash ? `style="--sash:${v.sash}"` : ''}>${v.cls.includes('v-sash') ? '<div class="handle"></div>' : ''}<span class="head">cravado</span><div class="msgs">${linesW(v.cls.includes('v-seam') ? 4 : 8)}</div>${compose}</div>${v.rails}<img src="board-ipad.png" alt=""></div>
+  </div></div><figcaption><b>${'TUVW'[i]}</b>${v.cap}</figcaption></figure>`).join('');
+const fitAll = () => document.querySelectorAll('.fit').forEach((f) => { f.querySelector('.ipad').style.transform = `scale(${f.clientWidth / 1366})`; });
+fitAll(); addEventListener('resize', fitAll);
+const SIGN = `<svg viewBox="0 0 24 24"><path d="M4 16c3-8 6-8 8 0s5 8 8 0"/><circle cx="4" cy="16" r="1.2" fill="currentColor" stroke="none"/></svg>`;   /* signs: one gesture, a stroke with its start */
+const MICI = `<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const rows2 = (fold) => `<div class="grid2"><div class="row"><span>undo</span><span>redo</span><span>2H</span><span class="on"><b>HB</b></span><span>4B</span><span>eraser</span></div>
+  <div class="row"><span class="inks ${fold ? 'fold' : ''}"><i class="pick"></i><i class="y"></i><i class="g"></i><i class="b"></i></span><span>${SIGN}</span><span>+</span><span>⋯</span></div></div>`;
+const compose2 = compose.replace('<span class="mic"></span>', `<span class="mic">${MICI}</span>`);
+const tile5 = (id, fold) => `<figure><div class="fit"><div class="ipad" id="${id}"><img class="base" src="ipad-2026-10-24_04-29.jpg" alt=""><div class="cover2"></div>
+  <div class="chat2"><span class="head">cravado</span><div class="msgs">${linesW(8)}</div>${compose2}</div>
+  <div class="bb2"><img src="board-ipad2.png" alt="">${rows2(fold)}</div></div></div>`;
+document.getElementById('sheet5').innerHTML = tile5('ipad5', false) + `<figcaption><b>X</b>the terminal at the left, narrower and nearer the edge, the mic with its icon; the tools in two lines at the bottom right: undo redo 2H HB 4B eraser over the inks, signs, +, history. Tap the text or the prompt to open the terminal to the screen, draw to fold it.</figcaption></figure>`
+  + tile5('ipad6', true) + `<figcaption><b>Y</b>the same, and the inks fold too: only the one in hand shows; a tap on it opens the four, a pick folds them again.</figcaption></figure>`;
+document.querySelectorAll('#sheet5 .ipad').forEach((ip) => { let p0 = null, drew = false;
+  ip.addEventListener('pointerdown', (e) => { if (e.target.closest('.grid2')) return; p0 = [e.clientX, e.clientY]; drew = false; });
+  ip.addEventListener('pointermove', (e) => { if (!p0 || drew) return; if (Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 6 || e.pointerType === 'pen') { drew = true; ip.classList.remove('big'); } });
+  ip.addEventListener('pointerup', (e) => { if (p0 && !drew && e.target.closest('.chat2 .msgs, .chat2 .compose')) { ip.classList.add('big'); const m = ip.querySelector('.msgs'); m.scrollTop = m.scrollHeight; } p0 = null; });
+  ip.addEventListener('pointercancel', () => { p0 = null; });
+  const inks = ip.querySelector('.inks');
+  inks.addEventListener('click', (e) => { const dot = e.target.closest('i'); if (inks.classList.contains('fold')) { inks.classList.remove('fold'); return; }
+    if (dot && ip.id === 'ipad6') { inks.querySelectorAll('i').forEach((i) => i.classList.remove('pick')); dot.classList.add('pick'); inks.classList.add('fold'); } });
+});
+document.getElementById('sheet').innerHTML = V.map((v, i) => `<figure><div class="brd v-${v.k}">
+  <div class="chat"><span class="head">cravado</span><div class="msgs">${lines(v.n, v.rev)}</div>${compose}</div>
+  <img src="board-for-variants.png" alt="">${tools}</div>
+  <figcaption><b>${'ABCDEFG'[i]}</b>${v.cap}</figcaption></figure>`).join('');
+</script>
+</body>
+</html>

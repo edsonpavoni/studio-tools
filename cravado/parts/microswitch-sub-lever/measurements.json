@@ -1,0 +1,57 @@
+[
+  {
+    "id": "F-018",
+    "dim": "hole_d",
+    "what": "mounting hole diameter",
+    "value": 2,
+    "who": "Edson",
+    "at": "2026-10-30 22:16",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-019",
+    "dim": "lever_free",
+    "what": "lever tip height above the body, free",
+    "value": 3.8,
+    "who": "Edson",
+    "at": "2026-10-30 22:17",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-020",
+    "dim": "hole_pitch",
+    "what": "mounting holes, centre to centre",
+    "value": 6.5,
+    "who": "Edson",
+    "at": "2026-10-30 22:19",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-021",
+    "dim": "lever_click",
+    "what": "lever tip height above the body at the click",
+    "value": 2,
+    "who": "Edson",
+    "at": "2026-10-30 22:20",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  },
+  {
+    "id": "F-022",
+    "dim": "hole_from_pins",
+    "what": "holes' centre line to the pin side of the body",
+    "value": 1.5,
+    "who": "Edson",
+    "at": "2026-10-30 22:21",
+    "instrument": "caliper",
+    "note": "",
+    "extrapolated": []
+  }
+]

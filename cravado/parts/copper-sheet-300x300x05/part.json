@@ -1,0 +1,77 @@
+{
+  "id": "copper-sheet-300x300x05",
+  "name": "copper sheet 300 x 300 x 0.5 (Edson's plate)",
+  "sku": "",
+  "status": "caliper-verified",
+  "status_note": "Edson 2026-10-26 20:08: 'I have this 30x30 copper plate, .5mm tick'. Photo: projects/ipad-wedge/photos/2026-10-26_20-06_iphone_ipad-on-orange-slab.jpg (the plate under the iPad). The flat pattern keeps 10 mm of slack along the fold direction so a plate a millimetre short still works.",
+  "sources": {
+    "edson": "chat 2026-10-26 20:08, his words verbatim (relayed by the ipad-stand session)",
+    "photo": "DtMF photo 20:06"
+  },
+  "shape": {
+    "kind": "box",
+    "w": "w",
+    "d": "h",
+    "h": "t",
+    "r": 0
+  },
+  "dims": [
+    {
+      "id": "w",
+      "what": "width",
+      "value": 300,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-26 20:08: '30x30'",
+      "feature": "the flat pattern: flanges + panel across",
+      "confidence": "high",
+      "tol": 2
+    },
+    {
+      "id": "h",
+      "what": "height",
+      "value": 300,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-26 20:08: '30x30'",
+      "feature": "the flat pattern: hem, lip, panel, wall, foot along the fold direction",
+      "confidence": "high",
+      "tol": 2
+    },
+    {
+      "id": "t",
+      "what": "thickness",
+      "value": 0.5,
+      "unit": "mm",
+      "source": "measured",
+      "ref": "Edson 2026-10-26 20:08: '.5mm tick'",
+      "feature": "every bend allowance; the lip's height vs the glass",
+      "confidence": "high",
+      "tol": 0.05
+    },
+    {
+      "id": "temper",
+      "what": "temper (soft/annealed bends by hand; half-hard springs back)",
+      "value": "bends easily (soft)",
+      "unit": "",
+      "source": "measured",
+      "ref": "Edson 2026-10-27 01:57",
+      "feature": "how the bends are made",
+      "confidence": "high",
+      "ask": "Does it bend easily by hand over an edge, or does it fight and spring back?",
+      "ask_pt": "Dobra fácil na mão sobre uma quina, ou resiste e volta?",
+      "options": [
+        "bends easily (soft)",
+        "springs back (half-hard)",
+        "don't know"
+      ],
+      "why": "soft copper takes the 109° wall bend and the hem cleanly; half-hard needs over-bending and a brake",
+      "prev": {
+        "value": "unknown",
+        "source": "assumed",
+        "ref": "",
+        "confidence": "low"
+      }
+    }
+  ]
+}
