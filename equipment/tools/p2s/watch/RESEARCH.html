@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watching a print cheaply · research, 2026-10-22</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="watching-a-print-cheaply--research-2026-10-22">Watching a print
+cheaply · research, 2026-10-22</h1>
+<p>Edson asked (03:42) for a local triage layer so the session looks at
+a camera frame only when it matters, without losing quality, and for
+research into what others know first. This is a summary of the findings.
+Sources are at the end; anything anecdotal is marked as such.</p>
+<h2 id="what-is-already-running-on-the-p2s">What is already running on
+the P2S</h2>
+<p>The printer's own AI is on: <code>spaghetti_detector</code>,
+<code>first_layer_inspector</code> and <code>printing_monitor</code>,
+with <code>print_halt</code> true at medium sensitivity (read from the
+MQTT <code>xcam</code> block, 2026-10-22). On spaghetti the printer
+pauses itself, and <code>p2s.py watch</code> reports the pause at once
+as an ALERT.</p>
+<h2 id="what-others-found">What others found</h2>
+<ul>
+<li><strong>Bambu's AI in practice (anecdotal, mostly X1C and
+H2D):</strong> it misses some failures (30 min of spaghetti on black
+filament), and it pauses falsely on supports or infill and on "nozzle
+clumping". Dark filament makes detection harder. One owner had a layer
+shift caught once and missed on the repeat of the same print. No reports
+exist for the P2S yet. Detached parts and printing into air are not
+documented as detected.</li>
+<li><strong>Obico (The Spaghetti Detective):</strong> an open-source
+YOLO model that can run offline. It catches spaghetti, detachment, layer
+shifts and big blobs. It misses clogs, under-extrusion and early
+first-layer failures. Its false alarms are the same kinds as Bambu's
+(supports, dark-on-dark). It has no official Apple Silicon build; its
+ONNX weights could probably run with onnxruntime, but nobody documents
+that.</li>
+<li><strong>Comparing frames to a render of the G-code</strong> (Petsiuk
+&amp; Pearce; Duet3D): it works in the lab, but needs heavy calibration,
+and on real prints false alarms from shadows outnumbered true ones. Skip
+it.</li>
+<li><strong>Frame differencing:</strong> the known problems are
+auto-exposure and the moving toolhead. The fix is to mask the head or
+compare frames taken with the head in the same place.</li>
+<li><strong>When failures happen:</strong> most are first-layer adhesion
+problems (anecdotal, but every source agrees). Obico samples every 30–60
+s.</li>
+<li><strong>Signals besides the camera:</strong> HMS and error codes,
+pauses, filament runout, temperatures, and a layer counter that stops
+moving while the state still says printing. The P2S extruder also senses
+clogs itself (Bambu's claim).</li>
+<li><strong>Academic work:</strong> CAXTON (Nature Communications 2022)
+reaches 84% on extrusion parameters but does not detect warping or
+adhesion. YOLO spaghetti detectors reach about 77% mAP. A small model on
+its own is a mediocre detector.</li>
+</ul>
+<h2 id="our-own-baseline-11-watched-prints-2026-10-20-to-22">Our own
+baseline (11 watched prints, 2026-10-20 to 22)</h2>
+<p>Between two normal 5-min frames, 0–15% of the bed area changes, and
+up to about 24% when the head swings across or a tall part grows. A
+detector has to beat that noise.</p>
+<h2 id="sources">Sources</h2>
+<p>Obico: obico.io/blog/how-obico-ai-failure-detection-works · github
+TheSpaghettiDetective/obico-server (prediction.py, detection_model.py) ·
+github nberktumer/ha-bambu-lab-p1-spaghetti-detection Bambu forum:
+/t/spaghetti-detection-big-time-failure/5494 ·
+/t/ai-nozzle-clumping-false-positives/159066 ·
+/t/h2d-appears-to-be-false-spaghetti-alerting/247112 ·
+/t/major-xy-layer-shift-near-end-of-print/216350 Papers:
+arxiv.org/abs/2111.02703 (Petsiuk &amp; Pearce) ·
+duet3d.com/blog/FDM-anomaly-detection-research ·
+pmc.ncbi.nlm.nih.gov/articles/PMC9378646 (CAXTON)</p>
+<p class="foot">RESEARCH.md</p>
+</main>
+</body>
+</html>

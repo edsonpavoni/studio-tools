@@ -1,0 +1,42 @@
+{
+ "sunlu-pla+2-black|draft": {
+  "material": "PLA+",
+  "measured": "2026-10-30",
+  "hole_err": 0.2,
+  "pin_err": 0.0,
+  "holes": {
+   "4.0": 4.2
+  },
+  "pins": {},
+  "filament": {
+   "hole_coef_3": [
+    "0.1341"
+   ],
+   "hole_limit_min": [
+    "0.0880"
+   ],
+   "hole_limit_max": [
+    "0.2200"
+   ],
+   "counter_coef_3": [
+    "-0.0410"
+   ],
+   "counter_limit_min": [
+    "-0.0350"
+   ],
+   "counter_limit_max": [
+    "0.0330"
+   ],
+   "nozzle_temperature": [
+    "230"
+   ],
+   "nozzle_temperature_initial_layer": [
+    "230"
+   ]
+  },
+  "process": {
+   "circle_compensation_manual_offset": "0"
+  },
+  "note": "M3 heat-set insert coupon (dfm/fit-test/insert-m3-2026-10-30): Kadrick M3x5 best in drawn \u00d83.8 with factory compensation (Edson 2026-10-30 16:35 'its the best fit'), i.e. a vertical \u00d84 hole printed ~0.2 big. Only hole_coef_3 moves (\u22120.10 radius): holes under ~\u00d86 tighten, larger ones stay on the 0.088 floor (6705 housing unchanged). Pins not measured. Valid for this spool + draft + nozzle 230 (Edson 16:36)."
+ }
+}

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en" data-kind="board" data-face="sol" data-one="line"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>forno</title>
+<script>/* iPad always opens dark (nigredo), Edson 2026-10-26; the Mac keeps sol. iPadOS reports a Mac UA, so touch points tell them apart */
+if (/iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.documentElement.dataset.face = "nigredo";</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="forno"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? forno: a notice on the oven door. What goes in next, what is in the oven now, and whether anything is wrong with it.
+   board · sol · the six vessels. One column for the Superset pane beside the session (~780 px), raio's grammar (2026-10-22).
+   Top to bottom: header (state · printer · AMS) · warnings · NEXT (always first; full when nothing prints) · NOW (full while printing,
+   else one line) · runs · fits. aurum only for GO. Stop means pause (Edson): the page has pause, never cancel.
+   Motion (jeitinho MOTION.md; approved in research/motion/studies/forno, Edson 2026-10-23: "the line, smooth fill"): the register via motion.js, presentation only (no gesture moves a request, a gate or a timer), and one element, the line. */
+main{max-width:860px;margin:0 auto;padding:16px var(--edge) 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:var(--hit)}
+header h1{margin:0;display:flex;align-items:center;gap:12px}
+header .grow{flex:1}
+.sigil{width:30px;height:30px;flex:none}
+.dev{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-meta);color:var(--quiet)}
+.ams{display:inline-flex;gap:10px;font-size:var(--fs-label);color:var(--quiet)}
+.ams span{display:inline-flex;align-items:center;gap:4px}
+.ams i{width:9px;height:9px;border-radius:50%;border:1px solid var(--rule-strong);display:inline-block}
+.ams .on{color:var(--fg)}
+.alerts:empty{display:none}
+.alerts p{margin:10px 0 0;padding:6px 0 6px 12px;border-left:1px solid var(--warn);font-size:var(--fs-meta)}
+.alerts p.bad{border-left-color:var(--bad)}
+section{margin-top:var(--gap)}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:var(--hit);padding:6px 0;border-bottom:1px solid var(--rule)}
+.line .name{font-size:var(--fs-body)}
+.jobname{margin:4px 0 2px}
+.meta{font-size:var(--fs-meta);color:var(--quiet);margin:0 0 10px}
+/* the act: sticky so GO and pause stay in reach while the plate and checks scroll under (raio's dock) */
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
+.acts{display:flex;gap:10px;align-items:stretch}
+.acts button{min-height:56px;font-family:var(--serif);font-size:var(--fs-name);text-transform:none;letter-spacing:0;padding:0 24px}
+.acts .go{flex:1;color:var(--accent);border-color:var(--accent)}
+.acts .go:disabled{color:var(--faint);border-color:var(--rule)}
+.acts .hold{flex:1}   /* pause/resume as big as GO, in ink: aurum stays GO's only (Edson 22:55: "add a pause / resume", the small one went unseen) */
+.acts .small{font-family:var(--sans);font-size:var(--fs-meta);min-height:56px}
+.why{margin:6px 0 0;font-size:var(--fs-meta);color:var(--quiet)}
+.bedshot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+.bedshot img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+img{display:block;max-width:100%}
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+@media (max-width:640px){.pics,.bedshot{grid-template-columns:minmax(0,1fr)}}
+.pics figure{margin:0}.pics figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:3px}
+.pics img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--surface);border:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);margin:10px 0}   /* air between the viewer's key row and the camera (05:24) */
+.vw.none{display:none}
+.row .h:empty{display:none}
+.vw{position:relative}
+/* the info on the view: smaller, and it lets the mouse through to the model */
+.ov{position:absolute;top:10px;left:12px;right:12px;pointer-events:none}
+.ov .label{margin:0 0 2px}
+.ov .jobname{font-size:20px;margin:0}   /* vow 5 broken on purpose: between body 15 and name 26, Edson asked for "a little smaller" (05:21) */
+.ov .meta{font-size:var(--fs-label);margin:2px 0 6px}
+.ov .kv{font-size:var(--fs-label);margin:0}
+.ov .pill{pointer-events:auto}
+.row figure{margin:0}.row figure:empty{display:none}
+.row figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;   /* the whole frame, uncropped (Edson 08:40: "taller so we can see the entire thing"); 05:22 and 07:48 had cropped it */
+  border:1px solid var(--rule)}
+.row figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:3px}
+.viz,.plate{width:100%;aspect-ratio:16/10;   /* a little taller than 2:1 (Edson 05:23), still leaves room for the camera */
+  object-fit:contain;border:1px solid var(--rule);display:block;background:var(--surface)}
+.frame{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule);margin-top:10px}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.strip:empty{display:none}
+.strip a{border:0;width:76px}
+.strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+.strip span{display:block;font-size:var(--fs-label);color:var(--faint)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-meta)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+td small{color:var(--faint);font-size:var(--fs-label)}
+h2.label{margin:16px 0 4px}
+.checks{list-style:none;padding:0;margin:0;font-size:var(--fs-meta)}
+.checks li{padding:5px 0;border-bottom:1px solid var(--rule)}
+details summary{cursor:pointer;color:var(--quiet);font-size:var(--fs-meta);padding:6px 0;list-style:none}
+.time{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet)}
+.empty{color:var(--quiet)}
+.runs td:first-child{color:var(--quiet);font-family:var(--mono);white-space:nowrap}
+/* the hue code (jeitinho, 2026-10-22), as the approved study has it: printing = busy (it painted ok before 2026-10-23), finished = ok
+   until the next go, failed = bad, paused and a flagged frame = warn. .pill sets its own colour, so the hues need the pair. */
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)} .pill.busy{color:var(--busy)}
+[hidden]{display:none!important}
+/* the lift on what the hand taps that is not a button: the frames, the photo links (button:active is studio.css) */
+a{transition:opacity var(--t-quick) var(--ease)} a:active{opacity:.6}
+
+/* ── THE ONE ELEMENT · the line: raio's hairline (studio/raio/board/index.html), copied, on the Now card's 1px frame while the oven works,
+   then on the bed picture under GO (the photo of the finished part) once it is done, or on the Last card's plate when nothing is next.
+   Its reason: the heat coming up is the one thing the board cannot show; the dash laps the plate at raio's pace (one lap 3 s, linear: a
+   mechanism, not an easing) only while the printer heats (red: the nozzle is hot, MOTION.md "The line"), then the same frame fills
+   smoothly with the percent, in ink, then it rests green (ok, come and get it) or red (failed) until the next go. Paused, it stops where it is.
+   Vow 7 and principle 7 broken on purpose: this is the page's one loop, and it loops only while the oven is really heating. */
+.bedv{position:relative}
+.bedv a{display:block}
+.bedv svg.pilot{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bedv svg.pilot rect{fill:none;stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+.bedv svg.one.framing rect{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+.bedv svg.one.framing.paused rect{animation-play-state:paused}   /* pause: the dash stops where it is */
+.bedv svg.one.filling rect{opacity:1;animation:none;stroke:var(--fg);stroke-dasharray:var(--p,0) 1000}   /* ink: the part laid, caught up smoothly (raio fills red: its beam is red) */
+.bedv svg.one.done rect{opacity:1;animation:none;stroke:var(--ok);stroke-dasharray:1000 0}
+.bedv svg.one.failed rect{opacity:1;animation:none;stroke:var(--bad);stroke-dasharray:1000 0}
+.bedv svg.one.rest rect{opacity:0;animation:none;stroke-dasharray:1000 0}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){.bedv svg.one.framing rect{animation:none;stroke-dasharray:1000 0}}   /* the one rests: the whole frame simply red */
+html[data-one="line"] .nowbar{display:none}
+/* the look (Edson 2026-10-29: "see the next print, by clicking on it ... on top of everything with the 3D view, and a button to close"):
+   while the oven is busy Next folds to a line; tapping it lays the next plate over the page, 3D first, then what the card would say.
+   No GO in it: GO wakes on the card when the printer is free. */
+.nextline{cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}
+.sheet .in{max-width:860px;margin:0 auto;padding:12px var(--edge) 48px}
+.sheet .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--rule)}
+.sheet .top .grow{flex:1;min-width:0}
+.sheet .top .jobname{margin:0}
+.sheet .top button{min-height:var(--hit);padding:0 20px}
+.sheet .viz{aspect-ratio:4/3;margin:10px 0}   /* with the line, the frame is the progress; the bar returns if the line is ever taken off */
+</style></head>
+<body><main>
+<header>
+  <h1 class="name"><img class="sigil" src="icon-180.png" alt="">forno</h1>
+  <span id="state" class="pill fade">…</span>
+  <span class="grow"></span>
+  <span id="dev" class="dev"></span>
+  <span id="ams" class="ams"></span>
+  <span class="stamp" id="upd"></span>
+</header>
+<div id="alerts" class="alerts"></div>
+<!-- Next first, always (Edson, 2026-10-22); the one that does not matter now folds to a line -->
+<section id="nxt"></section>
+<section id="cur"></section>
+<section id="runs"></section>
+<section id="fits"></section>
+</main>
+<div class="sheet" id="sheet" hidden></div>
+<script src="motion.js"></script>
+<script>
+const f = p => p ? "/f/" + encodeURI(p) : "";   // every frame and render has its own name: no cache-buster, so redraws do not reload images
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins = m => m == null ? "?" : m >= 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min`;
+const clock = d => d.toTimeString().slice(0, 5);
+const hm = s => String(s || "").slice(11, 16);
+const icon = {ok:"✔", warn:"⚠", fail:"✖"}, cls = {ok:"ok", warn:"warn", fail:"bad"};
+const $ = id => document.getElementById(id);
+let D = {}, armed = null, busy = false, msg = "";
+
+// ── motion: the register of gestures (motion.js). Presentation only: every state, request and gate below is the same as before.
+// If motion.js does not load, plain hidden/text: a presentation file can never stall the draw (and with it pause and go).
+const M = typeof motion !== "undefined" ? motion : {show: el => { el.hidden = false; }, hide: (el, then) => { el.hidden = true; then && then(); },
+  become: (el, fn) => { fn && fn(); }, say: (el, t) => { el.textContent = t; }, construct: () => {}};
+let built = false;                                        // first draw: plain, under the construction; after it, the gestures
+const say = (el, t) => { if (built) M.say(el, t); else el.textContent = t; };
+function pill(el, word, hue){ for (const h of ["busy", "ok", "warn", "bad"]) el.classList.toggle(h, h === hue); say(el, word); }   // the fade: hue and word
+function setHTML(el, html){ if (el._h !== html){ el._h = html; el.innerHTML = html; } }
+const heating = L => L.state === "PREPARE" || (L.state === "RUNNING" && !!L.stage && L.stage !== "printing" && !(L.layer > 0));   // before the first layer: bed, levelling, nozzle
+
+function header(d){
+  const L = d.live || {}, cur = d.current || {}, fresh = d.live_age < 120;
+  const st = cur.status === "printing" ? (L.state === "PAUSE" ? ["paused", "warn"] : heating(L) ? ["starting", "busy"] : ["printing", "busy"])
+           : !fresh ? ["offline?", ""] : L.state === "FINISH" ? ["finished", "ok"] : L.state === "FAILED" ? ["failed", "bad"] : [String(L.state || "idle").toLowerCase(), ""];
+  pill($("state"), ...st);
+  setHTML($("dev"), `<i class="dot ${fresh ? "ok" : "off"}"></i>P2S`);
+  setHTML($("ams"), (L.ams || []).map(t =>
+    `<span class="${(d.next || {}).slot === t.slot ? "on" : ""}"><i style="background:#${/^[0-9a-f]{6}$/i.test(t.color) ? t.color : "000"}"></i>${t.slot} ${esc(t.type)}</span>`).join(""));
+}
+
+// alerts arrive and leave one by one (keyed by their text); a poll that says the same thing changes nothing
+function alerts(d){
+  const out = [], L = d.live || {}, n = d.next || {}, printing = (d.current || {}).status === "printing";
+  if(printing) (L.alerts || []).forEach(a => out.push(["bad", a]));
+  if(printing && d.live_age > 120) out.push(["warn", `status is ${Math.round(d.live_age / 60)} min old: no watch is running`]);
+  if(printing && L.espia && L.espia.why) out.push(["warn", `espia woke the session${L.espia.time ? " at " + L.espia.time : ""}: ${L.espia.why}`]);   // a flagged frame wants a look; it leaves with the next quiet frame
+  (n.checks || []).filter(c => c.level === "fail").forEach(c => out.push(["bad", c.text]));
+  const box = $("alerts"), keys = out.map(([k, t]) => k + "|" + t), live = [...box.children].filter(p => !p.classList.contains("leave"));
+  live.forEach(p => { if(!keys.includes(p.dataset.k)){ M.hide(p); setTimeout(() => { if(p.hidden) p.remove(); }, 260); } });
+  out.forEach(([k, t]) => {
+    const key = k + "|" + t;
+    if(live.some(p => p.dataset.k === key)) return;
+    const p = document.createElement("p"); p.dataset.k = key; p.className = k; p.textContent = t;
+    if(!built){ box.appendChild(p); return; }
+    p.hidden = true; box.appendChild(p); M.show(p);       // the arrival
+  });
+}
+
+// the act on the next plate: go → a fresh photo of the bed → "bed clear · start". The session picks up go.json and starts it.
+// Its three states share one place (the swap); the dock is built once per plate and only filled after.
+const DOCK = `<div class="dock" id="dock">
+  <div class="d-go"><div class="acts"><button class="go fade" onclick="arm()">go</button></div><p class="why fade"></p></div>
+  <div class="d-armed" hidden><div class="acts"><button class="go" onclick="fire()">bed clear · start</button><button class="small" onclick="disarm()">cancel</button></div>
+    <div class="bedshot"><img alt="" hidden><p class="empty" hidden>no photo</p><p class="why"></p></div></div>
+  <div class="d-given" hidden><div class="acts"><button class="go" disabled></button></div><p class="why"></p></div></div>`;
+function act(el, d){
+  const n = d.next, g = d.go || {}, printing = (d.current || {}).status === "printing", dock = el.querySelector(".dock");
+  const mine = g.file === n.file && g.sliced === n.sliced;
+  const mode = mine && g.state === "waiting" ? "given" : armed && armed.file === n.file && armed.sliced === n.sliced ? "armed" : "go";
+  const box = k => dock.querySelector(".d-" + k), q = (k, s) => box(k).querySelector(s);
+  if(dock._mode !== mode){                               // the swap: the old one leaves, then the new one arrives; the last call wins
+    const was = dock._mode; dock._mode = mode;
+    const out = ["go", "armed", "given"].filter(k => k !== mode && !box(k).hidden);
+    if(!was || !built || !out.length){ ["go", "armed", "given"].forEach(k => box(k).hidden = k !== mode); }
+    else { out.slice(1).forEach(k => box(k).hidden = true);
+      M.hide(box(out[0]), () => { if(dock._mode !== mode) return; const b = box(mode); if(b.classList.contains("leave")) b.classList.add("arrive"); M.show(b); }); }
+  }
+  if(mode === "given"){
+    const late = Date.now() / 1000 - g.epoch > 60;
+    q("given", "button").textContent = `go given ${String(g.time || "").slice(0, 5)}`;
+    const w = q("given", ".why"); w.classList.toggle("warn", late);
+    say(w, late ? "No session picked it up. Say go in the 3dprinter session." : "The session is starting it.");
+    return;
+  }
+  if(mode === "armed"){
+    const im = q("armed", "img");
+    if(armed.photo && im.getAttribute("src") !== f(armed.photo)) im.src = f(armed.photo);
+    im.hidden = !armed.photo; q("armed", ".empty").hidden = !!armed.photo;
+    q("armed", ".why").textContent = `The bed at ${armed.time.slice(0, 5)}. Clear? Start within a minute.`;
+    return;
+  }
+  const fails = (n.checks || []).some(c => c.level === "fail");
+  const why = printing ? "Go wakes when the printer is free." : fails ? "Go wakes when no check fails." : "";
+  const b = q("go", "button"); b.disabled = !!(why || busy);
+  say(b, busy ? "looking at the bed…" : "go");
+  say(q("go", ".why"), msg || why || `${mins(n.minutes)} · ${n.grams} g ${n.material} from ${n.slot}.`);
+}
+async function post(path, body){
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  return [r.status, await r.json().catch(() => ({}))];
+}
+async function arm(){
+  const n = D.next; busy = true; msg = ""; draw();
+  const [code, r] = await post("/api/arm", {file: n.file, sliced: n.sliced});
+  busy = false;
+  if(code === 200) armed = {file: n.file, sliced: n.sliced, nonce: r.nonce, photo: r.photo, time: r.time, until: Date.now() + 55000};
+  else msg = r.why || "go failed";
+  draw();
+}
+async function fire(){
+  const a = armed; armed = null;
+  const [code, r] = await post("/api/go", {file: a.file, sliced: a.sliced, nonce: a.nonce, photo: a.photo});
+  msg = code === 200 ? "" : (r.why || "go failed");
+  tick();
+}
+function disarm(){ armed = null; msg = ""; draw(); }
+let pauseArmed = 0;
+async function pause(what){
+  if(Date.now() - pauseArmed > 4000){ pauseArmed = Date.now(); msg = `tap ${what} again`; draw(); return; }
+  pauseArmed = 0; msg = `${what}…`; draw();
+  const [code, r] = await post("/api/" + what, {});
+  msg = r.line || (code === 200 ? "" : what + " failed"); tick();
+}
+
+function partsTable(n){
+  const ps = n.parts || [], ms = n.meshes || [];
+  if(!ps.length) return "";
+  return `<h2 class="label">Parts</h2><table>${ps.map((p, i) => {
+    const m = ms[i] || {}, [name, size] = String(p).split(" · ");
+    return `<tr><td>${esc(name)}</td><td class="num">${esc(size || "")}</td><td class="num">${m.contact_mm2 ?? ""} <small>mm² on bed</small></td>
+      <td class="num">${m.slender != null ? m.slender + " <small>: 1</small>" : ""}</td><td class="num">${m.support_s ? Math.round(m.support_s / 60) + " <small>min support</small>" : ""}</td></tr>`;
+  }).join("")}</table>`;
+}
+function checks(c){
+  if(!c || !c.length) return "";
+  const bad = c.filter(x => x.level !== "ok"), ok = c.filter(x => x.level === "ok");
+  const li = x => `<li><span class="${cls[x.level]}">${icon[x.level]}</span> ${esc(x.text)}</li>`;
+  return `<h2 class="label">Checks</h2><ul class="checks">${bad.map(li).join("")}</ul>
+    ${ok.length ? `<details><summary>✔ ${ok.length} pass</summary><ul class="checks">${ok.map(li).join("")}</ul></details>` : ""}`;
+}
+function timeLine(n){
+  const fs = n.features_s || {}, g = {walls: ["Outer wall", "Inner wall", "Overhang wall"], infill: ["Sparse infill", "Internal solid infill", "Top surface", "Bottom surface", "Bridge", "Gap infill"],
+    support: ["Support", "Support interface"], travel: ["Travel"], brim: ["Brim"]};
+  const parts = Object.entries(g).map(([k, ks]) => [k, ks.reduce((a, x) => a + (fs[x] || 0), 0)]).filter(([, v]) => v > 30);
+  return parts.length ? `<h2 class="label">Time</h2><p class="time">${parts.map(([k, v]) => `${k} ${Math.round(v / 60)}`).join(" · ")} min</p>` : "";
+}
+function shortSettings(s){
+  // the preset and what moved; the compensation keys are forno's own and not news
+  return String(s || "").split(", ").filter(x => !/circle_compensation|support_on_build_plate_only|support_type/.test(x)).join(" · ");
+}
+// one 3D view of the bed as the slicer arranged it (bed_model); the slicer's picture only when there is none
+// the camera beside the 3D bed (Edson, 04:50): what the bed is, next to what will be on it
+// info rides on top of the 3D view, smaller, so the view can be bigger (Edson, 05:21); the act (dock) sits between the 3D and the camera (Edson 11:15)
+// pilot: which frame carries the line in this card ("v" the plate's frame, "cam" the bed picture); fill: what a poll changes inside a card built once
+const card = (info, head, x, tail, cam, cap, pilot, fill) => ({info, head, model: x.bed_model || null, box: x.bed_box || null, plate: x.bed_model ? null : x.plate_png, tail, cam: cam || null, cap: cap || "", pilot, fill});
+
+function nextFull(n, d){
+  return card(`<h2 class="label">Next · <span class="pill warn">${esc(n.waiting || "waiting for your go")}</span></h2>
+    <p class="name jobname">${esc(n.name)}</p>
+    <p class="meta">${esc(n.for || "")}${n.for ? " · " : ""}sliced ${esc(hm(n.sliced))}</p>
+    <dl class="kv"><dt>Time</dt><dd>${mins(n.minutes)}</dd><dt>Plastic</dt><dd>${esc(n.grams)} g ${esc(n.material)} · AMS ${esc(n.slot)}</dd></dl>`,
+    DOCK, n, `
+    <dl class="kv">
+      <dt>Settings</dt><dd>${esc(shortSettings(n.settings))}</dd>
+      ${n.fit ? `<dt>Fit</dt><dd>${esc(n.fit.state === "off" ? "off" : `${n.filament} · ${n.fit.state === "measured" ? "tested " + n.fit.measured : "Bambu's factory correction"}`)}</dd>` : ""}</dl>
+    ${partsTable(n)}${checks(n.checks)}${timeLine(n)}`, ...bedNow(d), "cam", el => act(el, d));   // after a print the line rests on the bed picture (the finished part), where the go that fades it is given
+}
+// Next: the bed as the camera last saw it (the GO photo, else the end photo of the last print)
+function bedNow(d){
+  const L = d.live || {}, c = d.current || {}, g = d.go || {};
+  if(armed && armed.photo) return [armed.photo, "bed " + armed.time.slice(0, 5)];
+  if(g.bed_photo && g.state !== "started") return [g.bed_photo, "bed " + String(g.time || "").slice(0, 5)];
+  if(c.end_photo) return [c.end_photo, "bed after " + (c.name || "the last print") + ": is it clear?"];
+  return L.snap ? [L.snap, "camera " + (L.snap_time || "")] : [null, ""];
+}
+// Now: built once per print; a poll only fills numbers (they snap), words (the fade) and new frames (the arrival)
+const NOW = `<div class="dock"><div class="bar nowbar"><i data-w="bar" style="width:0"></i></div>
+      <p class="why" style="margin-top:8px"><span data-w="pct"></span>% · layer <span data-w="layer"></span> · <span class="fade" data-w="stage"></span><span data-w="eta"></span></p>
+      <div class="acts" style="margin-top:8px"><button class="hold fade" data-w="pause" data-what="pause" onclick="pause(this.dataset.what)">pause</button></div>
+      <p class="why fade" data-w="msg" hidden></p></div>
+    <p class="why" data-w="camline" hidden><span data-w="camt"></span><span class="fade" data-w="espia"></span><span data-w="chg"></span></p>
+    <div class="strip" data-w="frames"></div>
+    <dl class="kv" style="margin-top:10px">
+      <dt>Temps</dt><dd data-w="temps"></dd><dt>Status from</dt><dd data-w="from"></dd></dl>`;
+function nowFull(c, d){
+  const L = d.live || {};
+  return card(`<h2 class="label">Now · <span class="pill busy fade" data-w="pill">printing</span></h2>
+    <p class="name jobname">${esc(c.name)}</p><p class="meta">${esc(c.for || "")}</p>
+    <dl class="kv"><dt>Started</dt><dd>${esc(hm(c.started))}</dd><dt>Plan</dt><dd>${mins(c.minutes)} · ${esc(c.grams)} g ${esc(c.material)} · AMS ${esc(c.slot)}</dd></dl>`,
+    NOW, c, "", d.peek || L.snap, "camera " + (d.peek ? d.peek_time : (L.snap_time || "")), "v", el => fillNow(el, d));   // d.peek: a still every 20 s (21:05)
+}
+function fillNow(el, d){
+  const L = d.live || {}, eta = L.remaining_min != null ? new Date(Date.now() + L.remaining_min * 60000) : null, paused = L.state === "PAUSE";
+  const w = k => el.querySelector(`[data-w="${k}"]`);
+  pill(w("pill"), paused ? "paused" : heating(L) ? "starting" : "printing", paused ? "warn" : "busy");
+  w("bar").style.width = (L.percent || 0) + "%";                                   // the catch-up (studio.css .bar), hidden while the line is on
+  w("pct").textContent = L.percent ?? 0;                                            // numbers snap
+  w("layer").textContent = `${L.layer ?? "?"}/${L.layers ?? "?"}`;
+  say(w("stage"), L.stage || "");
+  w("eta").textContent = eta ? ` · done about ${clock(eta)}` : "";
+  const b = w("pause"); b.dataset.what = paused ? "resume" : "pause"; say(b, b.dataset.what);
+  const m = w("msg"); m.hidden = !msg; say(m, msg);
+  w("camline").hidden = !L.snap;
+  w("camt").textContent = L.snap ? `camera ${L.snap_time || ""}${L.espia ? " · espia " : ""}` : "";
+  const why = L.espia && L.espia.why;
+  w("espia").classList.toggle("warn", !!why);
+  say(w("espia"), L.snap && L.espia ? (why ? `woke the session: ${why}` : "quiet") : "");
+  w("chg").textContent = L.snap && L.espia && L.espia.change != null ? ` · change ${L.espia.change}` : "";
+  const strip = w("frames"), fr = d.frames || [], have = new Set([...strip.children].map(a => a.dataset.k));
+  [...strip.children].forEach(a => { if(!fr.includes(a.dataset.k)) a.remove(); });   // the oldest falls off the last twelve
+  fr.forEach(x => { if(have.has(x)) return;                                         // a new frame arrives; the others stay still
+    const a = document.createElement("a"); a.dataset.k = x; a.href = f(x); a.target = "_blank";
+    a.innerHTML = `<img src="${f(x)}" alt=""><span>${esc(x.split("/").pop().slice(0, 5).replace("-", ":"))}</span>`;
+    if(!built || !strip._ready){ strip.appendChild(a); return; }
+    a.hidden = true; strip.appendChild(a); M.show(a); });
+  strip._ready = true;
+  w("temps").textContent = `nozzle ${L.nozzle ?? "?"} · bed ${L.bed ?? "?"} °C`;
+  w("from").textContent = L.time || "?";
+}
+const lastHue = (c, d) => { const s = (d.live || {}).state; return c.status === "finished" && s === "FINISH" ? "ok" : c.status !== "finished" && s === "FAILED" ? "bad" : ""; };   // ok = come and get it, while it is on the bed
+function lastFull(c, d){
+  return card(`<h2 class="label">Last · <span class="pill fade" data-w="pill">${esc(c.status)}</span></h2><p class="name jobname">${esc(c.name)}</p><p class="meta">${esc(c.for || "")}</p>
+    <dl class="kv"><dt>Ran</dt><dd>${esc(hm(c.started))}–${esc(hm(c.ended))}</dd><dt>Plastic</dt><dd>${esc(c.grams)} g ${esc(c.material)} · AMS ${esc(c.slot)}</dd></dl>`, "", c, "", c.end_photo, "end photo",
+    "v", el => pill(el.querySelector('[data-w="pill"]'), c.status, lastHue(c, d)));   // nothing next: the line rests on the plate's own frame
+}
+function oneLine(label, html, fill){ return {info: "", head: `<div class="line"><span class="label">${label}</span>${html}</div>`, model: null, plate: null, tail: "", fill}; }
+function lastLine(c, d){
+  return oneLine("Last", `<span class="name">${esc(c.name)}</span><span class="quiet fade" data-w="st">${esc(c.status)} ${esc(hm(c.ended))}</span>${c.end_photo ? `<a href="${f(c.end_photo)}" target="_blank">photo</a>` : ""}`,
+    el => { const s = el.querySelector('[data-w="st"]'), h = lastHue(c, d); for (const k of ["ok", "bad"]) s.classList.toggle(k, k === h); s.classList.toggle("quiet", !h); });
+}
+
+function runs(h){
+  h = h || [];
+  const box = $("runs"), key = h.map(r => r.name + r.started + r.status + r.ended).join("|");
+  if(box._key === key) return;                              // a poll that reports the same runs changes nothing
+  const prev = box._first; box._key = key; box._first = h[0] ? h[0].name + h[0].ended : null;
+  box.innerHTML = !h.length ? "" : `<h2 class="label">Runs</h2><table class="runs">${h.map(r => `<tr><td>${esc(String(r.ended || r.started || "").slice(5, 16))}</td><td>${esc(r.name)}</td>
+    <td class="num">${mins(r.minutes)}</td><td class="num">${esc(r.grams)} g ${esc(r.material || "")}</td>
+    <td><span class="pill ${r.status === "finished" ? "" : "warn"}">${esc(r.status)}</span></td>
+    <td>${r.end_photo ? `<a href="${f(r.end_photo)}" target="_blank">photo</a>` : ""}</td></tr>`).join("")}</table>`;
+  if(built && prev != null && box._first !== prev){ const tr = box.querySelector("tr"); if(tr){ tr.classList.add("arrive"); setTimeout(() => tr.classList.remove("arrive"), 320); } }   // the run that just ended arrives at the top
+}
+function fitsLine(fz){
+  const rows = Object.entries(fz || {}).filter(([k]) => !k.startsWith("_"));
+  return `<h2 class="label">Fits</h2><p class="meta">${rows.length ? rows.map(([k, r]) => `${esc(k.replace("|", " · "))}: tested ${esc(r.measured)}, hole ${r.hole_err >= 0 ? "+" : ""}${r.hole_err}, pin ${r.pin_err >= 0 ? "+" : ""}${r.pin_err} mm`).join("<br>")
+    : "No spool tested yet: every print uses Bambu's factory correction. The sizes and fit gaps are cravado's."}</p>`;
+}
+
+// the model: cravado's one viewer (studio/cravado/VIZ.md), never our own three.js. Each section is head · view · tail;
+// head and tail are rewritten only when their text changes, the view only when the model changes, so nothing flashes.
+const PILOT = `<svg class="pilot one rest" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="1000"/></svg>`;
+const camHTML = (p, cap, pilot) => `<div class="bedv"><a href="${f(p)}" target="_blank"><img src="${f(p)}" alt=""></a>${pilot ? PILOT : ""}</div><figcaption>${esc(cap)}</figcaption>`;
+function place(el, c){
+  if(!el.dataset.ready){ el.innerHTML = `<div class="row"><div class="vw"><div class="v bedv"></div><div class="ov"></div></div><div class="h"></div><figure class="c"></figure></div><div class="t"></div>`; el.dataset.ready = 1; }
+  const [row, t] = el.children, [vw, h, cm] = row.children, [v, ov] = vw.children;   // the 3D on top, then GO, then the camera (Edson 05:17; GO between them 11:15, so it is in sight without scrolling)
+  if(ov._s !== (c.info || "")){ ov._s = c.info || ""; ov.innerHTML = ov._s; }     // compared with what was written, not with the DOM: a filled word or hue is not a change
+  vw.classList.toggle("none", !c.model && !c.plate && !c.info);
+  const camKey = (c.cam || "") + "|" + c.cap;
+  const im = cm.querySelector("img");
+  if(cm.dataset.key !== camKey && im && c.cam){
+    // a new still: load it first, then swap, so the picture never blinks
+    cm.dataset.key = camKey;
+    const n = new Image(); n.onload = () => { im.src = n.src; im.parentNode.href = n.src; cm.querySelector("figcaption").textContent = c.cap; }; n.src = f(c.cam);
+  }
+  if(cm.dataset.key !== camKey){
+    cm.dataset.key = camKey;
+    cm.innerHTML = c.cam ? camHTML(c.cam, c.cap, c.pilot === "cam") : "";
+  }
+  row.classList.toggle("solo", !c.cam || !(c.model || c.plate));   // was "one": renamed so it never reads as the one element (no rule uses it)
+  if(h._s !== c.head){ h._s = c.head; h.innerHTML = c.head; }
+  if(t._s !== c.tail){ t._s = c.tail; t.innerHTML = c.tail; }
+  c.fill && c.fill(el);
+  const key = (c.model || c.plate || "") + (c.box ? JSON.stringify(c.box) : "");
+  if(v.dataset.key === key) return;
+  v.dataset.key = key;
+  const pilot = c.pilot === "v" && (c.model || c.plate) ? PILOT : "";
+  // the 256 mm bed (Edson 05:25: to see the parts' proportions): its outline as a mark. Marks are drawn in aurum by cravado's viewer: the one accent use outside GO, for this reason.
+  if(c.model){
+    // the view zooms to the parts (Edson 07:11: "zoom to fit the part"), the bed's outline a mark for scale. cravado's
+    // fitbox frames the parts' box plus a margin; a slice from before bed_box opens on the middle 140 mm (Edson 05:30).
+    const q = (k, x) => `&${k}=${encodeURIComponent(JSON.stringify(x))}`;
+    const b = c.box, m = b ? Math.max(8, 0.3 * Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1])) : 0;
+    const fit = b ? [[b[0][0] - m, b[0][1] - m, 0], [b[1][0] + m, b[1][1] + m, b[1][2]]] : [[58, 58, 0], [198, 198, 36]];
+    v.innerHTML = `<iframe class="viz" src="//${location.hostname}:8874/view.html?file=${encodeURIComponent(c.model)}${q("marks", [{box: [[0, 0, 0], [256, 256, 0]]}])}${q("fitbox", fit)}"></iframe>${pilot}`;
+    return;
+  }
+  v.innerHTML = c.plate ? `<img class="plate" src="${f(c.plate)}" alt="">${pilot}` : "";
+}
+
+// ── the look: the next plate laid over everything (3D, then the card's words), closed by its button or Esc
+let lookOpen = false;
+function openLook(){ lookOpen = true; $("sheet")._key = null; look(D.next && D.next.name ? D.next : null); }
+function closeLook(){ lookOpen = false; const s = $("sheet"); M.hide(s, () => { s.innerHTML = ""; s._key = null; }); document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if(e.key === "Escape" && lookOpen) closeLook(); });
+function look(n){
+  const s = $("sheet");
+  if(!lookOpen) return;
+  if(!n){ closeLook(); return; }                           // the plate went to the oven (or away): nothing left to look at
+  const key = n.file + "|" + n.sliced;
+  if(s._key === key) return;                               // built once per plate: the 3D is not reloaded by the poll
+  s._key = key;
+  const q = (k, x) => `&${k}=${encodeURIComponent(JSON.stringify(x))}`, b = n.bed_box;
+  const m = b ? Math.max(8, 0.3 * Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1])) : 0;
+  const fit = b ? [[b[0][0] - m, b[0][1] - m, 0], [b[1][0] + m, b[1][1] + m, b[1][2]]] : [[58, 58, 0], [198, 198, 36]];
+  const view = n.bed_model ? `<iframe class="viz" src="//${location.hostname}:8874/view.html?file=${encodeURIComponent(n.bed_model)}${q("marks", [{box: [[0, 0, 0], [256, 256, 0]]}])}${q("fitbox", fit)}"></iframe>`
+             : n.plate_png ? `<img class="plate viz" src="${f(n.plate_png)}" alt="">` : `<p class="empty">no picture of this plate</p>`;
+  s.innerHTML = `<div class="in"><div class="top"><div class="grow"><h2 class="label" style="margin:0">Next · <span class="pill warn">waits for the printer</span></h2>
+      <p class="name jobname">${esc(n.name)}</p></div><button onclick="closeLook()">close</button></div>
+    ${view}
+    <p class="meta">${esc(n.for || "")}${n.for ? " · " : ""}sliced ${esc(hm(n.sliced))}</p>
+    <dl class="kv"><dt>Time</dt><dd>${mins(n.minutes)}</dd><dt>Plastic</dt><dd>${esc(n.grams)} g ${esc(n.material)} · AMS ${esc(n.slot)}</dd>
+      <dt>Settings</dt><dd>${esc(shortSettings(n.settings))}</dd>
+      ${n.fit ? `<dt>Fit</dt><dd>${esc(n.fit.state === "off" ? "off" : `${n.filament} · ${n.fit.state === "measured" ? "tested " + n.fit.measured : "Bambu's factory correction"}`)}</dd>` : ""}</dl>
+    ${partsTable(n)}${checks(n.checks)}${timeLine(n)}</div>`;
+  if(s.hidden){ document.body.style.overflow = "hidden"; M.show(s); }
+}
+// a section changes kind (full ↔ one line, Now → Last) only when the world does: the old leaves, the new arrives, never both at once
+let tok = 0;
+function section(id, kind, mk){
+  const el = $(id); el._mk = mk;
+  if(el._kind === kind){ if(!el._turning) place(el, mk()); return; }
+  const first = el._kind == null; el._kind = kind;
+  const build = () => { el.innerHTML = ""; delete el.dataset.ready; place(el, el._mk()); line(D); };
+  if(first || !built){ build(); return; }
+  const my = el._tok = ++tok; el._turning = true;
+  M.become(el, () => { if(el._tok !== my) return; el._turning = false; build(); });
+}
+
+// ── the one element, the line: one state from the printer's own report (live.json via /data), set as a class on whichever frame carries it ──
+let lastRun = null;                                         // PAUSE does not say whether it was heating or printing: remember
+function lineState(d){
+  const L = d.live || {}, c = d.current || {}, g = d.go || {}, n = d.next || {};
+  if(c.status === "printing"){
+    if(heating(L)) return lastRun = "framing";             // the nozzle is coming up to heat: the running red dash
+    if(L.state === "RUNNING") return lastRun = "filling";   // the part grows: the frame fills with the percent
+    if(L.state === "PAUSE") return (lastRun || (L.layer > 0 || L.percent > 0 ? "filling" : "framing")) + " paused";   // the world stopped: so does the line
+    return "rest";                                          // right after send the printer may still report the last job: nothing lit until it says so
+  }
+  lastRun = null;
+  if(busy || armed || (g.state === "waiting" && g.file === n.file)) return "rest";   // the next go: the green (or red) fades to the frame. No timer on purpose:
+  if(L.state === "FINISH" && c.status === "finished") return "done";                // "finished" can last hours, the part waits on the bed until he comes
+  if(L.state === "FAILED" && c.status && c.status !== "finished") return "failed";
+  return "rest";
+}
+function line(d){
+  const st = lineState(d), p = Math.min(100, Math.max(0, +(d.live || {}).percent || 0));
+  document.querySelectorAll("svg.pilot").forEach(svg => {
+    const k = "pilot one " + st; if(svg.getAttribute("class") !== k) svg.setAttribute("class", k);   // an svg: the attribute, never className
+    svg.style.setProperty("--p", (10 * p).toFixed(1));      // line·smooth: the percent of 1000, caught up by the transition
+  });
+}
+
+function draw(){
+  const d = D, n = d.next && d.next.name ? d.next : null, c = d.current && d.current.name ? d.current : null;
+  const printing = c && c.status === "printing";
+  header(d); alerts(d);
+  if(n && !printing) section("nxt", "full:" + n.file + "|" + n.sliced, () => nextFull(n, d));
+  else section("nxt", "line:" + (n ? n.file + "|" + n.sliced : "-"), () => n ? {...oneLine("Next", `<span class="name">${esc(n.name)}</span><span class="quiet">${mins(n.minutes)} · ${esc(n.grams)} g ${esc(n.material)} · waits for the printer</span>`),
+                                        fill: el => { const l = el.querySelector(".line"); if(l && !l.onclick){ l.classList.add("nextline", "lift"); l.onclick = openLook; } }}
+                                      : oneLine("Next", `<span class="empty">nothing waiting</span>`));
+  look(n);
+  if(printing) section("cur", "now:" + c.name + "|" + c.started, () => nowFull(c, d));
+  else if(c && !n) section("cur", "lastfull:" + c.name + "|" + c.status + "|" + c.ended, () => lastFull(c, d));
+  else section("cur", c ? "last:" + c.name + "|" + c.status + "|" + c.ended : "none", () => c ? lastLine(c, d) : {info: "", head: "", model: null, plate: null, tail: ""});
+  runs(d.history);
+  setHTML($("fits"), fitsLine(d.fits));
+  line(d);
+  if(!built){ built = true; M.construct(document.querySelector("main")); }   // the construction: once per visit, then the page holds still
+  if(armed && Date.now() > armed.until){ armed = null; msg = "the bed photo is over a minute old; tap go again"; }
+}
+async function tick(){
+  try{
+    D = await (await fetch("/data", {cache: "no-store"})).json();
+    if(busy) return;
+    draw();
+    $("upd").textContent = "updated " + clock(new Date());
+  }catch(e){ $("upd").textContent = "board offline"; }
+}
+tick();
+// a page left open for hours (Edson's pane) keeps old code: once a minute, if this page changed on disk, reload (07:48)
+let page = null;
+setInterval(async () => { try { const t = await (await fetch(location.pathname, {cache: "no-store"})).text();
+  if(page === null) page = t; else if(t !== page) location.reload(); } catch(e) {} }, 60000);
+setInterval(tick, 5000);   // 5 s: the go hand-off and the progress should feel live
+</script>
+</body></html>

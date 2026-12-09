@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-kind="console" data-face="nigredo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ninhada">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>ninhada</title>
+<link rel="icon" href="sigil.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? ninhada is the kennel door. Behind it, one litter per job: every candidate the machines and the
+   designer agents bred for that job, laid on a black table beside the hand-made one, under one judge. This page is the
+   corridor: the litters, their size, the one to beat; a tap opens the table. A console: mono numbers, nigredo, cards. */
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs-body)/1.45 var(--sans)}
+header{display:flex;align-items:center;gap:14px;padding:16px var(--edge);border-bottom:1px solid var(--rule)}
+header img{width:28px;height:28px;filter:invert(1) brightness(.9)}
+header .name{font:400 var(--fs-name)/1 var(--serif)}
+header .label{margin-left:auto}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--gap);padding:var(--gap) var(--edge);max-width:1100px}
+a.card{display:block;color:inherit;text-decoration:none;min-height:var(--hit);transition:border-color var(--t) var(--ease)}
+a.card:hover,a.card:focus-visible{border-color:var(--rule-strong);outline:none}
+.card .name{font:400 var(--fs-name)/1.15 var(--serif);display:block;margin:2px 0 6px}
+.card .what{color:var(--quiet);min-height:3.6em}
+.card .kv{margin-top:14px}
+.card dd{font-family:var(--mono)}
+.card .foot{margin-top:12px;display:flex;justify-content:space-between;color:var(--faint);font-size:var(--fs-meta)}
+.card .foot .mono{color:var(--quiet)}
+.empty{color:var(--faint);font-size:var(--fs-meta);padding:0 var(--edge) var(--gap)}
+footer{padding:var(--gap) var(--edge);border-top:1px solid var(--rule);color:var(--faint);font-size:var(--fs-meta);max-width:1100px}
+</style>
+</head>
+<body>
+<header><img src="sigil.png" alt=""><span class="name">ninhada</span><span class="quiet">the litters: one job each, every candidate the machines and the designers bred for it, beside the one made by hand. One judge.</span><span class="label">P2S · PLA</span></header>
+<main id="litters"></main>
+<footer>A litter is a folder under <span class="mono">studio/equipment/tools/p2s/dfm/</span> with a judge, a <span class="mono">runs/gallery.json</span> and its table (<span class="mono">ninhada.html</span>). To add one: a row in <span class="mono">LITTERS</span> below. Shape optimization of an existing part is a different room, desbaste.</footer>
+<script>
+/* the registry of litters: newest first. href and gallery are relative to this page. */
+const LITTERS = [
+  {name: "left hub · veins", when: "2026-10-27", what: "The first litter of the growth path: the left spider of sunrise/sunset v5.10, each arm grown as a leaf of veins (space colonization) from cravado's joint to the summit screw, steered along the shove and resized by the FE until it holds like the hand one. 2.5D, printed face-down.",
+   href: "../hub-veins/ninhada.html", gallery: "../hub-veins/runs/gallery.json", ref: "the hand spider"},
+  {name: "iPad drawing stand", when: "2026-10-21", what: "MakerWorld's published wedge (beldmade) and every body the optimizer, the generator and four designer agents put under its surface. The block with lightning infill won; the carver's D-06 was the pick.",
+   href: "../ipad-stand/ninhada.html", gallery: "../ipad-stand/runs/gallery.json", ref: "the published block"},
+  {name: "motor bracket", when: "2026-10-21", what: "The band-bench motor bracket: topology optimization from the empty envelope, NSGA-II over a ten-knob family, and Claude designers writing CadQuery from a brief. The LLM's tube beat the hand bracket first try.",
+   href: "../gen-design/ninhada.html", gallery: "../gen-design/runs/gallery.json", ref: "the hand bracket"},
+];
+const f = (v, d = 0) => v == null || !isFinite(v) ? "–" : Number(v).toFixed(d);
+const main = document.getElementById("litters");
+for (const L of LITTERS) {
+  const a = document.createElement("a"); a.className = "card"; a.href = L.href;
+  a.innerHTML = `<span class="label">litter · ${L.when}</span><span class="name">${L.name}</span><div class="what">${L.what}</div>
+    <dl class="kv"><dt>candidates</dt><dd class="n">…</dd><dt>feasible</dt><dd class="fe">…</dd><dt>${L.ref}</dt><dd class="rf">…</dd><dt>best print</dt><dd class="bp">…</dd></dl>
+    <div class="foot"><span>open the table</span><span class="mono">${L.href.replace("../", "").replace("/ninhada.html", "")}</span></div>`;
+  main.appendChild(a);
+  fetch(L.gallery, {cache: "no-store"}).then(r => r.json()).then(g => {
+    const rows = g.rows || [], feas = rows.filter(r => r.feasible), r = g.reference || {};
+    a.querySelector(".n").textContent = rows.length;
+    a.querySelector(".fe").textContent = feas.length;
+    a.querySelector(".rf").textContent = `${f(r.minutes)} min · ${f(r.grams)} g`;
+    const best = feas.filter(x => x.minutes != null).sort((p, q) => p.minutes - q.minutes)[0];
+    a.querySelector(".bp").textContent = best ? `${f(best.minutes)} min · ${f(best.grams)} g · ${best.name}` : "–";
+  }).catch(() => { for (const c of a.querySelectorAll("dd")) c.textContent = "no gallery yet"; });
+}
+</script>
+</body>
+</html>
