@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oraculo</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="oraculo">oraculo</h1>
+<p><strong>What is this thing?</strong> Oraculo is the caretaker of the
+studio: she holds the keys (every permission the OS asks for), keeps
+every tool running, and listens for Edson. The menu bar is her face.
+<em>Oracle</em> and <em>Oraculo</em> are the same name; every agent
+answers to both.</p>
+<p><strong>Status 2026-10-22 19:20: installed and running.</strong>
+LaunchAgent <code>art.edsonpavoni.oraculo</code> →
+<code>~/Applications/Oraculo.app</code> → the runner
+(<code>supervisor.py</code>) → the ten tool pages + two services, the
+wall on <strong>8888</strong>, the ears, the menu. She replaced four
+agents in one go: iPadTools (the runner), OracleEars (the ears), RaioEye
+(the camera) and the Voicebox server; their plists are in
+<code>~/Library/LaunchAgents/retired/</code>, their bundles still in
+<code>~/Applications</code> for <code>./install.sh --rollback</code>.
+ClaudeShot was retired the same afternoon (buggy; returns inside her
+later). The plan that led here: <code>PLAN-ONE-RUNNER.md</code>
+(http://localhost:8888/PLAN-ONE-RUNNER.html).</p>
+<h2 id="the-slip-next-2026-10-23">The slip (next), 2026-10-23</h2>
+<p>Her home page on :8888 is now <strong>next</strong>, the slip she
+pins on the door: her last words, then the day (<em>today</em>, the
+<code>/today</code> answer folded), a <em>sprint</em>, a <em>mini
+sprint</em> (a goal by an hour, the screen Edson works in front of), and
+<em>tools</em>, the old wall whole (plaques, services, strays, the links
+handed, restart/stop/forget). The wall page itself is
+<code>wall.html</code>. She writes the slip with
+<strong><code>next.py</code></strong> in plain lines
+(<code>NEXT.md</code>, one screen); the 🧭 line reaches it through the
+Stop hook. Running tools show green on the plaques (Edson's word,
+2026-10-23).</p>
+<h2 id="the-menu">The menu</h2>
+<pre><code>⟡                                   her sigil (user experience, Alchemy set), in the most urgent hue of the house
+──────────────────────────
+⟡ Oraculo                        ›  her own line; › = Stop and send · Cancel, don&#39;t send (while recording)
+                                    · Open the wall · Open inbox · Open log · Open the runner&#39;s log · Open the ears&#39; log
+                                    · Restart the runner · Restart Oraculo · Quit Oraculo
+Honey, the one thing now is the     her last advice: the one thing Edson should be doing now, in her
+email to Ashley. The rest can wait. voice, up to three lines, as short as it can be
+──────────────────────────
+⟡ Rabisco                 8880   ›  one line per tool, the wall&#39;s order: sigil in its hue, name in ink,
+⟡ Trilha                  8481   ›  port in mono ash (or the word: &quot;no camera&quot;, &quot;starting&quot;, &quot;hand 8871&quot;);
+⟡ Cravado                 8874   ›  › = Open · the tool&#39;s own acts · its services&#39; acts · Restart · Open log
+   …
+⟡ Raio               no camera   ›  (the eye folds in here: › also Open the eye · Restart eye · Open eye&#39;s log)
+──────────────────────────
+studio/equipment/tools/p2s  stray 8860  ›   the strays: servers a session left running; › = Open · Stop it</code></pre>
+<p>The wall (http://localhost:8888) is not in the menu: <strong>the menu
+is the wall.</strong> The page stays as Oraculo's view, under her ›.
+<code>kill -USR1 $(pgrep -x Oraculo)</code> pops the menu without a
+mouse.</p>
+<p><strong>The advice</strong> comes from
+<code>~/.cache/oraculo_advice.txt</code>: one thing, in her voice. The
+Stop hook (<code>../voice/speak_hook.py</code>) writes it from the last
+line of her reply that starts with 🧭; the session can also write the
+file. The menu only reads it, once a second, and never asks her to work
+for it.</p>
+<h2 id="the-hues">The hues</h2>
+<p>A sigil is plain ink when nothing needs Edson. A hue is a call: it
+says what kind, and every hue names what clears it. One meaning each
+(jeitinho, vow 3); the menu bar icon takes the most urgent hue in the
+house.</p>
+<table>
+<thead>
+<tr>
+<th>Hue</th>
+<th>Means</th>
+<th>Examples</th>
+<th>Clears when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>plain</strong></td>
+<td>nothing to do; up and quiet. Also <em>hand</em>: started by a
+session, shown as text, not a hue. A stray server (one a session left
+running) is plain too, since 2026-10-22</td>
+<td>most sigils, most of the time · a stray server</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>busy</strong> (blue)</td>
+<td>the tool is in the middle of what it was asked to do; hands off the
+machine, nothing to decide</td>
+<td>forno printing · raio framing or cutting · Oraculo recording or
+transcribing · borogodo crawling · ninhada breeding a litter</td>
+<td>the job ends (→ ok or plain)</td>
+</tr>
+<tr>
+<td><strong>ok</strong> (green)</td>
+<td>done, come and get it: something finished and waits for Edson</td>
+<td>a print on the plate · a cut done · the Monday digest ready · a
+litter judged · a rabisco sheet answered</td>
+<td>Edson opens the tool</td>
+</tr>
+<tr>
+<td><strong>warn</strong> (yellow)</td>
+<td>wants a look, not now: working but not whole; waiting on Edson for
+something small</td>
+<td>starting · the eye with no camera · Voicebox down · a part with a
+measure missing · a KR off plumb</td>
+<td>the condition goes away</td>
+</tr>
+<tr>
+<td><strong>bad</strong> (red)</td>
+<td>stop and look: down, failed, or dangerous</td>
+<td>a tool crashed · the runner not answering · raio armed, laser live ·
+a print failed</td>
+<td>the tool is back, the laser disarmed, the failure seen</td>
+</tr>
+</tbody>
+</table>
+<p>Precedence for the icon: bad › warn › ok › busy › plain. (ok above
+busy: a finished thing waiting beats a thing still running.)</p>
+<p><strong>Who decides: the tool.</strong> Any entry of
+<code>tools.json</code> may answer <code>GET /oraculo.json</code> on its
+own port:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;hue&quot;</span><span class="fu">:</span> <span class="st">&quot;warn&quot;</span><span class="fu">,</span> <span class="dt">&quot;why&quot;</span><span class="fu">:</span> <span class="st">&quot;no camera&quot;</span><span class="fu">,</span> <span class="dt">&quot;acts&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Open the eye&quot;</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:8878/&quot;</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<p><code>hue</code> is one of <code>plain busy ok warn bad</code>;
+<code>why</code> a word or two for the right column; <code>acts</code>
+up to six, each <code>{"title", "url"}</code> (opened in the browser) or
+<code>{"title", "post"}</code> (a POST, for "Pause", "Cancel", "Stop and
+send"). The runner polls it every 3 s and carries it in
+<code>/status</code>; the menu and the wall only read it. A tool that
+answers nothing gets the generic states: down = bad, starting = warn,
+hand = text. The eye answers today (<code>../raio/cam/cam.py</code>:
+armed = bad, no camera = warn); the others are each tool's own work, in
+this vocabulary:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>busy</th>
+<th>ok</th>
+<th>warn</th>
+<th>bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oraculo</td>
+<td>recording · transcribing</td>
+<td>speaking</td>
+<td>Voicebox down · no microphone</td>
+<td>the runner down</td>
+</tr>
+<tr>
+<td>Forno</td>
+<td>printing</td>
+<td>print done on the plate</td>
+<td>fit check wanted · filament low</td>
+<td>print failed · printer offline</td>
+</tr>
+<tr>
+<td>Raio</td>
+<td>framing · cutting</td>
+<td>cut done</td>
+<td>eye down · no camera · job waiting for go</td>
+<td>armed (laser live) · board lost</td>
+</tr>
+<tr>
+<td>Cravado</td>
+<td>—</td>
+<td>—</td>
+<td>a part with a measure missing</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Rabisco</td>
+<td>—</td>
+<td>a sheet answered</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Trilha</td>
+<td>routing</td>
+<td>a board routed</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Borogodo</td>
+<td>Monday crawl running</td>
+<td>digest ready to judge</td>
+<td>—</td>
+<td>the crawl failed</td>
+</tr>
+<tr>
+<td>Biscoito</td>
+<td>indexing new photos</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Ninhada</td>
+<td>a litter breeding</td>
+<td>a litter judged</td>
+<td>—</td>
+<td>a litter failed</td>
+</tr>
+<tr>
+<td>Prumo</td>
+<td>—</td>
+<td>—</td>
+<td>a KR off plumb</td>
+<td>—</td>
+</tr>
+<tr>
+<td>jeitinho</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-runs">How it runs</h2>
+<pre><code>launchd  art.edsonpavoni.oraculo  (RunAtLoad, KeepAlive)
+  └─ ~/Applications/Oraculo.app          Oraculo.swift: the menu, the ears, the runner&#39;s keeper
+       │                                 asks once: microphone (ears), camera (eye); Dropbox asks itself on the first read
+       ├─ ears      AirPods single press = start/stop recording (Mac mic; Tink = recording, Pop = stopped, Glass = she has it, Basso = she does not, Funk = cancelled),
+       │            double = play/pause music, triple = next (holds macOS &quot;Now Playing&quot; with silent audio; that is the
+       │            only way the presses reach an app). ears_transcribe.py (mlx-whisper, own venv) → the oracle session&#39;s socket
+       │            + ~/.cache/oracle_inbox.txt. 15-minute safety stop. Log ~/.cache/oracle_ears.log.
+       └─ python3 ~/Library/Application Support/Oraculo/supervisor.py   copy of ./supervisor.py
+            ├─ reads  studio/oraculo/tools.json          (re-read when it changes)
+            ├─ pages    rascunho 8880 · trilha 8481 · cravado 8874 · biscoito 8801 · borogodo 8802 · forno 8871 ·
+            │           raio 8877 · ninhada 8876 · prumo 8810 · jeitinho 8875      (a tile on the wall, a line in the menu)
+            ├─ services eye 8878 (cam.py serve, of raio) · voicebox 17493 (of oraculo)   (a row on the wall, folded into their tool)
+            ├─ polls each one&#39;s /oraculo.json; scans for strays every 30 s
+            └─ serves the wall on 8888 from this folder (index.html, /status, /log, /restart, /stop, /ears)</code></pre>
+<p>Logs, all in one place: <code>~/Library/Logs/oraculo/</code> →
+<code>oraculo.log</code> (the app), <code>runner.log</code>,
+<code>launchd.log</code>, one <code>&lt;id&gt;.log</code> per tool and
+service. The ears keep <code>~/.cache/oracle_ears.log</code>, the inbox
+<code>~/.cache/oracle_inbox.txt</code>, the voice lock
+<code>~/.cache/oracle_say.lock</code> (the oracle session and the voice
+scripts read them).</p>
+<h2 id="the-ear-the-button-on-her-page-2026-10-24-1630">The ear: the
+button on her page (2026-10-24 16:30)</h2>
+<p><strong>2026-10-27, the iPad's own mic.</strong> On plain http
+(:8888) Safari gives a page no microphone, so the iPad recorded through
+the Mac and drew no wave. Now the http page asks once whether the device
+trusts the https door (an opaque no-cors fetch to :8889 resolves only
+when the certificate is trusted). Trusted: the word reads "tap · this
+device's mic" and a tap on the ear moves to <a
+href="https://edsons-macbook-pro.local:8889">https://edsons-macbook-pro.local:8889</a>,
+which greets with "tap to talk"; from there the device records with its
+own mic and the lounge wave. Not trusted: the word reads "mac mic · tap
+here to trust this device" and opens the certificate door, <a
+href="http://edsons-macbook-pro.local:8882">http://edsons-macbook-pro.local:8882</a>,
+while the Mac's mic still records. Inside a Home Screen icon made from
+the http page the ear never hops (leaving the icon's site makes iOS lay
+its back/share/reload bar over the page, seen 00:25); there the Mac's
+mic records and the word asks for the icon to be made again from https.
+The icon to have: the one made from <a
+href="https://edsons-macbook-pro.local:8889">https://edsons-macbook-pro.local:8889</a>.</p>
+<p><strong>2026-10-25, the study.</strong> Edson's first take on the
+iPhone showed no wave: the phone was on the http page, so the Mac's mic
+recorded and the page had nothing to draw, and the hint ran over the
+slip's words. Fixed on the page: the word sits on its own black and
+wraps, reads <code>mac mic · tap for https</code> (a tap opens :8889),
+and the phone's list has room under the ear. The design and the motion
+are now decided on a study at the real size, with a pretended voice or
+the device's mic and every state on a strip: <strong><a
+href="https://edsons-macbook-pro.local:8889/ear-study.html">https://edsons-macbook-pro.local:8889/ear-study.html</a></strong>
+(<code>ear-study.html</code> here; notes in
+<code>studio/jeitinho/research/motion/studies/ear/STUDY.md</code>).
+Decided 01:19: <strong>lounge</strong> (after cssscript's minimal
+visualizer: thin bars rooted on the ring and straddling it, low notes
+first round the circle, no mirror; the button's own line goes while it
+listens and comes back as the bars shrink), the ring 64 px and 24 px
+from the edges, the seconds centred above it. On the page since 02:03: a
+black disc under the wave, the bars grow from the ring in 240 ms and
+collapse into it in 480 ms, the ring's hairline runs the dash while the
+clip travels, green for a breath when she has it.</p>
+<p><strong>What is this thing?</strong> A bell-push by the door with her
+sigil on it, bottom right of <a
+href="http://edsons-macbook-pro.local:8888">http://edsons-macbook-pro.local:8888</a>
+(and the home-screen app): press, speak, press again. Edson's word after
+the AirPods day ("It really does not work. Its frustrating."): the
+AirPods presses are off (<code>ears.json</code>
+<code>airpods: false</code>; the Now Playing loop with them), her sigil
+left the header for the button, and the button is the first thing in the
+body with its own style and script, so it paints and listens before the
+slips arrive.</p>
+<ul>
+<li><strong>The device's own mic (17:30).</strong> On a secure page
+(https, or localhost on the Mac) the button records with the mic of the
+device in hand: the iPhone's (and its AirPods when they are on the
+phone), the iPad's, the Mac's. <code>getUserMedia</code> +
+<code>MediaRecorder</code> (<code>audio/mp4</code> on Safari, opus/webm
+on Chrome), the clip uploaded to the runner
+(<code>POST /ears/clip?ext=&amp;secs=</code>), then the same transcriber
+as a Mac take. The page keeps the quiet stops itself (no voice 60 s →
+cancelled, 45 s of quiet after voice → sent, 15 min → sent), tells the
+runner <code>POST /ears?do=begin</code> (the flag file, so she stops
+talking) and <code>abort</code>, and says "still recording" on every
+poll; a page that goes quiet for 15 s is cleared by the runner. Leaving
+the page mid-take sends what there is. Blips on the device (WebAudio:
+two notes up = recording, one low = sent, one high = heard, one deep =
+cancelled); the Mac keeps its own sounds.</li>
+<li><strong>The wave.</strong> While the mic is open the sound stands
+around the ring: 72 bars from the analyser's low bins, mirrored left and
+right, low notes at the top, in the busy hue, on a canvas behind the
+button. It moves only while recording (the one-element rule is broken
+here on Edson's word; the comment in the page says so).</li>
+<li><strong>The https door: <a
+href="https://edsons-macbook-pro.local:8889">https://edsons-macbook-pro.local:8889</a></strong>
+(<code>hub_tls_port</code> in <code>tools.json</code>, default 8889):
+the same page and routes over TLS, the studio's one certificate
+(<code>certs/</code>, see below). A phone or iPad opens its mic only
+there: <strong>add that address to the Home Screen</strong>, not the
+http one. On plain http from another device the button falls back to the
+Mac's mic through the app and says so under the button.</li>
+<li>The page talks only to the runner:
+<code>POST /ears?do=start|stop|toggle|cancel</code> (the Mac road),
+<code>GET /ears</code> (state, since, note, app = Oraculo alive). The
+runner writes the word in <code>~/.cache/oracle_ears_cmd</code> and
+sends <strong>SIGUSR2</strong> to the app; the app records with the
+Mac's mic as before; the state goes to
+<code>~/.cache/oracle_ears_state.json</code> (the app: recording ·
+transcribing · cancelled; <code>ears_transcribe.py</code>: delivered
+with the text, dropped with the reason).</li>
+<li>On the button: plain = press to talk · busy ring + the seconds =
+recording · "sending" = transcribing · green "heard" for 6 s = the line
+reached her session · yellow word for 8 s = dropped, with the reason
+("nothing was heard", "say it again", "her session is not running") ·
+red "oraculo is not running". A press shows its state at once and the
+truth follows on the next poll (every 0.5 s while live, 4 s at
+rest).</li>
+<li>The menu has the same acts (Record · Stop and send · Cancel, don't
+send). The sounds stay: Tink, Purr, Pop, Glass, Basso, Funk.</li>
+<li>App Nap is off for her (<code>beginActivity</code>): before, with
+nothing on screen, her timers slowed to minutes (a 25 s cancel fired
+after 5 min).</li>
+<li>To bring the AirPods back one day: <code>"airpods": true</code> in
+<code>ears.json</code> and a restart of Oraculo. The press arrives on
+this Mac as <code>play</code>/<code>pause</code>, never
+<code>toggle</code>, the same words ear detection sends, so
+<code>press</code> must list all three and the quiet stops are the only
+guard.</li>
+</ul>
+<h2 id="the-certificate-2026-10-24">The certificate (2026-10-24)</h2>
+<p><strong>One certificate for the studio, held by her:</strong>
+<code>certs/cert.pem</code> + <code>key.pem</code> (mkcert; names
+<code>edsons-macbook-pro.local</code>, <code>localhost</code>, the Wi-Fi
+address 192.168.204.92; expires 2029-01-23) and <code>rootCA.pem</code>,
+the root a phone trusts once. Moved here from
+<code>../dtmf/certs/</code> (DtMF reads it from here now, its own folder
+only as a fallback; its door at :8882 still hands the root to a new
+phone). Any tool that needs https reads this folder; nothing else about
+the tools changed. When the Wi-Fi address changes:
+<code>cd studio/oraculo &amp;&amp; mkcert -cert-file certs/cert.pem -key-file certs/key.pem edsons-macbook-pro.local &lt;ip&gt; localhost 127.0.0.1</code>,
+then restart the runner and DtMF from the wall; the root stays, the
+phones need nothing.</p>
+<p><strong>A quick app that needs https</strong> (camera, mic, motion,
+share on the iPhone/iPad; Safari refuses them on plain http): never make
+a new certificate, wrap the server in this one. Edson's devices already
+trust the root, so nothing to install. Python, ten lines:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> http.server, ssl</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>CERTS <span class="op">=</span> <span class="st">&quot;/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/oraculo/certs&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>srv <span class="op">=</span> http.server.ThreadingHTTPServer((<span class="st">&quot;0.0.0.0&quot;</span>, PORT), Handler)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>ctx <span class="op">=</span> ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ctx.load_cert_chain(<span class="ss">f&quot;</span><span class="sc">{</span>CERTS<span class="sc">}</span><span class="ss">/cert.pem&quot;</span>, <span class="ss">f&quot;</span><span class="sc">{</span>CERTS<span class="sc">}</span><span class="ss">/key.pem&quot;</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>srv.socket <span class="op">=</span> ctx.wrap_socket(srv.socket, server_side<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>srv.serve_forever()</span></code></pre></div>
+<p>Bind <code>0.0.0.0</code>, give him
+<code>https://edsons-macbook-pro.local:&lt;port&gt;/</code> (never
+localhost), read the certs in place (never copy <code>key.pem</code>
+elsewhere). A new phone that does not trust it yet: the root is handed
+out at DtMF's door, :8882. First used this way 2026-10-24 for a one-off
+iPhone teleprompter + recorder (:8894, MediaRecorder uploads takes to
+the Mac).</p>
+<h2 id="the-ears-second-pass-2026-10-24-morning-plan-voicemd">The ears,
+second pass (2026-10-24 morning, <code>PLAN-VOICE.md</code>)</h2>
+<p>The logs showed that macOS sends <code>pause</code> when an AirPod
+leaves the ear and <code>play</code> when it returns (and the same pair
+when the AirPods switch to the iPhone), and the ears took all three
+commands as a press: 8 of the first 29 voice lines were 15-minute
+recordings nobody started, one was her own voice echoed from the Mac's
+speakers. Since 2026-10-24:</p>
+<ul>
+<li><strong>Only <code>toggle</code> is a press.</strong> Every remote
+command is logged by name (<code>press (toggle)</code>,
+<code>pause command ignored (…)</code>); two inside 700 ms are one
+press.</li>
+<li><strong><code>ears.json</code></strong> beside
+<code>tools.json</code> holds the ears' choices and numbers; the app
+re-reads it within 5 s, no rebuild: <code>press</code> (which commands
+count), <code>debounce_ms</code>, <code>no_voice_cancel_s</code> (25: a
+take with no voice yet is cancelled quietly, audio kept as
+<code>novoice_*</code>), <code>silence_stop_s</code> (45 s of quiet
+after voice = stop and send), <code>voice_db</code> (−42; the log prints
+each take's peak so the number can be read off real takes),
+<code>heartbeat_s</code> (a soft Purr every 30 s while the mic is open),
+<code>heartbeat_volume</code>, <code>limit_s</code> (900, the last
+backstop), <code>hush</code> (a press while she talks cuts her off),
+<code>claim</code> (false = stop the silent Now Playing loop; presses
+stop arriving; only for the battery test).</li>
+<li><strong>She never talks on top of him.</strong>
+<code>~/.cache/oracle_ears_recording</code> exists while the mic is
+open; <code>oracle_say.py</code> holds every sentence on it, and a press
+kills the sentence playing (the rest of that line is dropped). A line
+that waits more than 90 s for its turn is dropped.</li>
+<li><strong>Sounds, in order:</strong> Tink (recording) · Purr every 30
+s (still recording) · Pop (stopped) · Glass (the line reached her
+session) · Basso (it did not, or nothing could be heard) · Funk
+(cancelled, nothing sent). The menu line counts the seconds.</li>
+<li><strong>Each take ends with one log line:</strong>
+<code>stopped after N s, peak −28 dB, voice heard</code>.</li>
+<li><strong><code>battery.log</code></strong> (in the logs folder):
+every 10 min, the AirPods' left/right/case % and whether the loop is on,
+for step 6 of the plan (is the all-day silent loop what drains
+them?).</li>
+<li><strong>Signed with <code>Oraculo Signing</code></strong>
+(self-signed, keychain
+<code>~/Library/Keychains/oraculo-sign.keychain-db</code>, password
+<code>oraculo-sign</code>), so the designated requirement is the same
+after every rebuild and TCC should keep the grants from the next rebuild
+on. <code>install.sh</code> uses it when
+<code>security find-identity</code> lists it, ad-hoc otherwise.</li>
+</ul>
+<p><strong>Why an app bundle and not a plain LaunchAgent.</strong> macOS
+gates <code>~/Library/CloudStorage</code> (Dropbox) with a per-app
+permission, <em>Files and Folders › Dropbox</em>, not with Full Disk
+Access. A launchd job that is just <code>/bin/zsh</code> or
+<code>python3</code> can never hold it. An app bundle with its own
+identifier gets it, and the grant covers every process it starts, the
+way Terminal's grant covers what you run in it. The same inheritance
+carries the camera grant to <code>cam.py</code> (grandchild) and the
+microphone to the ears (in-process). If macOS ever asks <em>"Oraculo
+would like to access…"</em>, answer Allow.</p>
+<p><strong>Evicted files.</strong> Dropbox turns synced files into
+online-only placeholders whenever it likes; launchd-started processes
+cannot fetch them back unless the dataless-materialisation policy is on.
+Oraculo switches it on at start (<code>setiopolicy_np</code>), and so
+does <code>supervisor.py</code>; children inherit it. The symptom when
+it is off: a tool dies two seconds after start on an empty
+<code>server.py</code>.</p>
+<p><strong>No bundle identifier, on purpose (2026-10-22 20:00).</strong>
+On this macOS 26.5 an app bundle <em>with</em> a
+<code>CFBundleIdentifier</code> gets its menu bar icon hidden (window
+frame y = −22) unless the identifier is in System Settings › Menu Bar ›
+<em>Allow in the Menu Bar</em>, and new identifiers were not being added
+to that list (not after a Control Center restart, a LaunchServices
+registration, a login item, or a reboot). Tested: the same app without
+an identifier shows its icon; with any identifier, old or new, it is
+hidden. So <code>install.sh</code> writes her Info.plist without one;
+the grants (Dropbox, microphone, camera) are then keyed by the
+executable's path in TCC, which works the same. The LaunchAgent label is
+unaffected. Also: the sigil is drawn in its colour (plain = label
+colour) rather than as a template image; as a template the status bar
+drew it black on black.</p>
+<p><strong>Grants and rebuilds.</strong> The app is ad-hoc signed, so a
+recompile is a new identity and the three grants are asked again.
+<code>install.sh</code> recompiles only when <code>Oraculo.swift</code>
+changed; <code>supervisor.py</code>, <code>ears_transcribe.py</code> and
+the sigils are copies refreshed on every install without touching the
+binary. A self-signed signing certificate would make the identity stable
+across rebuilds: a next step, not done.</p>
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ears.json</code></td>
+<td><strong>The ears' settings</strong> (above). Re-read within 5 s of a
+save.</td>
+</tr>
+<tr>
+<td><code>certs/</code></td>
+<td>The studio's one certificate (mkcert) for the https doors: the ear
+on :8889, DtMF on :8881.</td>
+</tr>
+<tr>
+<td><code>tools.json</code></td>
+<td><strong>The registry.</strong> <code>hub_port</code> and one entry
+per tool: <code>id</code>, <code>name</code>, <code>kind</code>
+(<code>page</code> | <code>service</code>), <code>of</code> (a service's
+tool), <code>emoji</code>, <code>what</code> (one sentence for the
+tile), <code>dir</code> (relative to this folder, or absolute,
+<code>~</code> allowed), <code>cmd</code>, <code>port</code>,
+<code>path</code>, <code>icon</code>, and <code>scheme</code> when the
+tool serves https (DtMF; the runner then asks its
+<code>/oraculo.json</code> over TLS without verifying, and the wall
+links it as https). Edit, save: the runner picks it up within 10 s,
+starts new entries, stops removed ones, restarts a changed one.</td>
+</tr>
+<tr>
+<td><code>hand_hook.py</code></td>
+<td>The Stop hook (every session): local links in a reply →
+<code>POST /hand</code> → under the server's row on the wall.</td>
+</tr>
+<tr>
+<td><code>ledger.html</code> · <code>strays-ledger.json</code></td>
+<td>The ledger page and its file: every stray ever seen, newest first
+(since 2026-10-24).</td>
+</tr>
+<tr>
+<td><code>supervisor.py</code></td>
+<td>The runner and the wall server, and the bridges for the strays.
+Stdlib only.
+<code>python3 supervisor.py [tools.json] [--port=8889]</code> runs it by
+hand beside the installed one (it adopts the running tools as "hand",
+and opens the same bridges, so stop it before the installed one needs
+them).</td>
+</tr>
+<tr>
+<td><code>Oraculo.swift</code></td>
+<td>The app: menu, ears, runner's keeper.</td>
+</tr>
+<tr>
+<td><code>PLAN-VOICE.md</code></td>
+<td>The voice plan of 2026-10-24: what the logs said, the five steps,
+the earbuds question.</td>
+</tr>
+<tr>
+<td><code>install.sh</code></td>
+<td>Builds the app (only when the Swift changed), refreshes her copies,
+writes the LaunchAgent, retires the old four, stops hand-started servers
+on the tools' ports, loads her, prints the state.
+<code>--rollback</code> brings the old four back;
+<code>--uninstall</code> removes her (logs kept).</td>
+</tr>
+<tr>
+<td><code>index.html</code> · <code>manifest.webmanifest</code> ·
+<code>icon-180.png</code></td>
+<td>Her page: the slip, the ear (the button, first in the body), the
+wall as the tools slip. Links are built from the address the iPad used
+(<code>.local</code> or IP), so they always point back at the same
+Mac.</td>
+</tr>
+<tr>
+<td><code>icons/</code> · <code>make_icons.py</code></td>
+<td>The sigils (Alchemy set, chinnan, The Noun Project; register and
+attribution in <code>icons/README.md</code>) and the script that makes a
+tool's <code>icon-180.png</code>.</td>
+</tr>
+<tr>
+<td><code>old/</code></td>
+<td>The retired runner's files (iPadTools.swift, its install.sh,
+supervisor.py, tools.json, README) for the record. The retired ears:
+<code>../voice/OracleEars.swift</code>; the retired eye app:
+<code>../raio/cam/RaioEye.swift</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="handed-what-a-session-wants-edson-to-open-2026-10-23">Handed:
+what a session wants Edson to open (2026-10-23)</h2>
+<p>When a session hands Edson a link in its reply ("here it is:
+http://…:8822/band-bench/wiring-duo.html"), that link appears on the
+wall under <strong>Strays</strong>, beneath the server it lives on (one
+group per port: the server's row with its <strong>stop</strong>, then
+every link handed from it, newest first, each with a
+<strong>forget</strong>). A link on a tool's port groups under the tool;
+one whose server is gone groups under its bare port. Nothing is asked of
+the session: <code>hand_hook.py</code> is a Claude Code <strong>Stop
+hook</strong> for every session (in
+<code>~/.claude/settings.json</code>, beside the voice hook). It reads
+the last reply, finds every local URL with a port
+(<code>localhost</code>, <code>127.0.0.1</code>, the Mac's
+<code>.local</code> name, a LAN address), rewrites the host to the Mac's
+name, takes the label from a Markdown link when there is one or from the
+last path segment otherwise, and <code>POST</code>s each to the runner's
+<code>/hand</code>. The runner keeps the latest 30 in
+<code>~/Library/Logs/oraculo/hands.json</code> (so they survive a
+restart), bridges the port at once when it only listens on
+<code>127.0.0.1</code> (no 30 s wait), and carries them in
+<code>/status</code> as <code>hands</code>. <strong>forget</strong>
+drops one (<code>POST /forget?url=</code>). The wall's own address is
+never handed. The menu does not list them yet (that needs a rebuild of
+the app, which asks the three grants again).</p>
+<h2 id="the-ledger-every-stray-ever-seen-2026-10-23">The ledger: every
+stray ever seen (2026-10-23)</h2>
+<p>The discipline (Edson, 2026-10-23): a stray that keeps coming back is
+a tool waiting for a name. So the runner keeps
+<strong><code>strays-ledger.json</code></strong> beside
+<code>tools.json</code>, in Dropbox: one entry per <code>dir:port</code>
+with the full command that started it, first and last seen, the distinct
+<strong>days</strong> it was up, how many links were
+<strong>handed</strong> from it and which paths. Written only when
+something is new. <code>GET /ledger</code> serves it newest first by
+first seen; <strong><a
+href="http://edsons-macbook-pro.local:8888/ledger.html">http://edsons-macbook-pro.local:8888/ledger.html</a></strong>
+is the page (linked from the Strays heading on the wall).</p>
+<p>Order, since 2026-10-24 (Edson): the ledger is newest first, by
+<code>first_seen</code>, each entry with the time it first appeared
+("17:02" today, "Oct 23" otherwise); the days and handed columns stay,
+and a stray with many days is the one to turn into a tool. When one
+keeps coming back for weeks: give it a name and a sigil, a
+<code>server.py</code> or a <code>cmd</code>, and an entry in
+<code>tools.json</code>; the stray row disappears on its own.</p>
+<h2 id="the-strays-from-the-ipad-2026-10-23">The strays, from the iPad
+(2026-10-23)</h2>
+<p>A stray is a server a session left running inside
+<code>0000 AI</code> that is not in <code>tools.json</code> (a
+<code>serve.sh</code>, a <code>python -m http.server</code>). The wall
+lists them under the plaques, and since 2026-10-23 every one of them is
+a link. Most of them listen on <code>127.0.0.1</code> only, which the
+iPad cannot reach; for those the runner opens a <strong>bridge</strong>:
+it listens on the Mac's own Wi-Fi address at the <em>same</em> port and
+copies the bytes both ways to <code>127.0.0.1:&lt;port&gt;</code>. So
+<code>http://edsons-macbook-pro.local:8822/</code> on the iPad is
+<code>http://localhost:8822/</code> on the Mac, byte for byte: same
+paths, same assets, no rewriting, nothing for the session to change. A
+bridge opens within 30 s of the stray appearing and closes when it goes
+(or when the stray is stopped from the wall). <code>/status</code> says,
+per stray, <code>"bind": "all" | "local"</code> and
+<code>"reach": "direct" | "bridge" | "none"</code>; the same
+<code>bind</code> is on every tool entry, and the wall links a service
+only when it can be reached (Voicebox stays on <code>127.0.0.1</code> on
+purpose: "mac only"). A server from outside <code>0000 AI</code>
+(FelixFlasher, Superset, Dropbox) is not a stray and is never
+bridged.</p>
+<p>Order, since 2026-10-24 (Edson): the strays are newest first, on the
+slip's tools and on <code>wall.html</code>. Each stray in
+<code>/status</code> carries <code>since</code>, its process start time
+(<code>ps -o lstart</code>; the ledger's <code>first_seen</code> when ps
+gives none), shown in mono beside it ("17:02" today, "Oct 23"
+otherwise); a group with no server takes the time of its newest handed
+link. The plaques keep <code>tools.json</code>'s order.</p>
+<h2 id="on-the-ipad">On the iPad</h2>
+<p>Every page serves on <code>0.0.0.0</code>, so the iPad reaches it at
+<code>http://edsons-macbook-pro.local:&lt;port&gt;</code>; the wall at
+:8888 lists them all. Open one in Safari, Share › <strong>Add to Home
+Screen</strong>: every page ships the Apple meta tags, a manifest and
+its sigil as <code>icon-180.png</code>. The Mac must be awake, on the
+same Wi-Fi (on power with the lid open it never sleeps; lid closed:
+Amphetamine › untick <em>Allow closed-display sleep</em>).</p>
+<h2 id="checks">Checks</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8888/status <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-40</span>     <span class="co"># access ok? every entry up?</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">launchctl</span> list <span class="kw">|</span> <span class="fu">grep</span> edsonpavoni                                     <span class="co"># oraculo, borogodo (Monday), felix-flasher (commercial, separate)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> ~/Library/Logs/oraculo/oraculo.log ~/Library/Logs/oraculo/runner.log</span></code></pre></div>
+<h2 id="next">Next</h2>
+<ul>
+<li>Every tool answers <code>/oraculo.json</code> with its own hue (the
+table above). Forno and raio first: they are the ones with
+machines.</li>
+<li><del>A self-signed signing identity so rebuilds keep the
+grants.</del> Done 2026-10-24 (<code>Oraculo Signing</code>); confirmed
+on the next rebuild if no prompt appears.</li>
+<li>Screenshots (ClaudeShot's hotkey) come back as a feature of
+hers.</li>
+<li><del>DtMF</del> built 2026-10-23 (<code>../dtmf</code>, on the wall;
+plan: <code>PLAN-DTMF.md</code>). Next for it: Tailscale, so the same
+page works from anywhere with a public certificate and the door goes
+away.</li>
+<li><code>borogodo</code> Monday crawl stays a calendar job
+(<code>art.edsonpavoni.borogodo</code> since tonight); it becomes a
+<code>schedule</code> kind only if the runner grows a clock.</li>
+</ul>
+<h2 id="motion-jeitinho-2026-10-23">Motion (jeitinho, 2026-10-23)</h2>
+<p>The page carries the register of gestures from
+<code>studio/jeitinho/MOTION.md</code> through its
+<code>studio.css</code> and <code>motion.js</code> copies (refreshed by
+<code>python3 studio/jeitinho/transmute.py sync &lt;this folder&gt;</code>;
+never edited). <strong>The one element of the wall: lit.</strong> On
+arrival the lamps start dark and are lit one by one, 90 ms apart, red
+first, then yellow, green, blue, plain; a lamp whose tool changes state
+before its turn lights at once. Rows in the services and strays lists
+are matched by name, so they arrive and leave instead of being rebuilt.
+Its study, with every state playable without the machine:
+<code>studio/jeitinho/research/motion/studies/hub/</code>.</p>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>

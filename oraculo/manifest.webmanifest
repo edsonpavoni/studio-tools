@@ -1,6 +1,6 @@
 {
-  "name": "Tools",
-  "short_name": "Tools",
+  "name": "Oraculo",
+  "short_name": "Oraculo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

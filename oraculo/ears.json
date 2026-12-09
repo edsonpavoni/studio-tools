@@ -1,0 +1,21 @@
+{
+  "_": "The ears' settings (Oraculo.swift reads this within 5 s of a save; no rebuild). Missing key = the default shown here.",
+  "airpods": false,
+  "_airpods": "false = no AirPods presses at all (and no Now Playing loop); the button on her page and the menu start the ears (Edson, 2026-10-24)",
+  "press": [
+    "toggle",
+    "play",
+    "pause"
+  ],
+  "_press": "remote commands that count as a press. On this Mac the stem press arrives as play or pause (never toggle, seen 2026-10-24 05:12), the same words ear detection uses; the debounce and the quiet stops are the guards.",
+  "debounce_ms": 700,
+  "no_voice_cancel_s": 60,
+  "silence_stop_s": 45,
+  "voice_db": -46,
+  "heartbeat_s": 30,
+  "heartbeat_volume": 0.25,
+  "limit_s": 900,
+  "hush": true,
+  "claim": false,
+  "_claim": "false = stop the silent Now Playing loop (presses stop arriving) for the battery test of step 6; back to true after"
+}

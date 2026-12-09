@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DtMF · Debi tirar mas fotos</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="dtmf--debi-tirar-mas-fotos">DtMF · Debi tirar mas fotos</h1>
+<p><strong>What is this thing?</strong> A shutter on the iPhone that
+opens on an agent: one button, a photo, and it is already in the session
+Edson picked, in the format the model reads best. The phone keeps
+nothing.</p>
+<p><strong>Status 2026-10-23 08:10: built as route C</strong>, the live
+camera in the page, on Edson's drawing of the same morning:
+<code>studio/dtmf/</code> (README there), <a
+href="https://edsons-macbook-pro.local:8881">https://edsons-macbook-pro.local:8881</a>,
+the certificate's door on :8882. Hold the shutter = a clip (frames +
+contact sheet + mp4, no audio), added the same morning. The plan below
+stays as the record of the choice. Sigil: <em>integrity</em> #556634
+from the Alchemy set, <strong>without the dot in the middle, the two
+circles only</strong> (the same glyph with its dot is cravado's; the
+hollow one is DtMF's).</p>
+<h2 id="the-experience-as-asked">The experience, as asked</h2>
+<ol type="1">
+<li>Tap the icon on the iPhone's Home Screen.</li>
+<li>The camera is open, with one shutter, and the agent's name in a
+selection box at the top (the last one used, already selected).</li>
+<li>Take the picture. It goes, by itself, to that agent.</li>
+<li>The phone does not store the photo. The agent receives a JPEG
+already sized and oriented for the model.</li>
+</ol>
+<p>Everything below is measured against those four lines.</p>
+<h2 id="what-exists-already-nothing-to-invent-on-the-mac-side">What
+exists already (nothing to invent on the Mac side)</h2>
+<ul>
+<li><strong>The send path.</strong> Rabisco already does "a picture to a
+session by name": <code>studio/rascunho/server.py</code> lists the
+running sessions (<code>GET /sessions</code>, from
+<code>~/.claude/sessions/*.json</code>), saves the file in
+<code>inbox/&lt;name&gt;/</code>, posts one line into the session's
+inbox socket, and watches the transcript to mark it <em>seen</em>. DtMF
+is the same send with a camera as the source. The code to reuse:
+<code>list_sessions</code>, <code>resolve_session</code>,
+<code>post_line</code>, <code>watch_seen</code>.</li>
+<li><strong>The wall.</strong> Oraculo serves every tool to the phone at
+<code>http://edsons-macbook-pro.local:&lt;port&gt;</code> and adds any
+page to the Home Screen with its sigil (<code>icon-180.png</code>,
+manifest, Apple meta tags).</li>
+<li><strong>Image tools on the Mac.</strong> No Pillow, no ImageMagick.
+<code>sips</code> (built into macOS) converts HEIC to JPEG, resizes
+(<code>-Z 2576</code>) and deletes properties. Enough for a backstop;
+the real optimisation happens on the phone.</li>
+<li><strong>Xcode 26.3</strong> is installed (for the native route).
+<strong>Tailscale is not</strong> (for the away-from-home route).</li>
+</ul>
+<h2
+id="what-the-model-wants-checked-2026-10-23-platformclaudecomdocsbuild-with-claudevision">What
+the model wants (checked 2026-10-23,
+platform.claude.com/docs/build-with-claude/vision)</h2>
+<ul>
+<li>Formats: <strong>JPEG, PNG, GIF, WebP only. HEIC is not
+accepted</strong>, and an iPhone shoots HEIC by default. Conversion is
+mandatory somewhere.</li>
+<li>Resolution: Claude 4.7 and later (the models our sessions run) take
+up to <strong>2,576 px on the long edge</strong> (4,784 visual tokens);
+older models 1,568 px. Anything larger is downscaled server-side anyway.
+<strong>Target: long edge 2,576 px, JPEG quality ~85, about 0.6 to 1
+MB.</strong> For a quick look a 1,568 px image costs a third of the
+tokens; the choice can be a setting on the page.</li>
+<li>Orientation: the model reads pixels, not EXIF. A portrait photo must
+be rotated into its pixels before it leaves the phone. Metadata (GPS
+included) is not read by the model and should be stripped: it is not
+needed and it lands in Dropbox otherwise.</li>
+<li>Max 10 MB per image; irrelevant after resizing.</li>
+</ul>
+<h2 id="four-ways-to-do-it">Four ways to do it</h2>
+<h3
+id="a--a-page-of-oraculos-on-the-home-screen-camera-through-the-file-input--the-v1">A
+· A page of Oraculo's on the Home Screen, camera through the file input
+· <strong>the v1</strong></h3>
+<p>A small web page (jeitinho, <em>instrument</em> kind, iPhone-sized)
+served by a <code>dtmf</code> entry in <code>tools.json</code>. The
+picker at the top lists the sessions from rabisco's
+<code>/sessions</code> and remembers the last choice. The one button is
+a <code>&lt;label&gt;</code> for
+<code>&lt;input type="file" accept="image/*" capture="environment"&gt;</code>:
+on iOS that opens the camera directly, not the photo library. On
+<code>change</code>, the page draws the photo on a canvas at 2,576 px
+long edge (Safari applies the EXIF orientation while drawing, so the
+pixels come out upright), exports a JPEG at 0.85 (no metadata survives a
+canvas export), and <code>POST</code>s it with the session name. The Mac
+saves it in <code>inbox/&lt;session&gt;/dtmf-&lt;stamp&gt;.jpg</code>,
+runs <code>sips</code> only if what arrived is not a JPEG, and posts the
+line to the session.</p>
+<ul>
+<li><strong>Taps:</strong> icon → button → shutter → <em>Use Photo</em>.
+iOS always shows <em>Retake / Use Photo</em> after the shutter in this
+mode; that one extra tap cannot be removed on this route.</li>
+<li><strong>Storage on the phone:</strong> a photo taken through the
+file input is handed to the page and is <strong>not written to the
+camera roll</strong> (the W3C capture spec leaves it to the browser; iOS
+has never saved these, per the only reports found, which are old:
+<strong>test it on iOS 26 first</strong>, see T1).</li>
+<li><strong>Works over plain HTTP</strong> on the studio Wi-Fi, so it
+works today on the wall's address. No certificate.</li>
+<li><strong>Risk:</strong> home-screen (standalone) web apps have a
+history of file-input and camera bugs on iOS. If standalone misbehaves,
+the fallback is a Safari bookmark on the Home Screen (same icon, a
+Safari bar on top). T2 checks.</li>
+<li><strong>Effort:</strong> one evening. One page, one
+<code>server.py</code> of ~120 lines that imports rabisco's functions,
+one <code>tools.json</code> entry, one sigil.</li>
+</ul>
+<h3 id="b--an-ios-shortcut--the-v0-no-code-at-all">B · An iOS Shortcut ·
+the v0, no code at all</h3>
+<p>A Shortcut named DtMF on the Home Screen with the sigil as its icon
+(Shortcuts accepts any image): <strong>Take Photo</strong> (camera opens
+at once; the result is an image in memory, <strong>not saved</strong>
+unless a <em>Save to Photo Album</em> action is added) → <strong>Resize
+Image</strong> to 2,576 → <strong>Convert Image</strong> to JPEG,
+<em>preserve metadata</em> off → <strong>Get Contents of URL</strong>,
+<code>POST</code> to the Mac with the session name. The picker is a
+<strong>Choose from List</strong> fed by <code>GET /sessions</code>,
+shown before the camera; "remember the last one" is a small file the
+Shortcut reads and writes in iCloud Drive.</p>
+<ul>
+<li><strong>Taps:</strong> icon → (list) → shutter → <em>Use Photo</em>.
+Same count as A, and the camera opens faster because there is no page to
+load.</li>
+<li><strong>Can also run from the Action Button, Back Tap, or a Lock
+Screen widget</strong>: that is the true one-button version, and no
+route below can match it.</li>
+<li><strong>Can work away from home</strong> the day Tailscale (or any
+VPN to the Mac) exists; nothing in the Shortcut changes but the
+host.</li>
+<li><strong>Weakness:</strong> the picker is a system list, not "a
+selection box at the top of the camera"; Shortcuts cannot draw that. And
+it is configuration living in Edson's phone, not a file in the studio
+(export it as a <code>.shortcut</code> into <code>studio/dtmf/</code>
+for the record).</li>
+<li><strong>Zero Mac code if it posts to rabisco's <code>/send</code> as
+a PNG</strong>, since that endpoint only checks the PNG signature: the
+agent would read "New rabisco from the iPad". Good enough to feel the
+loop in ten minutes; the proper endpoint comes with A.</li>
+</ul>
+<h3
+id="c--the-page-with-a-live-camera-inside-it-getusermedia--the-v2-the-exact-experience">C
+· The page with a live camera inside it (getUserMedia) · the v2, the
+exact experience</h3>
+<p>Same page as A, but the camera is a <code>&lt;video&gt;</code> inside
+the page: the agent picker sits literally on top of the viewfinder, the
+shutter is ours, the frame is grabbed from the stream, and there is
+<strong>no <em>Use Photo</em> step</strong>: icon → shutter, done. That
+is the experience as written.</p>
+<ul>
+<li><strong>Needs HTTPS.</strong> <code>getUserMedia</code> only runs in
+a secure context, and <code>http://edsons-macbook-pro.local</code> is
+not one. Two ways to get it:
+<ul>
+<li><strong>Tailscale</strong> on the Mac and the phone:
+<code>tailscale cert</code> gives a real Let's Encrypt certificate for
+<code>&lt;mac&gt;.&lt;tailnet&gt;.ts.net</code>, trusted by iOS with no
+profile, and the phone reaches the Mac <strong>from anywhere</strong>,
+not only the studio Wi-Fi. The machine name goes on a public certificate
+log (the docs say so); name it plainly.</li>
+<li><strong>mkcert</strong> on the Mac and its root certificate
+installed on the phone as a profile (Settings › General › VPN &amp;
+Device Management, then Certificate Trust Settings). Wi-Fi only; no
+third party; a profile to install once.</li>
+</ul></li>
+<li><strong>Resolution:</strong> a camera stream is limited to video
+frames (1080p or 4K depending on constraints), lower than a still from
+the file input but above the model's 2,576 px after the usual 4K. Fine
+for an agent.</li>
+<li><strong>Risk:</strong> the same standalone-mode camera bugs as A,
+reported in 2024 on WebKit's tracker, still open. Test in Safari
+first.</li>
+<li><strong>Effort:</strong> A plus a day for the certificate and the
+viewfinder.</li>
+</ul>
+<h3
+id="d--a-native-ios-app-swiftui--avfoundation--the-v3-if-the-web-page-feels-wrong">D
+· A native iOS app (SwiftUI + AVFoundation) · the v3, if the web page
+feels wrong</h3>
+<p>The real app: AVFoundation camera, our shutter, the picker on top,
+Bonjour to find the Mac (no address to type), <code>URLSession</code> to
+post. The photo lives only in memory. Full control of the feel, haptics,
+the Action Button.</p>
+<ul>
+<li><strong>Costs:</strong> Xcode (installed), an Apple ID in Xcode.
+With a <strong>free</strong> account the app re-signs every <strong>7
+days</strong> (plug in, Run from Xcode again; wireless debugging makes
+it a tap); with the <strong>$99/year</strong> account it lasts a year
+and can ship through TestFlight. iOS will ask <em>Local Network</em>
+permission once.</li>
+<li><strong>Effort:</strong> a weekend for the first build, then upkeep
+with each iOS release.</li>
+<li><strong>Verdict:</strong> only if A or C disappoints in the hand.
+The web page gets the Home Screen icon, the standalone window and the
+same photo; what it lacks is the Action Button, which B has.</li>
+</ul>
+<h3 id="rejected">Rejected</h3>
+<ul>
+<li><strong>Telegram, iMessage, e-mail to a bot the Mac polls:</strong>
+two apps, a message box, the photo stored in the chat, and a third party
+in the loop.</li>
+<li><strong>Continuity Camera:</strong> the Mac pulls a photo from the
+iPhone, but the action starts on the Mac.</li>
+<li><strong>AirDrop to a folder:</strong> three sheets of taps and the
+file lands in Downloads.</li>
+</ul>
+<h2 id="recommendation">Recommendation</h2>
+<p><strong>B this week (ten minutes, no code, nothing new in the
+studio), A when the prototype is done, C the day Tailscale
+arrives.</strong> B teaches what the loop feels like and gives the
+Action Button; A is the studio tool with its sigil on the wall; C is the
+exact experience and the one that works from outside. D stays on the
+shelf.</p>
+<h2 id="the-mac-side-one-design-for-all-routes">The Mac side, one design
+for all routes</h2>
+<pre><code>studio/dtmf/                 the tool (name: DtMF; port 8881, free as of 2026-10-23)
+  README.md                  what is this thing, the four lines, the tests
+  server.py                  stdlib. GET / (the page) · GET /sessions (rabisco&#39;s list, re-served)
+                             · POST /photo  (X-Session, X-Note; body = image) · GET /sends
+  index.html                 the page (route A; route C later behind the same POST)
+  inbox/&lt;session&gt;/dtmf-&lt;stamp&gt;.jpg
+  icon-180.png · manifest.webmanifest · studio.css (transmute sync)</code></pre>
+<p><code>POST /photo</code>: save the body; if it is not a JPEG
+(<code>FF D8</code> magic) or its long edge is over 2,576, run
+<code>sips -s format jpeg -Z 2576 -s formatOptions 85 in --out out.jpg</code>
+and keep the result; delete every property <code>sips</code> knows
+(<code>-d</code> for each of the GPS and maker keys, or simply
+re-encode, which drops most). Then exactly what rabisco does: resolve
+the session, post the line ("New photo from the iPhone (DtMF):
+<code>&lt;path&gt;</code>. Read it." plus the reply hint), start the
+<em>seen</em> watcher, log the send. Import those four functions from
+<code>../rascunho/server.py</code> rather than copying them: it is
+importable (its <code>main()</code> is guarded), and a change there
+reaches both tools.</p>
+<p>Whether the phone optimises (A, B) or not, the endpoint ends in the
+same file: <strong>JPEG, long edge ≤ 2,576, upright, no
+metadata.</strong> That is the contract the agent can trust.</p>
+<h2 id="tests-before-the-first-line-of-code-the-gates">Tests before the
+first line of code (the gates)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>How</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>Does a photo taken through <code>&lt;input capture&gt;</code> land
+in Photos on iOS 26?</td>
+<td>A one-line test page on the wall; shoot; open Photos</td>
+<td>nothing new in Photos</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Does the file input open the camera from a Home Screen (standalone)
+page?</td>
+<td>Same page, added to the Home Screen</td>
+<td>camera opens, photo arrives</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>Is a portrait photo upright after the canvas export?</td>
+<td>Shoot in portrait; open the JPEG on the Mac</td>
+<td>upright, EXIF gone</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Size and time on the studio Wi-Fi</td>
+<td>2,576 px, q 0.85</td>
+<td>under 1 MB, under 2 s</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Does the session see it?</td>
+<td>Post through rabisco's line; watch the transcript</td>
+<td><em>seen</em> within a few seconds, the agent describes the
+photo</td>
+</tr>
+<tr>
+<td>T6 (B only)</td>
+<td>Does Shortcuts' <em>Take Photo</em> leave anything in Photos?</td>
+<td>Run the Shortcut without <em>Save to Photo Album</em></td>
+<td>nothing new in Photos</td>
+</tr>
+</tbody>
+</table>
+<p>T1 and T2 decide between A and C's fallback; nothing else is worth
+building before they pass.</p>
+<h2 id="questions-2026-10-23">Questions, 2026-10-23</h2>
+<p><strong>AirDrop.</strong> Neither a web page nor a native app can
+send by AirDrop on its own: it is a system feature that only opens
+through the share sheet (Web Share API on a page,
+<code>UIActivityViewController</code> in an app), so it always costs the
+Share tap, the Mac tap, an Accept on the Mac and a file in Downloads.
+<strong>Local network</strong> is the silent way, and every route here
+uses it: the page posts to the wall's address; a native app would find
+the Mac by Bonjour, no address typed.</p>
+<p><strong>Internet fallback.</strong> With <strong>Tailscale</strong>
+on both the Mac and the phone, the same address works in the studio and
+away, so the fallback is automatic for the page and the app alike.
+Without Tailscale, an app (or a Shortcut) can upload the JPEG into our
+inbox folder in <strong>Dropbox</strong>
+(<code>studio/dtmf/inbox/&lt;session&gt;/</code>), and the Mac's server,
+watching the folder, posts it to the session a few seconds later. Fast
+path on Wi-Fi, Dropbox when away.</p>
+<p><strong>Against the manual way</strong> (Camera, Share, AirDrop,
+Accept on the Mac, drag from Downloads into the session: about seven
+taps, a Mac action, a HEIC left in the camera roll and a full-size file
+in Downloads): B is three taps plus the list, A four, C two, D two or
+one with the Action Button, all with nothing on the Mac and nothing in
+the camera roll.</p>
+<p><strong>Signing, in plain words.</strong> iOS launches only apps
+signed by an Apple developer identity with a <em>provisioning
+profile</em> that lists the phone. Nothing public is involved: Xcode's
+Run button builds, signs and installs the app on Edson's own phone, no
+App Store, no review. With a <strong>free Apple ID</strong> (a Personal
+Team in Xcode) the profile lasts <strong>7 days</strong>; on day 8 the
+icon stays but the app will not open until it is Run from Xcode again
+(cable or wireless debugging; data on the phone survives; three such
+apps at a time). With the <strong>paid program</strong> (99 USD/year)
+the profile lasts a year and TestFlight installs from a link without
+Xcode. The page and the Shortcut need no signing at all, which is why D
+is last.</p>
+<h2 id="decisions-for-edson">Decisions for Edson</h2>
+<ul>
+<li><strong>Wi-Fi only, or from anywhere?</strong> Anywhere means
+Tailscale on the Mac and the phone (free for one person) and route C's
+certificate for free with it.</li>
+<li><strong>How long does the Mac keep the photos?</strong> The agent
+needs the file when it reads it; after that <code>inbox/</code> is a
+record. Proposal: keep 30 days, then a sweep (like rabisco's
+sheets).</li>
+<li><strong>One tool or a feature of rabisco?</strong> The send is
+rabisco's; the camera is not. Proposal: its own name and sigil on the
+wall, its server importing rabisco's send. (He named it; that answers
+it.)</li>
+<li><strong>Native app, free or paid account</strong>, only if D ever
+comes.</li>
+</ul>
+<h2 id="phases">Phases</h2>
+<ol start="0" type="1">
+<li><strong>Now:</strong> nothing is built. This plan, the sigil
+reserved in <code>icons/README.md</code> (<em>integrity</em>, hollow),
+the name in the Next list.</li>
+<li><strong>v0, Shortcut (B):</strong> ten minutes on the phone, posting
+to rabisco's <code>/send</code> as PNG. Export the
+<code>.shortcut</code> into <code>studio/dtmf/</code> for the record.
+Run T6 and T5.</li>
+<li><strong>v1, the page (A):</strong> after the prototype. T1 to T5
+first; then <code>studio/dtmf/</code> as above, <code>tools.json</code>
+entry, sigil, a row in <code>studio/README.md</code>, augury. The
+Shortcut switches its URL to <code>/photo</code>.</li>
+<li><strong>v2, live camera (C):</strong> when Tailscale is on the Mac.
+Certificate, viewfinder, picker over the camera, no <em>Use
+Photo</em>.</li>
+<li><strong>v3, native (D):</strong> only on evidence from the
+hand.</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Claude vision: formats, tiers, 2,576 px, tokens, metadata not read —
+platform.claude.com/docs/en/build-with-claude/vision (read
+2026-10-23)</li>
+<li>Media capture and saving left to the browser; iOS not saving
+file-input captures (old, to re-test) —
+lists.w3.org/Archives/Public/public-device-apis/2014Oct/0023.html</li>
+<li>getUserMedia in home-screen web apps: fixed once (bugs.webkit.org
+185448), 2024 reports still open (273938, 282327)</li>
+<li>Shortcuts <em>Take Photo</em> needs <em>Save to Photo Album</em> to
+reach Photos — matthewcassinelli.com, appleinsider.com (iOS 17 camera
+actions)</li>
+<li>Tailscale HTTPS certificates (<code>tailscale cert</code>, Let's
+Encrypt, public log note) — tailscale.com/kb/1153/enabling-https</li>
+<li>Free Apple ID signing: 7-day expiry, re-run from Xcode — 9to5mac.com
+(2016), developer.apple.com/forums/thread/71283</li>
+</ul>
+<p class="foot">PLAN-DTMF.md</p>
+</main>
+</body>
+</html>

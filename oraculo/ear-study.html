@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-face="nigredo" data-one="wave">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>the ear · study</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? a study of the ear: the bell-push by the door with her sigil on it, at its real size over a mock of her slip, so the
+   design and the motion can be decided in the hand (iPhone, iPad) before the real page is touched. Nothing here reaches the Mac: the
+   voice is pretended by an oscillator unless the strip says MIC, and "sending" is a timer. The strip at the top switches the candidates
+   for the wave (bars · thick · ring · ripple), the source, and every state. ?wave= and ?scene= link a state, the studies' convention.
+   The wave is the ear's one element, on Edson's word (2026-10-24, "make a real wave form appear around the button"): it moves at the
+   rate of something real, his voice, and only while the mic is open. The slip's own one element (the line under the goal) is the page's
+   second moving thing; Edson's word carries the break. */
+body{padding-top:112px}                                  /* room for the strip */
+@media (max-width:520px){body{padding-top:150px}}
+
+/* ── the strip: the study's controls, never part of the real page ── */
+#strip{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+#strip .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+#strip .label{margin-right:6px;min-width:52px}
+#strip button{border:0;padding:12px 8px;min-height:44px;color:var(--quiet);letter-spacing:.12em;border-radius:0}
+#strip button[aria-pressed=true]{color:var(--fg)}
+#strip .state{margin-left:auto;font:var(--fs-label)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+
+/* ── the mock of her slip, so an overlap shows ── */
+#slip{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 160px max(16px,env(safe-area-inset-right))}  /* 160: the list scrolls past the ear */
+#slip h1{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--quiet);margin:0 0 20px}
+#slip p.advice{font:400 22px/1.4 var(--serif);margin:0 0 6px}
+#slip .stamp{display:block;text-align:right;margin-bottom:22px}
+#slip .hero{font:400 var(--fs-name)/1.15 var(--serif);margin:8px 0 18px}
+#slip .hero .by{font:400 var(--fs-name)/1.15 var(--mono);color:var(--quiet);margin-left:8px}
+#slip .row{display:grid;grid-template-columns:64px 1fr;gap:0 18px;padding:14px 0;border-top:1px solid var(--rule);font-size:var(--fs-body);line-height:1.45}
+#slip .row .num{color:var(--quiet)}
+#slip .row.now .num{color:var(--fg)}
+#slip .row small{display:block;color:var(--busy);font:var(--fs-label)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+
+/* ── the ear ── */
+#earbox{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:9;width:64px;height:64px}   /* 64 px, 24 px from the edges (Edson, 2026-10-25: smaller, twice) */
+#earbox .halo{position:absolute;left:-68px;top:-68px;width:200px;height:200px;border-radius:50%;background:var(--bg);opacity:0;
+  transition:opacity var(--t) var(--ease);pointer-events:none}                        /* the black under the wave: the slip's words never show through the bars */
+#earbox[data-state=recording] .halo,#earbox[data-state=transcribing] .halo{opacity:1}
+#wave{position:absolute;left:-68px;top:-68px;width:200px;height:200px;pointer-events:none}
+#ear{position:absolute;inset:0;width:64px;height:64px;border-radius:50%;border:1px solid var(--rule-strong);background:var(--bg);color:var(--fg);
+  display:grid;place-items:center;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;transition:transform var(--t-quick) var(--ease-out),border-color var(--t) var(--ease),color var(--t) var(--ease),opacity var(--t) var(--ease)}
+#ear:active{transform:translateY(2px) scale(.98)}                                                      /* the lift */
+#ear .glyph{width:40px;height:40px;background:currentColor;-webkit-mask:url(icons/user-experience.png) center/contain no-repeat;
+  mask:url(icons/user-experience.png) center/contain no-repeat}
+/* the dash: the ring's own hairline carries a running dash while the clip travels and is written down (the line, the studio's recurring one
+   element, copied from raio's hairline); it closes into a full green ring for a breath when she has it */
+#earbox svg.dash{position:absolute;inset:-1px;width:66px;height:66px;pointer-events:none;overflow:visible}
+#earbox svg.dash circle{fill:none;stroke:var(--busy);stroke-width:1.5;opacity:0;stroke-dasharray:1000 0;
+  transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+#earbox[data-state=transcribing] svg.dash circle{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+#earbox[data-state=delivered] svg.dash circle{opacity:1;stroke:var(--ok);stroke-dasharray:1000 0;animation:none}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){#earbox[data-state=transcribing] svg.dash circle{animation:none;stroke-dasharray:1000 0}}
+/* the word: above the ring, right-aligned to it, on its own black so it never sits on the slip's words; wraps instead of running off the screen */
+#earbox .word{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;white-space:nowrap;
+  font:var(--fs-label)/1.5 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.1em;text-transform:uppercase;color:var(--quiet);
+  background:var(--bg);padding:6px 10px;text-align:center;pointer-events:none;transition:color var(--t) var(--ease)}   /* centred on the ring, above the wave (Edson, 2026-10-25) */
+#earbox .word.long{left:auto;right:0;transform:none;white-space:normal;text-align:right;padding:6px 0 6px 10px;width:max-content;
+  max-width:calc(100vw - 48px - env(safe-area-inset-right) - env(safe-area-inset-left))}   /* a reason or a hint: on its own black, wraps, never on the slip's words */
+#earbox .word:empty{display:none}
+#earbox[data-state=recording] #ear{border-color:var(--busy);color:var(--busy)}
+#earbox[data-wave=lounge][data-state=recording] #ear{border-color:transparent}   /* lounge: the bars are the ring; the line comes back as they shrink (Edson, 2026-10-25) */
+#earbox[data-state=recording] .word{color:var(--busy);font-size:var(--fs-meta)}
+#earbox[data-state=delivered] #ear{border-color:var(--ok);color:var(--ok)} #earbox[data-state=delivered] .word{color:var(--ok)}
+#earbox[data-state=dropped] #ear{border-color:var(--warn)} #earbox[data-state=dropped] .word{color:var(--warn)}
+#earbox[data-state=down] #ear{border-color:var(--bad);color:var(--bad)} #earbox[data-state=down] .word{color:var(--bad)}
+#earbox[data-state=pending] #ear{opacity:.6}
+</style>
+</head>
+<body>
+
+<div id="strip">
+  <div class="row">
+    <span class="label">wave</span>
+    <button data-wave="bars">bars</button><button data-wave="thick">thick</button><button data-wave="ring">ring</button><button data-wave="ripple">ripple</button><button data-wave="lounge">lounge</button>
+    <span class="state" id="where">…</span>
+  </div>
+  <div class="row">
+    <span class="label">source</span>
+    <button data-src="pretend">pretend</button><button data-src="mic">mic</button>
+    <span class="label" style="margin-left:14px">scene</span>
+    <button data-scene="idle">idle</button><button data-scene="recording">recording</button><button data-scene="transcribing">sending</button>
+    <button data-scene="delivered">heard</button><button data-scene="dropped">dropped</button><button data-scene="down">down</button>
+  </div>
+</div>
+
+<div id="earbox" data-state="idle">
+  <div class="halo"></div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <svg class="dash" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="32" pathLength="1000"/></svg>
+  <span class="word"></span>
+  <button id="ear" type="button" aria-label="talk to Oraculo"><span class="glyph"></span></button>
+</div>
+
+<main id="slip">
+  <h1>Oraculo</h1>
+  <p class="advice">Honey, one bronze strip first. Gloves, cut, deburr, measure its widest point. Then it goes on the drum.</p>
+  <span class="stamp">oraculo · 00:02</span>
+  <span class="label">mini sprint · 3 h 51 left</span>
+  <div class="hero">Bronze on the drum, filmed<span class="by">by 04:00</span></div>
+  <div class="row now"><span class="num">00:10</span><span>Eat · breathe · one hour<small>now</small></span></div>
+  <div class="row"><span class="num">01:10</span><span class="quiet">Gloves · cut one strip · deburr · widest point to 0.1 mm → cravado</span></div>
+  <div class="row"><span class="num">01:40</span><span class="quiet">One bronze strip on the drum (1.7 key) · goto 30 on one motor · watch</span></div>
+  <div class="row"><span class="num">02:30</span><span class="quiet">Three bronze strips · swing · note what rubs</span></div>
+  <div class="row"><span class="num">03:30</span><span class="quiet">Takes with the phone torch from the side · 60 fps · sleep</span></div>
+  <div class="row"><span class="num">04:00</span><span class="quiet">Bronze on the drum, filmed · the mini sprint closes</span></div>
+</main>
+
+<script>
+(() => {
+  const box = document.getElementById('earbox'), ear = document.getElementById('ear'), word = box.querySelector('.word'), wave = document.getElementById('wave');
+  const where = document.getElementById('where');
+  const secure = window.isSecureContext;
+  const MIC_OK = secure && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const q = new URLSearchParams(location.search);
+  const remember = (k, v) => { try { localStorage.setItem('ear-study.' + k, v); } catch (e) {} };
+  const recall = k => { try { return localStorage.getItem('ear-study.' + k); } catch (e) { return null; } };
+  let WAVE = q.get('wave') || recall('wave') || 'bars', SRC = q.get('src') || recall('src') || 'pretend';
+  if (SRC === 'mic' && !MIC_OK) SRC = 'pretend';
+  const pad = n => String(n).padStart(2, '0');
+
+  // ── the state, as the real page keeps it: idle · recording · transcribing · delivered · dropped · down · pending ──
+  let st = {state: 'idle', since: 0, note: ''}, rec = null, settleTimer = 0, sendTimer = 0;
+  const WORDS = {transcribing: 'sending', delivered: 'heard', cancelled: 'cancelled', pending: '', idle: ''};
+  function paint(){
+    requestAnimationFrame(() => word.classList.toggle('long', word.textContent.length > 12));
+    const s = st.state; box.dataset.state = s;
+    if (s === 'recording') { const t = Math.max(0, Math.floor(Date.now() / 1000 - st.since)); word.textContent = `${Math.floor(t / 60)}:${pad(t % 60)}`; }
+    else if (s === 'down') word.textContent = 'oraculo is not running';
+    else if (s === 'dropped') word.textContent = st.note || 'say it again';
+    else word.textContent = WORDS[s] ?? '';
+  }
+  function set(state, note){
+    clearTimeout(settleTimer); clearTimeout(sendTimer);
+    st = {state, since: Date.now() / 1000, note: note || ''}; paint();
+    if (state === 'delivered') settleTimer = setTimeout(() => set('idle'), 6000);           // heard stays a breath
+    if (state === 'dropped' || state === 'cancelled') settleTimer = setTimeout(() => set('idle'), 8000);
+  }
+  setInterval(() => { if (st.state === 'recording') paint(); }, 250);
+
+  // ── the voice: the device's mic, or a pretended one (formants on a sawtooth, syllables at 3.8 Hz, phrases with pauses), both silent to the room ──
+  async function open(){
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); await ac.resume().catch(() => {});
+    const an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.78;
+    const r = {ac, an, stream: null, timer: 0, freq: new Uint8Array(an.frequencyBinCount), time: new Uint8Array(an.fftSize),
+               started: Date.now(), amp: 0, phase: 'in', last: new Uint8Array(an.frequencyBinCount), rms: 0, ripples: [], lastRipple: 0, raf: 0};
+    if (SRC === 'mic') {
+      try {
+        r.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+        ac.createMediaStreamSource(r.stream).connect(an);
+        return r;
+      } catch (e) { word.textContent = 'no mic here · pretending'; }
+    }
+    const sum = ac.createGain(); sum.gain.value = 1;
+    const voice = ac.createGain(); voice.gain.value = 0;
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(); o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = 118; o2.frequency.value = 236; o2.detune.value = 7;
+    const fm = [[620, 7, 1], [1400, 8, .55], [2600, 10, .3]].map(([f, Q, g]) => { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = Q; const gg = ac.createGain(); gg.gain.value = g; b.connect(gg).connect(sum); return b; });
+    o1.connect(voice); o2.connect(voice); fm.forEach(b => voice.connect(b));
+    const mute = ac.createGain(); mute.gain.value = 0; sum.connect(an); an.connect(mute).connect(ac.destination);
+    o1.start(); o2.start();
+    const t0 = ac.currentTime; let seed = Math.random() * 1000;
+    r.timer = setInterval(() => {
+      const t = ac.currentTime - t0;
+      const cycle = 3.6, inCycle = t % cycle, phrase = inCycle < 2.5 ? 1 : 0;                    // 2.5 s of speech, then a breath
+      const syl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 3.8 * t)), 0.6);
+      const n = 0.65 + 0.35 * Math.abs(Math.sin(seed + t * 2.3) * Math.cos(seed * 1.7 + t * 5.1));
+      voice.gain.setTargetAtTime(phrase * syl * n * 0.9, ac.currentTime, 0.02);
+      o1.frequency.setTargetAtTime(118 * (1 + 0.12 * Math.sin(2 * Math.PI * 0.6 * t + seed)), ac.currentTime, 0.05);
+      o2.frequency.setTargetAtTime(236 * (1 + 0.12 * Math.sin(2 * Math.PI * 0.6 * t + seed)), ac.currentTime, 0.05);
+      fm[0].frequency.setTargetAtTime(520 + 260 * Math.abs(Math.sin(t * 2.9 + seed)), ac.currentTime, 0.05);
+      fm[1].frequency.setTargetAtTime(1200 + 700 * Math.abs(Math.cos(t * 1.7 + seed)), ac.currentTime, 0.05);
+    }, 40);
+    r.stop = () => { clearInterval(r.timer); try { o1.stop(); o2.stop(); } catch (e) {} };
+    return r;
+  }
+  function close(r){ if (!r) return; if (r.stop) r.stop(); if (r.stream) r.stream.getTracks().forEach(t => t.stop()); r.ac.close().catch(() => {}); }
+
+  // ── the take ──
+  async function begin(){
+    if (rec) return;
+    set('pending');
+    rec = await open(); rec.phase = 'in';
+    blip('start'); set('recording'); draw();
+  }
+  function finish(send, why){
+    const r = rec; if (!r) return; rec = null;
+    r.phase = 'out';                                            // the wave collapses into the ring; draw() keeps it alive until amp is 0
+    r.closeAt = Date.now();
+    if (r.stop) r.stop(); if (r.stream) r.stream.getTracks().forEach(t => t.stop());
+    setTimeout(() => r.ac.close().catch(() => {}), 700);
+    if (!send) { blip('cancel'); set(why ? 'dropped' : 'cancelled', why); return; }
+    blip('stop'); set('transcribing');
+    sendTimer = setTimeout(() => { blip('heard'); set('delivered'); }, 2600);   // the real page waits on GET /ears; the study on a clock
+  }
+
+  // ── the wave: the sound standing around the ring; four candidates ──
+  const ctx = wave.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  wave.width = 200 * dpr; wave.height = 200 * dpr;
+  const W = 200 * dpr, c = W / 2, R0 = 34 * dpr, MAX = 40 * dpr;
+  const easeOut = x => 1 - Math.pow(1 - x, 3), easeIn = x => x * x * x;
+  function clearWave(){ ctx.clearRect(0, 0, W, W); }
+  const spread = i => 1 + Math.floor(((i * 0.6180339887) % 1) * 44);   // the bins where a voice lives (≈170 Hz to 7.5 kHz at 44.1k/256), dealt round the ring by the golden ratio so no side is the low notes
+  function draw(){
+    const r = rec || drawing; if (!r) return; drawing = r;
+    const t = Date.now();
+    if (r.phase === 'in') { r.amp = easeOut(Math.min(1, (t - r.started) / 240)); if (r.amp >= 1) r.phase = 'on'; }
+    if (r.phase === 'out') { r.amp = 1 - easeIn(Math.min(1, (t - r.closeAt) / 480)); }
+    if (r.phase !== 'out') { r.an.getByteFrequencyData(r.freq); r.an.getByteTimeDomainData(r.time); r.last.set(r.freq);
+      let sum = 0; for (let i = 0; i < r.time.length; i++) { const x = (r.time[i] - 128) / 128; sum += x * x; } r.rms = Math.sqrt(sum / r.time.length); }
+    else { for (let i = 0; i < r.last.length; i++) r.last[i] = r.last[i] * 0.9; r.rms *= 0.9; }
+    const f = r.last, A = r.amp;
+    clearWave();
+    const col = getComputedStyle(ear).color; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round';
+    if (WAVE === 'bars' || WAVE === 'thick') {
+      const N = WAVE === 'bars' ? 72 : 36; ctx.lineWidth = (WAVE === 'bars' ? 2 : 4) * dpr; ctx.beginPath();
+      const gap = WAVE === 'bars' ? 0 : 3 * dpr;
+      for (let i = 0; i < N; i++) {
+        const v = f[spread(i)] / 255;                                   // no mirror: each bar its own bin, the bins spread round the ring (Edson, 2026-10-25: real, not symmetrical)
+        const len = Math.max(1.5 * dpr, Math.pow(v, 1.5) * MAX * A), a = -Math.PI / 2 + (i / N) * Math.PI * 2;
+        ctx.moveTo(c + Math.cos(a) * (R0 + gap), c + Math.sin(a) * (R0 + gap));
+        ctx.lineTo(c + Math.cos(a) * (R0 + gap + len), c + Math.sin(a) * (R0 + gap + len));
+      }
+      ctx.stroke();
+    } else if (WAVE === 'lounge') {
+      // after cssscript's "minimal audio visualizer", lounge style (Edson, 2026-10-25): thin bars rooted on the circle and straddling it, a
+      // little inward and more outward, low notes first and round clockwise, no mirror; the demo's 25 % gap closed, its glow left out (vow 1)
+      const bw = 2 * dpr, sp = 4 * dpr, N = Math.floor((2 * Math.PI * R0) / (bw + sp)); ctx.lineWidth = bw; ctx.lineCap = 'butt'; ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const v = f[1 + Math.floor(i * 28 / N)] / 255, a = -Math.PI / 2 + (i / N) * Math.PI * 2;   // up to ≈5 kHz, where a voice still has something to show
+        const inward = v * 10 * dpr * A, outward = (2 * dpr + v * 30 * dpr) * A;
+        ctx.moveTo(c + Math.cos(a) * (R0 - 2 * dpr - inward), c + Math.sin(a) * (R0 - 2 * dpr - inward));
+        ctx.lineTo(c + Math.cos(a) * (R0 - 2 * dpr + outward), c + Math.sin(a) * (R0 - 2 * dpr + outward));
+      }
+      ctx.stroke();
+    } else if (WAVE === 'ring') {
+      const N = 128, pts = []; ctx.lineWidth = 1.5 * dpr;                 // the waveform itself, wrapped round the ring: an oscilloscope bent into a circle
+      const w = r.wave || (r.wave = new Float32Array(N));
+      if (r.phase !== 'out') { for (let i = 0; i < N; i++) { const x = (r.time[i * 2] - 128) / 128; w[i] = w[i] * 0.55 + x * 0.45; } }   // a little memory, so it does not flicker
+      else for (let i = 0; i < N; i++) w[i] *= 0.9;
+      for (let i = 0; i < N; i++) {
+        const rad = R0 + 12 * dpr + w[i] * (MAX - 12 * dpr) * 1.6 * A, a = -Math.PI / 2 + (i / N) * Math.PI * 2;
+        pts.push([c + Math.cos(a) * rad, c + Math.sin(a) * rad]);
+      }
+      ctx.beginPath();                                          // a closed curve through the midpoints: no corners
+      for (let i = 0; i < N; i++) { const p = pts[i], n = pts[(i + 1) % N], mx = (p[0] + n[0]) / 2, my = (p[1] + n[1]) / 2;
+        if (i === 0) ctx.moveTo(mx, my); else ctx.quadraticCurveTo(p[0], p[1], mx, my); }
+      const p0 = pts[0], p1 = pts[1]; ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);   // the seam at the top is a curve too
+      ctx.closePath(); ctx.stroke();
+    } else if (WAVE === 'ripple') {
+      ctx.lineWidth = 1 * dpr;
+      if (r.phase !== 'out' && r.rms > 0.02 && t - r.lastRipple > 110 && r.ripples.length < 8) { r.ripples.push({born: t, loud: Math.min(1, r.rms * 6)}); r.lastRipple = t; }
+      r.ripples = r.ripples.filter(p => t - p.born < 1100);
+      for (const p of r.ripples) {
+        const x = (t - p.born) / 1100, rad = R0 + 2 * dpr + easeOut(x) * MAX * A;
+        ctx.globalAlpha = (1 - x) * (0.35 + 0.65 * p.loud) * A; ctx.beginPath(); ctx.arc(c, c, rad, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (r.phase === 'out' && (r.amp <= 0 || t - r.closeAt > 1200)) { clearWave(); drawing = null; return; }
+    r.raf = requestAnimationFrame(draw);
+  }
+  let drawing = null;
+
+  // ── blips on this device: start · stop · heard · cancel ──
+  let tones = null;
+  function blip(kind){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; tones = tones || new AC();
+      const notes = {start: [[660, 0, .07], [880, .08, .09]], stop: [[440, 0, .1]], heard: [[1320, 0, .14]], cancel: [[220, 0, .16]]}[kind] || [];
+      for (const [f, at, d] of notes) {
+        const o = tones.createOscillator(), g = tones.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, tones.currentTime + at); g.gain.linearRampToValueAtTime(.18, tones.currentTime + at + .01);
+        g.gain.exponentialRampToValueAtTime(.001, tones.currentTime + at + d);
+        o.connect(g).connect(tones.destination); o.start(tones.currentTime + at); o.stop(tones.currentTime + at + d + .02);
+      }
+    } catch (e) {}
+  }
+
+  ear.addEventListener('click', () => {
+    if (st.state === 'pending') return;
+    if (st.state === 'down') { set('idle'); return; }
+    rec ? finish(true) : begin();
+  });
+
+  // ── the strip ──
+  function mark(){
+    document.querySelectorAll('#strip [data-wave]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wave === WAVE)); box.dataset.wave = WAVE;
+    document.querySelectorAll('#strip [data-src]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.src === SRC); if (b.dataset.src === 'mic') b.disabled = !MIC_OK; });
+    document.querySelectorAll('#strip [data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === st.state));
+    where.textContent = (secure ? 'https' : 'http') + ' · ' + (MIC_OK ? 'mic ok' : 'no mic here');
+  }
+  document.querySelectorAll('#strip [data-wave]').forEach(b => b.addEventListener('click', () => { WAVE = b.dataset.wave; remember('wave', WAVE); mark(); }));
+  document.querySelectorAll('#strip [data-src]').forEach(b => b.addEventListener('click', () => { SRC = b.dataset.src; remember('src', SRC); mark(); if (rec) { finish(false); } }));
+  document.querySelectorAll('#strip [data-scene]').forEach(b => b.addEventListener('click', async () => {
+    const s = b.dataset.scene;
+    if (rec) { const r = rec; rec = null; r.phase = 'out'; r.closeAt = Date.now(); close(r); }
+    clearTimeout(sendTimer); clearTimeout(settleTimer);
+    if (s === 'recording') return begin();
+    if (s === 'dropped') return set('dropped', 'say it again · nothing was heard');
+    set(s);
+  }));
+  const poll = setInterval(mark, 300);
+  mark();
+  if (q.get('scene') && q.get('scene') !== 'idle') document.querySelector(`#strip [data-scene="${q.get('scene')}"]`)?.click();
+})();
+</script>
+</body>
+</html>

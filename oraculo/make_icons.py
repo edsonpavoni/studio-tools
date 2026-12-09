@@ -3,9 +3,21 @@
     python3 make_icons.py
 Takes the Noun Project glyphs in icons/ (black on transparent, 512 px; see icons/README.md),
 inverts them to bone white, scales them to fit a 108 px square, and sets them on black:
-  icons/delight.png    → ./icon-180.png            (the hub)
+  icons/user-experience.png → ./icon-180.png       (Oraculo, her sigil; was the hub's delight.png until 2026-10-23)
   icons/strategy.png   → ../rascunho/icon-180.png
   icons/understand.png → ../trilha/icon-180.png
+  icons/integrity.png  → ../cravado/icon-180.png
+  icons/enemy.png      → ../equipment/tools/p2s/board/icon-180.png   (forno)
+  icons/research.png   → ../jeitinho/icon-180.png                        (jeitinho, since 2026-11-13; was harmony)
+  icons/problem.png    → ../biscoito/icon-180.png                  (biscoito)
+  icons/drinking.png   → ../borogodo/icon-180.png                   (borogodo)
+  icons/explore.png    → ../equipment/tools/p2s/dfm/ninhada/icon-180.png (ninhada)
+  icons/best.png       → ../raio/board/icon-180.png                      (raio)
+  icons/dtmf.png       → ../dtmf/icon-180.png                            (DtMF)
+  icons/occult.png     → ../deixa/icon-180.png                           (deixa)
+  icons/empathy.png    → ../capitu/icon-180.png                          (capitu)
+  icons/harmony.png    → ../clarisse/icon-180.png                        (clarisse)
+  icons/insight.png    → ../estalo/icon-180.png                          (estalo)
 Re-run after changing a glyph; the iPad picks the icon up when the page is re-added to
 the Home Screen."""
 import os, struct, zlib
@@ -13,8 +25,21 @@ import os, struct, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 N, GLYPH = 180, 108
 BG, INK = (0, 0, 0), (232, 228, 220)
-JOBS = [("delight.png", HERE), ("strategy.png", os.path.join(HERE, "..", "rascunho")),
-        ("understand.png", os.path.join(HERE, "..", "trilha"))]
+JOBS = [("user-experience.png", HERE), ("strategy.png", os.path.join(HERE, "..", "rascunho")),
+        ("understand.png", os.path.join(HERE, "..", "trilha")),
+        ("integrity.png", os.path.join(HERE, "..", "cravado")),
+        ("enemy.png", os.path.join(HERE, "..", "equipment", "tools", "p2s", "board")),
+        ("research.png", os.path.join(HERE, "..", "jeitinho")),
+        ("problem.png", os.path.join(HERE, "..", "biscoito")),
+        ("drinking.png", os.path.join(HERE, "..", "borogodo")),
+        ("explore.png", os.path.join(HERE, "..", "equipment", "tools", "p2s", "dfm", "ninhada")),
+        ("path.png", os.path.join(HERE, "..", "..", "system", "plans", "prumo")),
+        ("best.png", os.path.join(HERE, "..", "raio", "board")),                        # raio
+        ("dtmf.png", os.path.join(HERE, "..", "dtmf")),
+        ("occult.png", os.path.join(HERE, "..", "deixa")),
+        ("empathy.png", os.path.join(HERE, "..", "capitu")),
+        ("harmony.png", os.path.join(HERE, "..", "clarisse")),
+        ("insight.png", os.path.join(HERE, "..", "estalo"))]                                # clarisse (2026-11-13)
 
 
 def read_png(path):

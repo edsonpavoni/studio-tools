@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="board" data-face="nigredo" data-one="line">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oraculo">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Oraculo</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? next: the slip Oraculo pins on the door before Edson walks into the shop. Her home on the iPad since 2026-10-23
+   (the wall of plaques moved to wall.html and lives on inside this page as the tools slip). Her last words, then the one thing he
+   should be doing now and what follows it, in one fold: it never scrolls. Slips: today (the day, told; the numbered things he answers
+   with a number), sprint (days toward one goal) and mini sprint (a goal by an hour, the screen he works in front of), which exist only
+   while a sprint is in motion; and tools, the whole wall, the one slip that may scroll. Data: next.json (written by next.py, her hand)
+   and /status (the runner). board · nigredo always (forced dark: looked at from the bench, at night, beside machines).
+   Motion: the page constructs once; the line grows on load, quick, like prumo's bars; a word or a hue changes by the fade; a tap is the
+   lift; nothing re-enters on a poll. The one element is the line, the rule under the goal: the sprint's span as a hairline, filled with
+   the time spent, stepping with the clock. */
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}                                 /* one fold, never a scroll (Edson, 2026-10-23) */
+body{display:grid;grid-template-rows:auto auto 1fr;max-width:1040px;margin:0 auto;
+  padding:max(18px,env(safe-area-inset-top)) var(--edge) max(18px,env(safe-area-inset-bottom))}
+
+/* header: her name · the slips · the clock (her sigil moved to the button, bottom right, 2026-10-24) */
+header{display:flex;align-items:center;gap:18px;min-height:var(--hit)}
+header h1{font:400 var(--fs-label)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet);margin:0}
+nav{display:flex;gap:4px;margin-left:12px}
+nav button{position:relative;min-height:var(--hit);padding:0 12px;border:0;background:none;color:var(--faint);letter-spacing:.12em}
+nav button[aria-current]{color:var(--fg)}
+nav button:active{opacity:.6}                                           /* the lift */
+nav button.apart{margin-left:18px}                                      /* the wall's door stands a little apart from the slips */
+#clock{margin-left:auto;font:var(--fs-name)/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg);letter-spacing:.02em}
+
+/* her words. vow 4 bent on purpose (Edson, 2026-10-23: "more elegant to read"): her voice is set in serif at the reading size,
+   so it reads as a voice and not as a label; the rest of the page stays sans. The stamp says when she spoke. */
+#advice{padding:14px 0 16px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+#advice p{margin:0;max-width:58ch;font:400 16px/1.55 var(--serif);letter-spacing:.005em;color:var(--fg)}
+#advice p.none{color:var(--quiet)}
+#advice .stamp{white-space:nowrap;padding-bottom:3px}
+
+main{min-height:0;padding-top:16px}
+main>section{height:100%;display:grid;grid-template-rows:auto 1fr;gap:18px;min-height:0}
+.label b{font-weight:400;color:var(--fg)}
+.empty{color:var(--quiet);max-width:52ch;align-self:start}
+.empty code{font:var(--fs-meta) var(--mono);color:var(--fg)}
+
+/* ── mini sprint: the goal is the hero ── */
+.goal{display:grid}
+.goal .label{display:block;margin-bottom:14px}
+/* vow 5 broken on purpose (Edson, 2026-10-23: "bigger, more beautiful, engaging"): the goal is what this slip is for, read from the bench
+   two metres away, so it takes one size above the four, 48px serif, the hour in mono beside it. Nothing else on the page leaves the scale. */
+.goal .hero{font:400 48px/1.1 var(--serif);letter-spacing:.01em;color:var(--fg);max-width:22ch}
+.goal .hero .by{font:400 26px/1 var(--mono);color:var(--quiet);letter-spacing:.02em;margin-left:.35em;white-space:nowrap}
+.goal .hero .by b{font-weight:400;color:var(--fg)}
+.line{position:relative;height:18px;margin:22px 0 0}
+.nowblock{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:baseline;padding:20px 0 18px;border-bottom:1px solid var(--rule-strong)}
+.nowblock .name{max-width:30ch}
+.nowblock .sub{grid-column:2;color:var(--quiet)}
+
+/* rows: a goal time, the task, its state. quiet for what is not now, ink for what is (vow 7) */
+.rows{display:grid;align-content:start;min-height:0}
+.row{display:grid;grid-template-columns:72px 1fr auto;gap:18px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule);color:var(--quiet);min-height:var(--hit)}
+.row:first-child{border-top:0}
+.row .t{font:var(--fs-meta) var(--mono);font-variant-numeric:tabular-nums;color:var(--faint)}
+.row .w{color:var(--quiet)}
+.row .s{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:8px}
+.row.done .w{color:var(--faint)}
+.row.now .w,.row.now .t{color:var(--fg)}
+.row.now .s{color:var(--busy)}
+.row.done .s{color:var(--ok)}
+.row.late .s{color:var(--warn)}                                         /* warn: a goal time already behind the clock */
+
+/* ── today: two heroes (tonight, the shape of the day), two columns from the top, the one thing as a band across the bottom ── */
+#today{grid-template-rows:auto 1fr auto}
+.cols{display:grid;grid-template-columns:1fr;gap:0 48px;min-height:0;overflow:hidden}   /* the fold: the columns never run under the band */
+.cols>div{min-height:0;overflow:hidden}
+@media (min-width:900px){.cols{grid-template-columns:3fr 2fr}}
+.cols .hero2{display:grid;gap:6px;padding-bottom:10px;min-height:92px;align-content:start}   /* the two heroes share a height so the columns start level */
+.cols .hero2 .name{max-width:26ch}
+.cols .hero2 .label{display:block}
+.told{color:var(--quiet);max-width:62ch;margin:0 0 10px}
+.told b{font-weight:400;color:var(--fg)}
+.told em{font-style:normal;color:var(--fg)}
+.items{display:grid;align-content:start}
+.item{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:baseline;padding:6px 0;border-top:1px solid var(--rule);min-height:var(--hit)}
+.item .n{font:var(--fs-meta) var(--mono);color:var(--fg)}                /* the number is what he answers with: ink */
+.item .w{color:var(--fg)}
+.item.done .w,.item.done .n{color:var(--faint)}
+.item .m{font:var(--fs-label) var(--mono);letter-spacing:.04em;color:var(--faint);white-space:nowrap}
+.item.done .m{color:var(--ok)}
+.one-thing{padding-top:10px;background:var(--bg);border-top:1px solid var(--rule-strong);display:grid;grid-template-columns:34px 1fr;gap:6px 14px;align-items:baseline}
+.one-thing .label{grid-column:1/-1}
+.one-thing .n{font:var(--fs-name)/1 var(--mono);color:var(--fg)}
+.one-thing .w{color:var(--fg);font-size:var(--fs-name);font-family:var(--serif);line-height:1.15;letter-spacing:.02em}
+.one-thing .why{color:var(--quiet);margin-left:.5em;font:var(--fs-body) var(--sans)}
+.side h2{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:10px 0 2px;padding-top:2px}
+.side .people h2{margin-top:0}
+.kv{margin:0;padding:6px 0;border-top:1px solid var(--rule);align-items:baseline;grid-template-columns:92px 1fr}
+.kv dt{font:var(--fs-meta) var(--mono);color:var(--faint);font-variant-numeric:tabular-nums}
+.kv dd{color:var(--quiet)}
+.kv dd.ink{color:var(--fg)}
+.kv dd .d{font:var(--fs-label) var(--mono);color:var(--faint);margin-left:8px}
+.kv dd .d.warn{color:var(--warn)}
+.people .kv dd .who{color:var(--fg)}
+.people .kv dd .ref{font:var(--fs-label) var(--mono);color:var(--faint);margin-left:8px}
+@media (max-height:940px){.told{font-size:var(--fs-meta);line-height:1.45}.item{min-height:40px}.cols .hero2{min-height:84px}.side h2{margin-top:8px}.kv{padding:5px 0}}
+@media (max-height:860px){.low{display:none}}   /* a short fold (the 11-inch iPad): the rows that can wait fold away rather than run under the band */
+
+/* ── sprint: one column per day; today in ink; the day is a button (tap = the today slip) ── */
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--rule);min-height:0}
+.day{display:flex;flex-direction:column;padding:14px 16px 0 0;border-right:1px solid var(--rule);min-width:0}
+.day:last-child{border-right:0}
+.day+.day{padding-left:16px}
+.day button.h{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;min-height:var(--hit);font-size:var(--fs-meta);color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.day button.h:active{opacity:.6}                                        /* the lift */
+.day button.h .d{font:var(--fs-name)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.day.today button.h,.day.today button.h .d{color:var(--fg)}
+.day .task{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--rule);color:var(--quiet);font-size:var(--fs-meta);line-height:1.35}
+.day .task .h{font:var(--fs-label) var(--mono);color:var(--faint);align-self:baseline}
+.day .task.done{color:var(--faint)}
+.day.today .task.now{color:var(--fg)}
+.day .goal2{margin-top:auto;padding:12px 0 14px;border-top:1px solid var(--rule-strong);color:var(--fg);font-size:var(--fs-meta)}
+.day .goal2 .label{display:block;margin-bottom:4px}
+
+/* ── tools: the wall, whole, inside the slip. Every plaque with its sentence, the services, the strays with the links sessions handed
+   him, the footer with the ledger and status. Nothing the wall has is left out, so this slip alone may scroll; her words never leave. ── */
+#tools{grid-template-rows:auto 1fr}
+#tools .label a{color:var(--quiet);text-decoration:none;border-bottom:0}
+.wallscroll{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start}
+@media (max-width:900px){.wall{grid-template-columns:repeat(3,1fr)}}
+a.plaque{display:flex;flex-direction:column;position:relative;padding:16px 16px 12px;min-height:150px;
+  background:var(--surface);border:1px solid var(--rule);color:inherit;text-decoration:none;
+  transition:background-color var(--t-quick) var(--ease),transform var(--t-quick) var(--ease)}
+a.plaque:active{transform:scale(.98)}                                    /* the lift */
+a.plaque img{width:32px;height:32px;object-fit:contain;filter:invert(1) brightness(.92);opacity:.95;margin-bottom:12px;transition:opacity var(--t-quick) var(--ease)}
+a.plaque.off img{opacity:.3}
+a.plaque .n{color:var(--fg);margin-bottom:4px;transition:color var(--t-quick) var(--ease)}
+a.plaque.off .n{color:var(--quiet)}
+a.plaque .what{color:var(--quiet);font-size:var(--fs-meta);line-height:1.4;flex:1}
+a.plaque .foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:var(--fs-label);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+a.plaque .foot .p{font:var(--fs-label) var(--mono);letter-spacing:.04em;color:var(--faint);margin-left:auto;text-transform:none}
+a.plaque button.restart{position:absolute;top:12px;right:12px;color:var(--faint);opacity:.75;border:0;background:none;font-size:15px;line-height:1;letter-spacing:0;text-transform:none}   /* restart the tool from its plaque; min 44px hit via ::before */
+a.plaque button.restart::before{content:"";position:absolute;inset:-12px}
+a.plaque button.restart:active{opacity:.45}                               /* the lift */
+.dot{transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}   /* a lamp changing hue: the fade */
+.dot.up{background:var(--ok);box-shadow:0 0 10px var(--ok)}             /* Edson, 2026-10-23: a running tool shows green here. The hue code of 2026-10-22 had up = plain; this page departs from it on his word */
+.dot.starting{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.dot.down{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.wrows{margin-top:24px;display:grid}
+.wrows h2{font:400 var(--fs-label)/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--faint);margin:0 0 4px}
+.wrows h2 a{color:var(--faint);text-decoration:none;border-bottom:0;margin-left:14px;letter-spacing:inherit}
+.wrows:empty{display:none}
+.wrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit)}
+.wrow a.n,.wrow span.n{color:var(--fg);text-decoration:none;border-bottom:0;position:relative}
+.wrow a.n::after{content:"›";color:var(--faint);margin-left:8px}
+.wrow a.n:active{opacity:.6}                                             /* the lift */
+.wrow .m{font:var(--fs-label) var(--mono);letter-spacing:.04em;color:var(--faint)}
+.wrow .of{color:var(--faint)}
+.wrow button{margin-left:auto;color:var(--faint)}
+.wrow.sub{padding:8px 0 8px 28px;border-top:1px dashed var(--rule)}     /* a link handed from the server above it */
+.wfoot{margin-top:36px;color:var(--faint);font-size:12px;line-height:1.7;letter-spacing:.02em;max-width:720px}
+.wfoot a{color:var(--quiet)}
+.wfoot .credit{display:block;margin-top:10px;font-size:11px}
+#banner{display:none;margin:0 0 14px;padding:12px 16px;border:1px solid var(--rule-strong);background:var(--surface);color:var(--warn);font-size:var(--fs-meta);line-height:1.5}
+#banner.show{display:block}
+
+/* ── THE ONE ELEMENT · the line (the studio's, MOTION.md; copied from raio's hairline, never reinvented). Reason: this slip is about
+   time, and time is the one thing that moves on its own. The rule under the goal is the sprint's span: it fills with the time spent,
+   stepping every minute at the clock's rate, never ahead of it; the ticks are the goal times. While the goal stands the fill is ink;
+   from the first missed goal to now it is warn (behind, wants a look); when every step is done it rests green. On load the fill grows
+   from nothing to now in --t, like prumo's bars, then only the clock moves it. No other element loops. Reduced motion: no transition. */
+.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.line .rule{stroke:var(--rule-strong);stroke-width:1}
+.line .tick{stroke:var(--rule-strong);stroke-width:1}
+.line .tick.past{stroke:var(--quiet)}
+.line .tick.miss{stroke:var(--warn)}
+.line rect.fill{fill:var(--fg);transform-box:fill-box;transform-origin:left center;transform:scaleX(1);transition:transform 60s linear}
+.line rect.fill.late{fill:var(--warn)}
+html.called .line rect.fill{fill:var(--ok)}
+.line .nowmark{stroke:var(--fg);stroke-width:1;transition:opacity var(--t) var(--ease)}
+.line.grow rect.fill{transform:scaleX(0);transition:none}               /* laid out at nothing; grow() carries it */
+.line.grow .nowmark{opacity:0}
+.line.growing rect.fill{transition:transform var(--t) var(--ease-out)}
+.line.growing rect.fill.late{transition-delay:var(--t)}                  /* the warn part grows after the ink part: reading order */
+/* the phone (2026-10-24): one fold is an iPad rule; a hand-wide screen scrolls the slip instead, the columns stack, the hero steps down one size, the wall is two plaques wide */
+@media (max-width:600px){html,body{height:auto;overflow:auto}main{padding-bottom:128px}main>section{height:auto;display:block}.cols,.cols>div{overflow:visible}.low{display:revert}
+  .goal .hero{font-size:var(--fs-name)}.one-thing{position:sticky;bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}.wall{grid-template-columns:repeat(2,1fr)}.wallscroll{overflow:visible}
+  body{grid-template-columns:minmax(0,1fr);min-width:0;overflow-x:hidden}body>*,main>section,.cols>div,.label,.hero,.told{min-width:0;max-width:100%}.label,.item .w,.row .w{white-space:normal}
+  header{flex-wrap:wrap;gap:10px 12px}#clock{display:none}   /* the phone's own bar has the hour */
+  nav{margin-left:auto;gap:0}nav button{padding:0 8px;letter-spacing:.08em;white-space:nowrap}nav button.apart{margin-left:8px}
+  .row{grid-template-columns:52px 1fr;gap:4px 12px}.row>:nth-child(3){grid-column:2}.item{grid-template-columns:28px 1fr;gap:2px 10px}.item .m{grid-column:2;white-space:normal}
+  .kv{grid-template-columns:76px 1fr}.nowblock{gap:6px 14px}.day{padding-right:10px}
+  #advice{grid-template-columns:1fr;gap:4px}#advice .stamp{justify-self:end}.goal .hero .by{display:block;margin:6px 0 0}}
+@media (prefers-reduced-motion:reduce){.line rect.fill,.line.growing rect.fill{transition:none}}
+</style>
+</head>
+<body>
+<!-- ═══ the ear: first in the body, before anything else, so it paints and listens before the slips arrive
+     (Edson, 2026-10-24: "give preference to this button"). Its style and script are its own; nothing below is needed for it. ═══ -->
+<style>
+/* what is this thing? the ear is a bell-push by the door with her sigil on it: press, speak, press again. Material's floating button in
+   its place (bottom right, 64px, 24px from the edges plus the safe area; 96 and 16 until Edson asked for smaller and more room, 2026-10-25) and in its gesture (a lift on press), but it
+   floats the jeitinho way, by the hairline and the black, never by a shadow (vow 1). While it records the ring and the sigil turn busy,
+   the seconds count, and the sound itself stands around the ring as a wave (vow 9 and the one-element rule are broken here on Edson's
+   word, 2026-10-24: "make a real wave form appear around the button"; it moves at the rate of something real, his voice, and only while
+   the mic is open; the rest of the page keeps its line). Sending is a word; heard is green for a breath; a dropped line is yellow with
+   the reason. The mic is the device's own (the iPhone's, with its AirPods; the iPad's; the Mac's) on a secure page; on plain http from
+   another device the Mac's mic records instead, through the app. */
+#earbox{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:9;width:64px;height:64px}   /* 64 px, 24 px from the edges (Edson, 2026-10-25: smaller, twice) */
+#ear{position:absolute;inset:0;width:64px;height:64px;border-radius:50%;border:1px solid var(--rule-strong);background:var(--bg);color:var(--fg);
+  display:grid;place-items:center;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;transition:transform .12s var(--ease-out),border-color .25s,color .25s,opacity .25s}
+#ear:active{transform:translateY(2px) scale(.98)}                                                      /* the lift */
+#ear .glyph{width:40px;height:40px;background:currentColor;-webkit-mask:url(icons/user-experience.png) center/contain no-repeat;
+  mask:url(icons/user-experience.png) center/contain no-repeat}
+#earbox .halo{position:absolute;left:-68px;top:-68px;width:200px;height:200px;border-radius:50%;background:var(--bg);opacity:0;
+  transition:opacity var(--t) var(--ease);pointer-events:none}                        /* the black under the wave: the slip's words never show through the bars */
+#earbox[data-state=recording] .halo,#earbox[data-state=transcribing] .halo{opacity:1}
+#wave{position:absolute;left:-68px;top:-68px;width:200px;height:200px;pointer-events:none}
+/* the dash: the ring's own hairline carries a running dash while the clip travels and is written down (the line, raio's mechanism); it
+   closes into a full green ring for a breath when she has it */
+#earbox svg.dash{position:absolute;inset:-1px;width:66px;height:66px;pointer-events:none;overflow:visible}
+#earbox svg.dash circle{fill:none;stroke:var(--busy);stroke-width:1.5;opacity:0;stroke-dasharray:1000 0;
+  transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+#earbox[data-state=transcribing] svg.dash circle{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+#earbox[data-state=delivered] svg.dash circle{opacity:1;stroke:var(--ok);stroke-dasharray:1000 0;animation:none}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){#earbox[data-state=transcribing] svg.dash circle{animation:none;stroke-dasharray:1000 0}}
+#earbox .word{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;white-space:nowrap;
+  font:var(--fs-label)/1.5 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.1em;text-transform:uppercase;color:var(--quiet);
+  background:var(--bg);padding:6px 10px;text-align:center;pointer-events:none;transition:color var(--t) var(--ease)}   /* centred on the ring, above the wave (Edson, 2026-10-25) */
+#earbox .word.long{left:auto;right:0;transform:none;white-space:normal;text-align:right;padding:6px 0 6px 10px;width:max-content;
+  max-width:calc(100vw - 48px - env(safe-area-inset-right) - env(safe-area-inset-left))}   /* a reason or a hint: on its own black, wraps, never on the slip's words */
+#earbox[data-state=idle] .word{pointer-events:auto;cursor:pointer}                /* the hint is a door: a tap goes to the https page */
+#earbox .word:empty{display:none}
+#earbox[data-state=recording] #ear{border-color:transparent;color:var(--busy)}   /* the bars are the ring while it listens; the line comes back as they shrink (Edson, 2026-10-25) */
+#earbox[data-state=recording] .word{color:var(--busy);font-size:var(--fs-meta)}
+#earbox[data-state=transcribing] #ear{border-color:var(--busy)}
+#earbox[data-state=delivered] #ear{border-color:var(--ok);color:var(--ok)} #earbox[data-state=delivered] .word{color:var(--ok)}
+#earbox[data-state=dropped] #ear{border-color:var(--warn)} #earbox[data-state=dropped] .word{color:var(--warn)}
+#earbox[data-state=down] #ear{border-color:var(--bad);color:var(--bad)} #earbox[data-state=down] .word{color:var(--bad)}
+#earbox[data-state=pending] #ear{opacity:.6}
+</style>
+<div id="earbox" data-state="idle">
+  <div class="halo"></div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <svg class="dash" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="32" pathLength="1000"/></svg>
+  <span class="word"></span>
+  <button id="ear" type="button" aria-label="talk to Oraculo"><span class="glyph"></span></button>
+</div>
+<script>
+(() => {
+  // Two roads, one button. DEVICE: this page's own mic (getUserMedia + MediaRecorder, a secure origin: https or localhost): the clip is
+  // uploaded to the runner (POST /ears/clip) and transcribed on the Mac. Otherwise the Mac's mic through the app (POST /ears?do=start|stop).
+  // Either way the state comes from GET /ears: idle · recording · transcribing ("sending") · delivered ("heard", 6 s) · dropped (the
+  // reason, 8 s) · cancelled · down (Oraculo is not running) · pending (a press in flight). The page itself keeps the quiet stops on the
+  // device road: no voice for NOVOICE s cancels, SILENCE s of quiet after voice sends (ears.json keeps the same numbers for the Mac road).
+  const box = document.getElementById('earbox'), ear = document.getElementById('ear'), word = box.querySelector('.word'), wave = document.getElementById('wave');
+  const DEVICE = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const MIME = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const EXT = MIME.startsWith('audio/mp4') ? 'm4a' : MIME.startsWith('audio/ogg') ? 'ogg' : 'webm';
+  const NOVOICE = 60, SILENCE = 45, LIMIT = 900, VOICE_RMS = 0.015;
+  let st = {state: 'idle', since: 0, app: true}, skew = 0, timer = null, busy = false, rec = null, tones = null;
+  const pad = n => String(n).padStart(2, '0');
+  const now = () => Date.now() / 1000 + skew;
+  const WORDS = {transcribing: 'sending', delivered: 'heard', cancelled: 'cancelled', pending: ''};
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const HTTPS = `https://${location.hostname}:8889${location.pathname}`;
+  // On plain http the device has no mic of its own (Safari's rule). Ask once whether it already trusts the https door: an opaque no-cors
+  // fetch resolves only when the certificate is trusted. Trusted: the ear itself hops there (the iPad's and the iPhone's own mic, the
+  // wave). Not trusted: the word is the way to the certificate door, and until then the Mac's mic records (Edson, 2026-10-27).
+  let door = secure ? 'here' : 'unknown';
+  // An http Home Screen icon must not hop: leaving its own site makes iOS lay its back/share/reload bar over the page (Edson,
+  // 2026-10-27). There the Mac's mic records, and the word asks for the icon to be made again from the https page.
+  const ICON = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let hint = secure && location.hash === '#talk' ? 'tap to talk' : '';   // arrived from the http page: one tap here records (the mic needs the hand's own tap)
+  if (secure && location.hash === '#talk') history.replaceState(null, '', location.pathname);
+  if (!secure) {
+    hint = 'mac mic';
+    fetch(`https://${location.hostname}:8889/ears`, {mode: 'no-cors', cache: 'no-store'})
+      .then(() => { door = 'trusted'; hint = ICON ? 'mac mic · for this device\'s mic, add the icon from https' : 'tap · this device\'s mic'; paint(); })
+      .catch(() => { door = 'untrusted'; hint = 'mac mic · tap here to trust this device'; paint(); });
+  }
+
+  function paint(){
+    requestAnimationFrame(() => word.classList.toggle('long', word.textContent.length > 12));
+    const s = st.app === false ? 'down' : st.state;
+    box.dataset.state = s;
+    if (s === 'recording') { const t = Math.max(0, Math.floor(now() - st.since)); word.textContent = `${Math.floor(t / 60)}:${pad(t % 60)}`; }
+    else if (s === 'down') word.textContent = 'oraculo is not running';
+    else if (s === 'dropped') word.textContent = st.note || 'say it again';
+    else if (s === 'idle') word.textContent = hint;
+    else word.textContent = WORDS[s] ?? '';
+  }
+  function settle(){   // a finished word stays a breath, then the ear is plain again
+    if (st.state === 'delivered' && now() - st.since > 6) st.state = 'idle';
+    if ((st.state === 'dropped' || st.state === 'cancelled') && now() - st.since > 8) st.state = 'idle';
+  }
+  function schedule(){
+    clearTimeout(timer);
+    timer = setTimeout(poll, st.state === 'idle' && st.app !== false ? 4000 : 500);
+  }
+  async function poll(){
+    if (busy) return schedule();
+    try {
+      const r = await fetch('/ears' + (rec ? '?rec=1' : ''), {cache: 'no-store'}); const d = await r.json();
+      skew = d.now - Date.now() / 1000;
+      if (rec) { if (d.app === false) st.app = false; }            // while this page records, it knows better than the file
+      else { const was = st.state; st = d; if (st.state === 'delivered' && was !== 'delivered' && now() - st.since < 6) blip('heard'); }
+    } catch (e) { if (!rec) st = {state: 'idle', since: 0, app: false}; }
+    settle(); paint(); schedule();
+  }
+
+  // ── the Mac's mic, through the app (plain http from another device) ──
+  async function act(w){
+    busy = true; box.dataset.state = 'pending';
+    try {
+      const r = await fetch('/ears?do=' + w, {method: 'POST'}); const d = await r.json();
+      st = d.ok ? {state: w === 'start' ? 'recording' : 'transcribing', since: now(), app: true} : d;   // the truth follows on the next poll
+    } catch (e) { st = {state: 'idle', since: 0, app: false}; }
+    busy = false; paint(); clearTimeout(timer); timer = setTimeout(poll, 600);
+  }
+
+  // ── this device's mic ──
+  async function begin(){
+    busy = true; box.dataset.state = 'pending'; word.textContent = '';
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+    catch (e) { busy = false; st = {state: 'dropped', since: now(), note: 'no microphone: allow it for this page', app: true}; paint(); schedule(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC(); const an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.8;
+    ac.createMediaStreamSource(stream).connect(an);
+    let mr;
+    try { mr = new MediaRecorder(stream, MIME ? {mimeType: MIME, audioBitsPerSecond: 64000} : undefined); }
+    catch (e) { mr = new MediaRecorder(stream); }
+    const r = {stream, mr, ac, an, chunks: [], started: Date.now(), lastVoice: 0, heard: false, phase: 'in', amp: 0, closeAt: 0,
+               freq: new Uint8Array(an.frequencyBinCount), last: new Uint8Array(an.frequencyBinCount), time: new Uint8Array(an.fftSize), raf: 0};
+    rec = r;
+    mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };   // r, not rec: the last chunk lands after finish() let go
+    mr.start(1000);
+    fetch('/ears?do=begin', {method: 'POST'}).catch(() => {});
+    blip('start');
+    st = {state: 'recording', since: now(), app: true}; busy = false; paint(); draw(); schedule();
+  }
+  async function finish(send, why){
+    const r = rec; if (!r) return; rec = null; r.phase = 'out'; r.closeAt = Date.now();   // the wave collapses into the ring; draw() keeps it alive until it is gone
+    busy = true; box.dataset.state = 'pending';
+    const blob = await new Promise(res => {
+      const done = () => res(new Blob(r.chunks, {type: r.mr.mimeType || MIME || 'application/octet-stream'}));
+      if (r.mr.state === 'inactive') return done();
+      r.mr.onstop = done; r.mr.stop();
+    });
+    r.stream.getTracks().forEach(t => t.stop()); r.ac.close().catch(() => {});
+    if (!send) {
+      fetch('/ears?do=abort', {method: 'POST'}).catch(() => {}); blip('cancel');
+      st = {state: 'cancelled', since: now(), app: true}; if (why) { st.state = 'dropped'; st.note = why; }
+      busy = false; paint(); schedule(); return;
+    }
+    blip('stop');
+    st = {state: 'transcribing', since: now(), app: true}; paint();
+    const secs = Math.round((Date.now() - r.started) / 1000);
+    try {
+      const resp = await fetch(`/ears/clip?ext=${EXT}&secs=${secs}`, {method: 'POST', headers: {'Content-Type': blob.type || 'application/octet-stream'}, body: blob});
+      const d = await resp.json();
+      if (!d.ok) st = {state: 'dropped', since: now(), note: d.error || 'the runner refused the clip', app: true};
+    } catch (e) { st = {state: 'dropped', since: now(), note: 'the clip did not reach the mac', app: true}; }
+    busy = false; paint(); clearTimeout(timer); timer = setTimeout(poll, 500);
+  }
+
+  // ── the wave: the sound standing around the ring, the "lounge" of cssscript's minimal visualizer, Edson's pick 2026-10-25 01:19:
+  // thin bars rooted on the circle and straddling it, a little inward and more outward, low notes first and round clockwise, no mirror,
+  // the whole circle. It grows from the ring in 240 ms when the mic opens and collapses back into it in 480 ms when the take ends. ──
+  const ctx = wave.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  wave.width = 200 * dpr; wave.height = 200 * dpr;
+  const W = 200 * dpr, c = W / 2, R0 = 34 * dpr;
+  const easeOut = x => 1 - Math.pow(1 - x, 3), easeIn = x => x * x * x;
+  let drawing = null;
+  function clearWave(){ ctx.clearRect(0, 0, W, W); }
+  function draw(){
+    const r = rec || drawing; if (!r) return; drawing = r;
+    const t = Date.now();
+    if (r.phase === 'in') { r.amp = easeOut(Math.min(1, (t - r.started) / 240)); if (r.amp >= 1) r.phase = 'on'; }
+    if (r.phase === 'out') r.amp = 1 - easeIn(Math.min(1, (t - r.closeAt) / 480));
+    if (r.phase !== 'out') { r.an.getByteFrequencyData(r.freq); r.an.getByteTimeDomainData(r.time); r.last.set(r.freq); }
+    else for (let i = 0; i < r.last.length; i++) r.last[i] = r.last[i] * 0.9;
+    const f = r.last, A = r.amp;
+    clearWave();
+    ctx.strokeStyle = getComputedStyle(ear).color; ctx.lineCap = 'butt';
+    const bw = 2 * dpr, sp = 4 * dpr, N = Math.floor((2 * Math.PI * R0) / (bw + sp)); ctx.lineWidth = bw; ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const v = f[1 + Math.floor(i * 28 / N)] / 255, a = -Math.PI / 2 + (i / N) * Math.PI * 2;   // up to ≈5 kHz, where a voice still has something to show
+      const inward = v * 10 * dpr * A, outward = (2 * dpr + v * 30 * dpr) * A;
+      ctx.moveTo(c + Math.cos(a) * (R0 - 2 * dpr - inward), c + Math.sin(a) * (R0 - 2 * dpr - inward));
+      ctx.lineTo(c + Math.cos(a) * (R0 - 2 * dpr + outward), c + Math.sin(a) * (R0 - 2 * dpr + outward));
+    }
+    ctx.stroke();
+    if (r.phase === 'out') { if (r.amp <= 0 || t - r.closeAt > 1200) { clearWave(); drawing = null; return; } r.raf = requestAnimationFrame(draw); return; }
+    let sum = 0; for (let i = 0; i < r.time.length; i++) { const x = (r.time[i] - 128) / 128; sum += x * x; }
+    const rms = Math.sqrt(sum / r.time.length);
+    if (rms > VOICE_RMS) { r.lastVoice = t; r.heard = true; }
+    if (!r.heard && t - r.started > NOVOICE * 1000) return finish(false, 'no voice heard');
+    if (r.heard && t - r.lastVoice > SILENCE * 1000) return finish(true);
+    if (t - r.started > LIMIT * 1000) return finish(true);
+    r.raf = requestAnimationFrame(draw);
+  }
+
+  // ── blips on this device (the Mac plays its own sounds on its road): start · stop · heard · cancel ──
+  function blip(kind){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; tones = tones || new AC();
+      const notes = {start: [[660, 0, .07], [880, .08, .09]], stop: [[440, 0, .1]], heard: [[1320, 0, .14]], cancel: [[220, 0, .16]]}[kind] || [];
+      for (const [f, at, d] of notes) {
+        const o = tones.createOscillator(), g = tones.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, tones.currentTime + at); g.gain.linearRampToValueAtTime(.18, tones.currentTime + at + .01);
+        g.gain.exponentialRampToValueAtTime(.001, tones.currentTime + at + d);
+        o.connect(g).connect(tones.destination); o.start(tones.currentTime + at); o.stop(tones.currentTime + at + d + .02);
+      }
+    } catch (e) {}
+  }
+
+  word.addEventListener('click', () => {
+    if (box.dataset.state !== 'idle' || secure || (ICON && door === 'trusted')) return;
+    location.href = door === 'untrusted' ? `http://${location.hostname}:8882/` : HTTPS;   // the certificate door, or the https page
+  });
+  ear.addEventListener('click', () => {
+    if (busy) return;
+    if (!secure && !ICON && door === 'trusted' && st.state !== 'recording') { location.href = HTTPS + '#talk'; return; }   // its own mic lives there
+    if (secure) hint = '';
+    if (DEVICE) { rec ? finish(true) : begin(); }
+    else act(st.state === 'recording' ? 'stop' : 'start');
+  });
+  window.addEventListener('pagehide', () => { if (rec) finish(true); });   // the page leaves mid-take: send what there is
+  setInterval(() => { if (st.state === 'recording') paint(); }, 250);   // the seconds
+  poll();
+})();
+</script>
+<header>
+  <h1>Oraculo</h1>
+  <nav aria-label="slips">
+    <button data-view="today">today</button>
+    <button data-view="sprint" data-needs="sprint">sprint</button>
+    <button data-view="mini" data-needs="mini">mini sprint</button>
+    <button data-view="tools" class="apart">tools</button>
+  </nav>
+  <div id="clock" class="num">··:··</div>
+</header>
+
+<div id="advice">
+  <p id="advice-text" class="none">…</p>
+  <span class="stamp" id="advice-stamp"></span>
+</div>
+
+<main id="main">
+
+  <section id="mini" hidden>
+    <div class="goal">
+      <span class="label">mini sprint · <span id="mini-left">—</span> left<span id="mini-behind" class="warn" hidden></span></span>
+      <div class="hero"><span id="mini-goal">—</span><span class="by">by <b id="mini-by">—</b></span></div>
+      <div class="line grow" id="mini-line"></div>
+      <div class="nowblock">
+        <span class="label">now</span>
+        <div class="name" id="mini-now">—</div>
+        <div class="sub" id="mini-next"></div>
+      </div>
+    </div>
+    <div class="rows" id="mini-rows"></div>
+  </section>
+
+  <section id="today" hidden>
+    <span class="label" id="today-label"></span>
+    <div class="cols" id="today-cols">
+      <div>
+        <div class="hero2">
+          <span class="label">tonight</span>
+          <div class="name" id="today-tonight"></div>
+        </div>
+        <p class="told" id="today-told"></p>
+        <div class="items" id="today-items"></div>
+      </div>
+      <div class="side">
+        <div class="hero2 shape">
+          <span class="label">the shape of the day</span>
+          <div class="name" id="today-shape"></div>
+        </div>
+        <div id="today-side"></div>
+      </div>
+    </div>
+    <div class="one-thing" id="today-one" hidden></div>
+    <p class="empty" id="today-empty" hidden>No slip for today yet. Ask Oraculo for <code>/today</code>; she writes it with <code>next.py today</code>.</p>
+  </section>
+
+  <section id="sprint" hidden>
+    <div class="head">
+      <span class="label" id="sprint-label"></span>
+      <div class="name" id="sprint-title"></div>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section id="tools" hidden>
+    <span class="label" id="tools-label">the wall</span>
+    <div class="wallscroll">
+      <div id="banner"></div>
+      <div class="wall" id="wall"></div>
+      <section class="wrows" id="wservices"></section>
+      <section class="wrows" id="wstrays"></section>
+      <footer class="wfoot">Tap a plaque to open the tool. Share › Add to Home Screen on a tool gives it its own icon. The lamp: green, running · blue, busy · yellow, wants a look · red, down, stop and look. “hand”: started by a session. Services are the servers Oraculo keeps for a tool; strays are servers a session left running, each with the links sessions handed you from it (the Stop hook posts them; forget drops one, stop ends the server). The <a href="ledger.html">ledger</a> remembers every stray ever seen: the ones that keep coming back become tools. A name with › opens it from here; a stray that only listens on the Mac (127.0.0.1) is bridged by the runner on the same port, so it opens all the same. “mac only” marks the ones that stay on the Mac on purpose. The old wall of plaques is still at <a href="wall.html">wall.html</a>. <a href="/status">status</a>
+      <span class="credit">Glyphs: <em>Alchemy</em> by chinnan, The Noun Project (CC BY 3.0).</span></footer>
+    </div>
+  </section>
+
+</main>
+
+<script src="motion.js"></script>
+<script>
+const host = location.hostname;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>');   // told: **bold** and *ink*
+const pad = n => String(n).padStart(2, '0');
+const dur = m => `${Math.floor(m / 60)} h ${pad(m % 60)}`;
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+let NEXT = {advice: null, today: null, sprint: null, mini: null};
+let STATUS = null;
+let shown = null;
+
+function tick(){ const d = new Date(); motion.say(document.getElementById('clock'), `${pad(d.getHours())}:${pad(d.getMinutes())}`); }
+
+/* ── her words ── */
+function renderAdvice(){
+  const p = document.getElementById('advice-text'), st = document.getElementById('advice-stamp');
+  const a = NEXT.advice;
+  if (a && a.text) {
+    p.classList.remove('none'); motion.say(p, a.text);
+    const d = new Date(a.time * 1000);
+    motion.say(st, `oraculo · ${pad(d.getHours())}:${pad(d.getMinutes())}`);
+  } else { p.classList.add('none'); motion.say(p, 'Nothing from her yet.'); st.textContent = ''; }
+}
+
+/* ── mini sprint ── */
+let firstLine = true;
+function renderMini(){
+  const M = NEXT.mini; if (!M || !M.steps || !M.steps.length) return;
+  const first = hm(M.steps[0].by);
+  let s = M.start ? hm(M.start) : first - 60, e = hm(M.by || M.steps[M.steps.length - 1].by);
+  if (e <= s) e += 1440;
+  const abs = by => { let b = hm(by); if (b < s) b += 1440; return b; };
+  const d = new Date(); let n = d.getHours() * 60 + d.getMinutes(); if (n < s - 720) n += 1440;
+  const rows = document.getElementById('mini-rows'); rows.innerHTML = '';
+  let cur = null, behind = 0, firstMiss = null, allDone = true;
+  M.steps.forEach((st, i) => {
+    const by = abs(st.by);
+    const r = document.createElement('div'); r.className = 'row';
+    let state = '', word = '';
+    if (st.slack) {
+      const prev = i ? abs(M.steps[i - 1].by) : s, slackMin = by - prev, leftSlack = slackMin - behind;
+      r.innerHTML = `<span class="t">${esc(st.by)}</span><span class="w">${esc(st.w)} · ${Math.floor(slackMin / 60)} h</span><span class="s">${leftSlack > 0 ? `${dur(leftSlack)} left of it` : 'eaten'}</span>`;
+      if (leftSlack <= 0) r.classList.add('late'); rows.appendChild(r); return;
+    }
+    if (st.done) { state = 'done'; word = 'done'; }
+    else { allDone = false;
+      if (cur === null) { cur = i; state = 'now'; word = 'now';
+        if (n > by) { behind = n - by; r.classList.add('late'); word = `${dur(behind)} behind`; firstMiss = by; } }
+      else if (n > by) { r.classList.add('late'); word = 'past'; } }
+    if (state) r.classList.add(state);
+    r.innerHTML = `<span class="t">${esc(st.by)}</span><span class="w">${esc(st.w)}</span><span class="s">${word}</span>`;
+    rows.appendChild(r);
+  });
+  motion.say(document.getElementById('mini-goal'), M.goal || '—');
+  motion.say(document.getElementById('mini-by'), M.by || '');
+  motion.say(document.getElementById('mini-left'), dur(Math.max(0, e - n)));
+  const bEl = document.getElementById('mini-behind'); bEl.hidden = behind === 0;
+  if (behind) motion.say(bEl, ` · ${dur(behind)} behind`);
+  document.documentElement.classList.toggle('called', allDone);
+  if (cur !== null) {
+    const st = M.steps[cur], nx = M.steps[cur + 1];
+    motion.say(document.getElementById('mini-now'), st.w.split(' · ')[0]);
+    motion.say(document.getElementById('mini-next'), (behind ? `was by ${st.by}` : `by ${st.by}`) + (nx ? ` · then ${nx.w.split(' · ').slice(0, 2).join(', ').toLowerCase()}` : ''));
+  } else { motion.say(document.getElementById('mini-now'), M.goal); motion.say(document.getElementById('mini-next'), 'every step done'); }
+  const W = 1000, x = m => ((m - s) / (e - s)) * W, nowX = x(Math.min(Math.max(n, s), e)), inkX = x(Math.min(firstMiss ?? Math.max(n, s), e));
+  const line = document.getElementById('mini-line');
+  line.innerHTML = `<svg viewBox="0 0 ${W} 18" preserveAspectRatio="none" aria-hidden="true">
+    <line class="rule" x1="0" y1="9" x2="${W}" y2="9"/>
+    ${M.steps.map(st => { const t = abs(st.by); return `<line class="tick ${n >= t ? 'past' : ''} ${n > t && !st.done && !st.slack ? 'miss' : ''}" x1="${x(t)}" y1="5" x2="${x(t)}" y2="13"/>`; }).join('')}
+    <rect class="fill" x="0" y="8.5" width="${inkX}" height="1"/>
+    ${firstMiss !== null ? `<rect class="fill late" x="${inkX}" y="8.5" width="${Math.max(0, nowX - inkX)}" height="1"/>` : ''}
+    <line class="nowmark" x1="${nowX}" y1="1" x2="${nowX}" y2="17"/>
+  </svg>`;
+  if (firstLine) { firstLine = false; grow(line); } else line.classList.remove('grow');
+}
+function grow(line){   /* on load only: the fill grows from nothing to now, quick, ink then warn, the now mark arriving at the end */
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    line.classList.remove('grow'); line.classList.add('growing');
+    setTimeout(() => line.classList.remove('growing'), 700);
+  }));
+}
+
+/* ── today ── */
+function renderToday(){
+  const T = NEXT.today;
+  const empty = document.getElementById('today-empty'), cols = document.getElementById('today-cols'), one = document.getElementById('today-one');
+  if (!T) { empty.hidden = false; cols.hidden = true; one.hidden = true; document.getElementById('today-label').textContent = 'today'; return; }
+  empty.hidden = true; cols.hidden = false;
+  const done = T.items.filter(i => i.done).length;
+  document.getElementById('today-label').innerHTML = [T.date, T.week ? 'week: ' + esc(T.week) : '', T.count ? `<b>${esc(T.count)}</b>` : '', T.items.length ? `${T.items.length} things, ${done} done` : ''].filter(Boolean).join(' · ');
+  document.getElementById('today-tonight').textContent = T.tonight || '';
+  const sh = document.getElementById('today-shape');
+  sh.innerHTML = esc(T.shape || '').replace(/(\d+)\s*(min|h)\b/g, '<span class="m"><b>$1</b></span> <span class="quiet">$2</span>').replace(/→/g, '<span class="arrow">→</span>');
+  document.getElementById('today-told').innerHTML = rich(T.told || '');
+  document.getElementById('today-items').innerHTML = T.items.map((t, i) => `<div class="item ${t.done ? 'done' : ''}"><span class="n">${i + 1}</span><span class="w">${esc(t.w)}</span><span class="m">${t.done ? 'done' : esc(t.m)}</span></div>`).join('');
+  let side = '';
+  if (T.people.length) side += `<div class="people"><h2>people · ${['one', 'two', 'three', 'four', 'five'][T.people.length - 1] || T.people.length} ${T.people.length === 1 ? 'reply' : 'replies'}</h2>` +
+    T.people.map(p => `<dl class="kv"><dt>${esc(p.who)}</dt><dd><span class="who">${esc(p.what)}</span>${p.ref ? `<span class="ref">${esc(p.ref)}</span>` : ''}</dd></dl>`).join('') + '</div>';
+  if (T.deliverables.length) side += '<h2>deliverables</h2>' + T.deliverables.map((d, i) => `<dl class="kv ${i > 0 ? 'low' : ''}"><dt>${esc(d.when)}</dt><dd class="${i === 0 ? 'ink' : ''}">${esc(d.what)}${d.d ? `<span class="d ${esc(d.hue)}">${esc(d.d)}</span>` : ''}</dd></dl>`).join('');
+  if (T.watch.length) side += '<h2>watching</h2>' + T.watch.map(w => `<dl class="kv"><dt>${esc(w.when)}</dt><dd>${w.hue ? `<span class="${esc(w.hue)}">${esc(w.what)}</span>` : esc(w.what)}</dd></dl>`).join('');
+  document.getElementById('today-side').innerHTML = side;
+  if (T.one && T.one.n && T.items[T.one.n - 1]) {
+    one.hidden = false;
+    one.innerHTML = `<span class="label">if only one thing happens today</span><span class="n">${T.one.n}</span><span class="w">${esc(T.items[T.one.n - 1].w)}.${T.one.why ? `<span class="why">${esc(T.one.why)}</span>` : ''}</span>`;
+  } else one.hidden = true;
+}
+
+/* ── sprint ── */
+function renderSprint(){
+  const S = NEXT.sprint; if (!S) return;
+  const ti = S.days.findIndex(d => d.today);
+  document.getElementById('sprint-label').innerHTML = `sprint · <b>${esc(S.goal)}</b>${S.by ? ' · ' + esc(S.by) : ''}${ti >= 0 ? ` · day <b>${ti + 1}</b> of ${S.days.length}` : ''}`;
+  document.getElementById('sprint-title').textContent = S.title || S.goal;
+  document.getElementById('days').innerHTML = S.days.map(d => `<div class="day ${d.today ? 'today' : ''}"><button class="h" data-view="today"><span class="d">${esc(d.d)}</span><span>${esc(d.n)}</span></button>` +
+    d.tasks.map(t => `<div class="task ${t.s || ''}"><span>${esc(t.w)}</span><span class="h">${esc(t.h)}</span></div>`).join('') +
+    (d.night ? `<div class="goal2"><span class="label">by night</span>${esc(d.night)}</div>` : '') + '</div>').join('');
+}
+
+/* ── tools: the wall, live from /status ── */
+const RANK = {plain: 0, busy: 1, ok: 2, warn: 3, bad: 4};
+function hueOf(t, all){   // the tool's own word first (its /oraculo.json); else how it runs; a service's state folds into its tool
+  let hue = t.state === 'starting' ? 'warn' : t.up ? 'plain' : 'bad', why = '';
+  if (t.oraculo && RANK[t.oraculo.hue] > RANK[hue]) { hue = t.oraculo.hue; why = t.oraculo.why || ''; }
+  for (const s of all) {
+    if (s.of !== t.id || s.kind !== 'service') continue;
+    const [sh, sw] = hueOf(s, []);
+    const h = s.up ? sh : 'warn', w = s.up ? sw : (s.name.toLowerCase() + ' down');
+    if (RANK[h] > RANK[hue]) { hue = h; why = w; }
+  }
+  return [hue, why];
+}
+function lamp(dot, hue, t){   // green = running (Edson, 2026-10-23); the other hues as the code says
+  const cls = hue === 'plain' ? (t.state === 'starting' ? 'starting' : t.up ? 'up' : 'down') : hue;
+  dot.className = 'dot ' + cls;
+}
+const urlFor = t => `${t.scheme ? t.scheme + ':' : location.protocol}//${host}:${t.port}${t.path || '/'}`;
+let wallKey = '';
+function renderTools(){
+  const s = STATUS; if (!s) return;
+  const pages = s.tools.filter(t => t.kind !== 'service'), services = s.tools.filter(t => t.kind === 'service');
+  const banner = document.getElementById('banner');
+  if (s.access !== 'ok') { banner.textContent = `Oraculo cannot read her folder (${s.access}). System Settings › Privacy & Security › Files and Folders › Oraculo.app › Dropbox.`; banner.classList.add('show'); } else banner.classList.remove('show');
+  document.getElementById('tools-label').innerHTML = `the wall · <b>${pages.length}</b> tools · ${services.length} services · ${(s.strays || []).length} strays · <a href="wall.html">the old wall ›</a>`;
+  const wall = document.getElementById('wall');
+  const key = pages.map(t => t.id).join(',');
+  if (key !== wallKey) {   // the plaques are built once, and again only when tools.json changes the wall; never on a poll
+    wallKey = key; wall.innerHTML = '';
+    for (const t of pages) {
+      const a = document.createElement('a'); a.className = 'plaque'; a.id = 'plaque-' + t.id;
+      a.innerHTML = `<img src="${esc(t.icon || 'icons/user-experience.png')}" alt=""><span class="n">${esc(t.name)}</span><span class="what">${esc(t.what || '')}</span><span class="foot"><span class="dot up"></span><span class="st fade"></span><span class="p">${t.port}</span></span><button class="restart" type="button" title="restart">↻</button>`;
+      a.querySelector('button').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); fetch('/restart?id=' + encodeURIComponent(t.id), {method: 'POST'}); const b = ev.currentTarget; motion.say(b, '…'); setTimeout(() => motion.say(b, '↻'), 4000); });
+      wall.appendChild(a);
+    }
+    if (shown === 'tools') motion.construct(wall);
+  }
+  for (const t of pages) {
+    const a = document.getElementById('plaque-' + t.id); if (!a) continue;
+    a.href = urlFor(t); a.classList.toggle('off', !t.up);
+    const [hue, why] = hueOf(t, s.tools);
+    lamp(a.querySelector('.dot'), hue, t);
+    let txt = {up: 'running', starting: 'starting…', external: 'hand · running', down: 'down'}[t.state] || t.state;
+    if (why) txt = why + ' · ' + txt;
+    motion.say(a.querySelector('.st'), txt);
+  }
+  // services and strays: rebuilt only when their shape changes; words fade in place
+  const sv = services.map(t => { const [hue, why] = hueOf(t, []); const local = t.bind === 'local';
+    return {key: t.id, hue: hue === 'plain' ? (t.up ? 'up' : 'down') : hue, name: t.name, href: (t.up && !local) ? urlFor(t) : null,
+      meta: `:${t.port} · ${t.state}` + (why ? ' · ' + why : '') + (local ? ' · mac only' : ''), of: t.of ? 'for ' + t.of : '', what: t.what || '', act: 'restart', url: '/restart?id=' + encodeURIComponent(t.id)}; });
+  rows(document.getElementById('wservices'), 'Services', sv);
+  const hands = s.hands || [], strays = s.strays || [];
+  const portOf = u => { try { return +new URL(u).port || 80; } catch (e) { return 0; } };
+  const pathOf = u => { try { return new URL(u).pathname; } catch (e) { return u; } };
+  const when = t => { if (!t) return ''; const d = new Date(t * 1000);   // "17:02" today, "Oct 23" otherwise
+    return new Date().toDateString() === d.toDateString() ? d.toTimeString().slice(0, 5) : d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+  const groups = [];
+  for (const x of strays) groups.push({key: 'stray' + x.port, port: x.port, t: x.since || 0, hue: 'plain', name: x.dir, href: x.reach === 'none' ? null : `${location.protocol}//${host}:${x.port}/`,
+    meta: (x.since ? when(x.since) + ' · ' : '') + `:${x.port} · pid ${x.pid}` + ({bridge: ' · bridged', none: ' · mac only, 127.0.0.1'}[x.reach] || ''), act: 'stop', url: '/stop?port=' + x.port, links: []});
+  for (const h of hands) {
+    const port = portOf(h.url); let g = groups.find(g => g.port === port);
+    if (!g) { const t = s.tools.find(t => t.port === port);
+      g = t ? {key: 'tool' + port, port, t: h.time || 0, hue: 'plain', name: t.name, href: urlFor(t), meta: `:${port} · tool`, links: []}
+            : {key: 'gone' + port, port, t: h.time || 0, hue: 'plain', name: `:${port}`, href: null, meta: 'no server on this port now', links: []};
+      groups.push(g); }   // hands come newest first, so a group without a server takes the time of its newest link
+    g.links.push({key: h.url, name: h.label || pathOf(h.url), href: h.url, meta: `${pathOf(h.url)} · ${when(h.time)}`, of: h.project || '', act: 'forget', url: '/forget?url=' + encodeURIComponent(h.url), sub: true});
+  }
+  groups.sort((a, b) => b.t - a.t);   // the order they appeared, newest on top (Edson, 2026-10-24); a stray by its process start
+  const flat = []; for (const g of groups) { flat.push(g); for (const l of g.links) flat.push(l); }
+  rows(document.getElementById('wstrays'), 'Strays<a href="ledger.html">ledger ›</a>', flat);
+}
+// The rows, matched by key (2026-10-24, as on wall.html): a row that stays is updated in place, a new one arrives where its
+// time puts it, a gone one leaves. Nothing re-enters on a poll; the first build of a list arrives as one block.
+function rows(box, title, items){
+  let h = box.querySelector(':scope > h2');
+  if (!items.length) { if (h) { box.dataset.built = ''; motion.hide(box, () => { box.innerHTML = ''; box.hidden = false; }); } return; }
+  const first = !box.dataset.built; box.dataset.built = '1';
+  if (!h) { h = document.createElement('h2'); box.prepend(h); }
+  if (h.innerHTML !== title) h.innerHTML = title;
+  const have = new Map([...box.querySelectorAll(':scope > .wrow')].filter(e => !e._gone).map(e => [e.dataset.k, e]));
+  let prev = h;
+  for (const i of items) {
+    let d = have.get(i.key);
+    if (!d) {
+      d = document.createElement('div'); d.className = 'wrow' + (i.sub ? ' sub' : ''); d.dataset.k = i.key;
+      d.innerHTML = `${i.sub ? '' : '<span class="dot"></span>'}<span class="nm"></span><span class="m fade"></span><span class="of"></span>${i.what ? `<span>${esc(i.what)}</span>` : ''}${i.act ? `<button type="button" class="fade">${i.act}</button>` : ''}`;
+      if (i.act) d.querySelector('button').addEventListener('click', ev => { const b = ev.currentTarget, it = d._it; fetch(it.url, {method: 'POST'}); motion.say(b, it.act + '…'); if (it.act !== 'forget') setTimeout(() => motion.say(b, it.act), 4000); });
+      prev.after(d);
+      if (!first && shown === 'tools') { d.hidden = true; motion.show(d); }   // the arrival
+    } else {
+      let nx = prev.nextElementSibling; while (nx && nx._gone) nx = nx.nextElementSibling;
+      if (nx !== d) prev.after(d);                                              // a new order: a cut
+    }
+    have.delete(i.key); prev = d;
+  }
+  for (const d of have.values()) { d._gone = true; motion.hide(d, () => d.remove()); }   // the leaving
+  if (first && shown === 'tools') { box.hidden = true; motion.show(box); }
+  for (const i of items) {
+    const d = box.querySelector(`:scope > [data-k="${CSS.escape(i.key)}"]`); if (!d || d._gone) continue; d._it = i;
+    const dot = d.querySelector('.dot'); if (dot) dot.className = 'dot ' + (i.hue || 'plain');
+    const want = i.href ? `<a class="n" href="${esc(i.href)}">${esc(i.name)}</a>` : `<span class="n">${esc(i.name)}</span>`;
+    const nm = d.querySelector('.nm'); if (nm._want !== want) { nm._want = want; nm.innerHTML = want; }
+    motion.say(d.querySelector('.m'), i.meta || ''); d.querySelector('.of').textContent = i.of || '';
+  }
+}
+
+/* ── the slips that exist, and the one shown ── */
+function slips(){
+  const has = {sprint: !!NEXT.sprint, mini: !!(NEXT.mini && NEXT.mini.steps && NEXT.mini.steps.length)};
+  document.querySelectorAll('nav button[data-needs]').forEach(b => { b.hidden = !has[b.dataset.needs]; });
+  if (shown && shown !== 'today' && shown !== 'tools' && !has[shown]) show('today');
+}
+function show(view){
+  const has = {today: true, tools: true, sprint: !!NEXT.sprint, mini: !!NEXT.mini};
+  if (!has[view]) view = 'today';
+  const fresh = shown !== view; shown = view;
+  document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== view; });
+  document.querySelectorAll('nav button').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  history.replaceState(null, '', '#' + view);
+  if (fresh) motion.construct(document.getElementById(view));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) show(b.dataset.view); });
+
+/* ── the polls: next.json (her hand) every 20 s, /status (the runner) every 5 s. The page redraws a slip only when its data changed. ── */
+let nextStamp = null;
+async function pollNext(){
+  try {
+    const r = await fetch('next.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw 0;
+    const d = await r.json();
+    if (d.updated === nextStamp) return;
+    const firstTime = nextStamp === null; nextStamp = d.updated;
+    NEXT = d; renderAdvice(); renderToday(); renderSprint(); renderMini(); slips();
+    if (firstTime) show((location.hash || '').slice(1) || (NEXT.mini ? 'mini' : 'today'));   // she picks the slip that fits the hour: a mini sprint in motion wins
+  } catch (e) { if (nextStamp === null) { nextStamp = 0; renderAdvice(); renderToday(); slips(); show((location.hash || '').slice(1) || 'today'); } }
+}
+async function pollStatus(){
+  try { const r = await fetch('/status', {cache: 'no-store'}); STATUS = await r.json(); renderTools(); }
+  catch (e) { document.getElementById('tools-label').textContent = 'the wall · the runner is not answering'; }
+}
+tick(); setInterval(tick, 15000);
+pollNext(); setInterval(pollNext, 20000);
+pollStatus(); setInterval(pollStatus, 5000);
+setInterval(() => { if (NEXT.mini) renderMini(); }, 60000);   // the clock moves the line once a minute
+motion.construct(document.body);
+</script>
+</body>
+</html>

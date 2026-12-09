@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAN-VOICE: the ears and the voice, second pass</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="plan-voice-the-ears-and-the-voice-second-pass">PLAN-VOICE: the
+ears and the voice, second pass</h1>
+<p><strong>What is this thing?</strong> The plan for the voice side of
+Oraculo, written 2026-10-24 04:00 after reading everything built for her
+(<code>Oraculo.swift</code>, <code>../voice/</code>), the ears' log (419
+lines since 2026-10-19), her app log, the inbox, the rejected audio and
+the oracle session's transcript (1,302 messages, 29 voice lines, 118
+spoken lines). Three complaints from Edson: <em>she records when I did
+not ask</em>, <em>she talks on top of me</em>, <em>she is slow</em>.
+<strong>Built 2026-10-24 05:10</strong> (Edson: "lets build, and not
+buy"): steps 0–4 and the step 6 logger went live. <strong>Step 1 failed
+in the field</strong>: on this Mac the stem press arrives as
+<code>play</code>/<code>pause</code>, never <code>toggle</code>
+(05:12–05:20), so the clean filter was impossible. <strong>16:30,
+Edson's decision: the AirPods are out; step 5 is the button.</strong> A
+floating button with her sigil, bottom right of her page, click =
+record, click = send (README › The ear). The quiet stops stay as guards;
+the numbers are in <code>ears.json</code>. <strong>17:30:</strong> the
+device's own mic (iPhone with its AirPods, iPad) over the https door on
+:8889, a live wave around the button, the studio's one certificate under
+<code>oraculo/certs/</code> (README › The ear, The certificate).
+Companion: <code>PLAN-ONE-RUNNER.md</code>,
+<code>../voice/BACKLOG.md</code>.</p>
+<h2 id="what-the-logs-say">What the logs say</h2>
+<p><strong>29 voice lines reached her. 10 of them were not Edson talking
+to her.</strong></p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What she received</th>
+<th>What it was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oct 20 01:50, 06:33 · Oct 21 01:00 · Oct 22 07:45, 08:24, 19:18 ·
+Oct 23 23:35 · Oct 24 03:36</td>
+<td><em>(recording hit the 15-minute limit)</em> "Thank you for
+watching", "Takk for at du så med", a Lula debate in Portuguese,
+"Welcome to my channel"</td>
+<td>A recording nobody started, at bedtime or while the room had a TV
+on. Whisper invents subtitles over silence.</td>
+</tr>
+<tr>
+<td>Oct 21 22:01 · Oct 23 17:39</td>
+<td>Korean news sign-off; "Yayuozuke bills? Aren't we born
+together?"</td>
+<td>The Mac's mic heard a room, not him.</td>
+</tr>
+<tr>
+<td>Oct 24 02:33</td>
+<td>"It's honey. In seconds, the three loops sink back under the
+disc…"</td>
+<td><strong>Her own sentence</strong>, spoken 15 s earlier (🔊 02:33:09
+"There it is, honey. In thirteen seconds the three loops sink back under
+the disc…"), recorded from the Mac's speakers and sent back to her.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The cause is one line of code, and it explains all three
+rows.</strong> <code>startEars()</code> wires three remote commands to
+the same <code>toggle()</code>: <code>togglePlayPause</code>,
+<code>play</code> <strong>and <code>pause</code></strong>. The stem
+press arrives as <em>toggle</em>. But macOS also sends
+<strong><code>pause</code> when an AirPod leaves the ear and
+<code>play</code> when it goes back</strong> (automatic ear detection),
+and the same pair when the AirPods switch to the iPhone. So:</p>
+<ul>
+<li>Edson takes the AirPods out to sleep or to watch TV →
+<code>pause</code> → <strong>a recording starts</strong> → nobody
+presses again → 15 minutes of room → Whisper's "Thank you for watching"
+lands in her inbox. Every one of the eight limit recordings sits at a
+bedtime or a TV hour.</li>
+<li>He takes one AirPod out while she is talking → <code>pause</code> →
+recording starts → her voice reroutes to the Mac's speakers mid-sentence
+→ the Mac's mic records the rest of her sentence → he puts the AirPod
+back → <code>play</code> → sent. The 02:33 echo starts exactly
+mid-sentence.</li>
+<li>Adjusting an AirPod, or the iPhone taking them for a second, gives
+<code>pause</code>+<code>play</code> within a second: the log has
+<strong>24 "double" events</strong> (two <code>recording</code> lines in
+the same second, then <code>Cannot Record</code> or a 0-second take).
+These are the taps he never felt he made.</li>
+</ul>
+<p>Nothing in the log says which command fired; the three share one log
+word. That is the first thing to fix: log the command by name, then
+count only <code>toggle</code>.</p>
+<p><strong>The second cause of "talks on top of me" is the voice
+script.</strong> <code>oracle_say.py</code> knows nothing about the
+ears: it speaks whenever a 🔊 line lands, recording or not, and queues
+overlapping lines behind a lock, so a line can come out minutes late.
+Her instructions ask for a 🔊 answer to every voice line; on Oct 24 she
+produced three spoken replies in 36 s (02:32:33, 02:32:53,
+02:33:09).</p>
+<p><strong>Response time, measured.</strong> From the second press to
+her first spoken word:</p>
+<table>
+<thead>
+<tr>
+<th>Leg</th>
+<th>Measured</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stop → transcript delivered</td>
+<td>3–10 s</td>
+<td>Whisper large-v3 itself: 1.2 s on a short take (model load
+included), 0.7 s warm. The rest is Python start, ffmpeg's silence scan,
+the m4a.</td>
+</tr>
+<tr>
+<td>delivered → her first text</td>
+<td>1–10 s normally; 25–81 s when she is mid-work</td>
+<td>The session thinks and often runs tools before answering.</td>
+</tr>
+<tr>
+<td>her text → first word in the ear</td>
+<td>~2 s, then sentence by sentence</td>
+<td>Voicebox, Qwen 0.6B. Already streamed.</td>
+</tr>
+</tbody>
+</table>
+<p>Typical: 10–20 s. Worst seen: 81 s. The transcription is not the
+bottleneck; her habit of working before speaking is, and the missing
+signal that the line <em>arrived</em> makes every second feel
+longer.</p>
+<p><strong>Confidence.</strong> Today there are two sounds, Tink
+(recording) and Pop (stopped), close cousins, and no sound at all for
+"she has it". The menu's sigil turns blue while recording, but he is not
+looking at the menu bar while he makes. A 15-minute take announces
+itself with nothing.</p>
+<p><strong>Left or right AirPod: no.</strong> The stem press reaches the
+Mac as one media command (play/pause) with no side in it; no public API
+on macOS or iOS says which bud was pressed. Press-and-hold is per side,
+but the AirPods consume it themselves (Siri or noise control) and never
+forward it. The only per-bud signal an app can read is in-ear state,
+through undocumented Bluetooth UUIDs. So the activation has to be made
+unmistakable another way.</p>
+<h2 id="the-plan">The plan</h2>
+<p>Five steps, in order. Each one is small, testable from the log, and
+reversible. One rebuild of the app (step 1); after it, everything in the
+ears is tuned from a file.</p>
+<p><strong>Step 0: a stable signing identity (prep, done).</strong>
+Every rebuild re-asked the three grants (Dropbox, microphone, camera)
+because an ad-hoc signature is a new identity each time. A self-signed
+<em>Oraculo Signing</em> certificate now sits in its own keychain
+(<code>~/Library/Keychains/oraculo-sign.keychain-db</code>); signed with
+it, the app's designated requirement is the same after every rebuild, so
+TCC keeps the grants. <code>install.sh</code> would use it when present,
+ad-hoc otherwise. Verified by signing a test binary; the TCC side is
+verified on the second rebuild. Costs one last round of three
+prompts.</p>
+<p><strong>Step 1: what is a press.</strong> The ears log every remote
+command by name (<code>press (toggle)</code>,
+<code>pause command ignored (ear detection…)</code>). Only
+<code>toggle</code> counts; <code>play</code>/<code>pause</code> stay
+registered so macOS believes they were handled, but do nothing. Two
+commands inside 700 ms are one press. A new file
+<strong><code>ears.json</code></strong> beside <code>tools.json</code>
+holds these choices and the numbers below; the app re-reads it within 5
+s, no rebuild. <em>Known:</em> works when the first morning of logs
+shows <code>press (toggle)</code> for each real press and
+<code>pause/play … ignored</code> when an AirPod comes out.
+<em>Risk:</em> if a press ever arrives as
+<code>play</code>/<code>pause</code> instead of <code>toggle</code>, the
+ears go deaf until <code>"press": ["toggle","play","pause"]</code> is
+put back in <code>ears.json</code>: a 5-second fix, and the log says
+so.</p>
+<p><strong>Step 2: she never talks on top of him.</strong> While the mic
+is open, Oraculo keeps a flag file
+(<code>~/.cache/oracle_ears_recording</code>).
+<code>oracle_say.py</code> holds every sentence while the flag exists
+and continues when he has sent; a press while she talks kills the
+current sentence and drops the rest of that line (he pressed to speak,
+not to listen). A line that waits more than 90 s for its turn, not
+counting his recording time, is dropped and logged, so nothing stale
+comes out minutes later. In her instructions
+(<code>~/.claude/agents/MsCurator.md</code>): one short 🔊 line per
+answer, never three in a minute; a voice line that reads like her own
+last sentence is an echo and gets no reply.</p>
+<p><strong>Step 3: confidence in the ear.</strong> Three sounds in a
+fixed order, plus one for failure: <strong>Tink</strong> = recording ·
+<strong>Pop</strong> = stopped · <strong>Glass</strong> = the line
+reached her (played by the transcriber when the socket accepts it) ·
+<strong>Basso</strong> = it did not. While recording, a soft
+<strong>Purr</strong> every 30 s at a quarter volume: an open mic is
+never a surprise, and a runaway take is heard within half a minute. The
+mic's level (already in the capture connection, no new audio path) gives
+two stops: <strong>no voice in the first 25 s → cancelled
+quietly</strong> (Funk, audio kept under <code>novoice_</code>);
+<strong>45 s of silence after voice → stopped and sent</strong> (Pop,
+then Glass). The 15-minute limit stays as the last backstop. Each take
+ends with one log line: seconds, peak level, voice heard or not, so the
+thresholds can be read off real takes before they are trusted. The menu
+line says "Recording, 37 s. Press again to send."</p>
+<p><strong>Step 4: response time.</strong> First the rule, then the
+machine. The rule, in her instructions: when a <code>[voice …]</code>
+line arrives, her very first output is one short 🔊 line, before any
+tool call; the full answer follows when the work is done. The machine,
+only if the log still shows it matters after steps 1–3: one timeline
+line per take (press → stop → delivered → first word) so the legs can be
+compared, then a resident transcriber or
+<code>whisper-large-v3-turbo</code> if the 3–10 s leg is what remains.
+The 1.2 s measurement says the model is not the problem today.</p>
+<p><strong>Step 5: a second door (to decide).</strong> The stem press,
+fixed, stays the main door. Three options for a second one, not
+exclusive:</p>
+<ul>
+<li><strong>iPhone, hold to talk.</strong> DtMF already has a hold
+gesture on the sigil (a clip). A sibling page, or a second gesture on
+the same page: hold = the iPhone's mic records, release = sent to the
+oracle session through the same socket. The mic is at his mouth instead
+of across the room (the two "room" rows above disappear), the finger on
+the glass is the whole state (no doubt whether it is recording), the Mac
+speakers never get into the take. Cost: a phone in the hand.</li>
+<li><strong>"Hey Oracle" wake word.</strong> Planned in
+<code>../voice/BACKLOG.md</code> (openWakeWord, Silero turn-end). Hands
+free, no press at all; a weekend of work and a few days of shadow
+mode.</li>
+<li><strong>The AirPods' own mic while recording.</strong> The Mac would
+switch the AirPods to the headset profile for the length of the take
+(music quality drops only while he talks, which is the one moment it
+does not matter) and back after. His voice would be at his mouth
+wherever he stands. Cost: a one-second click at start and end, and the
+echo guard matters more.</li>
+</ul>
+<h2 id="the-earbuds-question-edson-0446-soundcore-p31i-or-p42i">The
+earbuds question (Edson, 04:46): Soundcore P31i or P42i?</h2>
+<p>Both have <strong>wearing detection</strong> too (Soundcore's own
+spec FAQ for the P42i; the P31i has the same auto-pause), so on their
+own they would not stop the unwanted recordings: the cure is step 1,
+whatever the buds. What they add and what they cost:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AirPods Pro 2 (now)</th>
+<th>Soundcore P31i</th>
+<th>Soundcore P42i</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buds, ANC on / off</td>
+<td>~5.5 / 6 h</td>
+<td>8 / 10 h</td>
+<td>8.5 / 12 h (a reviewer measured 7–7.5 h)</td>
+</tr>
+<tr>
+<td>With the case</td>
+<td>30 h</td>
+<td>40 / 50 h</td>
+<td>40 / 56 h</td>
+</tr>
+<tr>
+<td>10-min charge</td>
+<td>~1 h</td>
+<td>3.5 h</td>
+<td>3.5 h</td>
+</tr>
+<tr>
+<td>Left ≠ right</td>
+<td>no</td>
+<td><strong>yes</strong>: the app maps single tap per side (e.g. right =
+play/pause, left = volume or an in-bud mode)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Press</td>
+<td>force sensor on the stem, hard to trigger by accident</td>
+<td>capacitive touch, a reviewer flags accidental taps until
+remapped</td>
+<td>capacitive touch</td>
+</tr>
+<tr>
+<td>Mac ↔︎ iPhone</td>
+<td>Apple automatic switching</td>
+<td>multipoint, two devices at once</td>
+<td>multipoint</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>—</td>
+<td>lower</td>
+<td>$70–80</td>
+</tr>
+</tbody>
+</table>
+<p>Two things to know before buying:</p>
+<ul>
+<li><strong>The press may not arrive as <code>toggle</code>.</strong>
+Apple's buds speak Apple's protocol and the stem press lands as one
+clean <code>toggle</code>. Third-party buds use Bluetooth AVRCP, which
+has separate PLAY and PAUSE codes; since Oraculo always reports
+"playing", a Soundcore tap may arrive as <code>pause</code> every time,
+the same word as wearing detection. Then step 1 cannot tell a tap from
+an ear leaving, and the only guard is turning wearing detection off in
+the Soundcore app (the toggle is in the app for other Soundcore models;
+not confirmed for these two). Step 1's log by command name answers this
+in one minute of wearing them.</li>
+<li><strong>The battery drain may be partly ours.</strong> To receive
+the stem press, Oraculo plays an inaudible loop all day, so the AirPods
+are <em>streaming</em> every minute they are in the ear, which costs
+about what music costs. Idle-but-connected buds last far longer.
+<strong>Step 6, before any purchase: two hours with the loop on, two
+hours with it off, same ANC, battery read from
+<code>system_profiler</code> at the edges.</strong> If the loop is the
+drain, the fix is a lighter claim (a burst when needed, not a stream),
+and it pays for any buds.</li>
+</ul>
+<p>What the AirPods give that the Soundcores do not: the head-gesture
+idea in the backlog (nod = yes, needs AirPods Pro), Find My, the better
+call mics, and the one-command <code>toggle</code>. Nothing in steps 1–5
+depends on which buds he wears.</p>
+<h2 id="what-edson-does-to-test-after-step-1">What Edson does to test
+(after step 1)</h2>
+<p>Press once, say a sentence, press again: the log should read
+<code>press (toggle)</code> · <code>recording</code> ·
+<code>voice at 1 s</code> · <code>press (toggle)</code> ·
+<code>stopped after N s, peak −28 dB, voice heard</code> ·
+<code>post: sent</code> and the ear should hear Tink, Pop, Glass. Take
+one AirPod out and put it back: the log should read
+<code>pause command ignored</code> · <code>play command ignored</code>
+and the ear nothing. Let the iPhone take the AirPods for a call: same
+two lines. Press and say nothing: Tink, then Funk at 25 s,
+<code>novoice_</code> audio in the rejected folder. Press, talk, and
+forget the second press: Purr every 30 s, then Pop and Glass 45 s after
+the last word.</p>
+<h2 id="decisions-for-edson">Decisions for Edson</h2>
+<ol type="1">
+<li>Step 5: which second door, if any, and when: iPhone hold-to-talk,
+wake word, AirPods mic.</li>
+<li>The quiet stops: 25 s no-voice cancel and 45 s silence stop. Too
+short for the long thinking messages (the 4-minute takes of Oct 20 had
+pauses), or right? Both are numbers in <code>ears.json</code>.</li>
+<li>The heartbeat: Purr every 30 s while recording, or only the sounds
+at the edges.</li>
+<li>Her answer-first rule: one short line before the work, always, or
+only when he asks a question.</li>
+<li>Step 0's certificate stays (and one more round of three prompts at
+the next install), or is removed and every rebuild keeps asking.</li>
+</ol>
+<h2 id="drafts">Drafts</h2>
+<p>Written 2026-10-24 04:13, reverted from Dropbox at 04:15 on Edson's
+word ("do not implement anything yet"), kept in
+<code>drafts-voice/</code> beside this plan for the day we decide
+(nothing there runs): <code>Oraculo.swift</code> (compiles; steps 1–3 in
+the ears block, the menu line), <code>ears.json</code>,
+<code>install.sh</code> (step 0), <code>ears_transcribe.py</code> (Glass
+and Basso), <code>oracle_say.py</code> (step 2),
+<code>MsCurator.md</code> (steps 2 and 4 rules). Nothing in them has run
+against a microphone yet.</p>
+<p class="foot">PLAN-VOICE.md</p>
+</main>
+</body>
+</html>

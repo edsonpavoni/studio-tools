@@ -1,0 +1,341 @@
+{
+  "hub_port": 8888,
+  "tools": [
+    {
+      "id": "rascunho",
+      "name": "Rabisco",
+      "kind": "page",
+      "emoji": "✏️",
+      "what": "Graphite on the iPad. Draw, and the sheet lands in the session you name.",
+      "dir": "../rascunho",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8880"
+      ],
+      "port": 8880,
+      "path": "/",
+      "icon": "icons/strategy.png"
+    },
+    {
+      "id": "trilha",
+      "name": "Trilha",
+      "kind": "page",
+      "emoji": "🔌",
+      "what": "Circuit boards drawn by hand with the Pencil: place, route, and make.",
+      "dir": "../trilha",
+      "cmd": [
+        "/Users/edsonpavoni/.venvs/trilha/bin/python",
+        "server.py",
+        "--port",
+        "8481"
+      ],
+      "port": 8481,
+      "path": "/",
+      "icon": "icons/understand.png"
+    },
+    {
+      "id": "cravado",
+      "name": "Cravado",
+      "kind": "page",
+      "emoji": "📐",
+      "what": "The studio CAD. Measured on the real thing, modelled, proven to fit before it prints.",
+      "dir": "../cravado",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8874"
+      ],
+      "port": 8874,
+      "path": "/",
+      "icon": "icons/integrity.png"
+    },
+    {
+      "id": "biscoito",
+      "name": "Biscoito",
+      "kind": "page",
+      "emoji": "🗂️",
+      "what": "Every photo of the works on one table. Rate, choose, export the set.",
+      "dir": "../biscoito",
+      "cmd": [
+        "python3",
+        "server.py"
+      ],
+      "port": 8801,
+      "path": "/",
+      "icon": "icons/problem.png"
+    },
+    {
+      "id": "borogodo",
+      "name": "Borogodo",
+      "kind": "page",
+      "emoji": "🎯",
+      "what": "The grant hunt. Monday's catch in rows; judge each one in a keystroke.",
+      "dir": "../borogodo",
+      "cmd": [
+        "python3",
+        "server.py"
+      ],
+      "port": 8802,
+      "path": "/",
+      "icon": "icons/drinking.png"
+    },
+    {
+      "id": "forno",
+      "name": "Forno",
+      "kind": "page",
+      "emoji": "🔥",
+      "what": "The oven door. What prints now, what goes in next, what went wrong.",
+      "dir": "../equipment/tools/p2s",
+      "cmd": [
+        "python3",
+        "board/board.py"
+      ],
+      "port": 8871,
+      "path": "/",
+      "icon": "icons/enemy.png"
+    },
+    {
+      "id": "raio",
+      "name": "Raio",
+      "kind": "page",
+      "emoji": "⚡",
+      "what": "The studio's own laser software. Frame, fire, watch, pause; Z between passes.",
+      "dir": "../raio",
+      "cmd": [
+        "python3",
+        "board/server.py"
+      ],
+      "port": 8877,
+      "path": "/",
+      "icon": "icons/best.png"
+    },
+    {
+      "id": "ninhada",
+      "name": "Ninhada",
+      "kind": "page",
+      "emoji": "🜁",
+      "what": "Litters of parts bred by the machines, judged beside the hand-made one.",
+      "dir": "../equipment/tools/p2s/dfm",
+      "cmd": [
+        "python3",
+        "../../../../oraculo/both.py",
+        "--port",
+        "8876"
+      ],
+      "port": 8876,
+      "path": "/ninhada/",
+      "icon": "icons/explore.png"
+    },
+    {
+      "id": "prumo",
+      "name": "Prumo",
+      "kind": "page",
+      "emoji": "🎯",
+      "what": "The plumb line against the year: thirteen key results, where each stands.",
+      "dir": "../../system/plans/prumo",
+      "cmd": [
+        "python3",
+        "../../../studio/oraculo/both.py",
+        "--port",
+        "8810"
+      ],
+      "port": 8810,
+      "path": "/",
+      "icon": "icons/path.png"
+    },
+    {
+      "id": "vitrine",
+      "name": "Vitrine",
+      "kind": "page",
+      "emoji": "🪟",
+      "what": "Ms PR's window: the next release, the days left, the line to Dec 31.",
+      "dir": "../../system/pr/vitrine",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8892"
+      ],
+      "port": 8892,
+      "path": "/"
+    },
+    {
+      "id": "dtmf",
+      "name": "DtMF",
+      "kind": "page",
+      "emoji": "◎",
+      "what": "The iPhone's shutter on an agent. Tap, a photo; hold, a clip; it lands.",
+      "dir": "../dtmf",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8881",
+        "--door",
+        "8882"
+      ],
+      "port": 8881,
+      "scheme": "https",
+      "path": "/",
+      "icon": "icons/dtmf.png"
+    },
+    {
+      "id": "deixa",
+      "name": "deixa",
+      "kind": "page",
+      "emoji": "▷",
+      "what": "The cue card under the lens. The script rolls, the iPhone films, the take lands on the Mac.",
+      "dir": "../deixa",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8884"
+      ],
+      "port": 8884,
+      "scheme": "https",
+      "path": "/",
+      "icon": "icons/occult.png"
+    },
+    {
+      "id": "jeitinho",
+      "name": "jeitinho",
+      "kind": "page",
+      "emoji": "🧭",
+      "what": "The grammar every tool is built in: elements, vessels, sigils, ten vows.",
+      "dir": "..",
+      "cmd": [
+        "python3",
+        "oraculo/both.py",
+        "--port",
+        "8875"
+      ],
+      "port": 8875,
+      "path": "/jeitinho/",
+      "icon": "icons/research.png"
+    },
+    {
+      "id": "capitu",
+      "name": "Capitu",
+      "kind": "page",
+      "emoji": "◎",
+      "what": "The simulation bench: the artwork's motion computed, watched and tuned by hand; a toy first, a gate never.",
+      "dir": "../capitu",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8885"
+      ],
+      "port": 8885,
+      "path": "/",
+      "icon": "icons/empathy.png"
+    },
+    {
+      "id": "clarisse",
+      "name": "Clarisse",
+      "kind": "page",
+      "emoji": "¶",
+      "what": "The writing desk. One sheet, the three books on the left, the editors on the right.",
+      "dir": "../clarisse",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8883"
+      ],
+      "port": 8883,
+      "scheme": "https",
+      "path": "/",
+      "icon": "icons/harmony.png"
+    },
+    {
+      "id": "estalo",
+      "name": "Estalo",
+      "kind": "page",
+      "emoji": "💥",
+      "what": "The drawer of ideas not yet made. Every idea one line, the most Edson on top; a tap pulls its card.",
+      "dir": "../estalo",
+      "cmd": [
+        "python3",
+        "server.py",
+        "--port",
+        "8895"
+      ],
+      "port": 8895,
+      "path": "/",
+      "icon": "icons/insight.png"
+    },
+    {
+      "id": "eye",
+      "name": "The eye",
+      "kind": "service",
+      "of": "raio",
+      "what": "The laser's bed camera for raio. Closes while the laser is armed.",
+      "dir": "../raio/cam",
+      "cmd": [
+        "~/.venvs/raio/bin/python",
+        "-u",
+        "cam.py",
+        "serve",
+        "--port",
+        "8878"
+      ],
+      "port": 8878,
+      "path": "/",
+      "icon": "icons/best.png"
+    },
+    {
+      "id": "voicebox",
+      "name": "Voicebox",
+      "kind": "service",
+      "of": "oraculo",
+      "what": "Her voice. Local speech, Mac only.",
+      "dir": "/Applications/Voicebox.app/Contents/MacOS",
+      "cmd": [
+        "/Applications/Voicebox.app/Contents/MacOS/voicebox-server",
+        "--data-dir",
+        "/Users/edsonpavoni/Library/Application Support/sh.voicebox.app",
+        "--port",
+        "17493"
+      ],
+      "port": 17493,
+      "path": "/health",
+      "icon": "icons/user-experience.png"
+    },
+    {
+      "id": "voice-fast",
+      "name": "Voice fast",
+      "kind": "service",
+      "of": "oraculo",
+      "what": "Her voice kept warm and streamed (~0.3 s to first sound). oracle_say.py falls back to Voicebox if it is down.",
+      "dir": "../voice-fast",
+      "cmd": [
+        "/Users/edsonpavoni/src/voicebox/backend/venv/bin/python",
+        "speaker_server.py",
+        "17495"
+      ],
+      "port": 17495,
+      "path": "/health",
+      "icon": "icons/user-experience.png"
+    }
+  ],
+  "schedules": [
+    {
+      "id": "borogodo-crawl",
+      "name": "Borogodo crawl",
+      "kind": "schedule",
+      "of": "borogodo",
+      "what": "MrGrants' Monday hunt: the crawl that writes the week's digest.",
+      "dir": "../borogodo",
+      "cmd": [
+        "/bin/zsh",
+        "run.sh"
+      ],
+      "at": "mon 07:00"
+    }
+  ]
+}
