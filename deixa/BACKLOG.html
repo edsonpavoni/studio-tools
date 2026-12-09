@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deixa · backlog</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="deixa--backlog">deixa · backlog</h1>
+<p><em>What is open after the first night (2026-10-24 → 25). Done things
+leave this page; what was learned goes to
+<code>README.md</code>.</em></p>
+<h2 id="next">Next</h2>
+<ul>
+<li><strong>Verify the automatic threshold on more phone-mic
+takes.</strong> The 20:07 take (178 s) reported
+<code>floor=0.00 thr=0.12 max=0.90 open=76%</code>: the gate opened for
+three quarters of the take with the phone's own mic. Read
+<code>takes/log.txt</code> after each session; if <code>open</code>
+drops under ~50 % on a real read, raise <code>STEP</code> or add a hand
+threshold per script.</li>
+<li><strong>Older takes are not stabilized</strong> (before 19:54, the
+stabilization wiring).
+<code>python3 server.py --stab takes/&lt;script&gt;/take-&lt;stamp&gt;.mp4</code>
+does one; a <code>stabilize all</code> in the script list sheet would do
+them from the phone.</li>
+<li><strong>The takes list on the phone is three names.</strong> Give
+the ‹ sheet a real list: each take with its length,
+<em>transcribed</em>, <em>stabilized</em>, a play, and the transcription
+text folded under it.</li>
+<li><strong>Point the script session at the takes.</strong> It already
+reads <code>takes/&lt;script&gt;/*.txt</code>; a
+<code>GET /take/text?name=</code> and a <code>/takes</code> with the
+transcription diffed against the script (what was skipped, what was
+added) would save it the reading.</li>
+<li><strong>Drop v0.</strong>
+<code>https://edsons-macbook-pro.local:8894/</code> (pid in the script
+session's scratchpad) is still up; the brief says to point Edson away
+from it once the new page is proven. It is proven (17 takes). Kill it
+when Edson says so.</li>
+<li><strong>Disk.</strong> <code>takes/</code> is in Dropbox at ~1 MB
+per second (1 GB on the first night). Decide: keep raw + stab, or keep
+only stab after a week; or move <code>takes/</code> out of Dropbox with
+a symlink.</li>
+</ul>
+<h2 id="later">Later</h2>
+<ul>
+<li><strong>Sigil.</strong> <em>occult</em> was Edson's pick in a hurry
+(19:11); revisit with the Alchemy set open.</li>
+<li><strong>Motion.</strong> The line is registered in
+<code>studio/jeitinho/MOTION.md</code>. The word above the panel fades;
+the sheets lift. Nothing else moves. The instrument's wider motion
+chapter is still on jeitinho's backlog.</li>
+<li><strong>A second script.</strong> Everything is per script already
+(<code>takes/&lt;script&gt;/</code>); the list sheet orders by mtime. A
+<code>new script</code> act on the phone (name + an empty file) is one
+POST.</li>
+<li><strong>A camera on the Mac.</strong> The server could also take the
+Mac's own camera for a desk read (Chrome, no certificate dance); same
+API.</li>
+<li><strong>Landscape takes.</strong> The page is portrait (the manifest
+locks it). A landscape mode is CSS only; the lens ask already fits.</li>
+<li><strong>Teleprompter mirror hardware.</strong>
+<code>mirror text</code> exists for a beam splitter; untested with
+glass.</li>
+</ul>
+<h2 id="not-doing">Not doing</h2>
+<ul>
+<li>Speech recognition for the roll (fights MediaRecorder for the mic;
+the level gate is enough).</li>
+<li>A spoken slate (freezes the mic analyser on iOS).</li>
+<li>A portrait lens ask by default (the zoom bug).</li>
+</ul>
+<p class="foot">BACKLOG.md</p>
+</main>
+</body>
+</html>

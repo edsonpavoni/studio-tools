@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="instrument" data-face="nigredo" data-one="the line">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="deixa">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>deixa</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* the face of the words: Atkinson Hyperlegible Next (Braille Institute, OFL; fonts/), a face built for legibility, one
+   variable file. The chrome keeps the studio's sans; only the script reads in this. */
+@font-face{font-family:"Atkinson Next";src:url(fonts/atkinson-next-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Next";src:url(fonts/atkinson-next-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* what is this thing? deixa is the cue card taped under the lens: the iPhone films Edson with the front camera, the
+   script rolls just under the camera, the take goes to the Mac while it is still being recorded. Instrument; nigredo;
+   the picture under everything, the words on a band over its top, the controls as circles the thumb finds without
+   looking (circular buttons: DtMF's precedent). Interface in English; the script in Portuguese.
+   Motion (MOTION.md): the register everywhere, and one element, the line: the card's lower hairline. */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}  /* true black: the viewfinder's own dark (vow 2, as DtMF) */
+body{position:fixed;inset:0;font:var(--fs-body) var(--sans);color:var(--fg)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+video.mirror{transform:scaleX(-1)}
+video.fit{object-fit:contain}
+
+/* the card: the top 45 % of the screen, close to the lens, the words straight on the picture as in the reference
+   (Edson, 2026-10-24 19:11). Bold white words with a thin dark halo so they hold over a bright wall or a face: vow 1
+   (no shadow) and vow 4 (sans never bold) broken here on purpose, because this is not chrome but the text he reads at
+   arm's length over a live picture. A band of nigredo (--band) stays as a setting, off by default. */
+#card{position:absolute;left:0;right:0;top:0;height:45%;background:rgba(0,0,0,var(--band,0));overflow:hidden;touch-action:none}
+#col{position:absolute;left:50%;top:0;bottom:0;width:var(--col,74%);transform:translateX(-50%);overflow:hidden;padding-top:calc(env(safe-area-inset-top) + 52px)}
+#t{font-family:"Atkinson Next",var(--sans);line-height:1.18;font-weight:700;letter-spacing:-.005em;color:#fff;padding:0 0 60vh;will-change:transform;font-size:var(--size,34px);
+   text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.7)}        /* size: a setting, read from arm's length (vow 5, broken); #fff over a picture, not --fg (DtMF's precedent for the viewfinder) */
+#t p{margin:0 0 .3em}
+#t .w{color:var(--accent)}                                         /* **weight** in the script: aurum, the one accent */
+#t .mark{font:var(--fs-label) var(--mono);color:rgba(255,255,255,.45);letter-spacing:.08em;margin-top:1em;text-shadow:none}
+#t .meta{display:none}                                             /* the script's subtitle (version, time) is not spoken: off the card */
+#col.mirror #t{transform-origin:center;}
+#col.mirror{transform:translateX(-50%) scaleX(-1)}                /* mirror text: for a beam splitter in front of the lens */
+
+/* ── THE ONE ELEMENT · the line (raio's hairline, copied: MOTION.md). The card's lower 1px rule. While a take is hot it
+   carries a running red dash (red = hot/armed, the only red besides the record disc), one lap ≈ 3 s, linear, the
+   constant speed of a real mechanism; when the take ends and the chunks still travel it fills with the sent fraction in
+   busy blue; rests green when the take is on the Mac, red when the Mac never got it; a rule the rest of the time.
+   Vow 9 broken on purpose for this one element; it loops only while the recorder really records. */
+#line{position:absolute;left:0;right:0;top:45%;height:1px;background:var(--rule-strong);pointer-events:none}
+#line svg{position:absolute;left:0;top:-1px;width:100%;height:3px;overflow:visible}
+#line svg line{stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+#line svg.one.framing line{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+#line svg.one.firing line{opacity:1;animation:none;stroke:var(--busy);stroke-dasharray:var(--p,0) 1000}
+#line svg.one.done line{opacity:1;animation:none;stroke:var(--ok);stroke-dasharray:1000 0}
+#line svg.one.failed line{opacity:1;animation:none;stroke:var(--bad);stroke-dasharray:1000 0}
+#line svg.one.rest line{opacity:0;animation:none;stroke-dasharray:1000 0}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){#line svg.one.framing line{animation:none;stroke-dasharray:1000 0}}
+
+/* circles: the thumb's targets. 44 under the finger (vow 8); the ring is the 1px rule of a round thing */
+.c{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule-strong);background:rgba(0,0,0,.45);color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0;font:var(--fs-body) var(--sans);letter-spacing:0;text-transform:none;flex:none}
+.c svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.c.on{border-color:var(--fg)}
+.c:active{opacity:.6}
+#back{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 10px)}
+#gear{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px)}
+
+/* the right edge: the voice toggle, then a thin rail that is both the threshold and the live level */
+#voice{position:absolute;right:14px;top:50%;margin-top:-120px}
+#rail{position:absolute;right:14px;top:50%;margin-top:-64px;width:44px;height:150px;touch-action:none}
+#rail .track{position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--rule-strong)}
+#rail .level{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;height:0;background:var(--quiet);transition:height 60ms linear}
+#rail .level.hot{background:var(--fg)}
+#rail .thr{position:absolute;left:50%;width:14px;height:1px;margin-left:-7px;background:var(--fg)}
+#rail.off .track,#rail.off .thr{opacity:.35} #rail.off .level{opacity:0}
+#mic{position:absolute;right:14px;top:50%;margin-top:92px;width:44px;height:22px;display:flex;justify-content:center;color:var(--quiet)}
+#mic svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}
+
+/* the word above the panel: what the machine is doing, in mono, quiet; a hue only when it is a call */
+#say{position:absolute;left:0;right:0;bottom:calc(192px + env(safe-area-inset-bottom));text-align:center;font:var(--fs-meta) var(--mono);color:var(--quiet);letter-spacing:.02em;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-height:22px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#say .word{white-space:nowrap;flex:none}
+#keep{font:var(--fs-meta) var(--sans);color:var(--fg);border:0;border-bottom:1px solid var(--rule-strong);padding:2px 0;min-height:32px;letter-spacing:0;text-transform:none}
+#keep[hidden]{display:none}
+
+/* the floating panel: scroll, slower, the speed, faster, and the small × that folds it */
+#panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;padding:8px 10px 8px 12px;border:1px solid var(--rule-strong);background:rgba(0,0,0,.55)}
+#panel[hidden]{display:none}
+#scroll{border-radius:0}                                            /* the square among the circles: the reference's scroll toggle */
+#speed{display:flex;flex-direction:column;align-items:center;min-width:44px}
+#speed .num{font:var(--fs-body) var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+#speed .label{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+#fold{width:32px;height:32px;border:0;background:none;color:var(--quiet);font:var(--fs-body) var(--sans);padding:0;margin-left:-4px;position:relative}
+#fold::after{content:"";position:absolute;inset:-6px}                 /* 44 under the finger, extended invisibly (vow 8) */
+#unfold{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));width:32px;height:32px;border-color:var(--rule);color:var(--quiet);background:none}
+#unfold[hidden]{display:none}
+
+/* the bottom pill: the timer, the record disc, the flip */
+#pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:26px;padding:10px 26px;border:1px solid var(--rule-strong);border-radius:60px;background:rgba(0,0,0,.55)}
+#clock{font:var(--fs-body) var(--mono);color:var(--quiet);font-variant-numeric:tabular-nums;min-width:5ch;text-align:center}
+#clock.hot{color:var(--fg)}
+#rec{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--fg);background:none;padding:0;display:flex;align-items:center;justify-content:center}
+#rec i{display:block;width:58px;height:58px;border-radius:50%;background:var(--bad);transition:width var(--t) var(--ease),height var(--t) var(--ease),border-radius var(--t) var(--ease)}   /* the red disc: the one red, hot */
+#rec.on i{width:28px;height:28px;border-radius:4px}
+#rec:active{opacity:.6}
+#rec[disabled] i{background:var(--faint)}
+
+/* the countdown: one number at a time, over the picture, at the name size */
+#count{position:absolute;left:0;right:0;top:50%;margin-top:-20px;text-align:center;font:var(--fs-name) var(--serif);color:var(--fg);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#count[hidden]{display:none}
+
+/* sheets: the script list, the settings. Full nigredo, rows, a × in the corner. Elements only, no vessel (vow 10) */
+.sheet{position:absolute;inset:0;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 64px) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));z-index:5}
+.sheet[hidden]{display:none}
+.sheet .close{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px)}
+.sheet .title{display:flex;align-items:center;gap:10px;margin-bottom:var(--gap)}
+.sheet .title img{width:26px;height:26px}
+.sheet .name{font-size:var(--fs-name)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--hit);border-bottom:1px solid var(--rule);padding:6px 0}
+.row .label{flex:none}
+.row .v{font:var(--fs-meta) var(--mono);color:var(--quiet);min-width:5ch;text-align:right;font-variant-numeric:tabular-nums}
+.row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:none;border:0;padding:0;margin:0}
+.row input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--rule-strong)}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--fg);margin-top:-8.5px}
+.row .tog{display:flex;gap:0;border:1px solid var(--rule-strong)}
+.row .tog button{border:0;border-left:1px solid var(--rule-strong);min-height:44px;min-width:44px;padding:0 12px;letter-spacing:.06em}
+.row .tog button:first-child{border-left:0}
+.row .tog button.on{color:var(--fg);background:var(--surface)}
+#scripts button.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);padding:12px 0;min-height:var(--hit);text-transform:none;letter-spacing:0;font:20px var(--serif);color:var(--quiet)}   /* names in serif (vow 4); 20 as DtMF's list */
+#scripts button.item.on{color:var(--fg)}
+#scripts button.item small{display:block;font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.06em;margin-top:2px}
+#edit{width:100%;min-height:50vh;margin-top:14px;font:var(--fs-meta)/1.5 var(--mono);color:var(--fg);background:var(--surface);border:1px solid var(--rule);padding:12px;-webkit-user-select:text;user-select:text;resize:vertical}
+#save{margin-top:10px;min-height:var(--hit);padding:0 18px}
+.sheet .hint{font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.04em;margin-top:8px;line-height:1.6}
+.sheet h2{font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);margin:var(--gap) 0 4px}
+
+/* the gate: one tap opens the camera and the microphone (iOS wants the gesture) */
+#gate{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:var(--edge);text-align:center;z-index:6}
+#gate[hidden]{display:none}
+#gate .sig{width:44px;height:44px}
+#gate .name{font-size:var(--fs-name)}
+#gate .sub{font:var(--fs-meta) var(--mono);color:var(--quiet)}
+#gate button{min-height:var(--hit);padding:0 22px;color:var(--fg);border-color:var(--quiet)}
+#err{font:var(--fs-meta) var(--mono);color:var(--bad);max-width:90vw;line-height:1.5}
+#err:empty{display:none}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted class="mirror"></video>
+
+<div id="card"><div id="col"><div id="t"></div></div></div>
+<div id="line"><svg preserveAspectRatio="none" aria-hidden="true"><svg class="one rest" id="pilot" preserveAspectRatio="none"><line x1="0" y1="1" x2="100%" y2="1" pathLength="1000"/></svg></svg></div>
+
+<button id="back" class="c" type="button" aria-label="scripts"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="gear" class="c" type="button" aria-label="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+
+<button id="voice" class="c" type="button" aria-label="voice scroll"><svg viewBox="0 0 24 24"><path d="M4 12h2M8 8v8M12 4v16M16 7v10M20 10v4"/></svg></button>
+<div id="rail" class="off"><div class="track"></div><div class="level"></div><div class="thr"></div></div>
+<div id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+
+<div id="count" hidden></div>
+<div id="say"><span class="word fade" id="word"></span><button id="keep" type="button" hidden>keep</button></div>
+
+<div id="panel">
+  <button id="scroll" class="c" type="button" aria-label="scroll"><svg viewBox="0 0 24 24" id="scroll-play"><path d="M8 5l10 7-10 7z"/></svg><svg viewBox="0 0 24 24" id="scroll-pause" style="display:none"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="dn" class="c" type="button" aria-label="slower"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  <div id="speed"><span class="num" id="speed-n">30</span><span class="label">speed</span></div>
+  <button id="up" class="c" type="button" aria-label="faster"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+  <button id="fold" type="button" aria-label="fold">×</button>
+</div>
+<button id="unfold" class="c" type="button" aria-label="unfold" hidden>⋯</button>
+
+<div id="pill">
+  <span id="clock" class="fade">00:00</span>
+  <button id="rec" type="button" aria-label="record" disabled><i></i></button>
+  <button id="flip" class="c" type="button" aria-label="flip camera"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4M20 14a8 8 0 0 1-14 4"/><path d="M18 2v4h-4M6 22v-4h4"/></svg></button>
+</div>
+
+<div id="scripts" class="sheet" hidden>
+  <button class="c close" type="button" aria-label="close">×</button>
+  <div class="title"><img src="icon-180.png" alt=""><span class="name">scripts</span></div>
+  <div id="script-list"></div>
+  <div id="takes-list" class="hint"></div>
+</div>
+
+<div id="settings" class="sheet" hidden>
+  <button class="c close" type="button" aria-label="close">×</button>
+  <div class="title"><img src="icon-180.png" alt=""><span class="name">deixa</span></div>
+  <div class="row"><span class="label">text size</span><input type="range" min="24" max="56" step="1" data-k="size"><span class="v" data-v="size"></span></div>
+  <div class="row"><span class="label">column</span><input type="range" min="50" max="100" step="2" data-k="col"><span class="v" data-v="col"></span></div>
+  <div class="row"><span class="label">band</span><input type="range" min="0" max="100" step="5" data-k="band"><span class="v" data-v="band"></span></div>
+  <div class="row"><span class="label">mirror text</span><div class="tog" data-k="mirror"><button data-x="0">off</button><button data-x="1">on</button></div></div>
+  <div class="row"><span class="label">slate</span><div class="tog" data-k="count"><button data-x="0">off</button><button data-x="1">gravando · go</button></div></div>
+  <div class="row"><span class="label">camera</span><div class="tog" data-k="fit"><button data-x="cover">fill</button><button data-x="contain">fit</button></div></div>
+  <div class="row"><span class="label">lens ask</span><div class="tog" data-k="ask"><button data-x="land">1920×1080</button><button data-x="port">1080×1920</button><button data-x="none">none</button></div></div>
+  <div class="hint" id="caminfo"></div>
+  <h2>edit</h2>
+  <textarea id="edit" spellcheck="false"></textarea>
+  <button id="save" type="button">save</button>
+  <div class="hint">one spoken line per line · #### 3 marks a block · **words** weigh (aurum) · a line --- ends what the card shows</div>
+</div>
+
+<div id="gate"><img class="sig" src="icon-180.png" alt=""><div class="label">deixa</div><div class="name" id="gate-name">…</div><button id="open" type="button">open camera</button><div id="err"></div></div>
+
+<script src="motion.js"></script>
+<script src="deixa.js"></script>   <!-- the instrument's logic, by section -->
+</body>
+</html>

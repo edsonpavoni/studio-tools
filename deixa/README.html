@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deixa · the cue card under the lens</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="deixa--the-cue-card-under-the-lens">deixa · the cue card under
+the lens</h1>
+<p><em>deixa, in theatre, is the cue line. Built 2026-10-24 from
+<code>BRIEF.md</code> (the script session's brief) for the night of the
+2nd round; organized for the long run the same night. Open work in
+<code>BACKLOG.md</code>.</em></p>
+<p><strong>Use when:</strong> Edson films himself on the <strong>iPhone
+front camera, with only the iPhone</strong>. The script rolls just under
+the lens, the take travels to the Mac in 2-second slices while it is
+still being recorded, and when it ends the Mac transcribes it and
+stabilizes it, so a session can read what was really said and rewrite
+the script.</p>
+<ul>
+<li>Page: <strong><a
+href="https://edsons-macbook-pro.local:8884/">https://edsons-macbook-pro.local:8884/</a></strong>
+(HTTPS: the live camera needs a secure origin; the studio's one
+certificate, <code>studio/oraculo/certs</code>, already trusted on the
+phone through DtMF's door). Add it to the Home Screen.</li>
+<li>Always on under Oraculo (<code>studio/oraculo/tools.json</code>, id
+<code>deixa</code>, <code>scheme: https</code>, port 8884). Restart
+after a server change:
+<code>curl -X POST http://127.0.0.1:8888/restart?id=deixa</code>. By
+hand, for a test: <code>python3 server.py --port 8884</code>.</li>
+<li>Kind: instrument, nigredo, sigil <em>occult</em>. The one element:
+<strong>the line</strong>, the card's lower hairline (raio's,
+copied).</li>
+</ul>
+<h2 id="the-page">The page</h2>
+<p>Camera full screen. The script in white Atkinson Hyperlegible Next,
+bold, straight on the picture over the top 45 %, close to the lens, in a
+74 % column (a translucent band is a setting, off). Top-left circle ‹ =
+the script list and the takes on the Mac; top-right = settings. Right
+edge: the <strong>voice</strong> toggle, a thin rail that is both the
+threshold and the live mic level, a mic glyph under it. Above the
+floating panel one mono word says what the machine is doing
+(<em>paused</em>, <em>waiting for voice…</em>, <em>rolling</em>,
+<em>recording</em>, <em>sending 3/41</em>, <em>take 03 · 1:42 · on the
+Mac</em>). The panel: scroll ▷/❚❚, −, the speed (px/s), +, × to fold it.
+The bottom pill: the timer, the record disc (a red disc, a red square
+while recording: the only red), flip camera.</p>
+<ul>
+<li><strong>Voice scroll</strong>: an AnalyserNode on the same stream
+the recorder uses; the text rolls at <em>speed</em> only while the level
+is above the threshold, with ~400 ms hangover. The threshold is
+<strong>automatic</strong>: the room's noise floor + 0.12 (≈7 dB). A
+drag on the rail makes it the hand's; a tap on the rail gives it back
+(<em>threshold: auto</em>). If the mic hears nothing 3 s into a take,
+the words roll anyway and the word says <em>mic silent · rolling</em>
+(warn). No speech recognition (it fights MediaRecorder for the
+mic).</li>
+<li><strong>Tap the text</strong> to pause or resume;
+<strong>drag</strong> it to reposition.</li>
+<li><strong>The slate</strong> (a setting, on): the tap starts the
+recorder at once, the screen shows <em>gravando</em>, one second later
+<em>go</em>, and only then the words roll. Silent: a spoken slate froze
+the mic analyser on iOS.</li>
+<li><strong>Takes</strong>: <code>MediaRecorder.start(2000)</code>,
+mp4/avc1 on iOS at 8 Mb/s (~1 MB/s); each slice is POSTed in order with
+retry, so a take survives a dead tab. The blob is kept too:
+<strong>keep</strong> after a take opens the share sheet (→ Photos). If
+the Mac is unreachable the take is still recorded on the phone.
+<strong>Wake lock</strong> while open; flip is disabled while recording;
+leaving the page stops the take.</li>
+<li><strong>Settings</strong>: text size, column width, band darkness,
+mirror text (beam splitter), the slate, camera fill/fit, the lens ask
+(diagnostic, below), and an <strong>edit</strong> box that saves the
+script (<code>POST /script</code>). Remembered on the phone
+(<code>localStorage deixa.set</code>, migrated by
+<code>S.v</code>).</li>
+<li><strong>The script comes back fresh</strong>: when the page returns
+to the front it re-reads the script and says <em>script updated</em> if
+the file changed (the script session rewrites it live).</li>
+</ul>
+<h2 id="files">Files</h2>
+<table>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>the markup and the face (the page's own CSS; the reasons for each
+broken vow are comments beside it)</td>
+</tr>
+<tr>
+<td><code>deixa.js</code></td>
+<td>the instrument's logic, by section: state · settings · the script ·
+the roll · the voice · the camera · the take · keep · the screen · first
+load</td>
+</tr>
+<tr>
+<td><code>server.py</code></td>
+<td>HTTPS on :8884; the API, the files and the orphan rule are in its
+docstring. CLI: <code>--stab &lt;take.mp4&gt;</code>,
+<code>--transcribe &lt;take.mp4&gt;</code>, <code>--adopt</code></td>
+</tr>
+<tr>
+<td><code>studio.css</code>, <code>motion.js</code></td>
+<td>jeitinho's copies
+(<code>python3 studio/jeitinho/transmute.py sync studio/deixa</code>;
+never edited here)</td>
+</tr>
+<tr>
+<td><code>fonts/</code></td>
+<td>Atkinson Hyperlegible Next, OFL, variable 200–800
+(<code>fonts/README.md</code>)</td>
+</tr>
+<tr>
+<td><code>manifest.webmanifest</code>, <code>icon-180.png</code></td>
+<td>the Home Screen app; the icon is made by
+<code>studio/oraculo/make_icons.py</code>
+(<code>occult.png → ../deixa/icon-180.png</code>)</td>
+</tr>
+<tr>
+<td><code>scripts/&lt;id&gt;.md</code></td>
+<td>the scripts, markdown: one spoken line per line,
+<code># Title</code>, <code>#### 3</code> a block mark,
+<code>*subtitle*</code> alone on a line is meta (off the card),
+<code>**words**</code> weigh (aurum), a <code>---</code> line ends what
+the card shows. <code>nos-nao-vamos-esquecer.md</code> is the
+<strong>script session's</strong>; <code>.html</code> beside each is its
+reading page (jeitinho <code>render.py</code>)</td>
+</tr>
+<tr>
+<td><code>takes/&lt;script&gt;/take-&lt;stamp&gt;.mp4</code></td>
+<td>the takes, in Dropbox (~1 MB per second). Beside each:
+<code>.json</code> (ffprobe, chunks, secs, <code>stab</code>,
+<code>adopted</code>), <code>.txt</code> the transcription (mlx-whisper
+large-v3-turbo, <code>~/.venvs/pt-transcriber</code>),
+<code>-stab.mp4</code> the stabilized copy (ffmpeg vidstab, ~3× real
+time)</td>
+</tr>
+<tr>
+<td><code>takes/log.txt</code></td>
+<td>what the phone reported: <code>open</code>,
+<code>camera ok · ask= track= video= mime=</code>,
+<code>audio ctx= mic= peak=</code>, <code>take start</code>,
+<code>take end … voice= floor= thr= max= open=%</code>, errors</td>
+</tr>
+<tr>
+<td><code>reviews/</code></td>
+<td>the <strong>script session's</strong>: its reviews of the takes and
+the subtitles</td>
+</tr>
+<tr>
+<td><code>research/</code></td>
+<td>v0 (<code>v0-page-8894.html</code>) and the screenshot of its zoom
+bug</td>
+</tr>
+<tr>
+<td><code>BRIEF.md</code></td>
+<td>the brief this was built from (historic) · <code>BACKLOG.md</code>
+what is open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-was-learned-2026-10-24">What was learned (2026-10-24)</h2>
+<ul>
+<li><strong>The zoom bug.</strong> v0 asked <code>1080×1920</code>. iOS
+hands the front camera's <strong>landscape</strong> sensor frame; asked
+for a portrait size it centre-crops that frame and scales it up, ~3× and
+soft. deixa asks <strong>1920×1080</strong> and lets CSS crop
+(<code>object-fit: cover</code>). The recording comes out 1920×1080 with
+rotation −90 (portrait on playback), uncropped. The settings sheet keeps
+the three asks and shows what the track delivered; every open lands in
+<code>takes/log.txt</code>.</li>
+<li><strong>The mic reads silence</strong> if the AudioContext is made
+before <code>getUserMedia</code>: it takes 44.1 kHz and a 48 kHz mic
+feeds it nothing. Make it after, at the mic's sample rate
+(<code>listen()</code>).</li>
+<li><strong>A fixed threshold fails</strong>: 0.35 worked with AirPods
+and never opened for the phone's mic at arm's length. Hence the
+automatic floor + step, and iOS's own gain control left on
+(<code>audio: true</code>).</li>
+<li><strong>speechSynthesis mid-take kills the analyser</strong> on iOS
+(it changes the audio session). The slate is silent.</li>
+<li><strong>No stabilization from a web page.</strong> Safari gives no
+handle on the camera's stabilization; the Mac stabilizes after the take.
+ffmpeg 8's libvidstab writes an unparseable <code>.trf</code> when
+<code>shakiness</code>/<code>accuracy</code> are set: the detect pass
+keeps its defaults.</li>
+<li><strong>A take whose tab dies</strong> stays a <code>.part</code>.
+The server adopts it (every 5 min, or <code>--adopt</code>);
+MediaRecorder's fragmented mp4 plays without its last slice.</li>
+</ul>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>
