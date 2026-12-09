@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake words and hands-free loops in voice-driven agent
+projects</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="wake-words-and-hands-free-loops-in-voice-driven-agent-projects">Wake
+words and hands-free loops in voice-driven agent projects</h1>
+<p>Research for the "Hey Oracle" wake word. Done 2026-10-20.</p>
+<p>Star counts and "last push" dates were read from the GitHub API on
+2026-10-20 (<code>gh api repos/&lt;owner&gt;/&lt;repo&gt;</code>). "Last
+push" means the most recent push to any branch. Claims about closed
+products come from their own marketing pages and are marked as such.</p>
+<h2 id="our-setup-for-reference">Our setup, for reference</h2>
+<ul>
+<li><strong>Input:</strong> an AirPods single press starts and stops
+recording on the MacBook's built-in mic (<code>OracleEars.swift</code>).
+<code>ears_transcribe.py</code> transcribes with mlx-whisper large-v3,
+drops silent or looping takes, and appends one line to
+<code>~/.cache/oracle_inbox.txt</code>. MsCurator watches that file with
+a Monitor.</li>
+<li><strong>Output:</strong> the Stop hook (<code>speak_hook.py</code>)
+speaks the 🔊 lines through <code>oracle_say.py</code> (Voicebox,
+Qwen3-TTS 0.6B, Oracle voice). <code>oracle_say.py</code> already holds
+a lock file, <code>~/.cache/oracle_say.lock</code>, while it
+speaks.</li>
+<li><strong>Plan already in <code>BACKLOG.md</code>:</strong>
+<ul>
+<li>an always-on Mac mic running openWakeWord, trained on "Hey Oracle"
+samples made with Voicebox;</li>
+<li>a tink sound, then recording until about 1.5 s of silence (Silero
+VAD);</li>
+<li>the mic muted while <code>oracle_say.py</code> speaks;</li>
+<li>shadow mode first, speaker verification later.</li>
+</ul></li>
+</ul>
+<p>This report checks that plan against what others have built.</p>
+<hr />
+<h2 id="1-project-by-project">1. Project by project</h2>
+<h3 id="11-mbaileyvoicemode">1.1 mbailey/voicemode</h3>
+<p><strong>1,408 stars · last push 2026-10-17 · 63 open issues</strong>
+(<a href="https://github.com/mbailey/voicemode">repo</a>)</p>
+<p>This is the most-used Claude Code voice project, and it is an MCP
+server. Claude calls a <code>converse</code> tool that speaks, then
+listens (<a
+href="https://github.com/mbailey/voicemode#readme">README</a>).</p>
+<ul>
+<li><strong>Wake / activation:</strong> there is no wake word yet. Each
+turn is a tool call the agent makes. The author confirms that turn-based
+<code>/voicemode:converse</code> is the default (<a
+href="https://github.com/mbailey/voicemode/issues/358">#358</a>).
+<ul>
+<li>A wake word is the open "north star" issue <a
+href="https://github.com/mbailey/voicemode/issues/485">#485</a>, opened
+2026-06-26. It merged three older requests: <a
+href="https://github.com/mbailey/voicemode/issues/58">#58</a> (wake
+word), <a
+href="https://github.com/mbailey/voicemode/issues/457">#457</a> (ambient
+always-on) and <a
+href="https://github.com/mbailey/voicemode/issues/210">#210</a> ("over"
+as a spoken end-of-turn word).</li>
+<li>The plan in #485 has a lightweight always-on detector ("e.g.
+openWakeWord / Porcupine") gating STT, a Silero-gated ambient loop "with
+mic gating so the assistant doesn't hear itself", and an optional "over"
+word.</li>
+<li>In 2025 the author spiked a wake and end-phrase branch built on
+whisper.cpp's <code>whisper-stream</code>, called
+<code>let-me-finish</code> (<a
+href="https://github.com/mbailey/voicemode/issues/58">#58</a>). A
+contributor measured that approach at "~15-40% CPU continuous" and
+proposed "Stage 1: openWakeWord (2-5% CPU, always-on) → Stage 2:
+whisper-stream (on-demand)" (same thread).</li>
+</ul></li>
+<li><strong>End of turn:</strong> WebRTC VAD with a fixed silence
+threshold. <code>VOICEMODE_SILENCE_THRESHOLD_MS</code> defaults to 1000,
+and <code>VOICEMODE_VAD_AGGRESSIVENESS</code> defaults to 3 (<a
+href="https://github.com/mbailey/voicemode/blob/master/voice_mode/config.py">config.py</a>).
+<ul>
+<li>Users complain that a pause to think ends the turn: "if I pause VAD
+kicks in, starts processing my message and I can't interject again" (<a
+href="https://github.com/mbailey/voicemode/issues/312">#312</a>).</li>
+<li>One user built a workaround: Vosk listens for "... over" and sends
+<code>skip-forward</code> to end the turn (#312, comment of
+2026-07-08).</li>
+</ul></li>
+<li><strong>Self-trigger:</strong> the loop is half-duplex. The mic is
+only open in the listen phase of <code>converse</code>.</li>
+<li><strong>Barge-in and push-to-talk work:</strong>
+<ul>
+<li>The feature request for barge-in is <a
+href="https://github.com/mbailey/voicemode/issues/211">#211</a>.</li>
+<li>Barge-in PRs <a
+href="https://github.com/mbailey/voicemode/pull/238">#238</a> and <a
+href="https://github.com/mbailey/voicemode/pull/268">#268</a> were
+closed. <a href="https://github.com/mbailey/voicemode/pull/281">#281</a>
+is still open. It fixes a bug where only about 0.5 s of audio survived
+an interrupt and STT produced nonsense like "are.", "This." and
+"Bye.".</li>
+<li>What shipped is a <strong>control channel</strong> (<a
+href="https://github.com/mbailey/voicemode/pull/484">PR #484</a>),
+described in #312.
+<code>voicemode control pause|resume|stop|skip_forward</code> runs over
+a Unix socket, and "<code>stop</code> lands under ~200 ms".</li>
+<li><strong>macOS media keys and a Bluetooth headset's
+play/pause</strong> were bound to that channel through Hammerspoon (<a
+href="https://github.com/mbailey/voicemode/pull/486">PR #486</a>). Next
+cuts the speech. Play/Pause pauses VoiceMode only while a converse is
+live.</li>
+<li>A user points out that <code>skip_forward</code> already acts as
+press-to-barge-in plus press-to-end-turn. Only a held "hold-to-talk" is
+missing (<a
+href="https://github.com/mbailey/voicemode/issues/312">#312</a>,
+rwunsch, 2026-09-06).</li>
+</ul></li>
+<li><strong>Routing into the agent:</strong> the reply comes back as the
+MCP tool result. The project's limit is that the agent must call the
+tool; nothing pushes speech in from outside.</li>
+<li><strong>Complaints:</strong>
+<ul>
+<li>VAD cuts off pauses (<a
+href="https://github.com/mbailey/voicemode/issues/312">#312</a>).</li>
+<li>Noisy places break silence detection (<a
+href="https://github.com/mbailey/voicemode/issues/210">#210</a>).</li>
+<li>Long replies cannot be interrupted (<a
+href="https://github.com/mbailey/voicemode/issues/211">#211</a>).</li>
+<li><code>stop</code> sometimes loops:
+"<code>Calling voicemode N times…</code> … tokens are consumed but
+nothing happens" (#312).</li>
+<li>The wake-word branch was hard to install (<a
+href="https://github.com/mbailey/voicemode/issues/58">#58</a>).</li>
+</ul></li>
+</ul>
+<p><strong>Two lessons from #485 matter directly to us.</strong> Both
+come from jp-cruz, who builds <a
+href="https://github.com/LegionForge/convobox">ConvoBox</a>:</p>
+<ol type="1">
+<li><strong>The state machine they used:</strong> "listening →
+transcribing → injecting → waiting → speaking → listening, with the mic
+gated (not just ignored) during waiting/speaking".
+<ul>
+<li>A "keep it brief" instruction mattered a lot, because "a 50-line
+reply becomes a minute of TTS".</li>
+<li>Even with AEC on, they hit "20 false barge-ins in about 90 seconds".
+Their advice: add "a rate-limit or minimum-gap-since-last-response
+check".</li>
+</ul></li>
+<li><strong>A Claude Code background monitor line was treated as
+background context, not as a turn.</strong> They emitted
+<code>[VOICE INPUT] The user just said out loud: What is 47 times 6?</code>.
+Claude "noticed it … but didn't answer it — it asked for human
+confirmation before proceeding". This was Claude Code 2.1.238 in default
+permission mode.
+<ul>
+<li><strong>Our inbox runs on a Monitor too.</strong> Their test was
+different, though: a plugin's <code>monitors/monitors.json</code>
+background monitor that the session never asked for. MsCurator starts
+her own Monitor on instruction and is told that each line is Edson
+speaking, so our risk is lower. It is still a known weak point. See the
+Stop-hook pattern in 1.4.</li>
+</ul></li>
+</ol>
+<h3 id="12-ahmadriaz110claude-voice-agent">1.2
+ahmadriaz110/claude-voice-agent</h3>
+<p><strong>0 stars · created 2026-09 · last push 2026-09-18</strong> (<a
+href="https://github.com/ahmadriaz110/claude-voice-agent">repo</a>)</p>
+<p>This is one person's daily setup, documented in unusual detail. It is
+built on voicemode 8.12.0 plus patches and drives the Claude
+<strong>desktop app</strong>.</p>
+<ul>
+<li><strong>Wake / activation:</strong> there is no dedicated wake-word
+model.
+<ul>
+<li>An energy-gated "burst" detector gets the audio. Each burst of
+speech is sent to local Whisper with <code>language=en</code> and the
+prompt <code>"Hey Claude."</code>. The text is then matched against a
+list of phrases.</li>
+<li>That list includes real mis-hearings seen on their mic: "hey
+clause", "hey cloud", "egg lard", "hey clyde", "a cloth", "dick lord"
+and others (<a
+href="https://github.com/ahmadriaz110/claude-voice-agent/blob/main/daemon/bargein_daemon.py">bargein_daemon.py</a>,
+<code>WAKE_PHRASES</code>).</li>
+<li>On top of that is a speaker check. The task brief said resemblyzer,
+but the primary model is <strong>ECAPA-TDNN</strong> (speechbrain).
+<strong>resemblyzer is only the fallback</strong> (<a
+href="https://github.com/ahmadriaz110/claude-voice-agent#components">README,
+Components</a>).</li>
+<li>Settings worth copying:
+<ul>
+<li><code>WAKE_HANGOVER_S = 1.6</code>, so "hey Claude [pause] open the
+site" stays one burst;</li>
+<li><code>WAKE_COOLDOWN_S = 3.0</code>, cut from 8 because a second "hey
+Claude" was being dropped;</li>
+<li><code>CMD_WINDOW_S = 4.0</code>, where a phrase-less follow-up from
+the enrolled speaker counts as the command;</li>
+<li><code>CONTINUE_S = 2.5</code>, so speech right after a listen window
+closes still counts.</li>
+</ul></li>
+<li>Whisper had to be forced to English because a 1 s clip of "hey
+Claude" came out as Hindi (code comments).</li>
+</ul></li>
+<li><strong>End of turn:</strong>
+<ul>
+<li>The patched voicemode takes its noise floor "from non-speech frames
+only". Upstream sampled it from your own first words.</li>
+<li>Silence is set to <strong>1.8 s</strong> "so people who pause to
+think are not cut off" (<a
+href="https://github.com/ahmadriaz110/claude-voice-agent#speaker-verification-and-interrupts">README</a>).</li>
+</ul></li>
+<li><strong>Self-trigger and barge-in:</strong> this design assumes
+<strong>speakers</strong>. The README says "the mic hears the TTS
+through the speakers, so loudness cannot decide what an interruption
+is".
+<ul>
+<li>The daemon embeds the last 1.7 s and compares it with <strong>your
+print</strong> and with <strong>a print of the TTS voice</strong>.</li>
+<li>Measured scores:
+<ul>
+<li>you: 0.5–0.8 when clean, and 0.3–0.4 when talking over the TTS;</li>
+<li>the TTS: about 0.07;</li>
+<li>other people or a video in the room: 0.0–0.1.</li>
+</ul></li>
+<li>A stop goes as one JSON line to voicemode's
+<code>control.sock</code>. They found that the CLI "cost about 3 s per
+stop".</li>
+<li>Other lessons: only cut speech whose tool call started
+<em>before</em> the injection landed, or "it was cutting every answer at
+1.5 s". A 2 s pre-roll ring buffer keeps the first syllables.</li>
+</ul></li>
+<li><strong>Routing:</strong> text is pasted into the Claude desktop
+composer through the macOS Accessibility (AX) API, and a Return is
+posted. The prefix is <code>[voice] </code>, "so the agent can tell
+mic-originated text from typed text and confirm anything destructive".
+<ul>
+<li>Injected text is saved to <code>inject_pending.jsonl</code> before
+delivery and replayed after a restart.</li>
+<li>There is a retry queue and a delivery marker.</li>
+</ul></li>
+<li><strong>Complaints and known limits</strong> (its own <a
+href="https://github.com/ahmadriaz110/claude-voice-agent#known-limits">Known
+limits</a>):
+<ul>
+<li>Injections only arrive at Claude's next tool boundary.</li>
+<li>Audio playing in the room delays acceptance "by a second or
+two".</li>
+<li>Whisper turned one call into "one sentence repeated 280 times".</li>
+<li>A PortAudio -9986 error makes the wake word go deaf, so a launchd
+job restarts the daemon.</li>
+</ul></li>
+</ul>
+<p><strong>Caution for us:</strong> ECAPA works here because the TTS
+voice (Kokoro) is a <em>different person</em> from the user. If the
+Oracle voice is cloned from Edson, a speaker check probably cannot tell
+him from the TTS. <code>README.md</code> says the Oracle was cloned from
+<code>oracle/source/</code>, described as "Edson's recordings of the
+voice", which does not say whose voice it is. This depends on that
+answer, which I don't have.</p>
+<h3 id="13-bol-hey-bol-ski-heard-hey-parrot">1.3 Bol ("hey Bol"), Ski,
+Heard ("Hey Parrot")</h3>
+<p><strong>Bol, abhiyan100/bol: 1 star · last push 2026-09-04 ·
+MIT</strong> (<a href="https://github.com/abhiyan100/bol">repo</a>)</p>
+<ul>
+<li><strong>Wake:</strong> "hey Bol", detected by a <strong>5 MB
+sherpa-onnx keyword spotter</strong>, with Silero VAD and Parakeet-MLX
+STT, all local (<a
+href="https://github.com/abhiyan100/bol#how-it-works">README, How it
+works</a>).
+<ul>
+<li>Hold right Option is the backup "for noisy rooms".</li>
+<li>They turned off a one-syllable trigger by default because it
+"false-fires in a real room" ("type" fires inside "prototype").</li>
+</ul></li>
+<li><strong>End of turn:</strong> a fixed pause,
+<code>pause_ms = 2000</code>.
+<ul>
+<li>Enter is never pressed automatically. You say <strong>"send
+it"</strong>, and after a paste Bol "listens ten seconds for it".
+"Scratch that" clears the input.</li>
+</ul></li>
+<li><strong>Follow-up window:</strong> <code>awake_s = 0</code> by
+default. Setting it to 60 means "follow-ups need no trigger word for a
+minute" (<a
+href="https://github.com/abhiyan100/bol#configure">Configure</a>).</li>
+<li><strong>Routing:</strong> it pastes into whatever app has focus.
+Claude Code hooks (Stop, PostToolUse, Notification) tell it exactly when
+a turn ends; nothing is scraped from the screen. Talk-back speaks a
+summary from a local 1.2B model.</li>
+<li><strong>Self-trigger:</strong> not documented. The maker says the
+mic "stays open while it runs" (<a
+href="https://www.producthunt.com/products/bol">Product Hunt, maker's
+description</a>).</li>
+<li><strong>Complaints:</strong> none visible; the Product Hunt page has
+no user reviews.</li>
+</ul>
+<p><strong>Ski (heyski.io): closed product · release repo <a
+href="https://github.com/pattern-ai-labs/ski-releases">pattern-ai-labs/ski-releases</a>
+has 14 stars, last push 2026-09-09</strong></p>
+<ul>
+<li><strong>Activation:</strong> a <strong>hotkey</strong>, or fn/globe
+held as push-to-talk. <strong>There is no wake word</strong>, which
+corrects the task brief.</li>
+<li><strong>Claimed features:</strong> "Smart end-of-speech",
+"Full-duplex echo cancel" and "Full-duplex barge-in … on open speakers —
+no push-to-talk" (<a href="https://heyski.io">heyski.io</a>). <strong>No
+method is published.</strong></li>
+<li><strong>Routing:</strong> "a small skill your agent already
+understands", and "the widget and your agent talk through plain files
+inside your own project" (heyski.io). That is close to our inbox
+file.</li>
+<li><strong>Launch:</strong> Product Hunt on 2026-07-30. No reviews yet
+(<a href="https://www.producthunt.com/products/ski">Product
+Hunt</a>).</li>
+</ul>
+<p><strong>Heard, heardlabs/heard: 208 stars · last push 2026-10-16 ·
+Apache 2.0</strong> (<a
+href="https://github.com/heardlabs/heard">repo</a>)</p>
+<ul>
+<li><strong>The open repo only speaks.</strong> It installs Stop,
+PreToolUse, PostToolUse and UserPromptSubmit hooks and speaks a short
+<em>summary</em>, not the whole reply. "Hooks return immediately, so
+Claude Code never waits on speech" (<a
+href="https://github.com/heardlabs/heard#readme">README</a>).</li>
+<li><strong>"Hey Parrot" and all voice input are in the closed $30/mo
+"Power" app</strong> (README pricing table). How Parrot wakes is
+<strong>not documented</strong>; I found no evidence.</li>
+<li><strong>Routing (app):</strong> voice goes into a per-agent "Heard
+inbox", which the agent reads with a <code>heard_inbox</code> tool
+"between steps". This is the same pull model as ours.</li>
+<li><strong>Complaints:</strong>
+<ul>
+<li>"Ambient mode permanently disabled when 'Hey Siri' is enabled
+(corespeechd counted as an active call)" (<a
+href="https://github.com/heardlabs/heard/issues/31">#31</a>). Worth
+knowing on macOS.</li>
+<li>Hooks point at a missing Python interpreter while the health check
+says ok (<a
+href="https://github.com/heardlabs/heard/issues/29">#29</a>).</li>
+</ul></li>
+</ul>
+<h3 id="14-johnmatthewtennantmcp-voice-hooks">1.4
+johnmatthewtennant/mcp-voice-hooks</h3>
+<p><strong>128 stars · last push 2026-07-31</strong> (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks">repo</a>)</p>
+<ul>
+<li><strong>Activation:</strong> a browser tab running the Web Speech
+API listens all the time once you click "Start Listening".
+<ul>
+<li>The optional <strong>"Wait for Trigger Word"</strong> mode queues
+what you say until you speak a send word such as "send" or "go". It
+works like Bol's "send it" (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks#readme">README</a>).</li>
+</ul></li>
+<li><strong>End of turn:</strong> the browser recognizer's own pause
+detection.</li>
+<li><strong>Routing, which is the part worth copying:</strong> Claude
+Code hooks call a local server (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/blob/master/plugin/hooks/hooks.json">hooks.json</a>).
+<ul>
+<li>The <strong>Stop hook returns
+<code>decision: "block"</code></strong> with the waiting utterances as
+the <code>reason</code>. When nothing is waiting it blocks with
+"Stopping is not allowed without first checking for voice input" and has
+Claude wait up to 300 s (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/blob/master/src/unified-server.ts">unified-server.ts</a>).</li>
+<li>PostToolUse also blocks when utterances are pending, so speech gets
+in <strong>mid-task</strong>.</li>
+</ul></li>
+<li><strong>Sounds:</strong> the macOS system sounds Tink, Purr and Pop
+at 40% volume, used as chime, listening and processing cues
+(unified-server.ts).</li>
+<li><strong>Complaints:</strong>
+<ul>
+<li>"Claude hears itself speaking" (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/issues/2">#2</a>,
+open since 2025-08).</li>
+<li>Tools that need approval get auto-approved (<a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/issues/3">#3</a>).</li>
+<li>Background agents finishing don't trigger hooks (README Known
+Limitations).</li>
+</ul></li>
+</ul>
+<h3 id="15-pipecat-and-smart-turn">1.5 Pipecat and smart-turn</h3>
+<p><strong>pipecat-ai/pipecat: 16,627 stars · last push
+2026-10-20</strong> (<a
+href="https://github.com/pipecat-ai/pipecat">repo</a>).
+<strong>pipecat-ai/smart-turn: 1,626 stars · last push
+2026-01-29</strong> (<a
+href="https://github.com/pipecat-ai/smart-turn">repo</a>)</p>
+<ul>
+<li><strong>Wake:</strong> text-based. <code>WakeCheckFilter</code>
+regex-matches wake phrases in transcripts and passes frames for a
+<code>keepalive_timeout</code> (default 3 s) (<a
+href="https://github.com/pipecat-ai/pipecat/blob/main/src/pipecat/processors/filters/wake_check_filter.py">source</a>).
+<ul>
+<li>That filter is deprecated since 0.0.106 in favour of
+<code>WakePhraseUserTurnStartStrategy</code>.</li>
+<li>In the new strategy's default mode, <strong>the wake phrase unlocks
+talk for <code>timeout</code> seconds and the timer resets on user or
+bot speech</strong>. That is a built-in follow-up window.
+<code>single_activation=True</code> requires the phrase every turn (<a
+href="https://github.com/pipecat-ai/pipecat/blob/main/src/pipecat/turns/user_start/wake_phrase_user_turn_start_strategy.py">source</a>).</li>
+</ul></li>
+<li><strong>End of turn:</strong> Silero VAD plus a turn analyzer. The
+options include Smart Turn v2 and v3, an HTTP version, and a
+<strong>CoreML version
+(<code>local_coreml_smart_turn.py</code>)</strong>, which is the
+Mac-native path (<a
+href="https://github.com/pipecat-ai/pipecat/tree/main/src/pipecat/audio/turn/smart_turn">dir</a>).</li>
+<li><strong>Smart Turn v3.2:</strong>
+<ul>
+<li>Whisper-Tiny backbone, about 8M parameters, 8 MB int8 on CPU, 23
+languages (English and Portuguese included);</li>
+<li>"as little as 10ms on some CPUs";</li>
+<li>meant to run on the whole turn (up to 8 s) only once VAD sees
+silence (<a
+href="https://github.com/pipecat-ai/smart-turn#readme">README</a>).</li>
+</ul></li>
+<li><strong>Smart Turn complaints:</strong>
+<ul>
+<li>Real-world "Incomplete" precision of <strong>52%</strong>, against
+95% for "Complete" (<a
+href="https://github.com/pipecat-ai/smart-turn/issues/41">#41</a>).</li>
+<li>The score only becomes confident "after 1200ms of silence" (<a
+href="https://github.com/pipecat-ai/smart-turn/issues/32">#32</a>).</li>
+<li>It ends turns too early on short words like "haan" and "hmm" (<a
+href="https://github.com/pipecat-ai/smart-turn/issues/18">#18</a>).</li>
+</ul></li>
+<li><strong>Self-trigger:</strong> user-mute strategies
+(<code>always</code>, <code>first_speech</code>,
+<code>function_call</code>, <code>mute_until_first_bot_complete</code>)
+(<a
+href="https://github.com/pipecat-ai/pipecat/tree/main/src/pipecat/turns/user_mute">dir</a>).
+Echo cancellation is left to the transport, such as WebRTC.</li>
+<li><strong>Pipecat complaint worth noting:</strong> "Interruption loses
+played TTS text from assistant context … bot repeats itself" (<a
+href="https://github.com/pipecat-ai/pipecat/issues/4996">#4996</a>).
+After a barge-in, the agent should be told how much of its reply was
+actually heard.</li>
+</ul>
+<h3 id="16-livekit-agents-and-livekit-wakeword">1.6 LiveKit Agents and
+livekit-wakeword</h3>
+<p><strong>livekit/agents: 14,852 stars · last push 2026-10-20</strong>
+(<a href="https://github.com/livekit/agents">repo</a>).
+<strong>livekit/livekit-wakeword: 291 stars · last push
+2026-09-30</strong> (<a
+href="https://github.com/livekit/livekit-wakeword">repo</a>)</p>
+<ul>
+<li><strong>Wake:</strong> Agents itself has no wake word.
+<strong>livekit-wakeword</strong> is a separate library: an
+openWakeWord-compatible front end with a new conv-attention classifier
+head, and custom phrases trained from one YAML config on synthetic
+speech (Piper for English).
+<ul>
+<li>On LiveKit's own "hey livekit" test, the claims are FPPH
+<strong>0.08</strong> against openWakeWord's 8.50, and recall 86.1%
+against 68.6% (<a
+href="https://github.com/livekit/livekit-wakeword#why-livekit-wakeword">README</a>).
+These numbers are the vendor's own.</li>
+<li>There are Python, Rust and Swift (macOS 14+, CoreML execution
+provider) runtimes.</li>
+<li>The docs point at cloud GPUs (SkyPilot) for training.
+<strong>Training on a Mac is unverified.</strong></li>
+<li>Complaint: it worked badly in very noisy rooms with many people
+talking, and more noise was added to the training data (<a
+href="https://github.com/livekit/livekit-wakeword/issues/64">#64</a>).</li>
+</ul></li>
+<li><strong>End of turn:</strong> the turn detector, now an
+<em>audio</em> model.
+<ul>
+<li><code>v1-mini</code> "runs locally on CPU, free to use in any
+context". The full <code>v1</code> is served on LiveKit Inference and
+needs Cloud keys.</li>
+<li>14 languages, under the LiveKit Model License (<a
+href="https://docs.livekit.io/agents/build/turns/turn-detector/">docs</a>).</li>
+<li>The old text-based plugin is deprecated (<a
+href="https://github.com/livekit/agents/blob/main/livekit-plugins/livekit-plugins-turn-detector/README.md">plugin
+README</a>).</li>
+<li>"Dynamic endpointing" adapts the silence delay between
+<code>min_delay</code> and <code>max_delay</code> from your own pause
+statistics (<a href="https://docs.livekit.io/agents/logic/turns/">turns
+docs</a>).</li>
+</ul></li>
+<li><strong>Self-trigger and barge-in:</strong>
+<ul>
+<li><code>interruption.mode</code> is <code>"adaptive"</code> or
+<code>"vad"</code>. Adaptive filters out backchannels like "hmm" (<a
+href="https://docs.livekit.io/agents/logic/turns/">turns docs</a>).
+Adaptive runs on LiveKit-hosted inference, and self-hosted users ask for
+a local version (<a
+href="https://github.com/livekit/agents/issues/6033">#6033</a>).</li>
+<li><code>resume_false_interruption</code> resumes speech if a
+"barge-in" turns out to have no words.</li>
+</ul></li>
+<li><strong>Complaints:</strong>
+<ul>
+<li>The Silero v6.2 checkpoint caused "false speech detection and agent
+self-interruption" (<a
+href="https://github.com/livekit/agents/issues/6956">#6956</a>).</li>
+<li><code>min_interruption_duration</code> is ignored when
+<code>min_interruption_words</code> is set (<a
+href="https://github.com/livekit/agents/issues/3515">#3515</a>).</li>
+</ul></li>
+</ul>
+<h3
+id="17-claude-code-codex-cursor-and-aider-projects-with-wake-words">1.7
+Claude Code, Codex, Cursor and Aider projects with wake words</h3>
+<p>None of the four official tools has a wake word.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>How voice works</th>
+<th>Wake word</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code <code>/voice</code></td>
+<td>Hold <code>Space</code>, or tap mode. STT runs on Anthropic's
+servers. Tap mode stops "after 15 seconds of silence".
+<code>autoSubmit</code> only sends if the transcript has at least three
+words.</td>
+<td>none</td>
+<td><a
+href="https://code.claude.com/docs/en/voice-dictation">docs</a></td>
+</tr>
+<tr>
+<td>Aider <code>/voice</code></td>
+<td>Type <code>/voice</code>, then press Enter to stop</td>
+<td>none</td>
+<td><a href="https://aider.chat/docs/usage/voice.html">docs</a></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td>Voice Mode is dictation into the Agent prompt, with optional submit
+keywords. A full spoken conversation is still a request.</td>
+<td>none found</td>
+<td><a
+href="https://forum.cursor.com/t/full-conversational-voice-mode-for-cursor-agents/165288">forum</a></td>
+</tr>
+<tr>
+<td>Codex CLI</td>
+<td>Hold-space dictation (<code>voice_transcription</code>). A realtime
+<code>/voice</code> mode is described only on a third-party blog.
+<strong>Unverified.</strong></td>
+<td>none found</td>
+<td><a
+href="https://codex.danielvaughan.com/2026/08/04/voice-driven-development-codex-cli-gpt-live-full-duplex-push-to-talk-realtime-v3/">blog</a></td>
+</tr>
+</tbody>
+</table>
+<p>Community projects that do have wake words. All are small, so treat
+them as reference code, not dependencies.</p>
+<ul>
+<li><strong>tachyurgy/hey-claude</strong> (0 stars, last push
+2026-06-06, <a href="https://github.com/tachyurgy/hey-claude">repo</a>).
+<strong>This is the closest to our stack:</strong> openWakeWord, then
+end-of-speech by silence, then <strong>MLX Whisper</strong>, then
+<code>claude --bg "&lt;command&gt;"</code>, on Apple Silicon.
+<ul>
+<li>It ships bundled "hey claude", "hey computer", "hey assistant" and
+"hey agent" models, trained "100% synthetic … You never record yourself"
+on a cloud GPU.</li>
+<li>When it wakes it plays a chime plus a spoken line, with
+"shuffle-bag" variety so the lines don't repeat back to back (<a
+href="https://levelbrook.com/writing/hey-claude-on-device-wake-word/">author's
+write-up</a>).</li>
+</ul></li>
+<li><strong>rotembab/jarvis-claude-mod</strong> (1 star, last push
+2026-10-09, Windows, <a
+href="https://github.com/rotembab/jarvis-claude-mod">repo</a>):
+<ul>
+<li>"Hey Jarvis" uses a model of about 200 KB; plain "Jarvis" only
+counts at the start of a sentence;</li>
+<li>a chime, then <strong>0.7 s</strong> of silence ends the turn;</li>
+<li><strong>"For about 8 seconds after Jarvis finishes … just speak, no
+wake word needed"</strong>;</li>
+<li>AEC "learns your room during the first second or two he
+speaks";</li>
+<li><code>/jarvis bargein wake</code> limits interruption to the wake
+word when speakers self-trigger.</li>
+</ul></li>
+<li><strong>Redskull-127/sidekick</strong> (0 stars, a Claude Code
+plugin, <a href="https://github.com/Redskull-127/sidekick">repo</a>):
+<ul>
+<li>macOS on-device speech recognition;</li>
+<li>the echo filter works on <strong>words</strong>: it drops leading
+words that match what it was saying, and "the first two words that
+aren't its own cut the speech short";</li>
+<li>"stop" or "wait" cancels the turn; three long silences end talk
+mode.</li>
+</ul></li>
+<li><strong>Itsme23476/jarvis-claude-code</strong> (15 stars, <a
+href="https://github.com/Itsme23476/jarvis-claude-code">repo</a>): 950
+ms of silence ends a turn. Detection is paused while a turn runs and
+while audio plays. Whisper's silence hallucinations ("you", "thank you")
+are filtered server-side.</li>
+<li><strong>JWitcoff/Claude_Chat</strong> (2 stars, <a
+href="https://github.com/JWitcoff/Claude_Chat">repo</a>):
+<code>WAKE_WORDS=hey claude,claude</code>, an early sprint.</li>
+</ul>
+<h3 id="18-glados-dnhkngglados">1.8 GLaDOS (dnhkng/GLaDOS)</h3>
+<p><strong>5,750 stars · last push 2026-10-11</strong> (<a
+href="https://github.com/dnhkng/GLaDOS">repo</a>)</p>
+<ul>
+<li><strong>Wake:</strong> optional and transcript-based. Each
+transcribed word is compared with <code>wake_word</code> by
+<strong>Levenshtein distance</strong>, with
+<code>SIMILARITY_THRESHOLD = 2</code> (<a
+href="https://github.com/dnhkng/GLaDOS/blob/main/src/glados/core/speech_listener.py">speech_listener.py</a>).
+It can't be used in native-audio mode.</li>
+<li><strong>End of turn:</strong> 32 ms VAD chunks and a <strong>416
+ms</strong> silence gap. "If the user resumes before the pending
+response begins delivery, the new speech can extend that turn and
+invalidate the pending response" (<a
+href="https://github.com/dnhkng/GLaDOS#readme">README</a>).</li>
+<li><strong>Self-trigger and barge-in:</strong>
+<ul>
+<li>When <code>interruptible</code> is on, it needs 3 VAD frames of
+speech onset normally and <strong>5 frames while she is
+speaking</strong>, so "a single noisy 32 ms frame must not stop a
+reply". Pre-roll is kept.</li>
+<li>The README's fix for "GLaDOS hears her own voice" is "Use headphones
+or echo cancellation; disable <code>interruptible</code>".</li>
+</ul></li>
+<li><strong>Also notable:</strong> the model may choose "an intentional
+silence". The router checks "both confidence and the margin over the
+next choice" (README).</li>
+</ul>
+<h3 id="19-june-mezbaul-hjune">1.9 june (mezbaul-h/june)</h3>
+<p><strong>788 stars · last push 2024-08-12, so inactive</strong> (<a
+href="https://github.com/mezbaul-h/june">repo</a>)</p>
+<ul>
+<li>There is no wake word: "Simply start speaking … maintain silence for
+3 seconds" (<a
+href="https://github.com/mezbaul-h/june#readme">README</a>).</li>
+<li>It is half-duplex, so it never listens while speaking.</li>
+<li>Complaints:
+<ul>
+<li>silence limit not configurable (<a
+href="https://github.com/mezbaul-h/june/issues/16">#16</a>);</li>
+<li>macOS doesn't pick up sound (<a
+href="https://github.com/mezbaul-h/june/issues/9">#9</a>);</li>
+<li>TTS stops before the end (<a
+href="https://github.com/mezbaul-h/june/issues/11">#11</a>).</li>
+</ul></li>
+</ul>
+<h3 id="110-verbi-promtengineerverbi">1.10 Verbi
+(PromtEngineer/Verbi)</h3>
+<p><strong>1,124 stars · last push 2025-11-22</strong> (<a
+href="https://github.com/PromtEngineer/Verbi">repo</a>)</p>
+<ul>
+<li>There is no wake word. It loops forever: record, transcribe,
+respond, play (<a
+href="https://github.com/PromtEngineer/Verbi/blob/main/run_voice_assistant.py">run_voice_assistant.py</a>).</li>
+<li>End of turn comes from the <code>speech_recognition</code> energy
+threshold with <code>pause_threshold=1</code> s (<a
+href="https://github.com/PromtEngineer/Verbi/blob/main/voice_assistant/audio.py">audio.py</a>).</li>
+<li>It never listens while playing, so it can't hear itself, but it
+can't be interrupted either. Users ask for "Stop playback with ESC key"
+(<a
+href="https://github.com/PromtEngineer/Verbi/issues/17">#17</a>).</li>
+<li>Most other issues are install errors.</li>
+</ul>
+<h3 id="111-realtimestt-and-realtimetts-koljab">1.11 RealtimeSTT and
+RealtimeTTS (KoljaB)</h3>
+<p><strong>RealtimeSTT: 10,195 stars · last push 2026-10-18</strong> (<a
+href="https://github.com/KoljaB/RealtimeSTT">repo</a>).
+<strong>RealtimeTTS: 4,042 stars · last push 2026-10-19</strong> (<a
+href="https://github.com/KoljaB/RealtimeTTS">repo</a>)</p>
+<ul>
+<li><strong>Wake:</strong> Porcupine or openWakeWord backends (<a
+href="https://github.com/KoljaB/RealtimeSTT/blob/master/docs/wake-words.md">wake-words.md</a>).
+<ul>
+<li>Porcupine is pinned to <strong>pvporcupine 1.9.5, "the last free
+version before they went commercial"</strong>. It has built-in keywords
+only, so no custom "hey oracle" (<a
+href="https://github.com/KoljaB/RealtimeSTT/issues/147">#147</a>).</li>
+<li>openWakeWord takes custom <code>.onnx</code> models.</li>
+</ul></li>
+<li><strong>Follow-up window built in:</strong>
+<ul>
+<li><code>wake_word_activation_delay</code>: the time it stays in normal
+voice activation before switching to wake-word mode;</li>
+<li><code>wake_word_timeout</code> (5 s): how long it waits for speech
+after a wake (<a
+href="https://github.com/KoljaB/RealtimeSTT/blob/master/docs/configuration.md">configuration.md</a>).</li>
+</ul></li>
+<li><strong>End of turn:</strong>
+<ul>
+<li>WebRTC or Silero VAD, with <code>post_speech_silence_duration</code>
+defaulting to 0.6 s;</li>
+<li><code>pre_recording_buffer_duration</code> of 1.0 s;</li>
+<li><code>early_transcription_on_silence</code>, which "starts an early
+final transcription … discarded if speech resumes". That is a latency
+trick.</li>
+</ul></li>
+<li><strong>Self-trigger:</strong> the author's advice is "Easy way:
+mute the mic when TTS is running" (<code>recorder.abort()/stop()</code>,
+then <code>clear_audio_queue()</code> and <code>wakeup()</code>). AEC:
+"Haven't nailed this reliably yet" (<a
+href="https://github.com/KoljaB/RealtimeSTT/issues/156">#156</a>).</li>
+<li><strong>Complaint:</strong> after the first loop it records without
+the wake word (<a
+href="https://github.com/KoljaB/RealtimeSTT/issues/296">#296</a>). This
+is the activation delay biting people who didn't expect it.</li>
+<li><strong>RealtimeTTS</strong> now recommends a <strong>Qwen3-TTS
+engine</strong> (the same model family as our Voicebox voice) with
+streaming first chunks. The main path is NVIDIA GPU, and there is a CPU
+server (<a
+href="https://github.com/KoljaB/RealtimeTTS#readme">README</a>).
+<strong>Mac and MLX support is unverified.</strong></li>
+</ul>
+<h3 id="112-wake-word-engines-components-not-apps">1.12 Wake-word
+engines (components, not apps)</h3>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Custom "hey oracle"?</th>
+<th>Evidence</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>openWakeWord</strong> (<a
+href="https://github.com/dscripka/openWakeWord">repo</a>, 2,857 stars,
+last push 2025-12-30)</td>
+<td>Yes. Train on synthetic TTS clips; the Colab is claimed "&lt;1
+hour"</td>
+<td><a
+href="https://github.com/dscripka/openWakeWord#training-new-models">README</a></td>
+<td>Built-in Silero <code>vad_threshold</code> gate. Optional
+<strong>custom verifier</strong>, a per-speaker second stage. Targets
+&lt;0.5 false accepts per hour. <strong>The training notebook is
+brittle</strong>: <a
+href="https://github.com/dscripka/openWakeWord/issues/296">#296</a>, <a
+href="https://github.com/dscripka/openWakeWord/issues/331">#331</a>, <a
+href="https://github.com/dscripka/openWakeWord/issues/250">#250</a>.
+<strong>The default 0.5 threshold misses in noise</strong>: 0.25
+measured 83% against 48% recall (<a
+href="https://github.com/dscripka/openWakeWord/issues/350">#350</a>).
+The documented augmentation can give about 177 false positives per hour
+(<a
+href="https://github.com/dscripka/openWakeWord/issues/335">#335</a>).
+Speex noise suppression is Linux-only.</td>
+</tr>
+<tr>
+<td><strong>livekit-wakeword</strong> (<a
+href="https://github.com/livekit/livekit-wakeword">repo</a>)</td>
+<td>Yes. One YAML config, synthetic data</td>
+<td><a
+href="https://github.com/livekit/livekit-wakeword#training-a-custom-wake-word">README</a></td>
+<td>Reads openWakeWord models. Much lower claimed false positives. Swift
+package for macOS. Training on a Mac is unverified.</td>
+</tr>
+<tr>
+<td><strong>sherpa-onnx KWS</strong> (<a
+href="https://github.com/k2-fsa/sherpa-onnx">repo</a>, 15,387
+stars)</td>
+<td>Yes, <strong>with no training</strong>. Keywords are written as
+tokens, each with a boost (<code>:1.5</code>) and a threshold
+(<code>#0.35</code>)</td>
+<td><a
+href="https://k2-fsa.github.io/sherpa/onnx/kws/index.html">docs</a></td>
+<td>This is what Bol uses. English model
+<code>kws-zipformer-gigaspeech-3.3M</code>. <strong>Not shown to work on
+Edson's voice or accent.</strong></td>
+</tr>
+<tr>
+<td><strong>Porcupine</strong></td>
+<td>Yes, via the Picovoice Console</td>
+<td><a
+href="https://github.com/KoljaB/RealtimeSTT/issues/147">RealtimeSTT
+#147</a></td>
+<td>Needs an AccessKey. <strong>Current free-tier terms are
+unverified</strong>; the pricing page didn't load.</td>
+</tr>
+<tr>
+<td><strong>Whisper transcript match</strong></td>
+<td>Yes</td>
+<td>claude-voice-agent, GLaDOS</td>
+<td>Uses the STT we already run. Too heavy to run on every sound all day
+with large-v3, but fine as a <em>second-stage</em> check on a short
+clip.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-patterns-across-projects">2. Patterns across projects</h2>
+<p><strong>Wake</strong></p>
+<ul>
+<li>The projects that work well use <strong>two stages</strong>: a cheap
+always-on detector (keyword spotter or openWakeWord), then the heavy
+STT. Bol, hey-claude and the voicemode #485 plan all do this.</li>
+<li>The projects that skip stage 1 pay in CPU or false wakes. Examples:
+whisper-stream at 15–40% CPU, and claude-voice-agent's list of
+mis-hearings like "egg lard".</li>
+<li><strong>Pre-roll</strong> (300 ms to 2 s of buffered audio) is
+everywhere, so the first word isn't clipped. Examples: Bol,
+claude-voice-agent, RealtimeSTT, GLaDOS.</li>
+</ul>
+<p><strong>End of turn</strong></p>
+<ul>
+<li>Silence settings vary widely: GLaDOS 416 ms, RealtimeSTT 0.6 s,
+Jarvis 0.7 s, voicemode 1000 ms and Verbi 1 s, claude-voice-agent 1.8 s,
+Bol 2 s, june 3 s.</li>
+<li>Projects aimed at people who think out loud moved <em>longer</em>
+(claude-voice-agent went to 1.8 s, Bol uses 2 s).</li>
+<li>The escape hatches are an explicit end word ("over", "send it") or a
+key press.</li>
+</ul>
+<p><strong>Self-trigger</strong></p>
+<ul>
+<li><strong>With headphones, gating the mic while speaking is
+enough</strong>, and most projects do it: ConvoBox, #457, RealtimeSTT's
+advice, jarvis-claude-code, Verbi, june.</li>
+<li>Projects using open speakers add AEC, speaker verification or a
+word-level echo filter. They still report false barge-ins: ConvoBox's
+"20 in 90 s", mcp-voice-hooks #2, LiveKit #6956.</li>
+</ul>
+<p><strong>Routing</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Who</th>
+<th>Fit for us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool-call pull (MCP <code>converse</code>)</td>
+<td>voicemode, Heard inbox</td>
+<td>Only works when the agent asks</td>
+</tr>
+<tr>
+<td>Hook push (Stop or PostToolUse <code>block</code> + reason)</td>
+<td>mcp-voice-hooks</td>
+<td><strong>Strong</strong>: lands as a directive, even mid-task</td>
+</tr>
+<tr>
+<td>Paste into the composer (AX / focused app)</td>
+<td>claude-voice-agent, Bol</td>
+<td>Fragile against window state</td>
+</tr>
+<tr>
+<td>Spawn a new agent (<code>claude --bg</code>)</td>
+<td>hey-claude</td>
+<td>Loses context</td>
+</tr>
+<tr>
+<td>Background monitor line</td>
+<td>us; tested by jp-cruz (#485)</td>
+<td>Claude may treat it as background</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-ideas-checked-against-the-evidence">3. Ideas, checked against
+the evidence</h2>
+<ol type="1">
+<li><p><strong>Smart-turn instead of a fixed silence.</strong> It is
+real and cheap: 8 MB, CoreML path in Pipecat. <strong>It is not a
+drop-in replacement.</strong> "Incomplete" precision is 52% and it is
+only confident after about 1.2 s of silence (<a
+href="https://github.com/pipecat-ai/smart-turn/issues/41">#41</a>, <a
+href="https://github.com/pipecat-ai/smart-turn/issues/32">#32</a>).</p>
+<ul>
+<li>Use it as an <strong>early commit</strong>: at about 600 ms of
+silence, if smart-turn says "complete", send. Otherwise wait for the
+fallback (1.5–2 s).</li>
+<li>That lowers latency on clear sentences without cutting off thinking
+pauses.</li>
+</ul></li>
+<li><p><strong>A short acknowledgement sound.</strong> Nearly everyone
+does this:</p>
+<ul>
+<li>Jarvis plays a chime;</li>
+<li>mcp-voice-hooks uses Tink, Purr and Pop at 40%;</li>
+<li>voicemode adds 0.1 s of leading silence "to help Bluetooth devices
+wake up" (<a
+href="https://github.com/mbailey/voicemode/blob/master/voice_mode/config.py">config.py</a>);</li>
+<li>hey-claude adds spoken lines chosen by shuffle-bag.</li>
+</ul>
+<p>We already use Tink and Pop. Keep the wake sound different from the
+press sound, so a false wake is noticeable.</p></li>
+<li><p><strong>A follow-up window with no wake word right after the
+Oracle speaks.</strong> Several projects ship this:</p>
+<ul>
+<li>Jarvis: about 8 s;</li>
+<li>claude-voice-agent: 4 s command window and 2.5 s continuation;</li>
+<li>Bol: <code>awake_s</code>;</li>
+<li>Pipecat: timeout reset by bot speech;</li>
+<li>RealtimeSTT: <code>wake_word_activation_delay</code>.</li>
+</ul>
+<p>RealtimeSTT #296 shows the risk: users who don't know about the
+window think the wake word is broken. Signal it with a sound or the menu
+bar.</p></li>
+<li><p><strong>Interrupting TTS by speaking.</strong> With AirPods in
+the ears and the MacBook mic, echo coupling should be low. Barge-in by
+voice may well work with just a VAD gate plus a word filter like
+sidekick's. Still:</p>
+<ul>
+<li>ConvoBox's "minimum gap since last response" guard is cheap
+insurance;</li>
+<li>a press-to-stop already works and is deterministic. voicemode moved
+toward deterministic control (media keys, <code>control.sock</code>)
+because "false positives can be frustrating" (<a
+href="https://github.com/mbailey/voicemode/issues/312">#312</a>).</li>
+</ul>
+<p>Also tell the agent what was actually heard before the cut (Pipecat
+<a
+href="https://github.com/pipecat-ai/pipecat/issues/4996">#4996</a>).</p></li>
+<li><p><strong>A confidence threshold for "repeat that".</strong>
+<strong>No project I found does this with STT confidence.</strong> The
+nearest are:</p>
+<ul>
+<li>GLaDOS checks confidence and margin for <em>routing</em>;</li>
+<li>Bol relies on a human "send it";</li>
+<li>others drop hallucinations by rule (jarvis-claude-code drops
+"you"/"thank you", claude-voice-agent drops repeated segments, and our
+own <code>ears_transcribe.py</code> drops loops).</li>
+</ul>
+<p><strong>This is our own idea, not borrowed.</strong> Our installed
+mlx-whisper returns <code>avg_logprob</code>,
+<code>no_speech_prob</code> and <code>compression_ratio</code> for every
+segment (checked in
+<code>~/.local/share/oracle-ears/venv/.../mlx_whisper/transcribe.py</code>,
+lines 275–277). <code>compression_ratio</code> above about 2.4 is
+Whisper's own built-in sign of a loop, a ready-made second check next to
+our regex. If the mean logprob falls below a calibrated value, play the
+Basso sound and have the Oracle say "say that again?". Calibrate the
+cut-off on a week of Edson's real takes.</p></li>
+</ol>
+<p><strong>More ideas from the projects</strong></p>
+<ul>
+<li><strong>Prefix voice text and confirm destructive actions</strong>
+(claude-voice-agent <code>[voice] </code>). We already write
+<code>[voice HH:MM]</code>.</li>
+<li><strong>A spoken send word or end word</strong> ("send it", "over")
+for noisy rooms or long thoughts: Bol, voicemode #210,
+mcp-voice-hooks.</li>
+<li><strong>Shadow mode before going live.</strong> This is our own
+BACKLOG plan. No project documents it, but livekit-wakeword and
+openWakeWord both measure false positives per hour on hours of real
+non-wake audio, which is the same idea.</li>
+<li><strong>Hey Siri conflict:</strong> Heard's ambient mode broke when
+"Hey Siri" was on (<a
+href="https://github.com/heardlabs/heard/issues/31">#31</a>). Test with
+Siri on.</li>
+<li><strong>Recover a deaf mic:</strong> claude-voice-agent restarts the
+daemon when PortAudio errors silence the wake word. An always-on mic
+process needs a watchdog.</li>
+<li><strong>Keep spoken replies short.</strong> ConvoBox and #457 inject
+a "reply in 1–3 sentences" instruction. Heard speaks summaries. Our
+🔊-line rule already does this.</li>
+<li><strong>Cooldown after a wake:</strong> 3 s, not 8 s, or a quick
+second command gets dropped (claude-voice-agent).</li>
+</ul>
+<hr />
+<h2 id="4-ranked-the-5-most-useful-ideas-or-components-for-our-setup">4.
+Ranked: the 5 most useful ideas or components for our setup</h2>
+<p>They are ranked by fit with what we have (MacBook mic, mlx-whisper,
+Stop hook, AirPods, <code>oracle_say.lock</code>), then by effort, then
+by evidence from real users.</p>
+<ol type="1">
+<li><strong>Gate the mic while the Oracle speaks, add a short follow-up
+window, and add a minimum gap.</strong> It is the cheapest piece, it is
+backed by the most evidence, and our lock file is already the "speaking"
+flag.
+<ul>
+<li>Keep the wake detector deaf while
+<code>~/.cache/oracle_say.lock</code> is held, plus about 300 ms.</li>
+<li>Then open a no-wake-word window of about 6–8 s with a distinct
+sound.</li>
+<li>Use a minimum gap or rate limit so echo can't cause a loop.</li>
+<li>Sources: <a
+href="https://github.com/mbailey/voicemode/issues/485">voicemode #485
+(ConvoBox comment)</a>, <a
+href="https://github.com/mbailey/voicemode/issues/457">#457</a>, <a
+href="https://github.com/rotembab/jarvis-claude-mod">jarvis-claude-mod</a>,
+<a
+href="https://github.com/pipecat-ai/pipecat/blob/main/src/pipecat/turns/user_start/wake_phrase_user_turn_start_strategy.py">Pipecat
+WakePhraseUserTurnStartStrategy</a>, <a
+href="https://github.com/KoljaB/RealtimeSTT/blob/master/docs/configuration.md">RealtimeSTT
+config</a>.</li>
+</ul></li>
+<li><strong>Two-stage wake: a cheap keyword spotter, then a Whisper
+check on the clip.</strong> This fits the BACKLOG plan; the question is
+only which stage-1 engine. Start with whichever works on Edson's voice
+in shadow mode.
+<ul>
+<li>(a) <strong>sherpa-onnx KWS</strong>: no training, so "HEY ORACLE"
+can be tested today, the way Bol does it. Not yet shown to work on his
+voice.</li>
+<li>(b) <strong>openWakeWord or livekit-wakeword</strong>, trained on
+synthetic clips. Our plan to make the clips with Voicebox in many voices
+matches how hey-claude and openWakeWord train. Expect to tune the
+threshold below 0.5 (<a
+href="https://github.com/dscripka/openWakeWord/issues/350">#350</a>).
+The Colab may need fixing.</li>
+<li>Stage 2 runs the clip through mlx-whisper with
+<code>language="en"</code> and an <code>initial_prompt</code> of "Hey
+Oracle". <code>ears_transcribe.py</code> starts a new process for each
+recording, so large-v3 reloads every time. For a per-wake check, run
+Whisper as a long-lived process that keeps the model loaded, or use a
+small model only for the check. Otherwise each wake costs seconds.
+Accept fuzzy matches (Levenshtein ≤ 2, like GLaDOS) plus a list of
+mis-hearings seen in the logs (like claude-voice-agent).</li>
+<li>Sources: <a
+href="https://github.com/abhiyan100/bol#how-it-works">Bol</a>, <a
+href="https://k2-fsa.github.io/sherpa/onnx/kws/index.html">sherpa-onnx
+KWS</a>, <a
+href="https://github.com/tachyurgy/hey-claude">hey-claude</a>, <a
+href="https://github.com/livekit/livekit-wakeword">livekit-wakeword</a>,
+<a
+href="https://github.com/dscripka/openWakeWord">openWakeWord</a>.</li>
+</ul></li>
+<li><strong>A Stop-hook <code>decision: block</code> as a delivery
+backstop for the Monitor.</strong> If MsCurator ends a turn while voice
+lines are waiting, the Stop hook blocks with the lines as
+<code>reason</code>. They then arrive as a directive, not as background.
+<ul>
+<li>This fixes the risk jp-cruz measured, using a hook we already
+run.</li>
+<li>The hook needs to remember how far through the inbox it has
+delivered, so lines the Monitor already passed on aren't sent twice. It
+should also respect <code>stop_hook_active</code>, so it can't block
+forever.</li>
+<li>Copy the <code>[voice]</code> prefix and the
+confirm-destructive-actions rule.</li>
+<li>Sources: <a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/blob/master/src/unified-server.ts">mcp-voice-hooks
+unified-server.ts</a>, <a
+href="https://github.com/johnmatthewtennant/mcp-voice-hooks/blob/master/plugin/hooks/hooks.json">hooks.json</a>,
+<a href="https://github.com/mbailey/voicemode/issues/485">voicemode
+#485</a>.</li>
+</ul></li>
+<li><strong>Endpointing: about 1.5–2 s of silence, with smart-turn as an
+early commit and an optional spoken end word.</strong>
+<ul>
+<li>People who think out loud get cut off at 1 s (voicemode #312), and
+projects moved to 1.8–2 s.</li>
+<li>Smart-turn v3 (Pipecat's CoreML path) can send early on clear
+sentences; never let it end a turn on its own.</li>
+<li>Add "over" or "send it" for long thoughts.</li>
+<li>Sources: <a
+href="https://github.com/pipecat-ai/smart-turn">smart-turn</a>, <a
+href="https://github.com/pipecat-ai/pipecat/tree/main/src/pipecat/audio/turn/smart_turn">Pipecat
+CoreML smart-turn</a>, <a
+href="https://github.com/ahmadriaz110/claude-voice-agent#speaker-verification-and-interrupts">claude-voice-agent</a>,
+<a href="https://github.com/mbailey/voicemode/issues/210">voicemode
+#210</a>.</li>
+</ul></li>
+<li><strong>"Say that again" from Whisper confidence, plus the
+hallucination filters we already have.</strong> Use
+<code>avg_logprob</code> and <code>no_speech_prob</code> from
+mlx-whisper to trigger Basso and a spoken "say that again?". Filter
+"you" / "thank you" on short clips, which is common in wake-triggered
+recordings.
+<ul>
+<li>It is new; I found no project doing it. It is cheap, because the
+numbers are already in the transcribe result.</li>
+<li>Sources: <a
+href="https://github.com/Itsme23476/jarvis-claude-code">jarvis-claude-code</a>
+(silence hallucination filter), <a
+href="https://github.com/ahmadriaz110/claude-voice-agent">claude-voice-agent</a>
+(repeat filter), our own <code>ears_transcribe.py</code>.</li>
+</ul></li>
+</ol>
+<p><strong>Not in the top 5:</strong></p>
+<ul>
+<li><strong>Speaker verification</strong> (ECAPA or the openWakeWord
+custom verifier). Wait until shadow mode shows false wakes from other
+people. <strong>If the Oracle is cloned from Edson's own voice, it can't
+separate him from the TTS anyway.</strong></li>
+<li><strong>Voice barge-in during TTS.</strong> Keep the AirPods press
+as the stop control first; voice barge-in can come later.</li>
+</ul>
+<hr />
+<h2 id="5-unverified-or-uncertain">5. Unverified or uncertain</h2>
+<ul>
+<li><strong>Heard "Hey Parrot":</strong> how it wakes is unknown; it's
+in the closed app.</li>
+<li><strong>Ski:</strong> its echo cancellation and "smart
+end-of-speech" are claims with no published method. Its activation is a
+hotkey, not a wake word.</li>
+<li><strong>Codex CLI realtime <code>/voice</code>:</strong> only on a
+third-party blog.</li>
+<li><strong>Cursor:</strong> the "no conversational voice" staff reply
+is undated.</li>
+<li><strong>Porcupine:</strong> current free-tier terms weren't checked
+(the page didn't load).</li>
+<li><strong>livekit-wakeword:</strong> the accuracy numbers are the
+vendor's own. Training on Apple Silicon is not verified.</li>
+<li><strong>RealtimeTTS Qwen engine:</strong> not verified on Mac.</li>
+<li><strong>sherpa-onnx KWS</strong> on "hey oracle" with Edson's voice
+and accent is untested. All the wake models above are trained mainly on
+synthetic <strong>English</strong> voices.</li>
+<li><strong>The Monitor finding</strong> is one person's test (Claude
+Code 2.1.238, default permissions), using a plugin background monitor
+that nobody asked for. Ours is a Monitor the session started itself, and
+it has worked in practice. Treat it as a risk, not a proven fault.</li>
+<li><strong>Small projects:</strong> claude-voice-agent, Bol,
+hey-claude, jarvis-claude-mod and sidekick have 0 to 15 stars. Their
+numbers are single-developer measurements.</li>
+</ul>
+<p class="foot">voice-agent-projects.md</p>
+</main>
+</body>
+</html>

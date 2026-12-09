@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>voice: MsCurator speaks in the Oracle voice</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="voice-mscurator-speaks-in-the-oracle-voice">voice: MsCurator
+speaks in the Oracle voice</h1>
+<p><strong>Use when:</strong> something should be heard in Edson's
+earphones. Only the MsCurator session speaks. Every other session sends
+its news to her (SendMessage), and she decides what is worth saying now,
+later or never.</p>
+<p><strong>2026-10-25 02:50, nine silent hours.</strong> The runner
+restarted Voicebox at 17:25 the day before while
+<code>oracle_say.py</code> was mid-sentence; its generator thread died
+on the refused connection, the player waited forever on its queue
+holding the lock, and every line after was dropped as stale after 90 s
+(Edson at 02:47: "I'm not hearing you"). Fixed in
+<code>oracle_say.py</code>: the generator always ends the queue (the
+error is logged, the rest of the line is said), a failed sentence is
+skipped, and a say process older than 15 minutes is ended by the next
+one before it waits. The stuck process was killed by hand at 02:48.
+Signs of this: <code>pgrep -fl oracle_say</code> shows a process hours
+old; <code>~/.cache/oracle_say.log</code> fills with
+<code>stale after 90s</code>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><strong>Voicebox</strong> (open source, local) makes the speech.
+Built from source at 0.6.0 in <code>~/src/voicebox</code>, installed in
+<code>/Applications/Voicebox.app</code>. Its server runs headless as the
+service <code>voicebox</code> under Oraculo
+(<code>studio/oraculo/tools.json</code>) on <code>127.0.0.1:17493</code>
+(log <code>~/Library/Logs/oraculo/voicebox.log</code>; was LaunchAgent
+<code>com.edsonpavoni.voicebox-server</code> until 2026-10-22). The app
+is only needed to create or edit voices.</li>
+<li><strong>Voice:</strong> profile <strong>Oracle</strong> in Voicebox,
+cloned from <code>oracle/source/oracleVoice_cut.mp4</code>, engine
+<strong>Qwen 0.6B</strong> (Edson's pick for quality). The
+noise-isolated versions sounded worse, so don't "clean" the sample.</li>
+<li><strong><code>speak_hook.py</code></strong> is the Claude Code Stop
+hook (in <code>~/.claude/settings.json</code>). For MsCurator's session
+only (<code>661b586a-…</code>), it speaks the lines of her reply that
+start with 🔊.</li>
+<li><strong><code>oracle_say.py "text"</code></strong> speaks any text
+as Oracle. It plays sentence by sentence while the next one generates,
+and a lock queues overlapping calls. Errors go to
+<code>~/.cache/oracle_say.log</code>. Since 2026-10-24 it never talks on
+top of Edson: while <code>~/.cache/oracle_ears_recording</code> exists
+(his mic is open) every sentence waits; a press while she talks cuts her
+off and drops the rest of that line; a line that waits more than 90 s
+for the lock is dropped.</li>
+<li><strong>The ear</strong> (since 2026-10-24 16:30): the button bottom
+right of her page, <a
+href="http://edsons-macbook-pro.local:8888">http://edsons-macbook-pro.local:8888</a>,
+her sigil on it. Press, speak, press again; the ring counts the seconds
+and the sound stands around it as a wave, "heard" in green when the line
+reached her. On <strong><a
+href="https://edsons-macbook-pro.local:8889">https://edsons-macbook-pro.local:8889</a></strong>
+the device in hand records with its own mic (the iPhone with its
+AirPods, the iPad); on the Mac, localhost works too. The AirPods presses
+are off (<code>studio/oraculo/ears.json</code>
+<code>airpods: false</code>). Details: <code>../oraculo/README.md</code>
+› The ear.</li>
+<li><strong>The ears</strong> (inside Oraculo since 2026-10-22:
+<code>studio/oraculo/Oraculo.swift</code>; <code>OracleEars.swift</code>
+here is the retired original): how Edson talks to her. AirPods
+<strong>single press</strong> = start/stop recording (Mac's built-in
+mic, so AirPods sound stays full quality; Tink = recording, Purr every
+30 s = still open, Pop = stopped, Glass = the line reached her, Basso =
+it did not, Funk = cancelled), <strong>double</strong> = play/pause
+music, <strong>triple</strong> = next track. Since 2026-10-24 only the
+stem press counts (macOS's ear-detection
+<code>pause</code>/<code>play</code> are ignored), a take with no voice
+in 25 s is cancelled, 45 s of silence after voice sends; the numbers
+live in <code>../oraculo/ears.json</code>
+(<code>../oraculo/PLAN-VOICE.md</code>). It holds macOS "Now Playing"
+with silent audio; that is the only way AirPods presses reach an app on
+this macOS (Hammerspoon never sees them). While music plays, the music
+app owns the presses. Log <code>~/.cache/oracle_ears.log</code>.</li>
+<li><strong><code>ears_transcribe.py</code></strong> transcribes each
+recording (mlx-whisper large-v3, local). It appends one line to
+<code>~/.cache/oracle_inbox.txt</code>, which is the append-only log,
+and <strong>posts the same <code>[voice HH:MM] ...</code> line straight
+into the running session named <code>oracle</code></strong> (falling
+back to her session id) through its inbox socket. No Monitor is needed
+(since Oct 20). If she isn't running, the line stays in the file and
+<code>~/.cache/oracle_ears.log</code> says so.</li>
+</ul>
+<p>Speed: about 2 s before the first word, then real time. The first
+line after a restart takes about 25 s while the model loads. Restart the
+server: <code>curl -X POST 'localhost:8888/restart?id=voicebox'</code>
+(or Oraculo › Restart the runner).</p>
+<h2 id="folders">Folders</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oracle/source/</code></td>
+<td>Edson's recordings of the voice + <code>transcript.rtf</code></td>
+</tr>
+<tr>
+<td><code>oracle/tests/</code></td>
+<td>Listening tests from 2026-10-19: 1 designed voices, 2 engines, 3
+everyday lines, 4 clean samples. Each has an <code>index.html</code>
+player, served at http://localhost:8870/oracle/tests/</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-a-press-plays-something-else">When a press plays something
+else</h2>
+<p>Any app that plays sound becomes macOS "Now Playing" and grabs the
+AirPods presses until Oraculo's ears take them back (every 3 s). To find
+the app: <code>pmset -g assertions | grep -i "playing audio"</code>. On
+2026-10-19 it was a web page in a Superset browser pane playing an
+ad.</p>
+<ul>
+<li><strong><code>tools/chat/</code></strong>: the conversation page,
+http://localhost:8891 (<code>tools/chat/serve.sh</code>). Just Edson and
+the Oracle: voice lines, typed lines, every 🔊 line, her replies. No
+monitors, no session reports. Added Oct 20.</li>
+</ul>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>

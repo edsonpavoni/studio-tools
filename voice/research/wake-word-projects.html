@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Hey Oracle" wake word: how open-source projects do it</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="hey-oracle-wake-word-how-open-source-projects-do-it">"Hey
+Oracle" wake word: how open-source projects do it</h1>
+<p>Research date: 2026-10-20. This report checks the planned design
+against real projects. The plan is: Mac built-in mic always on →
+openWakeWord trained on "Hey Oracle" → Silero VAD ends the command after
+about 1.5 s of silence → muted while the Oracle speaks. The plan is in
+<code>studio/voice/BACKLOG.md</code>.</p>
+<p>How each claim is tagged:</p>
+<ul>
+<li><strong>[src]</strong>: from the linked page or file, read on
+2026-10-20.</li>
+<li><strong>[measured]</strong>: I ran it on this Mac on
+2026-10-20.</li>
+<li><strong>[unverified]</strong>: my inference or a single weak source.
+Check before relying on it.</li>
+</ul>
+<p>GitHub stars and dates come from the GitHub API on 2026-10-20
+(<code>gh api repos/...</code>).</p>
+<hr />
+<h2 id="0-bottom-line">0. Bottom line</h2>
+<p>The design is sound and matches how most open-source projects work.
+It needs six changes:</p>
+<ol type="1">
+<li><strong>Don't run upstream <code>openwakeword</code> on Apple
+Silicon. Use <code>pyopen-wakeword</code>.</strong>
+<ul>
+<li>Upstream's ONNX backend gives near-zero scores on Apple Silicon (<a
+href="https://github.com/dscripka/openWakeWord/issues/336">#336</a>)
+[src].</li>
+<li>Its TFLite backend has no macOS arm64 wheel (<a
+href="https://github.com/dscripka/openWakeWord/issues/309">#309</a>)
+[src].</li>
+<li><code>pyopen-wakeword</code> is Home Assistant's own
+re-implementation. It ships a universal2 macOS wheel with a bundled
+<code>libtensorflowlite_c.dylib</code>.</li>
+<li>It ran correctly on this Mac [measured] (§3).</li>
+</ul></li>
+<li><strong>Train with Piper's LibriTTS-R generator, not
+Voicebox.</strong>
+<ul>
+<li>The Piper generator has 904 speakers [src]. Voicebox is one cloned
+voice at about real-time speed.</li>
+<li>Use Voicebox clips, macOS <code>say</code> clips and Edson's real
+recordings for validation and for the verifier.</li>
+</ul></li>
+<li><strong>1.5 s of silence is long.</strong> Every project surveyed
+defaults to 0.2–0.7 s. Home Assistant's "relaxed" setting is 1.25 s. 1.5
+s is defensible for dictating thoughts to Claude, but add three things:
+<ul>
+<li>about 1 s of pre-roll;</li>
+<li>a "no speech starts within 2.5 s → it was a false wake" rule;</li>
+<li>a hard maximum length.</li>
+</ul></li>
+<li><strong>Add a second stage using the Whisper you already
+run.</strong>
+<ul>
+<li>Transcribe the clip including the wake word. If "oracle" isn't in
+the text, drop it and save it as a hard negative.</li>
+<li>The TaterTotterson trainer does this to collect false wakes
+[src].</li>
+</ul></li>
+<li><strong>"Oracle" will appear in everyday audio.</strong>
+<ul>
+<li>It is the persona's name, so Edson will say "the Oracle". It is also
+a company name heard on video and news.</li>
+<li>Put these in <code>custom_negative_phrases</code> and mine false
+positives in shadow mode.</li>
+</ul></li>
+<li><strong>Echo:</strong>
+<ul>
+<li>Muting while <code>oracle_say.py</code> holds its lock, plus a 0.5–1
+s tail, is the right call.</li>
+<li>Don't turn on AVAudioEngine voice processing for the always-on
+stream. It ducks other audio (Edson's music) [src]. Whether it cancels
+<code>afplay</code> output from another process is unverified.</li>
+</ul></li>
+</ol>
+<p><strong>Physical blocker to check first:</strong> on Apple-silicon
+MacBooks, the built-in mic is cut in hardware whenever the lid is closed
+(<a
+href="https://support.apple.com/guide/security/hardware-microphone-disconnect-secbbd20b00b/web">Apple
+Platform Security</a>) [src]. If the MacBook is ever in clamshell mode
+with an external display, the built-in mic is gone and the design needs
+a USB mic.</p>
+<hr />
+<h2 id="1-project-survey">1. Project survey</h2>
+<h3 id="11-openwakeword-dscripka">1.1 openWakeWord (dscripka)</h3>
+<p>Repo: <a
+href="https://github.com/dscripka/openWakeWord">https://github.com/dscripka/openWakeWord</a>.
+2,857 stars, last push 2025-12-30, last release v0.6.0 on 2024-02-11
+[src].</p>
+<ul>
+<li><strong>Wake engine</strong> [src: <a
+href="https://github.com/dscripka/openWakeWord/blob/main/README.md">README</a>]:
+<ul>
+<li>A frozen melspectrogram stage, then Google's speech-embedding
+backbone, then a small classifier per wake word.</li>
+<li>Works on 80 ms frames of 16 kHz int16 audio.</li>
+<li>CPU: "a single core of a Raspberry Pi 3 can run 15-20 openWakeWord
+models simultaneously in real-time."</li>
+</ul></li>
+<li><strong>Training</strong> [src]:
+<ul>
+<li>The bundled models were trained on 100 % synthetic speech, with
+about 30,000 h of negative data.</li>
+<li>The custom config (<a
+href="https://github.com/dscripka/openWakeWord/blob/main/examples/custom_model.yml">custom_model.yml</a>)
+recommends:
+<ul>
+<li>positives: "minimum of 20,000 … often 100,000+ is best";</li>
+<li><code>steps: 50000</code>, <code>max_negative_weight: 1500</code>,
+<code>target_false_positives_per_hour: 0.2</code>,
+<code>layer_size: 32</code>;</li>
+<li><code>custom_negative_phrases</code> for confusable phrases.</li>
+</ul></li>
+<li>The <a
+href="https://github.com/dscripka/openWakeWord/blob/main/notebooks/automatic_model_training.ipynb">automatic
+training notebook</a>:
+<ul>
+<li>uses <code>piper-sample-generator</code> with
+<code>en_US-libritts_r-medium.pt</code>, MIT room impulse responses,
+AudioSet and FMA background audio;</li>
+<li>uses about 2,000 h of precomputed ACAV100M negative features, plus
+an 11 h false-positive validation set;</li>
+<li>says training is "only supported on linux";</li>
+<li>its small demo run "should take ~10 minutes on a free Google Colab
+instance with a T4 GPU."</li>
+</ul></li>
+<li>The quick <a
+href="https://colab.research.google.com/drive/1q1oe2zOyZp7UsB3jJiQ1IFn8z5YfjwEb">Colab</a>
+takes under 1 hour, "but the performance of the model may be low."</li>
+</ul></li>
+<li><strong>End of speech:</strong> not part of openWakeWord (it is only
+a wake-word engine).</li>
+<li><strong>False wakes</strong> [src]:
+<ul>
+<li>Default threshold 0.5.</li>
+<li>The target is under 0.5 false accepts per hour and under 5 % false
+rejects, measured on the 5.5 h Dinner Party Corpus.</li>
+<li>An optional Silero VAD gate (<code>vad_threshold</code>) only lets a
+wake through when VAD also hears speech.</li>
+<li>Optional Speex noise suppression (Linux only).</li>
+<li><code>predict()</code> has <code>patience</code> (N consecutive 80
+ms frames above threshold) and <code>debounce_time</code> (<a
+href="https://github.com/dscripka/openWakeWord/blob/main/openwakeword/model.py">model.py</a>).</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/blob/main/docs/custom_verifier_models.md">Custom
+verifier models</a> are a logistic-regression second stage per speaker:
+<ul>
+<li>at least 3 positive clips and about 10 s of non-wake speech from
+each user;</li>
+<li>the docs call past false activations "one of the most effective ways
+to reduce false activations";</li>
+<li>the docs also say it "is not intended to perform the task of speaker
+verification directly."</li>
+</ul></li>
+<li>Shadow-mode tools: <a
+href="https://github.com/dscripka/openWakeWord/blob/main/examples/capture_activations.py"><code>examples/capture_activations.py</code></a>
+and <a
+href="https://github.com/dscripka/openWakeWord/blob/main/examples/mine_false_positives.py"><code>examples/mine_false_positives.py</code></a>.</li>
+</ul></li>
+<li><strong>Echo:</strong> not covered.</li>
+<li><strong>Mic and distance:</strong> the false-reject tests mix in
+noise at 5–10 dB SNR and room reverb to simulate far-field audio
+[src].</li>
+<li><strong>Reported pitfalls</strong> [src, issues]:
+<ul>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/336">#336</a>: the
+ONNX backend gives scores around 1e-5 on Apple Silicon (M-series, Python
+3.10–3.14). The root cause is in the ONNX mel/embedding stage, not the
+classifier.</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/309">#309</a>: no
+<code>tflite_runtime</code> wheel for macOS arm64.</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/331">#331</a>, <a
+href="https://github.com/dscripka/openWakeWord/issues/250">#250</a>, <a
+href="https://github.com/dscripka/openWakeWord/issues/299">#299</a>: the
+official Colab is broken in 2026.</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/350">#350</a>: one
+user tuned "Jarvis" on macOS and found threshold 0.25 detected 83 %
+against 48 % at 0.5. They saw no false positives in 5 minutes. That is a
+small test.</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/335">#335</a>: one
+team followed the augmentation recipe and got about 177 false positives
+per hour. They blame background mixing on the positives.</li>
+<li><a
+href="https://github.com/dscripka/openWakeWord/issues/110">#110</a>:
+poor results from <code>automatic_model_training.ipynb</code>.</li>
+<li>License: code is Apache-2.0. The bundled pre-trained models are CC
+BY-NC-SA 4.0. That is fine for personal use.</li>
+</ul></li>
+</ul>
+<h3 id="12-home-assistant-wyoming-microwakeword-esphome-voice-pe">1.2
+Home Assistant: Wyoming, microWakeWord, ESPHome Voice PE</h3>
+<p><strong>wyoming-openwakeword</strong>: <a
+href="https://github.com/rhasspy/wyoming-openwakeword">https://github.com/rhasspy/wyoming-openwakeword</a>.
+207 stars, v2.1.0 on 2025-10-28 [src].</p>
+<ul>
+<li>v2.0 switched to <a
+href="https://github.com/rhasspy/pyopen-wakeword"><code>pyopen-wakeword</code></a>,
+which uses a precompiled TFLite C library. It also added
+<code>--refractory-seconds</code> (<a
+href="https://github.com/rhasspy/wyoming-openwakeword/blob/main/CHANGELOG.md">CHANGELOG</a>)
+[src].</li>
+<li><code>pyopen-wakeword</code> 1.1.0 on PyPI has a
+<code>macosx_15_0_universal2</code> wheel (<a
+href="https://pypi.org/project/pyopen-wakeword/">PyPI</a>) [src].</li>
+</ul>
+<p><strong>microWakeWord</strong>: <a
+href="https://github.com/kahrendt/microWakeWord">https://github.com/kahrendt/microWakeWord</a>.
+24 stars, last push 2026-07-09. The repo's <code>created_at</code> is
+2026-07-08, so it looks recreated and the star count is not a fair
+measure of maturity [unverified].</p>
+<ul>
+<li><strong>Engine</strong> [src: <a
+href="https://github.com/kahrendt/microWakeWord/blob/main/README.md">README</a>]:
+<ul>
+<li>40 spectrogram features every 10 ms, a MixConv streaming model run
+every 30 ms, built for TFLite Micro on an ESP32-S3.</li>
+<li>"If the model consistently predicts the wake word over multiple
+windows, then we predict that the wake word has been said."</li>
+</ul></li>
+<li><strong>Training</strong> [src]:
+<ul>
+<li>Uses Piper sample generator and precomputed negative spectrograms on
+Hugging Face.</li>
+<li>Training optimises false accepts per hour on ambient audio.</li>
+<li>The README warns: "Training a model that works well is still very
+difficult."</li>
+</ul></li>
+<li>Python wrapper: <a
+href="https://github.com/OHF-Voice/pymicro-wakeword"><code>pymicro-wakeword</code></a>,
+23 stars, universal2 macOS wheel (<a
+href="https://pypi.org/project/pymicro-wakeword/">PyPI</a>) [src].</li>
+<li>Home Assistant docs say new wake words need "very powerful hardware
+and large datasets" (<a
+href="https://www.home-assistant.io/voice-pe/">Voice PE page</a>)
+[src].</li>
+</ul>
+<p><strong>Home Assistant Assist pipeline (server side)</strong>: <a
+href="https://github.com/home-assistant/core/blob/dev/homeassistant/components/assist_pipeline/vad.py">assist_pipeline/vad.py</a>.
+The repo has 91.6k stars [src].</p>
+<ul>
+<li><strong>End of speech</strong> [src]:
+<ul>
+<li>The VAD is <code>pymicro-vad</code> (microVAD), and the audio
+cleanup is <code>pyspeex-noise</code> (<a
+href="https://github.com/home-assistant/core/blob/dev/homeassistant/components/assist_pipeline/manifest.json">manifest</a>).</li>
+<li><code>VoiceCommandSegmenter</code> defaults:
+<code>speech_seconds 0.3</code>, <code>command_seconds 1.0</code>,
+<code>silence_seconds 0.7</code>, <code>timeout_seconds 15.0</code>,
+<code>reset_seconds 1.0</code>.</li>
+<li>Speech-probability threshold: 0.2 before the command starts, 0.5
+during it.</li>
+<li>The user-facing "finished speaking" setting maps to 0.7 s (default),
+1.25 s (relaxed) or 0.25 s (aggressive).</li>
+</ul></li>
+</ul>
+<p><strong>ESPHome Voice PE</strong>: <a
+href="https://github.com/esphome/home-assistant-voice-pe">https://github.com/esphome/home-assistant-voice-pe</a>.
+773 stars, release 26.9.0 on 2026-09-17 [src].</p>
+<ul>
+<li><strong>Wake engine</strong> [src: <a
+href="https://github.com/esphome/home-assistant-voice-pe/blob/dev/home-assistant-voice.yaml">home-assistant-voice.yaml</a>]:
+<ul>
+<li>microWakeWord on the ESP32-S3, with models okay_nabu, hey_jarvis and
+hey_mycroft.</li>
+<li>A separate internal <strong><code>stop</code></strong> model. It is
+enabled while a timer rings.</li>
+</ul></li>
+<li><strong>False wakes</strong> [src]:
+<ul>
+<li>The "Wake word sensitivity" select sets a per-model cutoff measured
+as false accepts per hour on the Dinner Party Corpus. For example,
+okay_nabu at 0.85 → 0.000/h, 0.69 → 0.376/h, 0.56 → 0.751/h. hey_jarvis
+is 0.97 → 0.563/h.</li>
+<li>Scores are averaged over a sliding window. An optional VAD model
+blocks wakes on non-speech (<a
+href="https://esphome.io/components/micro_wake_word/">ESPHome
+micro_wake_word docs</a>).</li>
+</ul></li>
+<li><strong>Echo and barge-in</strong> [src]:
+<ul>
+<li>The XMOS XU316 does "echo cancellation, stationary noise removal,
+and auto gain control" (<a
+href="https://www.home-assistant.io/blog/2024/12/19/voice-preview-edition-the-era-of-open-voice/">launch
+post</a>).</li>
+<li>The launch post says it hears "commands through loud music it is
+playing."</li>
+<li>So the wake word <strong>stays live while the device
+speaks</strong>. A wake during a reply calls
+<code>voice_assistant.stop</code> (barge-in), and media is ducked 20 dB
+while listening.</li>
+</ul></li>
+<li><strong>Mic:</strong> a dual-mic array on the XMOS chip. eeNews
+quotes far-field pickup "up to 3m" (<a
+href="https://www.eenewseurope.com/en/xmos-powers-open-source-voice-enabled-home-assistant/">eeNews</a>)
+[src]. Home Assistant itself gives no distance figure.</li>
+</ul>
+<p><strong>wyoming-satellite</strong>: <a
+href="https://github.com/rhasspy/wyoming-satellite">https://github.com/rhasspy/wyoming-satellite</a>.
+1,239 stars, <strong>archived</strong>. Its README says it is replaced
+by Linux Voice Assistant [src].</p>
+<ul>
+<li><code>--wake-refractory-seconds</code>.</li>
+<li>Optional Silero VAD (<code>pysilero-vad</code>) before
+streaming.</li>
+<li>WebRTC gain control and noise suppression
+(<code>webrtc-noise-gain</code>), and TTS start/stop hooks (<a
+href="https://github.com/rhasspy/wyoming-satellite/blob/master/README.md">README</a>)
+[src].</li>
+</ul>
+<p><strong>Linux Voice Assistant</strong>: <a
+href="https://github.com/OHF-Voice/linux-voice-assistant">https://github.com/OHF-Voice/linux-voice-assistant</a>.
+661 stars, last push 2026-10-01 [src].</p>
+<ul>
+<li>Runs openWakeWord or microWakeWord, with a <code>stop</code> model
+and <code>--refractory-seconds</code> default <strong>2.0</strong> (<a
+href="https://github.com/OHF-Voice/linux-voice-assistant/blob/main/README.md">README</a>)
+[src].</li>
+<li>Echo: <a
+href="https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/enabling_aec.md">docs/enabling_aec.md</a>
+uses PulseAudio <code>module-echo-cancel aec_method=webrtc</code> or
+PipeWire's echo-cancel module, so the wake word works while audio plays
+[src].</li>
+<li>Mic advice [src]:
+<ul>
+<li>"preferably use a far-field microphone-array solution";</li>
+<li>recommends XMOS boards (Satellite1 with noise suppression, echo
+cancellation, interference cancellation and gain control), and the
+ReSpeaker 2-Mic HAT as a budget option.</li>
+</ul></li>
+</ul>
+<h3 id="13-rhasspy-25-and-rhasspy-3">1.3 Rhasspy 2.5 and Rhasspy 3</h3>
+<ul>
+<li><strong>Rhasspy 2.5</strong>: <a
+href="https://github.com/rhasspy/rhasspy">https://github.com/rhasspy/rhasspy</a>.
+2,750 stars, <strong>archived</strong> [src].
+<ul>
+<li><strong>Wake engines:</strong> Porcupine, Precise, Snowboy,
+Pocketsphinx, and Raven (<a
+href="https://rhasspy.readthedocs.io/en/latest/wake-word/">docs</a>)
+[src].
+<ul>
+<li>Raven is template-based: at least 3 WAV clips,
+<code>probability_threshold</code> about 0.1–0.73,
+<code>minimum_matches</code>.</li>
+<li>Pocketsphinx has the "worst false positive/negative
+performance."</li>
+<li>Porcupine custom keyword files "expire after 30 days."</li>
+</ul></li>
+<li><strong>End of speech:</strong> <a
+href="https://github.com/rhasspy/rhasspy-silence">rhasspy-silence</a>
+(archived) uses webrtcvad with <code>vad_mode 3</code>,
+<code>speech_seconds 0.3</code>, <code>silence_seconds 0.5</code>,
+<code>before_seconds 0.5</code>, <code>min_seconds 1</code>,
+<code>max_seconds 30</code> [src].</li>
+<li><strong>Echo:</strong> the wake word is "disabled automatically
+during voice command recording and audio output" via
+<code>hermes/hotword/toggleOff</code> (<a
+href="https://rhasspy.readthedocs.io/en/latest/wake-word/">docs</a>)
+[src].</li>
+</ul></li>
+<li><strong>Rhasspy 3</strong>: <a
+href="https://github.com/rhasspy/rhasspy3">https://github.com/rhasspy/rhasspy3</a>.
+382 stars, <strong>archived</strong>, last push 2023-12-26, "very early
+developer preview" [src].
+<ul>
+<li>Wake programs: porcupine1, precise-lite, snowboy.</li>
+<li>VAD programs: silero, webrtcvad, energy. Silero is the default in
+the example pipeline (<a
+href="https://github.com/rhasspy/rhasspy3/blob/master/rhasspy3/configuration.yaml">configuration.yaml</a>)
+[src].</li>
+</ul></li>
+</ul>
+<h3 id="14-openvoiceos-and-mycroft">1.4 OpenVoiceOS and Mycroft</h3>
+<ul>
+<li><strong>ovos-core</strong>: <a
+href="https://github.com/OpenVoiceOS/ovos-core">https://github.com/OpenVoiceOS/ovos-core</a>.
+297 stars, pushed 2026-10-08.</li>
+<li><strong>Listener</strong>: <a
+href="https://github.com/OpenVoiceOS/ovos-dinkum-listener">ovos-dinkum-listener</a>.</li>
+<li>Defaults are in <a
+href="https://github.com/OpenVoiceOS/ovos-config/blob/dev/ovos_config/mycroft.conf">ovos-config
+mycroft.conf</a> [src]:
+<ul>
+<li><strong>Wake engine:</strong>
+<ul>
+<li><code>hey_mycroft</code> uses
+<code>ovos-ww-plugin-precise-onnx</code> with
+<code>trigger_level 3</code> and <code>sensitivity 0.5</code>.</li>
+<li>Fallbacks: wakeforge (HuBERT), then Vosk fuzzy matching on phrases
+such as "hey mycroft", "hey microsoft" and "hey minecraft".</li>
+</ul></li>
+<li><strong>End of speech:</strong>
+<ul>
+<li>The VAD plugin is <code>ovos-vad-plugin-silero</code> (threshold
+0.2), falling back to precise, then webrtcvad, then noise.</li>
+<li><code>silence_seconds 0.5</code>, <code>speech_seconds 0.1</code>,
+<code>before_seconds 0.5</code>, <code>silence_end 0.7</code>,
+<code>recording_timeout 10</code>,
+<code>recording_timeout_with_silence 3.0</code>.</li>
+</ul></li>
+<li><strong>False wakes:</strong>
+<ul>
+<li><code>vad_pre_wake_enabled: true</code> only checks for the wake
+word when VAD hears speech.</li>
+<li>An optional <code>ww_verifiers</code> plugin
+(<code>ovos-ww-verifier-silero</code>) double-checks each wake.</li>
+</ul></li>
+<li><strong>Echo:</strong>
+<ul>
+<li><code>mute_during_output: false</code> by default. The config
+comment says to mute on devices without good noise cancellation, and to
+leave it off for barge-in.</li>
+<li><code>fake_barge_in: true</code> lowers output volume while
+recording.</li>
+</ul></li>
+</ul></li>
+<li><strong>precise-lite plugin</strong>: <a
+href="https://github.com/OpenVoiceOS/ovos-ww-plugin-precise-lite">https://github.com/OpenVoiceOS/ovos-ww-plugin-precise-lite</a>.
+<strong>Archived</strong>; the README says "precise is no longer
+maintained" [src].</li>
+<li><strong>Mycroft Precise</strong>: <a
+href="https://github.com/MycroftAI/mycroft-precise">https://github.com/MycroftAI/mycroft-precise</a>.
+965 stars, last push 2023-11-25 [src].
+<ul>
+<li>A single GRU network. "Training takes lots of data" of real
+recordings (<a
+href="https://github.com/MycroftAI/mycroft-precise">README</a>).</li>
+</ul></li>
+<li><strong>openWakeWord plugin</strong>: <a
+href="https://github.com/OpenVoiceOS/ovos-ww-plugin-openWakeWord">ovos-ww-plugin-openWakeWord</a>
+[src].
+<ul>
+<li>Documents the same tflite-runtime gap on Python 3.12+ (install with
+<code>--no-deps</code>, then use ONNX).</li>
+<li>Exposes <code>threshold</code> and
+<code>custom_verifier_models</code>.</li>
+</ul></li>
+</ul>
+<h3 id="15-willow">1.5 Willow</h3>
+<p>Repo: <a
+href="https://github.com/HeyWillow/willow">https://github.com/HeyWillow/willow</a>.
+3,127 stars, release 0.4.3 on 2026-07-21 [src].</p>
+<ul>
+<li><strong>Wake engine:</strong>
+<ul>
+<li>Espressif WakeNet through the ESP-SR audio front end (AFE) on an
+ESP32-S3-BOX.</li>
+<li>Wake words "Hi ESP" or "Alexa" (<a
+href="https://heywillow.io/">heywillow.io</a>) [src].</li>
+<li>Detection modes 1/2/3-channel at 90 or 95 (<a
+href="https://github.com/HeyWillow/willow/blob/main/main/audio.c">main/audio.c</a>)
+[src].</li>
+<li>Custom wake words: Espressif trains them over 2–3 weeks, from at
+least 20,000 corpus entries from about 500 speakers, for a one-time fee
+(<a
+href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/wake_word_engine/ESP_Wake_Words_Customization.html">ESP-SR
+docs</a>) [src].</li>
+</ul></li>
+<li><strong>End of speech:</strong> AFE VAD with <code>vad_mode 3</code>
+and <code>vad_timeout</code> <strong>300 ms</strong>;
+<code>stream_timeout 5 s</code> [src: audio.c].</li>
+<li><strong>Echo:</strong> <code>aec_init</code> true and
+<code>se_init</code> (blind source separation) true. Two mics plus one
+playback reference channel [src: audio.c].</li>
+<li><strong>Distance:</strong> "wake and speech recognition from roughly
+25 feet away" (<a href="https://heywillow.io/">heywillow.io</a>) [src,
+vendor claim].</li>
+<li><strong>False wakes:</strong> "low false activation", with no number
+given.</li>
+</ul>
+<h3 id="16-picovoice-porcupine">1.6 Picovoice Porcupine</h3>
+<p>Repo: <a
+href="https://github.com/Picovoice/porcupine">https://github.com/Picovoice/porcupine</a>.
+4,957 stars, v4.0 on 2025-12-11 [src].</p>
+<ul>
+<li><strong>Engine:</strong> proprietary DNN with SDKs for macOS arm64,
+Linux, Windows, iOS and others. It claims to be "11.0 times more
+accurate and 6.5 times faster" than PocketSphinx and Snowboy on a
+Raspberry Pi 3 (<a
+href="https://github.com/Picovoice/porcupine">README</a>) [src].</li>
+<li><strong>Training:</strong> custom words are made in Picovoice
+Console. There is no training data to prepare.</li>
+<li><strong>False wakes:</strong> a <code>sensitivity</code> setting
+(0–1).</li>
+<li><strong>End of speech and echo:</strong> not in Porcupine. Picovoice
+sells Cobra VAD separately. One demo using both is <a
+href="https://github.com/garbit/whisper-voice-assistant">garbit/whisper-voice-assistant</a>.</li>
+<li><strong>Pricing:</strong> a Home Assistant forum post (2026-06-04)
+quotes a Picovoice email:
+<ul>
+<li>"After Free Tier AccessKeys are disabled on June 30, 2026, features
+using those keys will stop working."</li>
+<li>"There is no non-commercial tier planned."</li>
+<li>Source: <a
+href="https://community.home-assistant.io/t/fyi-picovoice-confirmed-free-tier-accesskeys-will-stop-working-after-june-30-2026/1012744">HA
+community</a>. This is the only source [src, single source].</li>
+<li>The SDK "does not run without a valid key." <strong>That rules
+Porcupine out for this project.</strong></li>
+</ul></li>
+</ul>
+<h3 id="17-assistants-that-work-on-a-mac-wake-word--vad--stt-loop">1.7
+Assistants that work on a Mac (wake word + VAD + STT loop)</h3>
+<p><strong>Finding:</strong> there is no popular macOS-only open-source
+assistant with an always-on wake word. The well-starred options are
+cross-platform Python libraries that run on a Mac. The macOS-only repos
+found have 0–350 stars.</p>
+<ul>
+<li><strong>RealtimeSTT</strong>: <a
+href="https://github.com/KoljaB/RealtimeSTT">https://github.com/KoljaB/RealtimeSTT</a>.
+10,195 stars, pushed 2026-10-18 [src].
+<ul>
+<li><strong>Wake engine:</strong> Porcupine or openWakeWord
+(<code>wakeword_backend</code>). openWakeWord defaults to the
+<strong>onnx</strong> backend, which hits #336 on Apple Silicon
+[inference].</li>
+<li><strong>End of speech:</strong> two VADs, WebRTC (sensitivity 3) and
+Silero (sensitivity 0.4).</li>
+<li><strong>Defaults</strong> (<a
+href="https://github.com/KoljaB/RealtimeSTT/blob/master/RealtimeSTT/audio_recorder.py">audio_recorder.py</a>)
+[src]:
+<ul>
+<li><code>post_speech_silence_duration 0.6</code>,
+<code>min_length_of_recording 0.5</code>,
+<code>pre_recording_buffer_duration 1.0</code>;</li>
+<li><code>wake_words_sensitivity 0.6</code>,
+<code>wake_word_timeout 5.0</code>,
+<code>wake_word_buffer_duration 0.1</code>.</li>
+</ul></li>
+</ul></li>
+<li><strong>huggingface/speech-to-speech</strong>: <a
+href="https://github.com/huggingface/speech-to-speech">https://github.com/huggingface/speech-to-speech</a>.
+13,515 stars [src].
+<ul>
+<li>Silero VAD v5, then Parakeet or MLX Whisper, then an MLX LLM, then
+Qwen3-TTS through mlx-audio on Apple Silicon (<a
+href="https://github.com/huggingface/speech-to-speech">README</a>).</li>
+<li>No wake word: it is turn-based.</li>
+</ul></li>
+<li><strong>GLaDOS</strong>: <a
+href="https://github.com/dnhkng/GLaDOS">https://github.com/dnhkng/GLaDOS</a>.
+5,750 stars [src].
+<ul>
+<li>32 ms VAD chunks and a <strong>416 ms</strong> silence gap. If the
+user resumes speaking, the pending reply is cancelled. Playback can be
+interrupted.</li>
+<li>The README says "macOS support remains experimental."</li>
+</ul></li>
+<li><strong>Pipecat</strong>: <a
+href="https://github.com/pipecat-ai/pipecat">https://github.com/pipecat-ai/pipecat</a>.
+16,627 stars [src].
+<ul>
+<li>VAD defaults: <code>confidence 0.7</code>,
+<code>start_secs 0.2</code>, <code>stop_secs 0.2</code>,
+<code>min_volume 0.6</code> (<a
+href="https://github.com/pipecat-ai/pipecat/blob/main/src/pipecat/audio/vad/vad_analyzer.py">vad_analyzer.py</a>).</li>
+<li>Pairs this with <a
+href="https://github.com/pipecat-ai/smart-turn">smart-turn</a> (1,626
+stars). Smart-turn is an 8M-parameter model on Whisper-tiny that runs
+"only … during periods of silence" to decide whether the speaker has
+finished.</li>
+</ul></li>
+<li><strong>dustinrouillard/voice-control</strong> (3 stars, macOS,
+Rust): <a
+href="https://github.com/dustinrouillard/voice-control">https://github.com/dustinrouillard/voice-control</a>
+[src].
+<ul>
+<li>openWakeWord every 80 ms, then Silero VAD, then whisper.cpp.</li>
+<li><code>grace_ms 2500</code> (how long the command may take to start),
+<code>silence_ms 700</code>, <code>max_ms 8000</code>, 900 ms
+pre-roll.</li>
+<li>It explains the pre-roll problem: the wake word is inside the
+buffer, so trailing silence alone would end the capture about 700 ms
+after the wake word. Silence only counts once the command has started;
+otherwise the grace timer drops the wake as false.</li>
+<li>Low maturity, but the best write-up of this edge case.</li>
+</ul></li>
+<li><strong>mediar-ai/fazm</strong>: <a
+href="https://github.com/mediar-ai/fazm">https://github.com/mediar-ai/fazm</a>.
+347 stars, macOS voice agent with WhisperKit and Core ML [src].
+<ul>
+<li>A comment by its author on #309 suggests on-device
+SFSpeechRecognizer instead of a separate wake-word engine. That claim is
+unverified.</li>
+</ul></li>
+<li><strong>TaterTotterson/microWakeWord-Trainer-AppleSilicon</strong>:
+<a
+href="https://github.com/TaterTotterson/microWakeWord-Trainer-AppleSilicon">https://github.com/TaterTotterson/microWakeWord-Trainer-AppleSilicon</a>.
+78 stars, pushed 2026-10-18 [src].
+<ul>
+<li>A signed macOS app that trains paired microWakeWord and openWakeWord
+models on Apple Silicon.</li>
+<li>It saves wake captures, transcribes them with faster-whisper or MLX
+Whisper, files clips "only when STT returns text and the configured wake
+phrase is absent" as negatives, and retrains.</li>
+<li>Its openWakeWord sibling (<a
+href="https://github.com/TaterTotterson/openWakeWord-Trainer">TaterTotterson/openWakeWord-Trainer</a>)
+says: "Full synthetic model training is still happiest on Linux/NVIDIA"
+and Apple MPS is "best-effort."</li>
+</ul></li>
+</ul>
+<h3
+id="18-openwakeword-training-forks-from-2026-the-upstream-notebook-is-broken">1.8
+openWakeWord training forks from 2026 (the upstream notebook is
+broken)</h3>
+<ul>
+<li><strong>alfiedennen/openwakeword-colab-2026</strong>: <a
+href="https://github.com/alfiedennen/openwakeword-colab-2026">https://github.com/alfiedennen/openwakeword-colab-2026</a>.
+8 stars [src].
+<ul>
+<li>Fixes about 8 breakages. Takes "~75-90 min on Colab Pro" with an L4,
+about 2.5 h on a free T4.</li>
+<li>Defaults: <code>n_samples 2000</code>, <code>steps 20000</code>,
+<code>target_false_positives_per_hour 0.5</code>,
+<code>max_negative_weight 1500</code>. Exports <strong>ONNX
+only</strong> (<code>tflite_export False</code>).</li>
+<li>Its author warns that a simpler trainer "fired every 2-3 seconds on
+background noise in production."</li>
+</ul></li>
+<li><strong>Dethon/openwakeword-training</strong>: <a
+href="https://github.com/Dethon/openwakeword-training">https://github.com/Dethon/openwakeword-training</a>.
+Linux plus NVIDIA, about 35 GB of disk, data download about 1 h / 33 GB
+[src].
+<ul>
+<li>Found that <code>augmentation_rounds &gt; 1</code> silently
+truncates the data.</li>
+<li>Found that the GPU melspectrogram path differs from the CPU
+path.</li>
+<li>Measured a 24 h false-activation baseline of 0.460/h, which
+"trigger-level 2" (patience 2) cut by 64 %.</li>
+<li>Wake words under loud music scored about 0.001 in every model
+generation.</li>
+<li>Notes that training data licenses make models personal-use
+only.</li>
+</ul></li>
+<li><strong>lgpearson1771/openwakeword-trainer</strong>: <a
+href="https://github.com/lgpearson1771/openwakeword-trainer">https://github.com/lgpearson1771/openwakeword-trainer</a>.
+17 stars, WSL2/Linux with CUDA [src].</li>
+</ul>
+<hr />
+<h2 id="2-comparison-table">2. Comparison table</h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Wake engine</th>
+<th>End of speech</th>
+<th>False-wake controls</th>
+<th>Echo / barge-in</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>openWakeWord</td>
+<td>mel → embedding → small classifier; 80 ms frames</td>
+<td>not included</td>
+<td>threshold 0.5, <code>patience</code>, <code>debounce_time</code>,
+Silero gate, custom verifier</td>
+<td>none</td>
+<td>2.9k★, last release Feb 2024</td>
+</tr>
+<tr>
+<td>HA Assist + Voice PE</td>
+<td>microWakeWord on device / oWW on server</td>
+<td>microVAD; 0.7 s silence (0.25 / 1.25 options); 15 s max</td>
+<td>per-model cutoffs tuned to false accepts per hour; sliding window;
+VAD</td>
+<td>XMOS AEC; wake word live during TTS; <code>stop</code> word; 20 dB
+duck</td>
+<td>active (Sep 2026)</td>
+</tr>
+<tr>
+<td>Linux Voice Assistant</td>
+<td>oWW / mWW</td>
+<td>via HA</td>
+<td>refractory 2.0 s</td>
+<td>PulseAudio/PipeWire WebRTC AEC</td>
+<td>active</td>
+</tr>
+<tr>
+<td>Rhasspy 2.5 / 3</td>
+<td>Porcupine, Precise, Raven, Snowboy…</td>
+<td>webrtcvad, 0.5 s silence, 30 s max / Silero</td>
+<td>thresholds, Raven min matches</td>
+<td>wake word off during output</td>
+<td>archived</td>
+</tr>
+<tr>
+<td>OVOS</td>
+<td>precise-onnx (trigger 3), wakeforge, vosk</td>
+<td>Silero 0.2; 0.5 s silence; 10 s max</td>
+<td>VAD pre-gate, verifier plugin</td>
+<td>mute optional; fake barge-in ducking</td>
+<td>active, small</td>
+</tr>
+<tr>
+<td>Willow</td>
+<td>ESP WakeNet</td>
+<td>AFE VAD, 300 ms</td>
+<td>WakeNet 90/95 modes</td>
+<td>AFE AEC + BSS</td>
+<td>3.1k★</td>
+</tr>
+<tr>
+<td>Porcupine</td>
+<td>proprietary</td>
+<td>(Cobra, sold separately)</td>
+<td>sensitivity</td>
+<td>none</td>
+<td>free tier ended 2026-06-30</td>
+</tr>
+<tr>
+<td>RealtimeSTT</td>
+<td>Porcupine / oWW</td>
+<td>WebRTC + Silero, 0.6 s</td>
+<td>sensitivity 0.6, 5 s wake timeout</td>
+<td>none</td>
+<td>10k★</td>
+</tr>
+<tr>
+<td>voice-control (macOS)</td>
+<td>oWW</td>
+<td>Silero; 2.5 s grace, 0.7 s silence, 8 s max</td>
+<td>grace timeout drops false wakes</td>
+<td>n/a</td>
+<td>3★</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-what-i-measured-on-this-mac-2026-10-20">3. What I measured on
+this Mac (2026-10-20)</h2>
+<p>Setup:</p>
+<ul>
+<li>Python 3.14.7, a fresh venv.</li>
+<li><code>pip install pyopen-wakeword pymicro-wakeword</code> installed
+pyopen-wakeword 1.1.0 and pymicro-wakeword 2.5.0, both from universal2
+wheels.</li>
+<li>Test clips from macOS <code>say</code> at 16 kHz int16, voices
+Samantha and Daniel, each padded with 1 s of silence.</li>
+<li>The built-in <strong>hey_jarvis</strong> models of both engines, fed
+10 ms chunks.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Clip</th>
+<th>openWakeWord max score</th>
+<th>microWakeWord max score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Hey Jarvis, what time is it?" (Daniel)</td>
+<td>0.996</td>
+<td>0.906</td>
+</tr>
+<tr>
+<td>same (Samantha)</td>
+<td>0.999</td>
+<td>0.996</td>
+</tr>
+<tr>
+<td>"…the market was quiet, hey Oracle." (Daniel)</td>
+<td>0.006</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>same (Samantha)</td>
+<td>0.001</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Both engines together processed about 4 s of audio in about 0.14 s,
+roughly 3–4 % of real time on one core. That was a file batch; live CPU
+use was not measured.</li>
+<li>So <code>pyopen-wakeword</code> runs natively and correctly on Apple
+Silicon. It avoids both #336 and #309.</li>
+<li><code>OpenWakeWord.from_model(path)</code> loads any custom
+<code>.tflite</code> classifier [measured, read the installed
+source].</li>
+<li>Caveats:
+<ul>
+<li><code>OpenWakeWordFeatures.from_builtin()</code> must be used for
+the feature stage.</li>
+<li>There is a harmless <code>__del__</code> warning when it is
+constructed wrongly.</li>
+<li>The library has <strong>no patience or refractory logic</strong>, so
+we write that ourselves.</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="4-recommendation-for-the-mac-design">4. Recommendation for the
+Mac design</h2>
+<h3 id="41-wake-engine">4.1 Wake engine</h3>
+<ul>
+<li><strong>openWakeWord-format model, run through
+<code>pyopen-wakeword</code></strong> inside a small Python daemon, or
+ported to Swift later.
+<ul>
+<li>It is free, Apache code, local, and verified here.</li>
+<li>It shares the Home Assistant ecosystem's training tools.</li>
+</ul></li>
+<li>Avoid:
+<ul>
+<li>upstream <code>openwakeword</code> on macOS (#336 ONNX near-zero
+scores, #309 no TFLite wheel);</li>
+<li>Porcupine (free keys disabled 2026-06-30, single source);</li>
+<li>Precise (unmaintained).</li>
+</ul></li>
+<li>microWakeWord is the alternative. It is smaller and Home Assistant's
+newer path, but the authors say it is harder to train well, and it is
+built for microcontrollers, which a Mac doesn't need.</li>
+<li>The training forks output ONNX by default, and pyopen-wakeword needs
+<code>.tflite</code>. Two ways to bridge that:
+<ul>
+<li><strong>(a)</strong> Export <code>.tflite</code> too: upstream
+<code>train.py</code> does it through onnx_tf, and Dethon uses
+<code>onnx2tf</code>.</li>
+<li><strong>(b)</strong> Run the custom ONNX classifier in onnxruntime
+on embeddings from pyopen-wakeword's TFLite feature stage. #336 says the
+ONNX classifier itself behaves; only the ONNX mel/embedding stage is
+broken. <strong>This route is untested.</strong></li>
+</ul></li>
+</ul>
+<h3 id="42-training-hey-oracle">4.2 Training "Hey Oracle"</h3>
+<ul>
+<li><strong>Phrase:</strong> "Hey Oracle" is 4 syllables. Home Assistant
+advises 3–4 uncommon syllables, and says to spell it phonetically if the
+TTS mispronounces it (<a
+href="https://www.home-assistant.io/voice_control/create_wake_word/">HA
+docs</a>) [src].
+<ul>
+<li>Listen to the Piper output first. Try "hey oracle" and "hey
+or-uh-kul".</li>
+</ul></li>
+<li><strong>Tooling, in order of preference:</strong>
+<ol type="1">
+<li><strong><a
+href="https://github.com/alfiedennen/openwakeword-colab-2026">alfiedennen/openwakeword-colab-2026</a></strong>
+on Colab Pro with an L4. It is the one 2026 notebook known to run end to
+end. It takes about 75–90 min at its default 2,000 samples [src]. Change
+these settings:
+<ul>
+<li><code>n_samples</code> 20,000, matching upstream's "minimum of
+20,000"; <code>n_samples_val</code> 2,000;</li>
+<li><code>steps</code> 50,000;
+<code>target_false_positives_per_hour</code> 0.2;
+<code>max_negative_weight</code> 1500;</li>
+<li>turn on the tflite export.</li>
+<li>With 10× the samples, expect <strong>several hours</strong>
+[unverified estimate: clip generation and augmentation grow with sample
+count].</li>
+<li>First run 2,000 samples as a quick smoke test, then do the full
+run.</li>
+</ul></li>
+<li>Local Linux plus NVIDIA: <a
+href="https://github.com/Dethon/openwakeword-training">Dethon/openwakeword-training</a>
+(about 35 GB of disk, data about 1 h).</li>
+<li>Apple Silicon native: <a
+href="https://github.com/TaterTotterson/openWakeWord-Trainer">TaterTotterson/openWakeWord-Trainer</a>
+is "best-effort". Its own README recommends NVIDIA for the final run.
+Good for the verifier and the retrain loop.</li>
+</ol></li>
+<li><strong>Positives:</strong> use <a
+href="https://github.com/rhasspy/piper-sample-generator">piper-sample-generator</a>
+(<code>pip install piper-sample-generator</code>) with
+<code>en_US-libritts_r-medium.pt</code>. It mixes 904 LibriTTS speakers,
+and the README says to keep <code>--max-speakers</code> below 904. Vary
+<code>--length-scales</code> for speaking speed [src].</li>
+<li><strong>Don't use Voicebox for the bulk set.</strong> It is one
+cloned voice at about real-time speed, so 20,000 clips would take hours
+and give no speaker variety. A model trained on one voice learns that
+voice.</li>
+<li><strong>Use Voicebox and <code>say</code> clips (about 50 different
+<code>say</code> voices), plus 20–50 real recordings of Edson</strong>
+at desk distance with typical room noise, for:
+<ul>
+<li>(a) the false-reject validation set;</li>
+<li>(b) the openWakeWord custom verifier, which needs at least 3
+positives and about 10 s of negative speech per speaker [src];</li>
+<li>(c) Dethon-style <code>real_clip_sources</code> injection
+[src].</li>
+</ul></li>
+<li><strong>Negatives:</strong>
+<ul>
+<li>The standard set: ACAV100M features (about 2,000 h), the 11 h
+validation set, MIT room impulse responses, AudioSet and FMA [src].</li>
+<li>Plus <code>custom_negative_phrases</code>: "oracle", "the oracle",
+"hey Laura", "hey Aurora", "miracle", "auricle", "Oracle database", "hey
+Carol", "hey Oreo".</li>
+<li>Plus negatives in the Oracle voice: sentences containing "Oracle"
+generated with Voicebox. The Oracle may say her own name.</li>
+<li>Choosing the confusable list is my judgement, not a sourced
+list.</li>
+</ul></li>
+<li><strong>Watch the augmentation:</strong> #335 found that background
+mixing on positives pushed false positives to about 177/h. Check false
+positives per hour on the validation set before deploying [src].</li>
+</ul>
+<h3 id="43-vad-and-endpointing">4.3 VAD and endpointing</h3>
+<ul>
+<li>Silero VAD v5/v6 (MIT): 512-sample (32 ms) chunks at 16 kHz, under 1
+ms per chunk on one CPU thread (<a
+href="https://github.com/snakers4/silero-vad">silero-vad</a>)
+[src].</li>
+<li>Suggested settings, based on the projects above:
+<ul>
+<li><strong>Pre-roll ring buffer about 1.0 s</strong>, as in RealtimeSTT
+(1.0 s) and voice-control (0.9 s). "Hey Oracle, open the…" is often one
+breath.</li>
+<li><strong>Start grace about 2.5 s:</strong> if no speech starts after
+the wake word ends, drop it as a false wake (voice-control
+pattern).</li>
+<li><strong>Speech threshold:</strong> about 0.5 during the command.
+Home Assistant uses 0.5 during and 0.2 before; OVOS uses 0.2. Speech
+must last at least 0.3 s to count (Home Assistant, Rhasspy).</li>
+<li><strong>Silence to end: 1.0–1.5 s.</strong>
+<ul>
+<li>Surveyed defaults are 0.2 s (Pipecat with smart-turn), 0.3 s
+(Willow), 0.416 s (GLaDOS), 0.5 s (Rhasspy, OVOS), 0.6 s (RealtimeSTT)
+and 0.7 s (Home Assistant, voice-control). The longest is Home Assistant
+"relaxed" at 1.25 s.</li>
+<li>1.5 s suits slow, thoughtful dictation to Claude, but every reply
+feels about 1 s slower.</li>
+<li>Start at 1.2 s and tune in shadow mode. A later option is
+smart-turn, which ends sooner when the sentence is grammatically
+complete.</li>
+</ul></li>
+<li><strong>Hard maximum 30–60 s.</strong> Home Assistant uses 15 s,
+OVOS 10 s, Rhasspy 30 s. Messages to Claude run longer than smart-home
+commands.</li>
+</ul></li>
+<li>Audio format: the Mac mic delivers 44.1 or 48 kHz float. Resample to
+<strong>16 kHz mono int16</strong> for both the wake word and VAD, and
+feed 10 ms chunks to pyopen-wakeword.</li>
+</ul>
+<h3 id="44-false-wake-mitigation-layered">4.4 False-wake mitigation
+(layered)</h3>
+<ol type="1">
+<li><strong>Threshold plus patience:</strong> start at 0.5 with patience
+2 (two consecutive 80 ms frames). Dethon measured a 64 % cut with
+trigger level 2 [src]. Tune the threshold from shadow-mode logs; #350
+found 0.5 can be conservative [src].</li>
+<li><strong>Refractory:</strong> 2 s, the Linux Voice Assistant default
+[src].</li>
+<li><strong>VAD gate:</strong> only accept a wake if Silero also scores
+speech in the same window. openWakeWord's <code>vad_threshold</code> and
+OVOS <code>vad_pre_wake_enabled</code> do this [src].</li>
+<li><strong>Whisper check (the second stage):</strong> Whisper large-v3
+already runs. Transcribe the pre-roll plus command. If no token
+fuzzy-matches "oracle" (e.g. "oracle", "orical", "oracles"), discard the
+clip silently and save it to <code>negatives/</code> for the next
+retrain. This is the Tater auto-training pattern [src].
+<ul>
+<li>It also removes the empty-audio case, where Whisper is known to
+invent text such as "Thank you" (<a
+href="https://github.com/openai/whisper/discussions/679">openai/whisper#679</a>)
+[src].</li>
+<li>Strip "Hey Oracle" from the text before it reaches the inbox.</li>
+</ul></li>
+<li><strong>Custom verifier</strong> (openWakeWord, logistic regression
+on Edson's voice) only if steps 1–4 aren't enough. It makes the system
+ignore other voices, which is fine for a single-user studio [src].</li>
+<li><strong>Shadow mode first</strong>, as already planned:
+<ul>
+<li>Log wake scores and save 3 s clips around each would-be wake using
+<code>capture_activations.py</code>.</li>
+<li>Run <code>mine_false_positives.py</code> on hours of Edson's typical
+audio (music, YouTube, calls) and add the hits as negatives [src].</li>
+<li>Target: Home Assistant ships at up to about 0.5–0.6 false accepts
+per hour on the Dinner Party Corpus at default settings [src]. For a
+studio, under 1 false wake per day is a reasonable personal goal
+[judgement].</li>
+</ul></li>
+</ol>
+<h3 id="45-echo-handling-on-macos">4.5 Echo handling on macOS</h3>
+<ul>
+<li><strong>Current reality</strong> (from
+<code>studio/voice/README.md</code>): the Oracle's TTS plays through
+<strong><code>afplay</code> in a separate process</strong>, usually into
+AirPods. With AirPods in, the built-in mic hears almost nothing of the
+TTS.</li>
+<li><strong>Recommended:</strong>
+<ul>
+<li>Gate the wake word and VAD <strong>off while
+<code>oracle_say.py</code> holds its lock, plus a 0.5–1 s tail</strong>
+for room reverb and audio buffers.</li>
+<li>Rhasspy disables the wake word during output, and OVOS offers
+<code>mute_during_output</code> for devices without good noise
+cancellation [src].</li>
+<li>Cost: no barge-in. Interrupting the Oracle needs the AirPods press,
+or a later Home Assistant-style "stop" model.</li>
+</ul></li>
+<li><strong>AVAudioEngine voice processing</strong>
+(<code>inputNode.setVoiceProcessingEnabled(true)</code>): do not use it
+for the always-on stream.
+<ul>
+<li>Apple's WWDC19 talk says voice processing removes audio coming from
+the device and needs both the input and output nodes in that mode. It
+cannot be turned on while the engine runs (<a
+href="https://developer.apple.com/videos/play/wwdc2019/510">WWDC19
+510</a>) [src].</li>
+<li>It <strong>ducks other audio</strong>. WWDC23 added
+<code>voiceProcessingOtherAudioDuckingConfiguration</code> to control
+that (<a
+href="https://developer.apple.com/videos/play/wwdc2023/10235">WWDC23
+10235</a>) [src]. Left on all day, it would turn down Edson's
+music.</li>
+<li>Developers report surprises [src, secondary]:
+<ul>
+<li>the input arrives as 3 channels;</li>
+<li>configuration-change notifications cause restart loops;</li>
+<li>only 44.1 kHz works on macOS;</li>
+<li>ScreenCaptureKit system audio was ducked to about −51 dB.</li>
+<li>Sources: <a href="https://github.com/LiamCarlin/Navi/pull/38">Navi
+PR #38</a>, <a
+href="https://community.openai.com/t/audio-notes-for-openai-realtime-on-apple-platforms/1108404">OpenAI
+forum</a>, <a
+href="https://dev.to/thehwang/building-a-100-local-meeting-transcription-app-for-macos-with-whispercpp-and-screencapturekit-33m7">dev.to</a>,
+<a
+href="https://github.com/GetStream/stream-video-swift/issues/1364">GetStream
+#1364</a>.</li>
+</ul></li>
+<li><strong>Unverified:</strong> whether macOS voice processing cancels
+another process's audio, such as <code>afplay</code>. Sources
+disagree.</li>
+<li>If barge-in is wanted later: play the TTS <strong>through the same
+AVAudioEngine</strong> that records, set the ducking to
+<code>.min</code>, and test.</li>
+</ul></li>
+<li><strong>5-minute test to add to the plan:</strong>
+<ol type="1">
+<li>With AirPods out, play an Oracle line through the speakers while
+logging the wake score and Silero probability.</li>
+<li>Repeat with AirPods in.</li>
+<li>This tells us whether the mute gate is needed at all when AirPods
+are worn.</li>
+</ol></li>
+</ul>
+<h3 id="46-mic-and-distance">4.6 Mic and distance</h3>
+<ul>
+<li><strong>MacBook built-in mic:</strong> desk range only. It is cut
+when the lid is closed [src: Apple].</li>
+<li><strong>For the whole studio</strong>, use a far-field USB array
+with an on-board DSP:
+<ul>
+<li>ReSpeaker USB Mic Array v2.0: XMOS XVF-3000, 4 mics, beamforming,
+noise suppression, de-reverberation and AEC, UAC 1.0 with no driver on
+Mac, and a 1-channel "processed audio for ASR" firmware.</li>
+<li>The XVF3800 version claims 5 m pickup.</li>
+<li>Source: <a
+href="https://wiki.seeedstudio.com/ReSpeaker_Mic_Array_v2.0/">Seeed
+wiki</a> [src].</li>
+<li>The array's on-board AEC most likely only cancels audio played
+through the array's own output [unverified].</li>
+</ul></li>
+<li>Distances quoted elsewhere: Voice PE "up to 3 m" (eeNews), Willow
+"roughly 25 feet" (vendor). Both are vendor claims.</li>
+<li>From Dethon [src]: wake words under music louder than the speaker
+failed in every model generation. Pause or duck music to wake reliably,
+or rely on the AirPods press when music is loud.</li>
+</ul>
+<h3 id="47-pitfalls-people-report-checklist">4.7 Pitfalls people report
+(checklist)</h3>
+<ul>
+<li>Lid closed means no built-in mic (Apple hardware disconnect).</li>
+<li>openWakeWord ONNX backend near-zero scores on Apple Silicon (#336);
+no <code>tflite_runtime</code> wheel for macOS arm64 (#309). Use
+pyopen-wakeword.</li>
+<li>The official Colab is broken in 2026 (#331, #250, #299). Use the
+2026 fork or Dethon's patches.</li>
+<li><code>augmentation_rounds &gt; 1</code> silently truncates the data;
+the GPU mel path differs from CPU (Dethon).</li>
+<li>Augmentation can raise false positives by a lot (#335). A balanced
+test split "lied" about production (alfiedennen).</li>
+<li>The default 0.5 threshold may cost a lot of recall in noise (#350).
+Tune from logs.</li>
+<li>Pre-roll and endpoint: the wake word is inside the buffer, so
+silence must only count after the command starts (voice-control).</li>
+<li>Music louder than speech defeats openWakeWord (Dethon).</li>
+<li>Voice processing ducks other audio, takes 3-channel or 44.1 kHz
+input, and needs the engine stopped to enable.</li>
+<li>Licensing: the pre-trained openWakeWord models and the training data
+are non-commercial. Fine here; matters if this ever ships.</li>
+<li>Porcupine free keys are dead since 2026-06-30 (single forum
+source).</li>
+</ul>
+<hr />
+<h2 id="5-revised-plan-replaces-backlog-step-list">5. Revised plan
+(replaces BACKLOG step list)</h2>
+<ol start="0" type="1">
+<li>Confirm the MacBook lid stays open during studio use, or buy a USB
+array.</li>
+<li>Build the daemon with pyopen-wakeword, Silero VAD and the Whisper
+check. Run it in <strong>shadow mode</strong> with a stock model
+("hey_jarvis") to test the plumbing and log scores. That is about half a
+day, matching the BACKLOG estimate.</li>
+<li>Train "Hey Oracle":
+<ul>
+<li>a 2,000-sample smoke run on Colab (about 1.5 h), then a
+20,000-sample run (several hours, unverified);</li>
+<li>include the confusable negatives;</li>
+<li>export <code>.tflite</code>.</li>
+</ul></li>
+<li>Shadow-mode "Hey Oracle" for 1–2 days. Collect false wakes and
+misses. Tune threshold, patience and silence.</li>
+<li>Retrain with the mined negatives and Edson's real clips. Go live
+with the Whisper check on.</li>
+<li>Only if needed: a custom verifier, a USB far-field array, or
+barge-in through same-engine voice processing.</li>
+</ol>
+<p class="foot">wake-word-projects.md</p>
+</main>
+</body>
+</html>
