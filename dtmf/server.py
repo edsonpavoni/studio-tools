@@ -30,6 +30,9 @@ API (on :8881):
                             so Safari, the Home Screen app and a second phone all open on the same agent
   GET  /oraculo.json        the hue for Oraculo's menu and wall (plain; warn without a certificate)
 
+Every send is also copied onto the shelf (library.py: library/YYYY/YYYY-MM-DD/, a sidecar each), and the line to the
+session asks it to file an archive description with describe.py once it has read the picture.
+
 The send is rabisco's (studio/rascunho/server.py): list_sessions, resolve_session, post_line,
 transcript helpers are imported from it, so a change there reaches both tools. Pure standard library.
 """
@@ -80,6 +83,9 @@ def load_rascunho():
 
 
 R = load_rascunho()
+sys.path.insert(0, str(TOOL_DIR))
+import gallery                                   # the page + API over the shelf (/library/)
+import library                                   # the shelf: library/YYYY/YYYY-MM-DD/, sidecars, the describe command
 
 
 def now_iso():
@@ -95,6 +101,24 @@ def log_append(entry):
         INBOX_DIR.mkdir(exist_ok=True)
         with LOG_PATH.open("a") as handle:
             handle.write(json.dumps(entry) + "\n")
+
+
+def shelve(entry):
+    """Copy the send onto the library shelf. The send never fails because the shelf did: the inbox copy is what the agent reads."""
+    try:
+        dest, _created = library.add(entry)           # takes the shelf's lock, writes the index line itself
+        return str(dest.relative_to(library.LIBRARY_DIR)) if dest else None
+    except Exception as err:
+        sys.stderr.write(f"library: {err}\n")
+        return None
+
+
+def describe_ask(entry_id):
+    """The sentence that asks the session for the archive line once it has read the picture and answered."""
+    # the text goes in a quoted heredoc: whatever it contains ($, quotes, backticks, !) is taken literally by the shell
+    return (f"After you have read it and answered me, file one neutral archive line (what it is, which project, its state: "
+            f"not your answer to me) by running this, with your sentences between the EOF lines:\n"
+            f"python3 '{TOOL_DIR / 'describe.py'}' '{entry_id}' --project '<name>' --tags a,b <<'EOF'\n<one or two sentences>\nEOF")
 
 
 def log_read(limit=None):
@@ -244,7 +268,7 @@ class Handler(SimpleHTTPRequestHandler):
         """True for anything under inbox/ or certs/ once the path is resolved the way the file server resolves it."""
         real = os.path.realpath(self.translate_path(self.path))
         rel = os.path.relpath(real, TOOL_DIR).lower()      # the Mac's file system ignores case: so does this
-        return rel.startswith("..") or rel.split(os.sep)[0] in ("inbox", "certs", "__pycache__") or rel.endswith(".py")
+        return rel.startswith("..") or rel.split(os.sep)[0] in ("inbox", "library", "certs", "__pycache__") or rel.endswith(".py")
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (time.strftime("%H:%M:%S"), fmt % args))
@@ -278,6 +302,17 @@ class Handler(SimpleHTTPRequestHandler):
         parts = urlsplit(self.path)
         return parts.path, parse_qs(parts.query)
 
+    def do_HEAD(self):
+        # SimpleHTTPRequestHandler answers HEAD without going through do_GET: apply the same wall here
+        path, _ = self.route()
+        if self.door and path not in DOOR_FILES and path not in ("/", "/setup", "/setup.html", "/ca.pem"):
+            return self.send_error(404)
+        if not self.door and self.private():
+            return self.send_error(404)
+        if path in ("/", "/setup", "/setup.html") and self.door:
+            self.path = "/setup.html"
+        return super().do_HEAD()
+
     def do_GET(self):
         path, query = self.route()
         try:
@@ -300,6 +335,8 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_response(302)
                 self.send_header("Location", "https://%s:%d/" % (door_host(self.headers.get("Host", "")), PORT))
                 self.end_headers()
+                return
+            if gallery.handle_get(self, path, query):
                 return
             if path == "/sessions":
                 return self.send_json([R.public(s) for s in R.list_sessions()])
@@ -328,6 +365,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         path, _ = self.route()
         try:
+            if not self.door and gallery.handle_post(self, path, R):
+                return
             if path == "/photo" and not self.door:
                 return self.handle_photo()
             if path == "/clip" and not self.door:
@@ -371,6 +410,7 @@ class Handler(SimpleHTTPRequestHandler):
         entry = {"id": f"{folder.name}/{path.stem}", "time": now_iso(), "session": session_name, "sessionId": None,
                  "path": str(path), "size": size, "bytes": path.stat().st_size, "note": note or None,
                  "delivered": False, "seen": None}
+        entry["library"] = shelve(entry)
         matches = R.resolve_session(session_name)
         result = {"ok": True, "id": entry["id"], "path": str(path), "size": size, "session": None,
                   "delivered": False, "detail": ""}
@@ -381,7 +421,7 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             session = matches[0]
             content = (f"New photo from the iPhone (DtMF): `{path}`\n" + (f"{note}\n" if note else "")
-                       + "Read it to see it.")
+                       + "Read it to see it.\n" + describe_ask(entry["id"]))
             offset = R.transcript_offset(session)
             delivered, detail = R.post_line(session["socket"], content, sender="dtmf")
             self.log_message("photo -> %s (pid %s): %s %s", session_name, session["pid"], size, detail)
@@ -419,6 +459,7 @@ class Handler(SimpleHTTPRequestHandler):
                     meta = {}
         if not isinstance(meta, dict):
             meta = {}
+        meta = {k: meta[k] for k in ("duration", "frames", "video") if k in meta}      # what the phone may say about itself; nothing else is kept
         if not any(field in ("frame", "sheet") and data for field, _, data in parts):
             raise ValueError("a clip needs at least one frame")
         folder = INBOX_DIR / self.folder_name(session_name) / f"dtmf-{stamp()}-{uuid.uuid4().hex[:4]}-clip"
@@ -459,6 +500,7 @@ class Handler(SimpleHTTPRequestHandler):
         entry = {"id": f"{folder.parent.name}/{folder.name}", "time": meta["time"], "session": session_name, "sessionId": None, "kind": "clip",
                  "path": str(sheet), "folder": str(folder), "duration": duration, "frames": len(frames),
                  "bytes": sum(p.stat().st_size for p in folder.iterdir()), "delivered": False, "seen": None}
+        entry["library"] = shelve(entry)
         matches = R.resolve_session(session_name)
         result = {"ok": True, "id": entry["id"], "path": str(folder), "session": None, "delivered": False, "detail": ""}
         if len(matches) == 0:
@@ -477,7 +519,8 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 how = f"No contact sheet came; Read the frames in order ({', '.join(f.name for f in frames)})."
             content = (f"New clip from the iPhone (DtMF): {secs}, {n} frame{'s' if n != 1 else ''}, no audio, in `{folder}`\n{how}"
-                       + (f" The video itself is {video.name}; ffmpeg can cut more frames from it." if video else ""))
+                       + (f" The video itself is {video.name}; ffmpeg can cut more frames from it." if video else "")
+                       + "\n" + describe_ask(entry["id"]))
             offset = R.transcript_offset(session)
             delivered, detail = R.post_line(session["socket"], content, sender="dtmf")
             self.log_message("clip -> %s (pid %s): %s frames %s", session_name, session["pid"], len(frames), detail)

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-kind="board">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/icon-180.png">
+<title>DtMF · library</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  /* what is this thing? A wall of contact sheets: everything the phone ever sent to an agent, newest first, by the day, each
+     with the line its session filed under it. Search it, filter it by session or project, open one, correct its line, hand
+     it back to an agent, or tick several and copy them out for editing. Board; nigredo; no motion of its own beyond the
+     register (the lightbox arrives, the words cross-fade); no element that breaks a vow. */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%;background:var(--bg);color:var(--fg)}
+  body{padding:max(20px,env(safe-area-inset-top)) var(--edge) calc(80px + env(safe-area-inset-bottom));max-width:1500px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+  h1{font:400 13px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;color:var(--quiet)}
+  #count{font:var(--fs-label) var(--mono);letter-spacing:.08em;color:var(--faint)}
+  #q{flex:1;min-width:180px;height:var(--hit);background:none;border:0;border-bottom:1px solid var(--rule-strong);color:var(--fg);
+     font:var(--fs-body) var(--sans);padding:0 2px;outline:none;border-radius:0}
+  #q:focus{border-bottom-color:var(--fg)}
+  #q::placeholder{color:var(--faint)}
+  button{background:none;border:0;border-radius:0;font-family:var(--sans)}
+  .tool{min-height:var(--hit);padding:0 4px;color:var(--quiet);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+  .tool.on,.tool:active{color:var(--fg)}
+  #chips{display:flex;flex-wrap:wrap;gap:0 4px;padding:8px 0 4px;border-bottom:1px solid var(--rule)}
+  #chips .grp{display:flex;flex-wrap:wrap;align-items:center;width:100%}
+  #chips .lab{font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);width:78px;flex:none}
+  .chip{text-transform:none;min-height:36px;padding:0 10px 0 0;color:var(--quiet);font:var(--fs-meta) var(--sans);letter-spacing:.02em}
+  .chip small{font:var(--fs-label) var(--mono);color:var(--faint);margin-left:5px}
+  .chip.on{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+  .day{font:var(--fs-label) var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin:30px 0 12px;
+       padding-top:14px;border-top:1px solid var(--rule)}
+  #main>.day:first-child{border-top:0;margin-top:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+  .cell{position:relative;text-align:left;color:var(--fg);display:block;width:100%;padding:0;text-transform:none;letter-spacing:0;font-size:inherit}   /* studio.css uppercases buttons: the words under a picture are sentences */
+  .cell .ph{display:block;aspect-ratio:3/4;background:var(--surface);border:1px solid var(--rule);overflow:hidden;position:relative}
+  .cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .cell .meta{display:flex;gap:8px;margin:7px 0 3px;font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint)}
+  .cell .desc{font:var(--fs-meta)/1.4 var(--sans);color:var(--quiet);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .cell .desc.none{color:var(--faint)}
+  .cell .kind{position:absolute;left:8px;top:8px;font:var(--fs-label) var(--mono);letter-spacing:.1em;color:#fff;text-shadow:0 1px 3px #000}
+  .cell .tick{position:absolute;right:8px;top:8px;width:20px;height:20px;border:1.5px solid #fff;border-radius:50%;display:none;background:rgba(0,0,0,.35)}
+  body.pick .cell .tick{display:block}
+  .cell.sel .tick{background:#fff}
+  .cell.sel .ph{border-color:var(--fg)}
+  #more{height:60px;display:flex;align-items:center;justify-content:center;font:var(--fs-label) var(--mono);letter-spacing:.1em;color:var(--faint)}
+  .empty{padding:60px 0;text-align:center;color:var(--faint);font:var(--fs-body) var(--sans)}
+
+  /* the lightbox: black, the picture as large as the screen allows, the words beside it (below, on a phone) */
+  #box{position:fixed;inset:0;background:#000;display:none;overflow:auto;z-index:5}
+  #box.open{display:block}
+  #box .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:100%}
+  @media (max-width:820px){#box .wrap{grid-template-columns:1fr}}
+  #stage{display:flex;align-items:center;justify-content:center;background:#000;min-height:50vh;padding:max(16px,env(safe-area-inset-top)) 16px 16px}
+  #stage img,#stage video{max-width:100%;max-height:calc(100vh - 40px);object-fit:contain;display:block}
+  #side{padding:max(20px,env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:18px}
+  @media (max-width:820px){#side{border-left:0;border-top:1px solid var(--rule)}}
+  #side .top{display:flex;justify-content:space-between;align-items:center}
+  #side .when{font:var(--fs-label) var(--mono);letter-spacing:.08em;color:var(--quiet)}
+  label{display:block;font:var(--fs-label) var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  textarea,input.f,select{width:100%;background:none;border:1px solid var(--rule-strong);color:var(--fg);font:var(--fs-meta)/1.5 var(--sans);
+    padding:10px;border-radius:0;outline:none}
+  textarea{min-height:130px;resize:vertical}
+  textarea:focus,input.f:focus,select:focus{border-color:var(--fg)}
+  select{min-height:var(--hit);color-scheme:dark}
+  .row{display:flex;gap:10px;align-items:center}
+  .row>*{flex:1}
+  .row>button{flex:none}
+  .act{min-height:var(--hit);padding:0 14px;border:1px solid var(--rule-strong);color:var(--fg);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase}
+  .act:active{border-color:var(--fg)}
+  .say{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);min-height:16px}
+  .say.ok{color:var(--ok)}.say.bad{color:var(--bad)}.say.warn{color:var(--warn)}
+  .path{font:var(--fs-label) var(--mono);color:var(--faint);word-break:break-all;line-height:1.6}
+  #nav{display:flex;justify-content:space-between}
+  /* the selection bar: only while picking */
+  #pickbar{position:fixed;left:0;right:0;bottom:0;display:none;align-items:center;gap:14px;padding:10px var(--edge) calc(10px + env(safe-area-inset-bottom));
+           background:#000;border-top:1px solid var(--rule-strong);z-index:4}
+  body.pick #pickbar{display:flex}
+  #pickbar .n{font:var(--fs-meta) var(--mono);color:var(--quiet);flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>DtMF · library</h1>
+  <input id="q" type="search" placeholder="search what it shows, a project, a session…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <span id="count"></span>
+  <button class="tool" id="undesc" type="button">no line yet</button>
+  <button class="tool" id="pick" type="button">select</button>
+</header>
+<div id="chips"></div>
+<main id="main"></main>
+<div id="more"></div>
+<div id="pickbar">
+  <span class="n" id="pickn">0 selected</span>
+  <button class="tool" id="all" type="button">all shown</button>
+  <button class="tool" id="none" type="button">none</button>
+  <button class="act" id="export" type="button">copy to a folder</button>
+</div>
+
+<div id="box" aria-hidden="true">
+  <div class="wrap">
+    <div id="stage"></div>
+    <div id="side">
+      <div class="top"><span class="when" id="when"></span><button class="tool" id="close" type="button">close ✕</button></div>
+      <div><label for="desc">what it shows</label><textarea id="desc"></textarea></div>
+      <div><label for="proj">project</label><input class="f" id="proj" autocomplete="off" autocapitalize="off"></div>
+      <div><label for="tags">tags (comma)</label><input class="f" id="tags" autocomplete="off" autocapitalize="off"></div>
+      <div class="row"><button class="act" id="save" type="button">save the line</button><span class="say" id="saysave"></span></div>
+      <div><label for="to">hand it to a session</label>
+        <div class="row"><select id="to"></select><button class="act" id="send" type="button">send</button></div>
+        <div class="say" id="saysend" style="margin-top:6px"></div></div>
+      <div class="path" id="path"></div>
+      <div id="nav"><button class="tool" id="prev" type="button">← newer</button><button class="tool" id="next" type="button">older →</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="/motion.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const S = {q: '', session: '', project: '', tag: '', undesc: false, items: [], total: 0, loading: false, done: false, pick: false, sel: new Set(), open: -1};
+const PAGE = 60;
+let lastDay = '', gen = 0;
+
+const api = (path, body) => fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'}).then(r => r.json());
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const dayOf = t => (t || '').slice(0, 10), hm = t => (t || '').slice(11, 16);
+const dayLabel = d => { const x = new Date(d + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}); };
+
+// ------------------------------------------------------------------ the wall
+function query(offset){
+  const p = new URLSearchParams({limit: PAGE, offset});
+  if (S.q) p.set('q', S.q); if (S.session) p.set('session', S.session); if (S.project) p.set('project', S.project);
+  if (S.tag) p.set('tag', S.tag); if (S.undesc) p.set('undescribed', '1');
+  return '/library/api/items?' + p;
+}
+async function load(reset){
+  if (reset) { gen++; S.items = []; S.done = false; lastDay = ''; $('main').innerHTML = ''; }
+  if (S.loading || S.done) return;
+  S.loading = true; const my = gen;
+  try {
+    const j = await api(query(S.items.length));
+    if (my !== gen) return;
+    S.total = j.total; const start = S.items.length;
+    S.items.push(...j.items); if (S.items.length >= j.total || !j.items.length) S.done = true;
+    draw(start);
+  } catch (e) { $('more').textContent = 'not connected'; }
+  S.loading = false;
+  $('count').textContent = S.total + (S.total === 1 ? ' item' : ' items');
+  $('more').textContent = S.done ? (S.total ? '' : '') : 'loading…';
+  if (!S.total) $('main').innerHTML = '<div class="empty">nothing here yet</div>';
+}
+function draw(from){
+  const main = $('main'); let grid = main.querySelector('.grid:last-of-type');
+  for (let i = from; i < S.items.length; i++) {
+    const it = S.items[i], d = dayOf(it.time);
+    if (d !== lastDay) {
+      lastDay = d;
+      const h = document.createElement('div'); h.className = 'day'; h.textContent = dayLabel(d); main.appendChild(h);
+      grid = document.createElement('div'); grid.className = 'grid'; main.appendChild(grid);
+    }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cell'; b.dataset.i = i; b.dataset.id = it.id;
+    if (S.sel.has(it.id)) b.classList.add('sel');
+    b.innerHTML = `<span class="ph"><img loading="lazy" src="${esc(it.thumb)}" alt=""><span class="kind">${it.kind === 'clip' ? '▶ clip' : ''}</span><span class="tick"></span></span>`
+      + `<span class="meta"><span>${hm(it.time)}</span><span>${esc(it.session)}</span>${it.project ? `<span>${esc(it.project)}</span>` : ''}</span>`
+      + `<span class="desc${it.description ? '' : ' none'}">${esc(it.description || 'no line yet')}</span>`;
+    grid.appendChild(b);
+  }
+}
+$('main').addEventListener('click', ev => {
+  const c = ev.target.closest('.cell'); if (!c) return;
+  const it = S.items[+c.dataset.i];
+  if (S.pick) { S.sel.has(it.id) ? S.sel.delete(it.id) : S.sel.add(it.id); c.classList.toggle('sel'); pickCount(); return; }
+  openBox(+c.dataset.i);
+});
+new IntersectionObserver(es => { if (es[0].isIntersecting) load(false); }, {rootMargin: '600px'}).observe($('more'));
+
+// ------------------------------------------------------------------ search and filters
+let qt = null;
+$('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { S.q = $('q').value.trim(); load(true); }, 220); });
+$('undesc').addEventListener('click', () => { S.undesc = !S.undesc; $('undesc').classList.toggle('on', S.undesc); load(true); });
+async function chips(){
+  const f = await api('/library/api/facets');
+  const grp = (lab, key, list) => list.length ? `<div class="grp"><span class="lab">${lab}</span>` + list.map(([n, c]) =>
+    `<button type="button" class="chip${S[key] === n ? ' on' : ''}" data-k="${key}" data-v="${esc(n)}">${esc(n)}<small>${c}</small></button>`).join('') + '</div>' : '';
+  $('chips').innerHTML = grp('session', 'session', f.sessions) + grp('project', 'project', f.projects) + grp('tag', 'tag', f.tags.slice(0, 24));
+  if (f.undescribed) $('undesc').textContent = `no line yet · ${f.undescribed}`; else $('undesc').textContent = 'no line yet';
+}
+$('chips').addEventListener('click', ev => {
+  const b = ev.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.k; S[k] = S[k] === b.dataset.v ? '' : b.dataset.v;
+  chips(); load(true);
+});
+
+// ------------------------------------------------------------------ selecting, for editing elsewhere
+function pickCount(){ $('pickn').textContent = S.sel.size + ' selected'; }
+$('pick').addEventListener('click', () => { S.pick = !S.pick; document.body.classList.toggle('pick', S.pick); $('pick').classList.toggle('on', S.pick); if (!S.pick) { S.sel.clear(); document.querySelectorAll('.cell.sel').forEach(c => c.classList.remove('sel')); } pickCount(); });
+$('all').addEventListener('click', () => { S.items.forEach(i => S.sel.add(i.id)); document.querySelectorAll('.cell').forEach(c => c.classList.add('sel')); pickCount(); });
+$('none').addEventListener('click', () => { S.sel.clear(); document.querySelectorAll('.cell.sel').forEach(c => c.classList.remove('sel')); pickCount(); });
+$('export').addEventListener('click', async () => {
+  if (!S.sel.size) { $('pickn').textContent = 'tick some first'; return; }
+  $('pickn').textContent = 'copying…';
+  try {
+    const j = await api('/library/api/export', {ids: [...S.sel], name: S.project || S.q || 'selection'});
+    $('pickn').textContent = j.ok ? `${j.count} copied → ${j.folder}` : (j.error || 'failed');
+  } catch (e) { $('pickn').textContent = 'not connected'; }
+});
+
+// ------------------------------------------------------------------ one item, open
+function openBox(i){
+  if (i < 0 || i >= S.items.length) return;
+  S.open = i; const it = S.items[i];
+  $('stage').innerHTML = it.kind === 'clip' && it.video
+    ? `<video controls playsinline preload="metadata" poster="${esc(it.file || '')}" src="${esc(it.video)}"></video>`
+    : `<img src="${esc(it.file)}" alt="">`;
+  $('when').textContent = `${it.time.replace('T', ' ').slice(0, 16)} · ${it.session}`;
+  $('desc').value = it.description || ''; $('proj').value = it.project || ''; $('tags').value = (it.tags || []).join(', ');
+  $('path').textContent = it.abs; $('saysave').textContent = ''; $('saysend').textContent = '';
+  const box = $('box'); box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); box.scrollTop = 0; document.body.style.overflow = 'hidden';
+  if (typeof motion !== 'undefined') motion.show($('side'));
+  if (i >= S.items.length - 3) load(false);
+}
+function closeBox(){ const v = $('stage').querySelector('video'); if (v) v.pause(); $('box').classList.remove('open'); $('box').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; S.open = -1; }
+$('close').addEventListener('click', closeBox);
+$('prev').addEventListener('click', () => openBox(S.open - 1));
+$('next').addEventListener('click', () => openBox(S.open + 1));
+document.addEventListener('keydown', ev => {
+  if (ev.target.matches('input,textarea,select')) { if (ev.key === 'Escape') ev.target.blur(); return; }
+  if (S.open >= 0) { if (ev.key === 'Escape') closeBox(); if (ev.key === 'ArrowLeft') openBox(S.open - 1); if (ev.key === 'ArrowRight') openBox(S.open + 1); }
+  else if (ev.key === '/') { ev.preventDefault(); $('q').focus(); }
+});
+function say(id, kind, text){ const e = $(id); e.className = 'say ' + kind; e.textContent = text; }
+$('save').addEventListener('click', async () => {
+  const it = S.items[S.open]; if (!it) return;
+  const description = $('desc').value.trim(); if (!description) return say('saysave', 'warn', 'write a line first');
+  try {
+    const j = await api('/library/api/describe', {id: it.id, description, project: $('proj').value.trim(), tags: $('tags').value.split(',').map(t => t.trim()).filter(Boolean)});
+    if (!j.ok) return say('saysave', 'bad', j.error || 'not saved');
+    Object.assign(it, {description, project: $('proj').value.trim() || it.project, tags: $('tags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean)});
+    const d = document.querySelector(`.cell[data-i="${S.open}"] .desc`); if (d) { d.textContent = description; d.classList.remove('none'); }
+    say('saysave', 'ok', 'saved'); chips();
+  } catch (e) { say('saysave', 'bad', 'not connected'); }
+});
+async function sessions(){
+  try { const l = await api('/sessions'); $('to').innerHTML = l.map(s => `<option>${esc(s.name)}</option>`).join('') || '<option value="">no session running</option>'; } catch (e) {}
+}
+$('send').addEventListener('click', async () => {
+  const it = S.items[S.open]; const to = $('to').value; if (!it || !to) return say('saysend', 'warn', 'pick a running session');
+  try { const j = await api('/library/api/send', {id: it.id, session: to}); say('saysend', j.ok ? 'ok' : 'bad', j.ok ? `sent to ${to}` : (j.error || j.detail || 'not delivered')); }
+  catch (e) { say('saysend', 'bad', 'not connected'); }
+});
+
+chips(); sessions(); load(true).then(() => { const n = parseInt(location.hash.slice(1), 10); if (n >= 0) openBox(n); });   // #3 opens the fourth item: a link into the wall
+</script>
+</body>
+</html>

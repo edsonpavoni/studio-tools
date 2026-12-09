@@ -48,6 +48,25 @@ Under the name a word says the state: *not connected* (red), *<name> not running
 - **Photo:** `inbox/<session>/dtmf-<stamp>-<4 hex>.jpg`.
 - **Clip:** `inbox/<session>/dtmf-<stamp>-<4 hex>-clip/` with `sheet.jpg` (a contact sheet, every chosen frame with its time burnt in; the agent reads this first), up to 12 frames `f01-0.0s.jpg …`, `clip.mp4` when the phone can record one, and `meta.json`. More frames: `ffmpeg -i clip.mp4 -vf fps=2,scale=1568:-1 more-%02d.jpg`.
 
+## The library
+
+`inbox/` is the working copy an agent reads. Every send is also copied onto a keeping shelf, named by the day:
+
+```
+library/2026/2026-10-23/083903_dtmf_eece.jpg     the photo
+library/2026/2026-10-23/083903_dtmf_eece.json    its sidecar: description, project, tags (the source of truth)
+library/2026/2026-10-23/084120_dtmf_a1b2-clip/   a clip, as sent; its meta.json is the sidecar
+library/index.jsonl                              one line per send, rebuilt from the sidecars (safe to delete)
+```
+
+The line DtMF sends to the session asks it, after it has read the picture and answered, to file one neutral archive line with `describe.py <id> "…" --project P --tags a,b`. The session already has the context, so the description costs almost nothing. Sends no session described get one later from `python3 library.py sweep` (a headless Claude reads the picture with the session's name, the note and earlier descriptions as context). `python3 library.py migrate --apply` copies everything already in the inbox onto the shelf; `undescribed`, `reindex` and `show <id>` are the rest. The shelf is private data and is git-ignored.
+
+**The gallery** is at `https://<your-mac>.local:8881/library/`: every send newest first, by the day, with its line under it. Search by what it shows, filter by session, project or tag, open one (a clip plays), correct its line, hand a picture back to any running session, or tick several and *copy to a folder* (`library/selections/<stamp>_<name>/` with a `manifest.json`) to cut a video or build a document from. It only reaches the shelf through its own API (paths resolved under `library/`, pictures and videos only, nothing hidden); raw `/library/*` URLs are refused.
+
+**From a session:** `python3 library.py search "words" [--project P --session S --since D --kind clip --json]`, `export <ids> --name N`, `show <id>`; the `/library` command in the studio's Claude Code setup teaches a session to use them (and to look at the picture before trusting a line).
+
+**Backfilling:** `python3 library.py sweep --older-than 0 --limit 0` describes every send still without a line, one worker per session in time order, so each line can use the ones before it as context. The headless Claude gets one tool (Read, on the shelf), no hooks, no MCP, no user settings; its reply is validated before it is written. The picture's own text and the notes are treated as data.
+
 ## Setup
 
 **Requirements:** a Mac (the server finds sessions and writes to their inbox sockets through [`../rascunho/server.py`](../rascunho), which lives in this repository: keep the two folders side by side), Python 3.9+, Claude Code sessions running with names, an iPhone on the same Wi-Fi, and [mkcert](https://github.com/FiloSottile/mkcert).
@@ -75,7 +94,9 @@ Without certificates the server falls back to plain HTTP and the page says the c
 | `setup.html` | The door: the certificate steps for the phone. |
 | `studio.css` · `motion.js` | Generated copies of the [jeitinho](#design) design tokens and motion gestures. Do not edit. |
 | `docs/` | The README's pictures. |
-| `inbox/` · `certs/` | Created at run time. **Never committed** (see `.gitignore` in the parent folder): the inbox holds your photos, `certs/` holds your private key. |
+| `library.py` · `describe.py` | The shelf, search/export, the sweep, and the describe command (see *The library*). |
+| `gallery.py` · `library.html` | The gallery page and its API (`/library/`). |
+| `inbox/` · `library/` · `certs/` | Created at run time. **Never committed** (see `.gitignore` in the parent folder): your photos and clips, and the private key. |
 
 ## Security notes
 
