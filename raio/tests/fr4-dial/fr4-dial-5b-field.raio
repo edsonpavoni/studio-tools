@@ -1,0 +1,374 @@
+{
+  "raio": 1,
+  "name": "fr4-dial-5b-field",
+  "created": "2026-11-05T08:15:19",
+  "source": null,
+  "material": {"name": "Qimoo FR4 1.6 mm, 35 um Cu, single-sided", "thickness_mm": 1.6},
+  "notes": "Field map 5b: the 18 squares cut 4 x 100 %, w0.15 (the centre releases on 5). Once, without moving the blank. Then 5c.",
+  "layers": [
+    {
+      "id": "L0",
+      "name": "BLANK_REF",
+      "order": 0,
+      "output": false,
+      "mode": "line",
+      "power_pct": 0,
+      "speed_mm_s": 1000,
+      "freq_khz": 30,
+      "pulse_ns": 200,
+      "passes": 1,
+      "wobble": null,
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-50.0,75.0],[-50.0,-75.0],[50.0,-75.0],[50.0,75.0]]}
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "S01",
+      "order": 1,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,71.0],[-20.5,66.0],[-15.5,66.0],[-15.5,71.0]]}
+      ]
+    },
+    {
+      "id": "L2",
+      "name": "S02",
+      "order": 2,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,71.0],[-2.5,66.0],[2.5,66.0],[2.5,71.0]]}
+      ]
+    },
+    {
+      "id": "L3",
+      "name": "S03",
+      "order": 3,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,71.0],[15.5,66.0],[20.5,66.0],[20.5,71.0]]}
+      ]
+    },
+    {
+      "id": "L4",
+      "name": "S04",
+      "order": 4,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,61.0],[-20.5,56.0],[-15.5,56.0],[-15.5,61.0]]}
+      ]
+    },
+    {
+      "id": "L5",
+      "name": "S05",
+      "order": 5,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,61.0],[-2.5,56.0],[2.5,56.0],[2.5,61.0]]}
+      ]
+    },
+    {
+      "id": "L6",
+      "name": "S06",
+      "order": 6,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,61.0],[15.5,56.0],[20.5,56.0],[20.5,61.0]]}
+      ]
+    },
+    {
+      "id": "L7",
+      "name": "S07",
+      "order": 7,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,51.0],[-20.5,46.0],[-15.5,46.0],[-15.5,51.0]]}
+      ]
+    },
+    {
+      "id": "L8",
+      "name": "S08",
+      "order": 8,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,51.0],[-2.5,46.0],[2.5,46.0],[2.5,51.0]]}
+      ]
+    },
+    {
+      "id": "L9",
+      "name": "S09",
+      "order": 9,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,51.0],[15.5,46.0],[20.5,46.0],[20.5,51.0]]}
+      ]
+    },
+    {
+      "id": "L10",
+      "name": "S10",
+      "order": 10,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,-41.0],[-20.5,-46.0],[-15.5,-46.0],[-15.5,-41.0]]}
+      ]
+    },
+    {
+      "id": "L11",
+      "name": "S11",
+      "order": 11,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,-41.0],[-2.5,-46.0],[2.5,-46.0],[2.5,-41.0]]}
+      ]
+    },
+    {
+      "id": "L12",
+      "name": "S12",
+      "order": 12,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,-41.0],[15.5,-46.0],[20.5,-46.0],[20.5,-41.0]]}
+      ]
+    },
+    {
+      "id": "L13",
+      "name": "S13",
+      "order": 13,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,-51.0],[-20.5,-56.0],[-15.5,-56.0],[-15.5,-51.0]]}
+      ]
+    },
+    {
+      "id": "L14",
+      "name": "S14",
+      "order": 14,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,-51.0],[-2.5,-56.0],[2.5,-56.0],[2.5,-51.0]]}
+      ]
+    },
+    {
+      "id": "L15",
+      "name": "S15",
+      "order": 15,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,-51.0],[15.5,-56.0],[20.5,-56.0],[20.5,-51.0]]}
+      ]
+    },
+    {
+      "id": "L16",
+      "name": "S16",
+      "order": 16,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-20.5,-61.0],[-20.5,-66.0],[-15.5,-66.0],[-15.5,-61.0]]}
+      ]
+    },
+    {
+      "id": "L17",
+      "name": "S17",
+      "order": 17,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-2.5,-61.0],[-2.5,-66.0],[2.5,-66.0],[2.5,-61.0]]}
+      ]
+    },
+    {
+      "id": "L18",
+      "name": "S18",
+      "order": 18,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 4,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[15.5,-61.0],[15.5,-66.0],[20.5,-66.0],[20.5,-61.0]]}
+      ]
+    }
+  ],
+  "z": null,
+  "log": [],
+  "rotated_deg": 270
+}

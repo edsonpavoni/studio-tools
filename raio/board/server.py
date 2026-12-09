@@ -8,6 +8,10 @@ POST /api/frame  → the red for the job on screen: starts `raio mark <file>` (a
 POST /api/fire   → the go for the red that is on; refused (409) when no frame is on (Edson, 23:55: "fire is disabled. It only gets enabled if I have clicked on frame and the frame is active")
 POST /api/pause  → while firing: toggles ~/Library/Caches/raio/pause.flag (exists = pause; removed = resume; raio.py does StopList + emission off)
 POST /api/stop   → touches ~/Library/Caches/raio/stop.flag, always
+POST /api/camera?on=0|1 → the camera's off switch: ~/Library/Caches/raio/cam-off.flag (exists = off); the eye stops every capture
+                   within a second and refuses frames until it is removed (Edson, 2026-10-27).
+POST /api/rotate?deg=270 → turns the job file's drawing (multiple of 90, ccw; 270 = a quarter clockwise) via `raio rotate`, then it is
+                   loaded again; only before the frame (refused while the red is on, raio is starting or firing). Edson 2026-10-27.
 Never talks to the laser itself (no usb import, no shell): frame and fire start raio.py, which does. Python 3 stdlib only.
 RAIO_SPAWN_DRY=1 keeps RAIO_NO_USB=1 for the raio it starts (tests).
 """
@@ -188,6 +192,8 @@ def start(fire):
         if not path:
             return 409, {"ok": False, "reason": "no job on screen (next.json has no .raio file that exists)"}
         red_on = nxt.get("state") == "red" and alive(nxt.get("pid")) is not False
+        if not fire and not red_on and (eye() or {}).get("laser") is False:   # the page greys frame too (Edson, 2026-11-05)
+            return 409, {"ok": False, "reason": "the laser is off USB: switch the machine on, then frame"}
         if fire:                                             # fire only through an active frame, never from cold
             if not red_on:
                 return 409, {"ok": False, "reason": "fire needs the frame on: tap frame first"}
@@ -196,6 +202,30 @@ def start(fire):
         if red_on and not end_red(nxt):
             return 409, {"ok": False, "reason": "the red that is on did not end; try STOP"}
         return 200, {"ok": True, "did": "fire" if fire else "frame", "pid": spawn(path, fire)}
+
+
+def rotate(deg):
+    """Turn the drawing on screen before it is framed (Edson, 2026-10-27: "a rotate drawing, so I could easily rotate it to fit the
+    piece inside the bed"). It rewrites the job file itself, so what is framed and fired is exactly what the page shows."""
+    with run_lock:
+        nxt = load("next.json")
+        why = busy(nxt)
+        if why:
+            return 409, {"ok": False, "reason": why}
+        if nxt.get("state") == "red" and alive(nxt.get("pid")) is not False:
+            return 409, {"ok": False, "reason": "the red is on: tap framing to end it, then rotate"}
+        path = job_file(nxt)
+        if not path:
+            return 409, {"ok": False, "reason": "no job on screen"}
+        try:
+            rel = str(path.relative_to(ROOT))
+        except ValueError:
+            rel = str(path)
+        r = subprocess.run([str(PY if PY.exists() else sys.executable), str(RAIO / "raio.py"), "rotate", rel, str(deg)],
+                           cwd=str(ROOT), capture_output=True, text=True, timeout=60, env={**os.environ, "RAIO_NO_USB": "1"})
+        if r.returncode != 0:
+            return 500, {"ok": False, "reason": (r.stdout + r.stderr).strip().splitlines()[-1:] or ["raio rotate failed"]}
+        return 200, {"ok": True, "rotated_deg": load("next.json").get("rotated_deg", 0)}
 
 
 def run_note():
@@ -220,6 +250,15 @@ def touch(name):
     f = FLAGS / name
     f.write_text(datetime.now().isoformat(timespec="seconds"))
     return f
+
+
+# http and https on the same port (2026-10-27): raio/both.py
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from both import BothMixin as _BothMixin
+
+class Server(_BothMixin, ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
 
 
 class H(SimpleHTTPRequestHandler):
@@ -276,6 +315,24 @@ class H(SimpleHTTPRequestHandler):
                 return self.json(200, {"ok": True, "paused": False})
             touch("pause.flag")
             return self.json(200, {"ok": True, "paused": True})
+        if path == "/api/camera":
+            on = "on=1" in self.path
+            f = FLAGS / "cam-off.flag"
+            if on:
+                f.unlink(missing_ok=True)
+            else:
+                touch("cam-off.flag")
+            return self.json(200, {"ok": True, "off": not on})
+        if path == "/api/rotate":
+            q = dict(kv.split("=", 1) for kv in (self.path.split("?", 1)[1:] or [""])[0].split("&") if "=" in kv)
+            try:
+                deg = int(q.get("deg", "270"))
+            except ValueError:
+                return self.json(400, {"ok": False, "reason": "deg must be a whole number"})
+            if deg % 90:
+                return self.json(400, {"ok": False, "reason": "deg must be a multiple of 90"})
+            code, body = rotate(deg)
+            return self.json(code, body)
         if path == "/api/stop":
             f = touch("stop.flag")
             return self.json(200, {"ok": True, "flag": str(f)})
@@ -284,6 +341,6 @@ class H(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    srv = ThreadingHTTPServer(("0.0.0.0", port), partial(H, directory=str(RAIO)))
-    sys.stderr.write(f"raio board on http://0.0.0.0:{port}/ (root {RAIO}, data {DATA}, flags {FLAGS})\n")
+    srv = Server(("0.0.0.0", port), partial(H, directory=str(RAIO)))
+    sys.stderr.write(f"raio board on http{'s' if srv.tls else ''}://0.0.0.0:{port}/ (root {RAIO}, data {DATA}, flags {FLAGS})\n")
     srv.serve_forever()

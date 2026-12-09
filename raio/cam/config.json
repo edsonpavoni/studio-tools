@@ -8,21 +8,79 @@
     "live_size": "1280x720",
     "live_fps": 10
   },
-  "note": "name = substring of the AVFoundation device name; vid/pid = the USB camera's ids (decimal or 0x\u2026), for the usb poll. 0x0C45:0x6367 = Innomaker U20CAM-720P, set 2026-10-21 18:46 \u00b7 shutter_when_armed=false: the eye stays open during jobs (bed camera on the frame, Edson 2026-10-21 19:06); true for a head-mounted camera",
+  "note": "name = substring of the AVFoundation device name; vid/pid = the USB camera's ids (decimal or 0x…), for the usb poll. 0x0C45:0x6367 = Innomaker U20CAM-720P, set 2026-10-21 18:46 · shutter_when_armed=false: the eye stays open during jobs (bed camera on the frame, Edson 2026-10-21 19:06); true for a head-mounted camera",
   "shutter_when_armed": false,
   "uvc": {
     "auto-exposure-mode": 1,
-    "exposure-time-abs": 156,
+    "exposure-time-abs": 83,
     "gain": 0,
     "auto-white-balance-temp": "false",
-    "white-balance-temp": 4600,
+    "white-balance-temp": 5800,
     "power-line-frequency": 2,
     "brightness": 0,
     "contrast": 32,
     "saturation": 64,
-    "sharpness": 3,
+    "sharpness": 2,
     "gamma": 100,
-    "backlight-compensation": 80
+    "backlight-compensation": 0
   },
-  "uvc_locked_at": "2026-10-21 19:53:28"
+  "uvc_locked_at": "2026-10-22 08:31 day (exposure 83 = 1/120 s, paper mean 194 no clipping; WB 5800 K + gains on the same paper)",
+  "color_gains": {
+    "r": 1.386,
+    "g": 1.0,
+    "b": 1.138
+  },
+  "profiles": {
+    "night": {
+      "uvc": {
+        "auto-exposure-mode": 1,
+        "exposure-time-abs": 83,
+        "gain": 0,
+        "auto-white-balance-temp": "false",
+        "white-balance-temp": 4000,
+        "power-line-frequency": 2,
+        "brightness": 0,
+        "contrast": 32,
+        "saturation": 64,
+        "sharpness": 2,
+        "gamma": 100,
+        "backlight-compensation": 0
+      },
+      "color_gains": {
+        "r": 1.383,
+        "g": 1.0,
+        "b": 1.066
+      },
+      "saved": "2026-10-22 03:40"
+    },
+    "day": {
+      "uvc": {
+        "auto-exposure-mode": 1,
+        "exposure-time-abs": 83,
+        "gain": 0,
+        "auto-white-balance-temp": "false",
+        "white-balance-temp": 5800,
+        "power-line-frequency": 2,
+        "brightness": 0,
+        "contrast": 32,
+        "saturation": 64,
+        "sharpness": 2,
+        "gamma": 100,
+        "backlight-compensation": 0
+      },
+      "color_gains": {
+        "r": 1.386,
+        "g": 1.0,
+        "b": 1.138
+      },
+      "saved": "2026-10-22 08:31"
+    }
+  },
+  "profile": "auto",
+  "site": {
+    "lat": 40.68,
+    "lon": -73.94,
+    "day_above_deg": 5,
+    "note": "Brooklyn studio; day = sun above day_above_deg (≈ 30 min after sunrise / before sunset). Set 2026-10-22 08:40"
+  }
 }

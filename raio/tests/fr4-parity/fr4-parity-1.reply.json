@@ -1,0 +1,92 @@
+{
+ "board": 1,
+ "name": "fr4-parity-1",
+ "stamp": "56a7fa6abcbd9bf40fce29aae08aa43b65684a367b5a8faeaab6df5004ea705a",
+ "status": "accepted",
+ "reasons": [],
+ "warnings": [
+  {
+   "feature": "recipe",
+   "say": "recipe v1 is the LightBurn set ported; not yet proven from raio (parity coupons first)"
+  }
+ ],
+ "compensated": {
+  "holes": [
+   {
+    "ref": "H1",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "H2",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "H3",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "H4",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "H5",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "H6",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "M1",
+    "d": 1.8,
+    "drawn": 1.56
+   },
+   {
+    "ref": "M2",
+    "d": 1.8,
+    "drawn": 1.56
+   }
+  ],
+  "hole_kerf": 0.24,
+  "pullback": 0.05
+ },
+ "steps": [
+  {
+   "name": "HOLES_A",
+   "passes": 8,
+   "est_s": 7.8
+  },
+  {
+   "name": "HOLES_B",
+   "passes": 8,
+   "est_s": 7.8
+  },
+  {
+   "name": "CLEAR",
+   "passes": 4,
+   "est_s": 21.2
+  },
+  {
+   "name": "CUTOUT",
+   "passes": 6,
+   "est_s": 58.4,
+   "attend": true
+  }
+ ],
+ "recipe": {
+  "material": "fr4-1.6-cu35-1s",
+  "version": 1,
+  "proven_in_raio": false
+ },
+ "at": "2026-11-05T05:33:57",
+ "raio_file": "tests/fr4-parity/fr4-parity-1.raio",
+ "estimate_s": 95.2,
+ "preview": "tests/fr4-parity/fr4-parity-1.preview.svg",
+ "loaded": false
+}

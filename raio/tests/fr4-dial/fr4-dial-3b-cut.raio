@@ -1,0 +1,70 @@
+{
+  "raio": 1,
+  "name": "fr4-dial-3b-cut",
+  "created": "2026-11-05T06:58:08",
+  "source": null,
+  "material": {"name": "Qimoo FR4 1.6 mm, 35 um Cu, single-sided", "thickness_mm": 1.6},
+  "notes": "Dial coupon 3b · cutout, ONE pass per run (tests/fr4-dial/PLAN.md). Redo of 3: 5 x 5 squares, 4 mm apart, fresh copper at x 3..35, y 18..32. DO NOT MOVE THE BLANK between runs: fire, note which squares fell, fire again. Top row G = wobble 0.30/0.04 (v1), bottom row H = 0.15/0.04; left to right 100 / 90 / 80 / 70 %. 400 mm/s, 40 kHz, 200 ns. Run number when a square falls = its release pass. One photo at the end. RELEASED, taken out of the job: G1 (100 %, w0.30) on run 3, G2 (90 %, w0.30) on run 3 with a nudge (Edson 07:03). G3 (80 %, w0.30) and G4 (70 %, w0.30) released on run 4 (Edson 07:08). H1 (100 %, w0.15), H2 (90 %) on run 5, H3 (80 %) on run 5 with a nudge (Edson 07:09).",
+  "layers": [
+    {
+      "id": "L0",
+      "name": "BLANK_REF",
+      "order": 0,
+      "output": false,
+      "mode": "line",
+      "power_pct": 0,
+      "speed_mm_s": 1000,
+      "freq_khz": 30,
+      "pulse_ns": 200,
+      "passes": 1,
+      "wobble": null,
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-50.0,75.0],[-50.0,-75.0],[50.0,-75.0],[50.0,75.0]]}
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "COUPON_REF",
+      "order": 1,
+      "output": false,
+      "mode": "line",
+      "power_pct": 0,
+      "speed_mm_s": 1000,
+      "freq_khz": 30,
+      "pulse_ns": 200,
+      "passes": 1,
+      "wobble": null,
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[17.0,-1.0],[17.0,-35.0],[33.0,-35.0],[33.0,-1.0]]}
+      ]
+    },
+    {
+      "id": "L9",
+      "name": "H4_P70_w0.15",
+      "order": 9,
+      "output": true,
+      "mode": "line",
+      "power_pct": 70,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 1,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[18.0,-30.0],[18.0,-35.0],[23.0,-35.0],[23.0,-30.0]]}
+      ]
+    }
+  ],
+  "z": null,
+  "log": [],
+  "rotated_deg": 270
+}

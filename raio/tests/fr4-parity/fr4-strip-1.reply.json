@@ -1,0 +1,88 @@
+{
+ "board": 1,
+ "name": "fr4-strip-1",
+ "stamp": "39496f4fad9f8b50277f12cc6a1b81d9f700bd5601621dc74a36d4968df6ed05",
+ "status": "accepted",
+ "reasons": [],
+ "warnings": [
+  {
+   "feature": "recipe",
+   "say": "recipe v1 is the LightBurn set ported; not yet proven from raio (parity coupons first)"
+  },
+  {
+   "feature": "D0.8",
+   "say": "Ø0.8 below the floor Ø1.0 (coupon)"
+  },
+  {
+   "feature": "D0.8",
+   "say": "Ø0.8 is outside the proven Ø1.0–1.8"
+  },
+  {
+   "feature": "D0.9",
+   "say": "Ø0.9 below the floor Ø1.0 (coupon)"
+  },
+  {
+   "feature": "D0.9",
+   "say": "Ø0.9 is outside the proven Ø1.0–1.8"
+  }
+ ],
+ "compensated": {
+  "holes": [
+   {
+    "ref": "D0.8",
+    "d": 0.8,
+    "drawn": 0.56
+   },
+   {
+    "ref": "D0.9",
+    "d": 0.9,
+    "drawn": 0.66
+   },
+   {
+    "ref": "D1.0",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "D1.2",
+    "d": 1.2,
+    "drawn": 0.96
+   }
+  ],
+  "hole_kerf": 0.24,
+  "pullback": 0.05
+ },
+ "steps": [
+  {
+   "name": "HOLES_A",
+   "passes": 8,
+   "est_s": 3.3
+  },
+  {
+   "name": "HOLES_B",
+   "passes": 8,
+   "est_s": 2.7
+  },
+  {
+   "name": "CLEAR",
+   "passes": 4,
+   "est_s": 8.6
+  },
+  {
+   "name": "CUTOUT",
+   "passes": 6,
+   "est_s": 42.1,
+   "attend": true
+  }
+ ],
+ "recipe": {
+  "material": "fr4-1.6-cu35-1s",
+  "version": 1,
+  "proven_in_raio": false
+ },
+ "at": "2026-11-05T05:39:38",
+ "raio_file": "tests/fr4-parity/fr4-strip-1.raio",
+ "estimate_s": 56.7,
+ "preview": "tests/fr4-parity/fr4-strip-1.preview.svg",
+ "loaded": true
+}

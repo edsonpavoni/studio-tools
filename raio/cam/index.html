@@ -21,14 +21,21 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 16px; bord
 footer .ok { color: var(--ok); } footer .bad { color: var(--bad); }
 footer button { font: inherit; color: var(--fg); background: none; border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: 10px 14px; min-height: 44px; cursor: pointer; }
 footer button:active { opacity: .6; }
+#focus { display: none; position: fixed; top: 64px; right: 16px; text-align: right; font-family: var(--mono); pointer-events: none; }
+#focus .big { font-size: 64px; color: var(--accent); line-height: 1; }
+#focus .meta { font-size: var(--fs-meta); color: var(--quiet); margin-top: 6px; }
+#roi { display: none; position: absolute; border: 1px solid var(--accent); pointer-events: none; }
+main { position: relative; }
 </style>
 </head>
 <body>
 <header><span class="name">RaioEye</span><span class="label">the bed, live</span></header>
+<div id="focus"><div class="big" id="fv">–</div><div class="meta" id="fm">sharpness, centre 40 %</div><div class="meta" id="fp">peak –</div></div>
 <main id="main"><img id="live" alt="the laser bed"></main>
 <footer>
-  <span id="laser">laser ·</span><span id="camera">camera ·</span><span id="armed"></span><span id="snap"></span>
+  <span id="laser">laser ·</span><span id="camera">camera ·</span><span id="armed"></span><span id="profile"></span><span id="snap"></span>
   <button id="still">still</button>
+  <button id="focusBtn">focus</button>
 </footer>
 <script>
 const $ = id => document.getElementById(id);
@@ -48,6 +55,7 @@ async function poll() {
     $('laser').textContent = 'laser ' + (s.laser ? '✓' : '✗'); $('laser').className = s.laser ? 'ok' : '';
     $('camera').textContent = 'camera ' + (s.camera ? '✓' : '✗') + ' ' + s.camera_name; $('camera').className = s.camera ? 'ok' : 'bad';
     $('armed').textContent = s.armed ? 'laser firing' : ''; $('armed').className = s.armed ? 'bad' : '';
+    $('profile').textContent = s.profile ? 'light ' + s.profile + (s.profile_mode === 'auto' ? ' · sun ' + Math.round(s.sun.elevation) + '°' : ' · pinned') : '';
     $('snap').textContent = s.snap_time ? 'last still ' + s.snap_time : '';
     if (s.armed && s.shutter_when_armed) closeEye();
     else if (closed) openEye();
@@ -56,6 +64,24 @@ async function poll() {
   } catch (e) { $('camera').textContent = 'server ✗'; $('camera').className = 'bad'; }
 }
 $('still').onclick = async () => { const r = await fetch('/snap.jpg?full=1'); if (r.ok) window.open('/snap.jpg?cached=1&' + Date.now(), '_blank'); poll(); };
+// focus mode: a big sharpness number for turning the lens ring; peak kept until the mode is left
+let focusOn = false, peak = 0, ftimer = null;
+async function focusTick() {
+  try {
+    const m = await (await fetch('/focus.json')).json();
+    if (m.tenengrad === undefined) return;
+    peak = Math.max(peak, m.tenengrad);
+    $('fv').textContent = Math.round(m.tenengrad);
+    $('fp').textContent = 'peak ' + Math.round(peak) + (m.tenengrad >= peak * 0.97 ? '  ◆ at peak' : '');
+    $('fm').textContent = 'sharpness · centre 40 % · mean ' + m.mean + ' · clipped ' + m.clipped_pct + ' %';
+  } catch (e) {}
+}
+$('focusBtn').onclick = () => {
+  focusOn = !focusOn; peak = 0;
+  $('focus').style.display = focusOn ? 'block' : 'none';
+  $('focusBtn').style.color = focusOn ? 'var(--accent)' : '';
+  clearInterval(ftimer); if (focusOn) { focusTick(); ftimer = setInterval(focusTick, 500); }
+};
 openEye(); poll(); setInterval(poll, 2000);
 </script>
 </body>

@@ -1,0 +1,89 @@
+{
+ "board": 1,
+ "name": "fr4-dial-4-strip",
+ "stamp": "c74f7346e0e0b7739379679c1c595a2b8dfdbe2dac6f271134096aaeb667162f",
+ "status": "accepted",
+ "reasons": [],
+ "warnings": [
+  {
+   "feature": "recipe",
+   "say": "recipe v2 is not yet proven from raio (its coupons first)"
+  },
+  {
+   "feature": "D0.8",
+   "say": "Ø0.8 below the floor Ø1.0 (coupon)"
+  },
+  {
+   "feature": "D0.8",
+   "say": "Ø0.8 is outside the proven Ø1.0–1.8"
+  },
+  {
+   "feature": "D0.9",
+   "say": "Ø0.9 below the floor Ø1.0 (coupon)"
+  },
+  {
+   "feature": "D0.9",
+   "say": "Ø0.9 is outside the proven Ø1.0–1.8"
+  }
+ ],
+ "compensated": {
+  "holes": [
+   {
+    "ref": "D0.8",
+    "d": 0.8,
+    "drawn": 0.56
+   },
+   {
+    "ref": "D0.9",
+    "d": 0.9,
+    "drawn": 0.66
+   },
+   {
+    "ref": "D1.0",
+    "d": 1.0,
+    "drawn": 0.76
+   },
+   {
+    "ref": "D1.2",
+    "d": 1.2,
+    "drawn": 0.96
+   }
+  ],
+  "hole_kerf": 0.24,
+  "pullback": 0.05,
+  "outline_offset": 0.105
+ },
+ "steps": [
+  {
+   "name": "HOLES_A",
+   "passes": 4,
+   "est_s": 1.4
+  },
+  {
+   "name": "HOLES_B",
+   "passes": 4,
+   "est_s": 1.7
+  },
+  {
+   "name": "CLEAR",
+   "passes": 3,
+   "est_s": 6.3
+  },
+  {
+   "name": "CUTOUT",
+   "passes": 5,
+   "est_s": 17.7,
+   "attend": true
+  }
+ ],
+ "recipe": {
+  "material": "fr4-1.6-cu35-1s",
+  "version": 2,
+  "proven_in_raio": false
+ },
+ "at": "2026-11-05T07:19:40",
+ "raio_file": "tests/fr4-dial/fr4-dial-4-strip.raio",
+ "estimate_s": 27.1,
+ "preview": "tests/fr4-dial/fr4-dial-4-strip.preview.svg",
+ "loaded": false
+}

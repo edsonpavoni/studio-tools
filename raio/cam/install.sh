@@ -1,4 +1,5 @@
 #!/bin/zsh
+# RETIRED 2026-10-22: the eye runs under Oraculo now (studio/oraculo, service "eye" in tools.json). Kept for the record and for studio/oraculo/install.sh --rollback.
 # RaioEye: build ~/Applications/RaioEye.app (camera permission holder), copy cam.py out of Dropbox, install the LaunchAgent.
 # Rerun after editing cam.py / config.json / index.html (copies only). The Swift stub is recompiled only when RaioEye.swift
 # changed, because a new binary invalidates the camera grant (re-allow when macOS asks).

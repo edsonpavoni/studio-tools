@@ -1,0 +1,107 @@
+{
+  "raio": 1,
+  "name": "fr4-dial-6-direction",
+  "created": "2026-11-05T08:23:37",
+  "source": null,
+  "material": {"name": "Qimoo FR4 1.6 mm, 35 um Cu, single-sided", "thickness_mm": 1.6},
+  "notes": "Dial coupon 6 · direction test (Edson 08:23). Three pieces, v2 cutout as raio board cuts it (line 0.105 outside, 2 part-depth tabs): R1 14 x 5 (long along x, 1 dot), R2 5 x 14 (long along y, 2 dots), R3 10 x 10 (3 dots). The cleared triangle marks each piece's top-left corner in the drawing. Measure each W x H, away from the tabs, triangle at top-left as you see it on the bed. Clean copper at y 34..48, x -30..10.",
+  "layers": [
+    {
+      "id": "L0",
+      "name": "BLANK_REF",
+      "order": 0,
+      "output": false,
+      "mode": "line",
+      "power_pct": 0,
+      "speed_mm_s": 1000,
+      "freq_khz": 30,
+      "pulse_ns": 200,
+      "passes": 1,
+      "wobble": null,
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-50.0,75.0],[-50.0,-75.0],[50.0,-75.0],[50.0,75.0]]}
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "MARKS",
+      "order": 1,
+      "output": true,
+      "mode": "fill",
+      "power_pct": 75,
+      "speed_mm_s": 1500,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 3,
+      "wobble": null,
+      "fill": {"interval_mm": 0.05, "angle_deg": 90, "angle_per_pass_deg": 13, "bidir": true, "cross": false, "even_odd": true},
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[42.4,29.4],[42.4,27.6],[40.6,29.4]]},
+        {"type":"polyline","closed":true,"pts":[[38.7,29.2],[38.7,28.4],[39.5,28.4],[39.5,29.2]]},
+        {"type":"polyline","closed":true,"pts":[[47.4,9.4],[47.4,7.6],[45.6,9.4]]},
+        {"type":"polyline","closed":true,"pts":[[34.7,9.2],[34.7,8.4],[35.5,8.4],[35.5,9.2]]},
+        {"type":"polyline","closed":true,"pts":[[34.7,7.9],[34.7,7.1],[35.5,7.1],[35.5,7.9]]},
+        {"type":"polyline","closed":true,"pts":[[45.4,-0.6],[45.4,-2.4],[43.6,-0.6]]},
+        {"type":"polyline","closed":true,"pts":[[36.7,-0.8],[36.7,-1.6],[37.5,-1.6],[37.5,-0.8]]},
+        {"type":"polyline","closed":true,"pts":[[36.7,-2.1],[36.7,-2.9],[37.5,-2.9],[37.5,-2.1]]},
+        {"type":"polyline","closed":true,"pts":[[36.7,-3.4],[36.7,-4.2],[37.5,-4.2],[37.5,-3.4]]}
+      ]
+    },
+    {
+      "id": "L2",
+      "name": "TABS",
+      "order": 2,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 3,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":false,"pts":[[43.105,23.605],[43.105,22.395]]},
+        {"type":"polyline","closed":false,"pts":[[37.895,22.395],[37.895,23.605]]},
+        {"type":"polyline","closed":false,"pts":[[40.395,10.105],[41.605,10.105]]},
+        {"type":"polyline","closed":false,"pts":[[41.605,4.895],[40.395,4.895]]},
+        {"type":"polyline","closed":false,"pts":[[46.105,-4.395],[46.105,-5.605]]},
+        {"type":"polyline","closed":false,"pts":[[35.895,-5.605],[35.895,-4.395]]}
+      ]
+    },
+    {
+      "id": "L3",
+      "name": "CUTOUT",
+      "order": 3,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 40,
+      "pulse_ns": 200,
+      "passes": 5,
+      "wobble": {"size_mm": 0.15, "step_mm": 0.04},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":false,"pts":[[43.105,22.395],[43.105,15.895],[37.895,15.895],[37.895,22.395]]},
+        {"type":"polyline","closed":false,"pts":[[37.895,23.605],[37.895,30.105],[43.105,30.105],[43.105,23.605]]},
+        {"type":"polyline","closed":false,"pts":[[41.605,10.105],[48.105,10.105],[48.105,4.895],[41.605,4.895]]},
+        {"type":"polyline","closed":false,"pts":[[40.395,4.895],[33.895,4.895],[33.895,10.105],[40.395,10.105]]},
+        {"type":"polyline","closed":false,"pts":[[46.105,-5.605],[46.105,-10.105],[35.895,-10.105],[35.895,-5.605]]},
+        {"type":"polyline","closed":false,"pts":[[35.895,-4.395],[35.895,0.105],[46.105,0.105],[46.105,-4.395]]}
+      ]
+    }
+  ],
+  "z": null,
+  "log": [],
+  "rotated_deg": 270
+}

@@ -8,6 +8,8 @@
   cam.py config                     print config.json (camera name / vid / pid / size)
   cam.py uvc show|lock|apply|auto   UVC controls via uvc-util: show = values · lock = freeze the current auto exposure/WB into
                                     config "uvc" and apply · apply = write config "uvc" to the camera · auto = back to auto
+  cam.py profile [day|night|auto]   the profile in force (uvc + colour gains); day|night pins one, auto lets the sun choose
+  cam.py profile save <name>        save the top-level "uvc" + "color_gains" as a profile (after uvc lock / a hand calibration)
   cam.py serve [--port 8878]        RaioEye's server: /snap.jpg  /live.mjpg  /state.json  /  (runs inside RaioEye.app)
 
 Never talks to the laser board.  `armed.flag` (written by raio's driver while the laser-enable bit is high) is shown as state; the eye
@@ -23,6 +25,7 @@ CACHE = Path.home() / "Library/Caches/raio"
 SNAPS = CACHE / "snaps"
 CONFIG = HERE / "config.json"
 ARMED = CACHE / "armed.flag"          # written by lmc.py write_port while the laser-enable bit is high; removed on safe_idle (raio session, 2026-10-21 18:01)
+OFF = CACHE / "cam-off.flag"           # the page's "turn off" (Edson, 2026-10-27: "a way to turn off the camera, without me having to take out the cable"): no capture of any kind while it exists
 STATE = CACHE / "state.json"          # usb watch writes {laser, camera, ts}
 LASER_VENDOR = 0x9588                 # BJJCZ; match the vendor only (PID changes with firmware state)
 FFMPEG = "/opt/homebrew/bin/ffmpeg" if Path("/opt/homebrew/bin/ffmpeg").exists() else "ffmpeg"
@@ -84,6 +87,90 @@ def shutter():
     return bool(config().get("shutter_when_armed", False))
 
 
+# ---------- profiles: day / night / auto ----------
+
+def sun_elevation(lat, lon, t=None):
+    """Solar elevation in degrees at (lat, lon) for the UTC time t (default now). NOAA's simplified algorithm; good to ~0.5°."""
+    import math
+    t = t if t is not None else time.time()
+    days = t / 86400.0 - 10957.5                       # days since J2000.0 (2000-01-01 12:00 UTC)
+    g = math.radians((357.529 + 0.98560028 * days) % 360)          # mean anomaly
+    q = (280.459 + 0.98564736 * days) % 360                        # mean longitude
+    L = math.radians((q + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g)) % 360)   # ecliptic longitude
+    e = math.radians(23.439 - 0.00000036 * days)                   # obliquity
+    ra = math.degrees(math.atan2(math.cos(e) * math.sin(L), math.cos(L))) % 360
+    dec = math.asin(math.sin(e) * math.sin(L))
+    gmst = (18.697374558 + 24.06570982441908 * days) % 24          # sidereal time, hours
+    ha = math.radians((gmst * 15 + lon - ra + 540) % 360 - 180)    # hour angle
+    la = math.radians(lat)
+    return math.degrees(math.asin(math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha)))
+
+
+def sun_state(cfg=None):
+    """{elevation, up} for the studio in config "site" {lat, lon, day_above_deg}; day = sun higher than day_above_deg (default 5°,
+    about half an hour after sunrise / before sunset, when daylight rules the room)."""
+    site = (cfg or config()).get("site") or {}
+    lat, lon = site.get("lat"), site.get("lon")
+    if lat is None or lon is None:
+        return {"elevation": None, "up": None}
+    el = sun_elevation(float(lat), float(lon))
+    return {"elevation": round(el, 1), "up": el > float(site.get("day_above_deg", 5))}
+
+
+def active_profile(cfg=None):
+    """(name, {uvc, color_gains}) of the profile in force. config "profile" = "day" | "night" | … | "auto" (day while the sun is up,
+    night otherwise). No profiles → the top-level "uvc" / "color_gains", named "-"."""
+    cfg = cfg or config()
+    mode = cfg.get("profile"); profiles = cfg.get("profiles") or {}
+    name = None
+    if mode == "auto":
+        sun = sun_state(cfg)
+        if sun["up"] is None:
+            name = "night" if "night" in profiles else next(iter(profiles), None)
+        else:
+            name = "day" if sun["up"] else "night"
+    elif mode in profiles:
+        name = mode
+    if name in profiles:
+        pr = profiles[name]
+        return name, {"uvc": pr.get("uvc") or {}, "color_gains": pr.get("color_gains")}
+    return "-", {"uvc": cfg.get("uvc") or {}, "color_gains": cfg.get("color_gains")}
+
+
+def set_profile(mode):
+    """Pin a profile or hand the choice to the sun ("auto"). Written to this config and, when it exists, to the installed one
+    (the live eye reads that one); the eye is then asked to re-check (/profile.json?check=1), or the camera is set directly."""
+    paths = [CONFIG]
+    inst = Path.home() / "Library/Application Support/RaioEye/config.json"
+    if inst.exists() and inst.resolve() != CONFIG.resolve():
+        paths.append(inst)
+    for p in paths:
+        cfg = json.loads(p.read_text())
+        if mode != "auto" and mode not in (cfg.get("profiles") or {}):
+            die(f"no profile {mode!r} in {p} (have: {', '.join(cfg.get('profiles') or {}) or 'none'}, or auto)")
+        cfg["profile"] = mode
+        p.write_text(json.dumps(cfg, indent=2) + "\n")
+    return paths
+
+
+def save_profile(name):
+    """Save the top-level "uvc" + "color_gains" (what uvc lock / a hand edit left there) as profiles[name]."""
+    cfg = config()
+    if not cfg.get("uvc"):
+        die("no top-level uvc block to save (cam.py uvc lock, or edit config.json first)")
+    cfg.setdefault("profiles", {})[name] = {"uvc": cfg["uvc"], "color_gains": cfg.get("color_gains"),
+                                            "saved": time.strftime("%Y-%m-%d %H:%M")}
+    CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+    return cfg["profiles"][name]
+
+
+def color_filter(cfg=None):
+    """The active profile's "color_gains" {r,g,b}: a fixed per-channel correction (the camera exposes white balance only as a
+    temperature, which cannot neutralise its cast; measured on white paper, CALIBRATE.md step 3)."""
+    g = active_profile(cfg)[1]["color_gains"]
+    return f"colorchannelmixer=rr={g.get('r',1)}:gg={g.get('g',1)}:bb={g.get('b',1)}" if g else None
+
+
 def refuse_if_armed():
     if shutter() and ARMED.exists():
         die(f"no frames while the laser can fire: {ARMED} exists (the driver writes it while the laser-enable bit is high, "
@@ -102,7 +189,8 @@ def snap(cam=None, out=None, size=None, warm=20, fps=None, timeout=25):
     cmd = [FFMPEG, "-y", "-loglevel", "error", "-f", "avfoundation", "-framerate", str(fps)]
     if size:
         cmd += ["-video_size", size]
-    cmd += ["-i", str(idx), "-vf", f"select=gte(n\\,{warm})", "-frames:v", 1 and "1", "-update", "1", str(out)]
+    vf = f"select=gte(n\\,{warm})" + ("," + color_filter() if color_filter() else "")
+    cmd += ["-i", str(idx), "-vf", vf, "-frames:v", "1", "-q:v", "2", "-update", "1", str(out)]
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     try:
         _, err = p.communicate(timeout)
@@ -225,7 +313,7 @@ def uvc_show():
 
 def uvc_apply(settings=None, quiet=False):
     """Write config["uvc"] (or `settings`) to the camera, in an order the camera accepts: modes first, then values."""
-    settings = settings if settings is not None else config().get("uvc") or {}
+    settings = settings if settings is not None else active_profile()[1]["uvc"]
     if not settings:
         return {}
     order = ["auto-exposure-mode", "auto-white-balance-temp"] + [k for k in settings if k not in ("auto-exposure-mode", "auto-white-balance-temp")]
@@ -306,13 +394,14 @@ class Live:
 
     def start(self):
         with self.lock:
-            if self.proc:
+            if self.proc or OFF.exists():
                 return
             c = config()["camera"]
             idx, _ = find(c["name"])
             size = c.get("live_size", "1280x720"); fps = c.get("fps", 30)
             cmd = [FFMPEG, "-loglevel", "error", "-f", "avfoundation", "-framerate", str(fps), "-video_size", size,
-                   "-i", str(idx), "-r", str(c.get("live_fps", 10)), "-q:v", "6", "-f", "mjpeg", "-"]
+                   "-i", str(idx), "-r", str(c.get("live_fps", 10))] + (["-vf", color_filter()] if color_filter() else []) + [
+                   "-q:v", "6", "-f", "mjpeg", "-"]
             self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.error = None
             self.thread = threading.Thread(target=self._reader, args=(self.proc,), daemon=True); self.thread.start()
@@ -329,6 +418,22 @@ class Live:
             return self.frame, self.seq
 
 
+def focus_metrics(jpg, roi=0.4):
+    """Sharpness of the centre `roi` fraction of a frame: Tenengrad (mean Sobel gradient²) and Laplacian variance, plus exposure
+    stats of the same region. Higher sharpness = better focus; compare only with exposure and in-camera sharpness fixed."""
+    import numpy as np, cv2
+    im = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_GRAYSCALE)
+    if im is None:
+        return None
+    h, w = im.shape; rh, rw = int(h * roi), int(w * roi)
+    c = im[(h - rh) // 2:(h + rh) // 2, (w - rw) // 2:(w + rw) // 2].astype("float32")
+    gx = cv2.Sobel(c, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(c, cv2.CV_32F, 0, 1, ksize=3)
+    return {"tenengrad": round(float((gx * gx + gy * gy).mean()), 1),
+            "laplacian": round(float(cv2.Laplacian(c, cv2.CV_32F).var()), 1),
+            "mean": round(float(c.mean()), 1), "clipped_pct": round(float((c >= 250).mean() * 100), 2),
+            "roi": roi, "ts": time.strftime("%H:%M:%S")}
+
+
 LIVE = Live()
 LAST = {"snap": None, "snap_time": None}
 
@@ -338,18 +443,50 @@ def guard_loop():
     settings when the camera comes back."""
     n = 0; was = None
     while True:
-        if shutter() and ARMED.exists() and LIVE.proc:
+        if ((shutter() and ARMED.exists()) or OFF.exists()) and LIVE.proc:
             LIVE.stop()
         n += 1
         if n % 2 == 0:
             try:
                 st = usb_state(); atomic_write(STATE, st)
-                if st["camera"] and was is False and config().get("uvc"):
+                if st["camera"] and was is False and active_profile()[1]["uvc"]:
                     time.sleep(2); uvc_apply(quiet=True); print("uvc settings re-applied (camera back)", flush=True)
                 was = st["camera"]
             except Exception:
                 pass
+        if n % 3600 == 0:                                  # hourly; otherwise on start and on request (/profile.json?check=1)
+            try:
+                check_profile("hour")
+            except Exception:
+                pass
         time.sleep(1)
+
+
+def check_profile(why):
+    """Re-read the config and the sun; apply the profile only if the one in force changed. Returns its name."""
+    name = active_profile()[0]
+    if name != ACTIVE["profile"]:
+        apply_profile(name, why=why if config().get("profile") == "auto" else "pinned")
+    return name
+
+
+ACTIVE = {"profile": None, "since": None}
+
+def apply_profile(name=None, why="start"):
+    """Put the active profile on the camera (UVC controls) and in the capture (colour gains): the live stream is restarted so
+    the new gains reach the viewers."""
+    name = name or active_profile()[0]
+    r = uvc_apply(quiet=True) if active_profile()[1]["uvc"] else {}
+    bad = ", ".join(f"{k}={v}" for k, v in r.items() if v != "ok")
+    ACTIVE.update(profile=name, since=time.strftime("%Y-%m-%d %H:%M:%S"))
+    if LIVE.proc is not None:                       # viewers wait through the restart (live handler: 4 s grace)
+        had = LIVE.clients
+        LIVE.stop(); time.sleep(0.4)
+        if had:
+            LIVE.start()
+    sun = sun_state()
+    print(f"profile {name} ({why}, sun {sun['elevation']}°): uvc {bad or 'all ok'}", flush=True)
+    return r
 
 
 def page():
@@ -378,14 +515,47 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, page().encode(), "text/html; charset=utf-8")
             elif path == "/studio.css" and (HERE / "studio.css").exists():
                 self._send(200, (HERE / "studio.css").read_bytes(), "text/css")
+            elif path == "/oraculo.json":                  # Oraculo's menu: the eye folds into raio's line (hue code: bad = laser armed, warn = no camera)
+                st = usb_state()
+                # no camera is a problem only while the laser is on (Edson, 2026-10-22 20:00); with the laser off, nothing to solve
+                hue, why = ("bad", "armed") if ARMED.exists() else ("warn", "no camera") if (st.get("laser") and not st.get("camera")) else ("plain", "")
+                self._send(200, json.dumps({"hue": hue, "why": why, "acts": [{"title": "Open the eye", "url": "http://localhost:%d/" % PORT}]}).encode())
             elif path == "/state.json":
                 s = usb_state()
-                s.update({"armed": ARMED.exists(), "shutter_when_armed": shutter(), "live": LIVE.proc is not None, "live_clients": LIVE.clients,
+                s.update({"armed": ARMED.exists(), "off": OFF.exists(), "shutter_when_armed": shutter(), "live": LIVE.proc is not None, "live_clients": LIVE.clients,
                           "live_error": LIVE.error, "snap": LAST["snap"], "snap_time": LAST["snap_time"],
                           "camera_name": config()["camera"]["name"], "port": PORT,
-                          "uvc_locked_at": config().get("uvc_locked_at")})
+                          "uvc_locked_at": config().get("uvc_locked_at"),
+                          "profile": ACTIVE["profile"], "profile_mode": config().get("profile"), "profile_since": ACTIVE["since"],
+                          "sun": sun_state()})
                 self._send(200, json.dumps(s).encode())
+            elif path == "/profile.json":                  # ?check=1 re-evaluates now (sun + config); ?set=day|night|auto pins/frees
+                if "set" in q:
+                    set_profile(q["set"])
+                if "set" in q or "check" in q:
+                    check_profile("request")
+                cfg = config(); name, pr = active_profile(cfg)
+                self._send(200, json.dumps({"profile": ACTIVE["profile"], "profile_mode": cfg.get("profile"), "since": ACTIVE["since"],
+                                            "sun": sun_state(cfg), "profiles": list(cfg.get("profiles") or {}),
+                                            "uvc": pr["uvc"], "color_gains": pr["color_gains"]}).encode())
+            elif path == "/focus.json":
+                if OFF.exists():
+                    self._send(423, json.dumps({"error": "camera turned off on the page"}).encode()); return
+                LIVE.start()                                   # needs the stream; it stops 10 s after the last viewer
+                with LIVE.lock:
+                    LIVE.clients += 1
+                try:
+                    frame, _ = LIVE.wait_frame(LIVE.seq, timeout=6)
+                finally:
+                    with LIVE.lock:
+                        LIVE.clients -= 1
+                    if LIVE.clients == 0:
+                        threading.Timer(10, lambda: LIVE.stop() if LIVE.clients == 0 else None).start()
+                m = focus_metrics(frame) if frame else None
+                self._send(200 if m else 503, json.dumps(m or {"error": "no frame"}).encode())
             elif path == "/snap.jpg":
+                if OFF.exists():
+                    self._send(423, json.dumps({"error": "camera turned off on the page"}).encode()); return
                 if shutter() and ARMED.exists():
                     self._send(423, json.dumps({"error": "armed: no frames while the laser can fire"}).encode()); return
                 if LIVE.proc is not None and "full" not in q:
@@ -407,6 +577,8 @@ class H(BaseHTTPRequestHandler):
                 LAST.update(snap=str(out), snap_time=time.strftime("%Y-%m-%d %H:%M:%S"))
                 self._send(200, out.read_bytes(), "image/jpeg", [("X-Snap-Path", str(out))])
             elif path == "/live.mjpg":
+                if OFF.exists():
+                    self._send(423, json.dumps({"error": "camera turned off on the page"}).encode()); return
                 if shutter() and ARMED.exists():
                     self._send(423, json.dumps({"error": "armed: no frames while the laser can fire"}).encode()); return
                 LIVE.start()
@@ -416,15 +588,18 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
                 with LIVE.lock:
                     LIVE.clients += 1
-                seq = 0
+                seq = 0; dead = None
                 try:
                     while True:
                         frame, seq2 = LIVE.wait_frame(seq)
                         if frame is None or seq2 == seq:
-                            if LIVE.proc is None:
-                                break           # shuttered, or ffmpeg died
+                            if LIVE.proc is None:                  # shuttered, ffmpeg died, or a profile restart (apply_profile)
+                                dead = dead or time.time()
+                                if time.time() - dead > 4:
+                                    break                           # not coming back: let the viewer reconnect
+                                time.sleep(0.2)
                             continue
-                        seq = seq2
+                        dead = None; seq = seq2
                         self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(frame))
                         self.wfile.write(frame); self.wfile.write(b"\r\n"); self.wfile.flush()
                 except (BrokenPipeError, ConnectionResetError):
@@ -450,14 +625,16 @@ def serve(port=PORT):
     PORT = port
     CACHE.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=guard_loop, daemon=True).start()
-    srv = ThreadingHTTPServer(("0.0.0.0", port), H)
-    srv.daemon_threads = True
-    print(f"RaioEye on http://0.0.0.0:{port}  camera={config()['camera']['name']!r}  frames={SNAPS}", flush=True)
-    if config().get("uvc"):
-        try:
-            r = uvc_apply(quiet=True); print("uvc settings applied:", ", ".join(f"{k}={v}" for k, v in r.items() if v != "ok") or "all ok", flush=True)
-        except SystemExit:
-            print("uvc settings NOT applied (see cam.py uvc)", flush=True)
+    sys.path.insert(0, str(HERE.parent))
+    from both import BothMixin                       # http and https on the same port (2026-10-27), raio/both.py
+    class Server(BothMixin, ThreadingHTTPServer):
+        daemon_threads = True
+    srv = Server(("0.0.0.0", port), H)
+    print(f"RaioEye on http{'s' if srv.tls else ''}://0.0.0.0:{port}  camera={config()['camera']['name']!r}  frames={SNAPS}", flush=True)
+    try:
+        apply_profile()
+    except SystemExit:
+        print("uvc settings NOT applied (see cam.py uvc)", flush=True)
     try:
         srv.serve_forever()
     finally:
@@ -473,6 +650,8 @@ def main():
     u = sub.add_parser("usb"); u.add_argument("--watch", action="store_true")
     sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=8878)
     uv = sub.add_parser("uvc"); uv.add_argument("what", choices=["show", "lock", "apply", "auto"])
+    pf = sub.add_parser("profile", help="show the profile in force · profile day|night|auto · profile save <name>")
+    pf.add_argument("what", nargs="?"); pf.add_argument("name", nargs="?")
     for name in ("snap", "burst"):
         s = sub.add_parser(name)
         s.add_argument("--cam"); s.add_argument("--out"); s.add_argument("--size"); s.add_argument("--fps", type=int)
@@ -496,6 +675,24 @@ def main():
                 print(f"  {k:26s} {v}")
         else:
             {"lock": uvc_lock, "apply": uvc_apply, "auto": uvc_auto}[a.what]()
+    elif a.cmd == "profile":
+        if a.what == "save":
+            pr = save_profile(a.name or die("profile save <name>"))
+            print(f"saved profile {a.name}: {json.dumps(pr)}")
+        elif a.what:
+            for p in set_profile(a.what):
+                print(f"profile = {a.what}  ({p})")
+            try:
+                import urllib.request
+                r = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/profile.json?check=1", timeout=15).read())
+                print(f"RaioEye re-checked: {r['profile']} in force since {r['since']}")
+            except Exception as e:
+                print(f"RaioEye not reached ({str(e)[:60]}); setting the camera directly")
+                uvc_apply()
+        cfg = config(); name, pr = active_profile(cfg); sun = sun_state(cfg)
+        print(f"mode {cfg.get('profile', '-')} · in force: {name} · sun {sun['elevation']}° ({'up' if sun['up'] else 'down'}) · "
+              f"profiles: {', '.join(cfg.get('profiles') or {}) or 'none'}")
+        print(f"  uvc {json.dumps(pr['uvc'])}\n  color_gains {json.dumps(pr['color_gains'])}")
     elif a.cmd == "snap":
         print(snap(a.cam, a.out, a.size, a.warm, a.fps))
     elif a.cmd == "burst":

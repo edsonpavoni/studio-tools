@@ -2,17 +2,19 @@
 """raio — the studio's software for the ComMarker B6 MOPA (README.md, FORMAT.md).
 
     raio import <file.lbrn2> [-o job.raio] [--centre] [--discard-outside]   LightBurn → .raio (refuses Text, Bitmap, off-field)
+    raio import <part.svg> [-o job.raio]                  a part SVG in mm (job/svg.py): tone-N → fill layers, centred
     raio show   <job.raio>                                 layers in run order, settings, totals
     raio plan   <job.raio> [--svg out.svg] [--png out.png] [--dump N]   board commands + stats + preview, no USB
     raio frame  <job.raio> [--seconds 20] [--box]          red frame of the job's contour (--box: its bounding box) (opens the laser)
     raio load   <job.raio>                                 put the job on the board page (no laser): then frame / fire there
     raio mark   <job.raio> [--only L2,L3]                  red until Edson's go, then fire (opens the laser)
+    raio board  <name.board.json> [--no-load]              a trilha board (BOARD-PROTOCOL.md) → .raio + .reply.json, loads it unless a red/fire is on
     raio still  [--note "…"]                               a full still from RaioEye → logs/, shown on the board (board/stills.json)
 
 `frame` and `mark` build everything first; with RAIO_NO_USB=1 they stop at "would open the laser".
 The go: the session touches ~/Library/Caches/raio/go.flag on Edson's word; stop.flag cancels (lmc.GO_FLAG/STOP_FLAG).
 """
-import argparse, json, math, os, sys, threading, time
+import argparse, json, math, os, re, sys, threading, time
 from datetime import datetime
 from pathlib import Path
 
@@ -23,8 +25,14 @@ from job import model, lbrn, plan as planner  # noqa: E402
 
 def cmd_import(a):
     try:
-        job = lbrn.import_file(a.file, place="centre" if a.centre else "file", discard_outside=a.discard_outside)
-    except lbrn.LbrnError as e:
+        if a.file.lower().endswith(".svg"):                  # a part SVG (job/svg.py), always centred
+            from job import svg
+            job = svg.import_file(a.file)
+        else:
+            job = lbrn.import_file(a.file, place="centre" if a.centre else "file", discard_outside=a.discard_outside)
+    except Exception as e:
+        if not hasattr(e, "reasons"):                        # LbrnError / SvgError carry the readable reasons
+            raise
         print("import refused:"); [print("  ·", r) for r in e.reasons]
         return 2
     out = Path(a.o) if a.o else Path(a.file).with_suffix(".raio")
@@ -151,6 +159,73 @@ def cmd_load(a):
     return 0
 
 
+def _busy():
+    """A red frame on or a job firing: a load now would swap the job under Edson's hand."""
+    try:
+        if json.loads((BOARD / "next.json").read_text()).get("state") == "red":
+            return "a red frame is on"
+    except Exception:
+        pass
+    try:
+        if json.loads((BOARD / "live.json").read_text()).get("state") in ("firing", "paused", "cooling"):
+            return "a job is firing"
+    except Exception:
+        pass
+    return None
+
+
+def cmd_board(a):
+    """trilha's board job → <name>.raio + <name>.reply.json (+ preview) beside it; loads it on the page when idle."""
+    from job import board
+    src = Path(a.file)
+    b = json.loads(src.read_text())
+    stem = src.name[:-len(".board.json")] if src.name.endswith(".board.json") else src.stem
+    job, reply = board.build(b)
+    reply["at"] = datetime.now().isoformat(timespec="seconds")
+    if job is not None:
+        out = src.with_name(stem + ".raio")
+        model.save(job, out)
+        reply["raio_file"] = str(out)
+        pa = argparse.Namespace(only=None, pass_order="shape", no_jump_delay=False, box=False)
+        for L in job["layers"]:
+            if L["output"]:
+                s = planner.plan(job, only={L["id"]})["stats"]
+                reply["steps"].append({"name": L["name"], "passes": L["passes"], "est_s": round(s["est_s"], 1),
+                                       **({"attend": True} if L["name"] == "CUTOUT" else {})})
+        p = _plan(pa, job)
+        reply["estimate_s"] = round(p["stats"]["est_s"], 1)
+        prev = src.with_name(stem + ".preview.svg")
+        prev.write_text(planner.preview_svg(job)); reply["preview"] = str(prev)
+        why = None if a.no_load else _busy()
+        if a.no_load:
+            reply["loaded"] = False
+        elif why:
+            reply["status"], reply["loaded"] = "waiting", False
+            reply["reasons"].append(f"not loaded: {why}; run `raio board` again when the machine is idle")
+        else:
+            a.job = str(out)
+            _board_next(job, p, a, "ready", red_since=None, go_at=None, done_at=None, seconds=None, end_photo=None, reason=None, detail=None)
+            reply["loaded"] = True
+    rp = src.with_name(stem + ".reply.json")
+    rp.write_text(json.dumps(reply, indent=1, ensure_ascii=False))
+    print(f"{reply['status']}: {rp}")
+    for r in reply["reasons"]:
+        print("  x", r)
+    for w in reply["warnings"]:
+        print("  !", w["feature"] + ":", w["say"])
+    if reply.get("steps"):
+        print("  steps:", ", ".join(f"{s['name']} {s['est_s']} s" for s in reply["steps"]), f"· total {reply['estimate_s']} s")
+    return 0 if reply["status"] != "refused" else 2
+
+
+def cmd_rotate(a):
+    """Turn the job file's drawing (multiples of 90°, counter-clockwise, about the field centre) and put it on the board."""
+    job = model.rotate(model.load(a.job), a.deg)
+    model.save(job, a.job)
+    print(f"rotated {a.deg % 360}° → {job['rotated_deg']}° from as drawn")
+    return cmd_load(a)
+
+
 def cmd_frame(a):
     job = model.load(a.job)
     p = _plan(a, job)
@@ -204,7 +279,7 @@ def _board_next(job, p, a, state, **extra):
                            "wobble": f"{w['size_mm']}/{w['step_mm']}" if w else None,
                            "fill": f"{fl['interval_mm']} mm @ {fl.get('angle_deg', 0)}°" + (f" +{fl['angle_per_pass_deg']}°/pass" if fl.get("angle_per_pass_deg") else "") if fl else None,
                            "path_mm": round(pl.get("mark_mm", 0), 1) if pl else None, "output": jl.get("output", True),
-                           "planned": bool(pl), "color": colors.get(jl.get("id"))})
+                           "planned": bool(pl), "color": colors.get(jl.get("id")), "cool_s": jl.get("cool_s") or 0})
         try:
             from job import geom
             pts = [pt for jl in job.get("layers", []) if jl.get("output", True) for sh in jl.get("shapes", []) for pt in sh.get("pts", [])]
@@ -212,9 +287,9 @@ def _board_next(job, p, a, state, **extra):
         except Exception:
             bbox = None
         d = {"state": state, "job": job.get("name"), "file": str(a.job), "material": job.get("material"), "notes": job.get("notes"),
-             "layers": layers, "totals": {"passes": st.get("total_passes"), "commands": st.get("commands"), "packets": st.get("packets"),
+             "layers": layers, "totals": {"passes": st.get("total_passes"), "commands": st.get("commands"), "packets": st.get("packets"), "lists": st.get("lists", 1), "cool_s": st.get("cool_s", 0),
                                           "marked_m": round(st.get("mark_mm", 0) / 1000, 2), "est_s": round(st.get("est_s") or 0, 1)},
-             "bbox": bbox, "preview_svg": "board/preview.svg", "pid": os.getpid()}
+             "bbox": bbox, "preview_svg": "board/preview.svg", "pid": os.getpid(), "rotated_deg": job.get("rotated_deg", 0)}
         prev = {}
         f = BOARD / "next.json"
         if f.exists():
@@ -315,7 +390,8 @@ def cmd_mark(a):
         m.init(); _check_driver(m, planner.Galvo())
         m.bit(RED_BIT, False); m.bit(LASER_BIT, True); m.write_port()
         m.cmd(OP["Fiber_SetMo"], 1)
-        cmds = [(L["DelayTime"], 800), (L["WritePort"], m.ports)] + p["cmds"]
+        segs = p.get("segments") or [(len(p["cmds"]), 0.0)]   # one board list per segment, cooling between (layer cool_s)
+        seg = {"base": 0, "k": 1, "n": len(segs), "cool_until": None}
         t0 = time.time()
         total_packets = p["stats"].get("packets")
         from lmc import Stopped, PAUSED, PAUSE_FLAG
@@ -327,11 +403,13 @@ def cmd_mark(a):
             _board_live(state="paused" if pz["paused"] else "firing", job=job.get("name"), started=go_at,
                         elapsed_s=round(time.time() - t0, 1), paused_s=round(pz["paused_s"], 1),
                         paused_since=datetime.fromtimestamp(pz["since"]).isoformat(timespec="milliseconds") if pz["paused"] else None,
+                        list=seg["k"], lists=seg["n"],
+                        cooling_until=datetime.fromtimestamp(seg["cool_until"]).isoformat(timespec="milliseconds") if seg["cool_until"] else None,
                         **pz["last"])
 
         def progress(sent, total):
             # packets are queued, not yet executed: the layer/pass is that of the last command sent (+3: ReadyMark, DelayTime, WritePort)
-            w = planner.where(p["marks"], sent * 256 - 3 - 1) or (None, None, None)
+            w = planner.where(p["marks"], seg["base"] + sent * 256 - 3 - 1) or (None, None, None)
             pz["last"] = {"packets_sent": sent, "packets": total, "layer": w[0], "pass": w[1], "passes": w[2]}
             live()
 
@@ -385,21 +463,44 @@ def cmd_mark(a):
         outcome = "done"
         try:
             try:
-                m.run_list(cmds, timeout=timeout, progress=progress, stop_flag=STOP_FLAG, hold=held)
-                # the board drops BUSY while paused, so run_list returns at a pause: wait it out until the list is really done
-                while not pz["failed"]:
-                    st = m.status()
-                    if st & BUSY:
-                        m.wait(BUSY, False, timeout=timeout, on_timeout=m.abort, stop_flag=STOP_FLAG, hold=held)
-                        continue
-                    if pz["paused"] or st & PAUSED:
-                        if STOP_FLAG.exists():
-                            STOP_FLAG.unlink(); m.abort(); raise Stopped("stop flag")
-                        time.sleep(0.05)
-                        continue
-                    break
-                if pz["failed"]:
-                    raise RuntimeError(pz["failed"])
+                b = 0
+                for k, (e, cool) in enumerate(segs):
+                    seg.update(base=b, k=k + 1, cool_until=None)
+                    if k:                                    # after a cooling: arm again, as before the first list
+                        m.bit(LASER_BIT, True); m.write_port(); m.cmd(OP["Fiber_SetMo"], 1)
+                    cmds = [(L["DelayTime"], 800), (L["WritePort"], m.ports)] + p["cmds"][b:e]
+                    m.run_list(cmds, timeout=timeout, progress=progress, stop_flag=STOP_FLAG, hold=held)
+                    # the board drops BUSY while paused, so run_list returns at a pause: wait it out until the list is really done
+                    while not pz["failed"]:
+                        st = m.status()
+                        if st & BUSY:
+                            m.wait(BUSY, False, timeout=timeout, on_timeout=m.abort, stop_flag=STOP_FLAG, hold=held)
+                            continue
+                        if pz["paused"] or st & PAUSED:
+                            if STOP_FLAG.exists():
+                                STOP_FLAG.unlink(); m.abort(); raise Stopped("stop flag")
+                            time.sleep(0.05)
+                            continue
+                        break
+                    if pz["failed"]:
+                        raise RuntimeError(pz["failed"])
+                    b = e
+                    if cool and k < len(segs) - 1:
+                        # cooling: emission off (bit low, MO closed) like a pause; stop.flag ends the run at once;
+                        # a pause asked meanwhile holds the next list until it is lifted
+                        m.bit(LASER_BIT, False); m.write_port(); m.cmd(OP["Fiber_SetMo"], 0)
+                        last = max((x for x in p["layers"] if x["first_cmd"] < e), key=lambda x: x["first_cmd"])["name"]
+                        tag = re.sub(r"[^A-Za-z0-9_-]+", "_", last)
+                        threading.Thread(target=lambda t=tag, n=k + 1: pz.setdefault("cool_photos", []).append(
+                            {"list": n, "layer": t, "photo": _end_photo("mark", f"-cool{n}-{t}")}), daemon=True).start()
+                        print(f"list {k + 1}/{len(segs)} done ({last}): cooling {cool:g} s, emission off", flush=True)
+                        seg["cool_until"] = time.time() + cool
+                        live()
+                        while time.time() < seg["cool_until"] or PAUSE_FLAG.exists():
+                            if STOP_FLAG.exists():
+                                STOP_FLAG.unlink(); raise Stopped("stop flag")
+                            time.sleep(0.1)
+                        seg["cool_until"] = None
             except Stopped:
                 if pz["failed"]:
                     raise RuntimeError(pz["failed"])        # the pauser aborted: an error, not Edson's cancel
@@ -418,6 +519,7 @@ def cmd_mark(a):
             m.safe_idle()
         log["mark_seconds"] = round(time.time() - t0, 3); log["outcome"] = outcome
         log["paused_s"], log["pauses"], log["pause_at"] = round(pz["paused_s"], 2), pz["pauses"], pz.get("at", [])
+        log["segments"], log["cool_photos"] = segs, pz.get("cool_photos", [])
         print(f"{outcome} in {log['mark_seconds']} s")
         st, fib, port = m.status(), m.cmd(OP["Fiber_GetStMO_AP"]), m.cmd(OP["ReadPort"])
         log["after"] = {"status": st, "fiber": list(fib), "port": list(port)}
@@ -458,6 +560,10 @@ def main(argv=None):
             s.add_argument("--allow-long-packets", action="store_true")
         if name == "frame":
             s.add_argument("--seconds", type=float, default=20)
+    s = sub.add_parser("rotate", help="turn the drawing by a multiple of 90° (ccw) and load it"); s.add_argument("job")
+    s.add_argument("deg", type=int); s.set_defaults(fn=cmd_rotate, only=None, pass_order="shape", no_jump_delay=False, box=False)
+    s = sub.add_parser("board", help="a trilha board job (BOARD-PROTOCOL.md) → .raio + reply, loaded when idle"); s.add_argument("file")
+    s.add_argument("--no-load", action="store_true"); s.set_defaults(fn=cmd_board, only=None, pass_order="shape", no_jump_delay=False, box=False)
     s = sub.add_parser("still"); s.add_argument("--note"); s.set_defaults(fn=cmd_still)
     a = ap.parse_args(argv)
     try:

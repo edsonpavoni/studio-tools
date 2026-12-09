@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-kind="board" data-face="nigredo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-kind="board" data-face="nigredo" data-one="hairline"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>raio</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="raio"><meta name="theme-color" content="#000000">
 <!-- sigil: best (Alchemy · chinnan · Noun Project #556659), icon-180.png made by studio/ipad/make_icons.py -->
@@ -10,7 +10,8 @@
    board · nigredo (the bench is dark) · aurum only for the job outline and the GO.
    One column for the Superset pane beside the session (~780 px, Edson 2026-10-21 23:11); the iPad gets the same column.
    Top to bottom: header (state · laser · camera = the live-view switch) · warnings · the job (preview, field, layers) · the act (frame + fire / progress, pause + cancel / result) · live camera when on · history.
-   The camera is off unless asked for: the session takes the stills, the page shows them. Contract: board/CONTRACT.md. */
+   The camera is off unless asked for: the session takes the stills, the page shows them. Contract: board/CONTRACT.md.
+   Motion (jeitinho MOTION.md, Edson 2026-10-23): the register of gestures via board/motion.js, presentation only (no gesture moves a request, a gate or a timer), and one element, the hairline. */
 main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
 /* sticky, not fixed: the Superset pane did not show a fixed bottom bar (00:26) */
 .dock{position:sticky;top:0;z-index:5;background:var(--bg);margin:8px -16px 0;padding:10px 16px 6px}
@@ -66,6 +67,9 @@ button.dev.on{color:var(--fg)}
 .pv{position:relative;margin-top:14px;border:1px solid var(--rule);background:var(--bg);height:min(42vh,440px);min-height:220px}
 .pv img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
 .pv .size{position:absolute;left:10px;bottom:6px}
+/* turn the drawing a quarter clockwise before the frame (Edson, 2026-10-27); asleep while the red is on or raio runs */
+.pv .turn{position:absolute;right:8px;top:8px;z-index:2;min-height:36px;padding:0 12px;font-size:var(--fs-meta);color:var(--fg);border-color:var(--quiet);background:var(--bg)}
+.pv .turn:disabled{opacity:.35;cursor:default}
 /* where the job sits on the 150 × 150 field (the periphery distorts: same place for side-by-sides) */
 .field{position:absolute;right:10px;bottom:10px;width:84px;height:84px;background:var(--bg)}
 @media (max-width:520px){.field{width:60px;height:60px}}
@@ -85,8 +89,8 @@ td.nm{font-family:var(--sans);color:var(--fg)}
   padding:9px 0;border-bottom:1px solid var(--rule)}
 .layers li:first-child{border-top:1px solid var(--rule)}
 .layers .sw{width:9px;height:9px;align-self:center}
-.layers .nm{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.layers .v{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.layers .nm{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color var(--t-quick) var(--ease)}
+.layers .v{font-family:var(--mono);font-size:var(--fs-meta);color:var(--quiet);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color var(--t-quick) var(--ease)}
 .layers .v u{text-decoration:none;font-size:var(--fs-label);color:var(--faint);margin-left:3px}
 .layers .md{font-size:var(--fs-meta);color:var(--quiet)}
 .layers .sub{grid-column:2 / -1;font:var(--fs-label)/1.4 var(--mono);color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -98,7 +102,8 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 .est,.est i{color:var(--faint)!important}   /* Edson: time has small importance */
 /* the act */
 /* the heroes: serif, like a name (Edson, 23:53) */
-.go,.halt,.frame{display:block;width:100%;min-height:76px;font:400 var(--fs-name)/1 var(--serif);letter-spacing:.04em;text-transform:none;transition:color var(--t) var(--ease),background-color var(--t) var(--ease),border-color var(--t) var(--ease)}
+/* their state changes are the fade (--t-quick), their press is the lift */
+.go,.halt,.frame{display:block;width:100%;min-height:76px;font:400 var(--fs-name)/1 var(--serif);letter-spacing:.04em;text-transform:none;transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),border-color var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
 .go{color:var(--accent);border-color:var(--accent)}
 .go:hover{color:var(--accent);border-color:var(--accent)}
 .go.armed{background:var(--accent);color:var(--bg)}
@@ -112,8 +117,8 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 .go:disabled,.frame:disabled{opacity:.35;cursor:default}
 .halt{color:var(--bad);border-color:var(--bad)}
 .halt:hover{color:var(--bad);border-color:var(--bad)}
-.why{color:var(--quiet);font-size:var(--fs-meta);margin:10px 0 0}
-.msg{min-height:20px;margin:8px 0 0;font-size:var(--fs-meta);color:var(--quiet);opacity:0;transition:opacity var(--t) var(--ease)}
+.why{color:var(--quiet);font-size:var(--fs-meta);margin:10px 0 0;transition:opacity var(--t-quick) var(--ease)}
+.msg{min-height:20px;margin:8px 0 0;font-size:var(--fs-meta);color:var(--quiet);opacity:0;transition:opacity var(--t-quick) var(--ease)}
 .msg.lit{opacity:1}
 .prog{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin:4px 0 14px}
 .prog .big{font-family:var(--mono);font-size:var(--fs-name);color:var(--fg)}
@@ -123,10 +128,14 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 .bar.tall>i{background:var(--bad)}
 .cap{margin:6px 0 0;font-size:var(--fs-meta);color:var(--quiet)}
 .cap .stamp{margin-right:10px}
-.cam{position:relative;margin-top:10px;background:var(--bg);border:1px solid var(--rule);aspect-ratio:4/3}
+.cam{position:relative;margin-top:10px;background:var(--bg);border:1px solid var(--rule);aspect-ratio:16/9}   /* the InnoMaker streams 1280 × 720: the box fits the picture (Edson, 2026-10-27) */
 .cam img{width:100%;height:100%;object-fit:contain;display:block}
 .cam.off img{visibility:hidden}
 .cam.off::after{content:"camera offline";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:var(--fs-meta)}
+/* the off switch on the feed (Edson, 2026-10-27): small, bottom right (14:42); turned off = no capture at all, the cable stays in */
+.cam.shut img{visibility:hidden}
+.cam.shut::after{content:"camera off";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:var(--fs-meta)}
+.camoff{position:absolute;bottom:6px;right:6px;z-index:2;padding:2px 8px;border:1px solid var(--quiet);background:var(--bg);color:var(--fg);font-size:var(--fs-label);letter-spacing:.06em;cursor:pointer}
 /* history */
 .hist td{color:var(--quiet)} .hist td.nm{color:var(--fg)}
 .hist a{border:0}
@@ -134,8 +143,22 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 .links a{display:inline-flex;align-items:center;min-height:var(--hit)}
 .empty{color:var(--quiet);padding:8px 0;margin:0}
 [hidden]{display:none!important}
+
+/* ── THE ONE ELEMENT · the hairline: the drawing's own 1px frame carries the light, a short red dash running it at the galvo's pace.
+   Its reason: the red on the bed is the one thing the board cannot prove; the page keeps the same light alive on screen while it is on,
+   at the rate of the galvo tracing (one lap ≈ 3 s, linear: a real mechanism's constant speed), and when the job fires the same rule fills
+   with the progress (the catch-up) in red, then rests green (ok = come and get it), then fades to the rule.
+   Vow 7 and principle 7 broken on purpose: this is the page's one loop, and it loops only while the real red is on (next.json state red, never the optimistic flip). */
+.pv svg.pilot{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none}
+.pv svg.pilot rect{fill:none;stroke:var(--bad);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt;opacity:0;transition:opacity var(--t) var(--ease),stroke var(--t-slow) var(--ease),stroke-dasharray var(--t-slow) var(--ease-out)}
+.pv svg.one.framing rect{opacity:1;stroke-dasharray:70 930;animation:lap 3s linear infinite}
+.pv svg.one.firing rect{opacity:1;animation:none;stroke-dasharray:var(--p,0) 1000}
+.pv svg.one.done rect{opacity:1;animation:none;stroke:var(--ok);stroke-dasharray:1000 0}
+.pv svg.one.rest rect{opacity:0;animation:none;stroke-dasharray:1000 0}
+@keyframes lap{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){.pv svg.one.framing rect{animation:none;stroke-dasharray:1000 0}}   /* the one rests: the whole rule simply red */
 </style></head>
-<body><main>
+<body><main class="construct">
 <header>
   <h1 class="name"><img class="sigil" src="board/icon-180.png" alt="" width="30" height="30">raio</h1>
   <span id="pill"></span>
@@ -180,7 +203,9 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 </section>
 
 <section id="draw" hidden>
-  <div class="pv" id="pv"><img id="j-preview" alt=""><span class="stamp size" id="j-size"></span><div class="field" id="j-field"></div></div>
+  <div class="pv" id="pv"><img id="j-preview" alt=""><button class="turn" id="turn" title="turn the drawing 90° clockwise about the field centre (before the frame)">↻ 90°</button>
+    <svg class="pilot one rest" id="pilot" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="1000"/></svg>
+    <span class="stamp size" id="j-size"></span><div class="field" id="j-field"></div></div>
 </section>
 
 <div class="alerts" id="alerts"></div>
@@ -195,7 +220,7 @@ td.nm{font-family:var(--sans);color:var(--fg)}
 </section>
 
 <section id="photos" hidden>
-  <figure class="cam" id="cam" style="margin:0"><img id="camimg" alt=""></figure>
+  <figure class="cam" id="cam" style="margin:0"><img id="camimg" alt=""><span class="camoff" id="camoff" role="button" tabindex="0">turn off</span></figure>
 </section>
 
 <section class="card" id="lay" hidden>
@@ -211,6 +236,7 @@ td.nm{font-family:var(--sans);color:var(--fg)}
   <div class="links"><a href="/PLAN.html">plan</a><a href="/LOG.html">log</a><a href="/MACHINE.html">machine</a></div>
 </section>
 </main>
+<script src="board/motion.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -221,6 +247,26 @@ const hms = iso => iso ? esc(String(iso).slice(11, 19)) : "—";
 const when = iso => { const d = new Date(iso); return isNaN(d) ? esc(iso || "—") : d.toLocaleDateString("en-GB", {day: "numeric", month: "short"}) + " " + clock(d); };
 const secs = s => s == null ? "—" : s >= 90 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${(+s).toFixed(1)} s`;
 const ago = iso => { const t = Date.parse(iso); return isNaN(t) ? null : (Date.now() - t) / 1000; };
+
+// ── motion: the register of gestures (board/motion.js). Presentation only: every state write below is the same as before, only how it appears changes.
+// If motion.js is missing, plain hidden/text: a presentation file can never stall the render (and with it fire's gate).
+const M = typeof motion !== "undefined" ? motion : {show: el => { el.hidden = false; }, hide: el => { el.hidden = true; }, say: (el, t) => { el.textContent = t; }, construct: () => {}};
+let built = false;                                        // first render: plain hidden, under the construction; after it, arrivals and leavings
+function vis(el, on){
+  if (!built){ el.hidden = !on; return; }
+  if (!on) return M.hide(el);
+  if (el.classList.contains("leave")) el.classList.add("arrive");   // a show mid-leaving wins: else motion.js's leaving timer hides it anyway
+  M.show(el);
+}
+function word(el, text){ if (built) M.say(el, text); else el.textContent = text; }
+let swapTo = null;                                        // the swap: leaving, then arrival, never both; only when the target changes, the last call wins
+function swap(from, to){
+  if (swapTo === to) return;
+  swapTo = to;
+  if (!built || from.hidden){ from.hidden = true; vis(to, true); return; }
+  vis(from, false);
+  setTimeout(() => { if (swapTo === to) vis(to, true); }, 160);
+}
 
 // wobble size is LightBurn's radius (raio, 22:29): say "r" so the number means the same in both programs
 function wobfill(L){
@@ -253,7 +299,7 @@ function field(b){
 
 // ── the camera: off unless asked (Edson, 23:11); the session takes the stills ──
 const EYE = `//${location.hostname}:8878`;
-let camLive = false;
+let camLive = false, camShut = false, shutWant = null;   // camShut: the eye's off switch (d.eye.off); shutWant: a tap waiting for the poll
 let streaming = false, inBox = false;
 function stream(on){                                      // one stream, never reconnected on a poll
   if (on === streaming) return;
@@ -271,48 +317,71 @@ function camPlace(box){                                   // box: framing or cut
   const slot = box ? $("thumbslot") : $("photos");
   if ($("cam").parentNode !== slot) slot.appendChild($("cam"));
   $("photos").hidden = box || !camLive;
-  stream(box || camLive);
+  stream((box || camLive) && !camShut);
   $("d-cam").classList.toggle("on", box || camLive);
+  $("cam").classList.toggle("shut", camShut);
+  $("camoff").textContent = camShut ? "turn on" : "turn off";
+  $("d-cam").lastChild.textContent = camShut ? "camera off" : "camera";   // the dot keeps saying plugged in (green) or not (14:58)
 }
+function camShutSet(off){ if (off === camShut) return; camShut = off; camPlace(inBox); }
+async function camToggle(e){
+  e.stopPropagation();                                    // inside the live box the feed is a zoom button: this tap is not a zoom
+  const off = !camShut;
+  shutWant = {off, until: Date.now() + 4000};
+  camShutSet(off);
+  const r = await post(`/api/camera?on=${off ? 0 : 1}`);
+  if (r.code !== 200){ shutWant = null; say("a-msg", r.body.reason || "refused"); }
+  else say("a-msg", off ? "camera off: no capture until you turn it on" : "camera on");
+}
+$("camoff").addEventListener("click", camToggle);
+$("camoff").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") camToggle(e); });
 function camSet(on){ camLive = on; camPlace(inBox); }
 $("d-cam").addEventListener("click", () => inBox ? $("live").classList.toggle("big") : camSet(!camLive));
 $("thumbslot").addEventListener("click", () => $("live").classList.toggle("big"));
 $("res-shot").addEventListener("click", () => $("a-done").classList.toggle("big"));
 
-function pill(text, cls){ $("pill").innerHTML = text ? `<span class="pill ${cls || ""}">${esc(text)}</span>` : ""; }
+function pill(text, cls){                                 // kept in place, so a hue change is the fade
+  if (!text){ $("pill").innerHTML = ""; return; }
+  let p = $("pill").firstElementChild;
+  if (!p){ $("pill").innerHTML = `<span class="pill fade"></span>`; p = $("pill").firstElementChild; }
+  p.className = `pill fade ${cls || ""}`; p.textContent = text;
+}
 function dev(id, label, v){
   $(id).querySelector(".dot").className = "dot " + (v === true ? "ok" : v === false ? "" : "off");   // .dot alone = --bad
 }
 
 // ── the job card ──
-let lastPreview = "";
+let lastPreview = "", lastRows = null;
 function renderJob(n, live){
-  $("job").hidden = $("draw").hidden = $("lay").hidden = !n;
+  vis($("job"), !!n); vis($("draw"), !!n); vis($("lay"), !!n);
   if (!n) return;
   // an error after the GO is not "did not run": the material may be partly marked
   const label = {ready: "Ready · frame to see it on the bed", red: "Next · red on the bed", firing: "Now · firing", done: "Just ran", stopped: "Stopped",
                  error: n.go_at ? "Broke partway · the material may be marked" : "Did not run"}[n.state] || n.state;
-  $("j-label").textContent = label;
+  word($("j-label"), label);
   $("j-name").textContent = n.job || "—";
   $("j-meta").innerHTML = [material(n.material), n.file ? `<span class="mono">${esc(n.file.replace(/^.*?studio\/raio\//, ""))}</span>` : ""].filter(Boolean).join(" · ");
   $("j-notes").textContent = n.notes || "";
   const cur = n.state === "firing" && live ? live.layer : null;
   const layers = (n.layers || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const v = (x, unit, d = 0) => `<span class="v">${x == null ? "—" : num(+x, d)}${x == null ? "" : `<u>${unit}</u>`}</span>`;
-  $("j-layers").innerHTML = layers.length ? layers.map(L => {
-    const sub = [L.path_mm == null ? "" : `${num(+L.path_mm, 0)} mm`, (L.wobble || L.fill) ? wobfill(L) : ""].filter(Boolean).join(" · ");
-    return `<li class="${L.output === false ? "dark" : ""}${cur && L.name === cur ? " cur" : ""}">
+  // rebuilt only when the layers change, so the current layer's hue can fade (nothing re-enters on a poll)
+  const rows = layers.length ? layers.map(L => {
+    const sub = [L.path_mm == null ? "" : `${num(+L.path_mm, 0)} mm`, (L.wobble || L.fill) ? wobfill(L) : "", L.cool_s ? `then cool ${num(+L.cool_s)} s` : ""].filter(Boolean).join(" · ");
+    return `<li data-l="${esc(L.name)}" class="${L.output === false ? "dark" : ""}">
       <span class="sw" style="background:${esc(L.color || "var(--faint)")}"></span>
       <span class="nm">${esc(L.name)}${L.output === false ? ' <span class="label">off</span>' : ""}</span>
       <span class="md">${esc(L.mode)}</span>${v(L.power_pct, "%")}${v(L.speed_mm_s, "mm/s")}${v(L.freq_khz, "kHz")}${v(L.pulse_ns, "ns")}
       <span class="v"><u style="margin:0 2px 0 0">×</u>${num(L.passes)}</span>
       ${sub ? `<span></span><span class="sub">${sub}</span>` : ""}</li>`; }).join("")
     : `<li><span></span><span class="nm">no layers in next.json</span></li>`;
+  if (rows !== lastRows){ lastRows = rows; $("j-layers").innerHTML = rows; }
+  for (const li of $("j-layers").children) if (li.dataset.l != null) li.classList.toggle("cur", !!cur && li.dataset.l === cur);
   const t = n.totals || {};
   const est = t.est_s ?? t.est;
   $("j-totals").innerHTML = `<span><i>passes</i>${num(t.passes)}</span><span><i>marked</i>${t.marked_m == null ? "—" : num(+t.marked_m, 2) + " m"}</span>`
-    + `<span><i>packets</i>${num(t.packets)}</span>` + (est ? `<span class="est"><i>est</i>${secs(+est)}</span>` : "");
-  const pv = n.preview_svg ? `/${n.preview_svg}?v=${encodeURIComponent((n.red_since || "") + (n.job || ""))}` : "";
+    + `<span><i>packets</i>${num(t.packets)}</span>` + (t.lists > 1 ? `<span><i>lists</i>${num(t.lists)} · cool ${secs(+t.cool_s)}</span>` : "") + (est ? `<span class="est"><i>est</i>${secs(+est)}</span>` : "");
+  const pv = n.preview_svg ? `/${n.preview_svg}?v=${encodeURIComponent((n.red_since || "") + (n.job || "") + "@" + (n.rotated_deg || 0))}` : "";
   if (pv !== lastPreview){ lastPreview = pv; if (pv) $("j-preview").src = pv; else $("j-preview").removeAttribute("src"); }
   $("pv").hidden = !pv;
   const b = n.bbox;
@@ -324,37 +393,41 @@ function renderJob(n, live){
 function renderAct(n, live, d){
   const st = n && n.state;
   const done = ["done", "stopped", "error"].includes(st);
-  $("dock").hidden = !n;
-  $("a-red").hidden = !n || st === "firing";
-  $("a-stop").hidden = st !== "firing";            // pause + cancel take the very same place as frame + fire
-  $("act").hidden = !done;                          // the card keeps only the result now
+  vis($("dock"), !!n);
+  if (st === "firing") swap($("a-red"), $("a-stop")); else swap($("a-stop"), $("a-red"));   // pause + cancel take the very same place as frame + fire
+  if (done) $("a-done").hidden = false;
+  vis($("act"), done);                              // the card keeps only the result now
   const framing = st === "red" || !!(pend && pend.on);
-  $("live").hidden = !(framing || st === "firing");
-  $("a-fire").hidden = st !== "firing";
-  $("a-framing").hidden = !(framing && st !== "firing");
+  vis($("live"), framing || st === "firing");
+  vis($("a-fire"), st === "firing");
+  vis($("a-framing"), framing && st !== "firing");
   // pause is a switch while firing: "paused" (warn) until tapped again; the raio side reports the board's real state in live.json
   const paused = st === "firing" && live && live.state === "paused";
   const asked = pauseWant !== null && Date.now() < pauseWant.until ? pauseWant.on : !!d.pause_asked;
   if (pauseWant && Date.now() >= pauseWant.until) pauseWant = null;
   $("pause").classList.toggle("on", asked || paused);
   $("pause").textContent = paused ? "resume" : asked ? "pausing" : "pause";
-  $("a-flabel").textContent = paused ? "Paused · emission off" : "Firing";
+  // cooling between lists (layer cool_s, 2026-10-25): raio keeps live.state "firing" so cancel stays; cooling_until says how long
+  const coolLeft = st === "firing" && live && live.cooling_until ? Math.max(0, -ago(live.cooling_until)) : null;
+  word($("a-flabel"), paused ? "Paused · emission off" : coolLeft != null ? `Cooling · ${Math.ceil(coolLeft)} s · emission off` : "Firing");
   camPlace(framing || st === "firing");
-  $("a-done").hidden = !done;
-  if (st === "firing") $("a-why").textContent = "";
+  if (st === "firing") word($("a-why"), "");
+  $("turn").disabled = !n || !!d.busy || st === "red" || st === "firing" || !!(pend && pend.on) || turning;   // turn only before the frame
   if (n && st !== "firing"){
     // a tapped frame wins over the poll until raio confirms it (or 12 s pass): no flicker back
     if (pend && (Date.now() > pend.until || (st === "red") === pend.on)) pend = null;
     const red = pend ? pend.on : st === "red";
     $("frame").classList.toggle("on", red);
     $("frame").textContent = red ? "framing" : "frame";
-    $("frame").disabled = !!d.busy;
-    const live = st === "red" && !d.busy && !(pend && !pend.on);   // fire wakes on the real red only (Edson, 23:55), never on the optimistic flip
+    const offUsb = !!(d.eye && d.eye.laser === false);    // laser off USB: nothing to frame with (Edson, 2026-11-05 05:48); an on red can still be ended
+    $("frame").disabled = !!d.busy || (offUsb && !red);
+    const live = st === "red" && !d.busy && !offUsb && !(pend && !pend.on);   // fire wakes on the real red only (Edson, 23:55), never on the optimistic flip
     $("go").disabled = !live;
     $("go").classList.toggle("live", live);
-    $("a-why").textContent = d.busy ? d.busy
+    word($("a-why"), d.busy ? d.busy
+      : offUsb && !red ? "The laser is off USB: switch the machine on and frame wakes."
       : red ? "The red stays on until you tap framing again or fire. Look for it on the material: the board cannot prove the source emits."
-      : "Fire wakes when the frame is on.";
+      : "Fire wakes when the frame is on.");
     if (!live) disarm();
   } else disarm();
   if (st === "firing"){
@@ -364,8 +437,10 @@ function renderAct(n, live, d){
     const held = (L.paused_s || 0) + (L.paused_since ? ago(L.paused_since) || 0 : 0);
     const el = n.go_at ? Math.max(0, ago(n.go_at) - held) : L.elapsed_s;
     const est = n.totals && n.totals.est_s;
-    $("a-bar").style.width = tot ? Math.min(100, 100 * sent / tot).toFixed(1) + "%" : "0";
+    $("a-bar").style.width = tot ? Math.min(100, 100 * sent / tot).toFixed(1) + "%" : "0";   // the catch-up: studio.css eases the width
+    $("pilot").style.setProperty("--p", tot ? Math.min(1000, 1000 * sent / tot).toFixed(1) : "0");
     $("a-prog").innerHTML = `<span class="big">${el == null ? "—" : el.toFixed(1) + " s"}</span>`
+      + (L.lists > 1 ? `<span><i>list</i>${num(L.list)} / ${num(L.lists)}</span>` : "")
       + (L.layer ? `<span><i>layer</i>${esc(L.layer)}</span>` : "")
       + (L.pass != null ? `<span><i>pass</i>${num(L.pass)} / ${num(L.passes)}</span>` : "")
       + (est ? `<span class="est"><i>est</i>${secs(est)}</span>` : "");
@@ -389,6 +464,24 @@ function renderAct(n, live, d){
     const ps = n.pause_photo_urls || [];
     $("res-pauses").innerHTML = ps.map((u, i) => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" alt=""><span>pause ${i + 1}</span></a>`).join("");
   }
+  one(n);
+}
+
+// ── the one element, the hairline: follows the real state only (next.json), never the optimistic flip; a class, nothing else ──
+const DONE_HOLD_S = 60;                                   // done: green this long after done_at (or after the page first saw it), then it fades to the rule
+let oneTimer = null, doneSeen = {key: null, at: 0};
+function one(n){
+  clearTimeout(oneTimer);
+  const st = n && n.state;
+  let cls = st === "red" ? "framing" : st === "firing" ? "firing" : "rest";
+  if (st === "red") $("pilot").style.setProperty("--p", "0");
+  if (st === "done"){
+    const key = (n.job || "") + (n.done_at || "");
+    if (doneSeen.key !== key) doneSeen = {key, at: Date.now()};
+    const a = ago(n.done_at), held = a != null ? a : (Date.now() - doneSeen.at) / 1000;
+    if (held < DONE_HOLD_S){ cls = "done"; oneTimer = setTimeout(() => one(n), (DONE_HOLD_S - Math.max(0, held)) * 1000 + 50); }
+  }
+  $("pilot").className.baseVal = "pilot one " + cls;
 }
 
 // ── warnings: what today taught (UI-BRIEF.md) ──
@@ -403,7 +496,11 @@ function renderAlerts(d){
   const prev = st === "red" ? (n.after || (h && h.state)) : null;
   const ended = {stopped: "was stopped", error: "ended in an error", firing: "died while firing", red: "died while in red"}[prev];
   if (ended) out.push(["", `The last mark ${ended}. <i>After a stop, an abort or a USB change, a short red rectangle first proves the source still emits.</i>`]);
-  $("alerts").innerHTML = out.map(([c, t]) => `<p class="${c}">${t}</p>`).join("");
+  const html = out.map(([c, t]) => `<p class="${c}">${t}</p>`).join("");
+  if (html !== $("alerts").dataset.html){                  // rewritten only when the warnings change; then they arrive
+    $("alerts").dataset.html = html; $("alerts").innerHTML = html;
+    if (built) for (const p of $("alerts").children) p.classList.add("arrive");
+  }
 }
 
 function renderHistory(d){
@@ -416,7 +513,7 @@ function renderHistory(d){
 }
 
 // ── FIRE: two taps, so a brush does not fire it; the second tap is the go ──
-let armTimer = null, hotUntil = 0, pend = null;
+let armTimer = null, hotUntil = 0, pend = null, turning = false;
 function disarm(){ clearTimeout(armTimer); armTimer = null; $("go").classList.remove("armed"); $("go").textContent = "fire"; }
 function say(id, text){ const m = $(id); m.textContent = text; m.classList.add("lit"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("lit"), 4000); }
 async function post(path){
@@ -442,6 +539,13 @@ $("frame").addEventListener("click", async () => {
   if (r.code !== 200) pend = null;
   say("a-msg", r.code === 200 ? (off ? "the red ends, nothing fires" : "raio started: the red comes on in a moment") : (r.body.reason || "refused"));
   hotUntil = Date.now() + 20000; tick();
+});
+$("turn").addEventListener("click", async () => {
+  turning = true; $("turn").disabled = true;
+  const r = await post("/api/rotate?deg=270");             // 270 ccw = a quarter clockwise
+  turning = false;
+  say("a-msg", r.code === 200 ? `turned: ${r.body.rotated_deg}° from as drawn` : ([].concat(r.body.reason || "refused")).join(" "));
+  hotUntil = Date.now() + 8000; tick();
 });
 let pauseWant = null;
 $("pause").addEventListener("click", async () => {
@@ -489,9 +593,12 @@ async function tick(){
     pill(pt, pc);
     dev("d-laser", "laser", d.eye ? !!d.eye.laser : null);
     dev("d-cam", "camera", d.eye ? !!d.eye.camera : null);
+    if (shutWant && Date.now() > shutWant.until) shutWant = null;
+    camShutSet(shutWant ? shutWant.off : !!(d.eye && d.eye.off));
     $("cal").textContent = d.cal ? `calibrated ${when(d.cal.date + "T12:00").replace(/ \d\d:\d\d$/, "")} · x ${(+d.cal.x).toFixed(4)} y ${(+d.cal.y).toFixed(4)}` : "not calibrated";
     renderAlerts(d); renderJob(n, live); renderAct(n, live, d); renderHistory(d);
     $("upd").textContent = "updated " + clock(new Date());
+    if (!built){ built = true; M.construct(document.querySelector("main")); }   // constructed once; from here on, arrivals and leavings
   } catch (e) { $("upd").textContent = "board offline"; }
   pollTimer = setTimeout(tick, wait);
 }

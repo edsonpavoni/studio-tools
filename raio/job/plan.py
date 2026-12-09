@@ -118,7 +118,10 @@ def layer_paths(layer, pass_index=0, wobble_kind="circle"):
 def plan(job, jump_speed=JUMP_SPEED, pass_order="shape", jump_delay=True, only=None, wobble_kind="circle", g=None, frame_kind="contour"):
     """Build the full command list. pass_order: 'shape' = every pass of a shape before the next shape (what
     LightBurn's numPasses does on this galvo: trilha's 16-pin header coupon drilled each hole fully in turn) or
-    'layer' = the whole layer once per pass. Fill layers are always pass by pass (each pass has its own angle)."""
+    'layer' = the whole layer once per pass. Fill layers are always pass by pass (each pass has its own angle).
+    A layer's cool_s (Edson 2026-10-25: "a single run can execute multiple cut lists with a cooling pause between them")
+    ends a segment: plan()['segments'] = [(end cmd index, cool_s after it)], one board list each; the settings are
+    sent again at the start of every segment (a new list), and raio mark waits cool_s with emission off between them."""
     errs = model.validate(job)
     if errs:
         raise PlanError("job is invalid: " + "; ".join(errs))
@@ -126,6 +129,7 @@ def plan(job, jump_speed=JUMP_SPEED, pass_order="shape", jump_delay=True, only=N
     cmds, cache, pos = [], {}, CENTRE
     layers_out = []
     marks = []                                               # (first cmd index, layer name, pass 1.., passes): the board's "where are we"
+    segments = []                                            # (end cmd index, cool_s): a cooling wait after cmds[:end]
 
     def at(name, p, n):
         if not marks or marks[-1][1:] != (name, p, n):
@@ -201,16 +205,25 @@ def plan(job, jump_speed=JUMP_SPEED, pass_order="shape", jump_delay=True, only=N
             # if LightBurn's speed applied to the forward advance instead of the beam's loop path
             st["est_s_if_speed_is_advance"] = st["advance_mm"] / layer["speed_mm_s"] + st["entities"] * 0.008
         layers_out.append(st)
+        if layer.get("cool_s"):
+            segments.append((len(cmds), float(layer["cool_s"])))
+            cache = {}                                   # the next list carries its own settings
     if not layers_out:
         raise PlanError("nothing to mark (no output layer selected)")
     cmds.append((L["JumpTo"], *CENTRE, 0, g.dist(pos, CENTRE)))
-    n = len(cmds) + 2                                        # + ReadyMark + EndOfList added by run_list
-    stats = {"commands": n, "packets": math.ceil(n / PACKET), "layers": len(layers_out),
+    if segments and segments[-1][0] >= len(cmds) - 1:       # a cooling after the last layer has nothing to wait for
+        segments.pop()
+    segments.append((len(cmds), 0.0))
+    n = len(cmds) + 2 * len(segments)                        # + ReadyMark + EndOfList per list, added by run_list
+    cool = sum(c for _, c in segments)
+    stats = {"commands": n, "packets": sum(math.ceil((e - b + 4) / PACKET) for b, e in zip([0] + [e for e, _ in segments], [e for e, _ in segments])),
+             "layers": len(layers_out), "lists": len(segments), "cool_s": cool,
              "total_passes": sum(s["passes"] for s in layers_out),
              "mark_mm": sum(s["mark_mm"] for s in layers_out), "jump_mm": sum(s["jump_mm"] for s in layers_out),
-             "est_s": sum(s["est_s"] for s in layers_out), "est_s_hi": sum(s["est_s_hi"] for s in layers_out),
+             "est_s": sum(s["est_s"] for s in layers_out) + cool, "est_s_hi": sum(s["est_s_hi"] for s in layers_out) + cool,
              "max_packet_s": max_packet_seconds(cmds, g, jump_speed)}
-    return {"cmds": cmds, "layers": layers_out, "stats": stats, "frame": frame_outline(job, only, frame_kind), "marks": marks}
+    return {"cmds": cmds, "layers": layers_out, "stats": stats, "frame": frame_outline(job, only, frame_kind), "marks": marks,
+            "segments": segments}
 
 
 def where(marks, i):
@@ -259,24 +272,34 @@ def max_packet_seconds(cmds, g=None, jump_speed=JUMP_SPEED):
 
 
 FRAME_MAX_PTS = 3000                    # the red loop's size; longer contours are thinned (the red is a guide, not the cut)
+FRAME_TOL_MM = 0.05                     # each frame shape is simplified to within this (2026-10-29: a Ø3.3 circle 48 → ~13 points)
 
 
 def frame_outline(job, only=None, kind="contour"):
     """The red frame. contour (default, Edson 2026-10-21 23:56: "frame boundaried instead of contour"): every output shape's
-    outline, one after another (the red stays lit on the hops between shapes); box: the bounding rectangle (LightBurn's Frame)."""
-    shapes = [s for L in model.run_order(job, include_hidden=False)
-              if not only or L["id"] in only or L["name"] in only
+    outline, one after another (the red stays lit on the hops between shapes); box: the bounding rectangle (LightBurn's Frame).
+    Layers with output=false are reference layers (Edson 2026-10-25: "one layer will mark, the other will only help to frame"):
+    they join the red, whatever `only` says, and are never marked (plan() skips them)."""
+    shapes = [s for L in model.run_order(job)
+              if not L.get("output", True) or not only or L["id"] in only or L["name"] in only
               for s in L["shapes"] if s.get("type") == "polyline" and len(s.get("pts", [])) >= 2]
     if not shapes:
         return []
     if kind == "box":
         x0, y0, x1, y1 = geom.bbox([[p for s in shapes for p in s["pts"]]])
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
-    total = sum(len(s["pts"]) for s in shapes)
+    # once per shape (2026-10-29, Edson: the red "is not as quick, so you can't see the entire drawing at once"): cooling splits a cut
+    # into rounds that repeat the same shapes in 8-18 layers, and the loop traced every copy, 788-1769 jumps instead of ~100
+    seen, uniq = set(), []
+    for s in shapes:
+        key = (bool(s.get("closed")), tuple(tuple(round(c, 4) for c in p) for p in s["pts"]))
+        if key not in seen:
+            seen.add(key); uniq.append(s)
+    paths = [geom.simplify(s["pts"], FRAME_TOL_MM, closed=bool(s.get("closed"))) for s in uniq]
+    total = sum(len(p) for p in paths)
     k = max(1, math.ceil(total / FRAME_MAX_PTS))
     out = []
-    for s in shapes:
-        pts = [tuple(p) for p in s["pts"]]
+    for s, pts in zip(uniq, paths):
         thin = pts[::k] + ([pts[-1]] if (len(pts) - 1) % k else [])
         if s.get("closed") and thin[-1] != thin[0]:
             thin.append(thin[0])

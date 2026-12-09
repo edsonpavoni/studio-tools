@@ -10,11 +10,11 @@ from types import SimpleNamespace
 
 os.environ["RAIO_NO_USB"] = "1"                       # belt and braces: lmc.LMC() refuses to open the board
 RAIO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIO)); sys.path.insert(0, str(RAIO / "lmc")); sys.path.insert(0, str(RAIO.parent / "trilha"))
+sys.path.insert(0, str(RAIO)); sys.path.insert(0, str(RAIO / "lmc")); sys.path.insert(0, str(RAIO / "tests" / "fixtures"))
 
 from job import geom, model, lbrn, plan  # noqa: E402
 import lmc  # noqa: E402
-from lbrn import LbrnDoc, Layer as LbLayer  # noqa: E402  (trilha's writer)
+from lbrn import LbrnDoc, Layer as LbLayer  # noqa: E402  (trilha's retired writer, kept as a fixture for raio import)
 import raio  # noqa: E402
 
 SQ = [(-5, -5), (5, -5), (5, 5), (-5, 5)]
@@ -250,6 +250,54 @@ class Cli(unittest.TestCase):
                 self.assertEqual(raio.main(["show", str(j)]), 0)
                 self.assertEqual(raio.main(["plan", str(j), "--svg", str(Path(tmp) / "p.svg")]), 0)
             self.assertEqual(buf.getvalue().count("would open the laser"), 2)
+
+
+class Rotate(unittest.TestCase):
+    """model.rotate: the board's ↻ 90° button (2026-10-27) turns the file itself, about the field centre."""
+    def job(self):
+        L = model.new_layer("L0", "CUT", 0, "line", 100, 1000, 50, 200, 1,
+                            shapes=[{"type": "polyline", "closed": False, "pts": [[10, 0], [10, 5]]},
+                                    {"type": "dot", "x": 3, "y": -2, "dwell_us": 100}])
+        L["fill"] = {"interval_mm": 0.05, "angle_deg": 30, "angle_per_pass_deg": 0, "bidir": True, "cross": False, "even_odd": True}
+        return {"raio": model.SCHEMA, "name": "rot", "material": {}, "layers": [L]}
+
+    def test_quarter_clockwise(self):
+        j = model.rotate(self.job(), 270)
+        s = j["layers"][0]["shapes"]
+        self.assertEqual(s[0]["pts"], [[0.0, -10.0], [5.0, -10.0]])
+        self.assertEqual((s[1]["x"], s[1]["y"]), (-2.0, -3.0))
+        self.assertEqual(j["layers"][0]["fill"]["angle_deg"], 120)
+        self.assertEqual(j["rotated_deg"], 270)
+
+    def test_four_quarters_come_home(self):
+        j = self.job()
+        for _ in range(4):
+            model.rotate(j, 90)
+        self.assertEqual(j["layers"][0]["shapes"], self.job()["layers"][0]["shapes"])
+        self.assertEqual(j["rotated_deg"], 0)
+        j["layers"][0]["fill"] = None                       # the fixture carries a fill only to check its angle turns
+        self.assertEqual(model.validate(j), [])
+
+    def test_only_quarters(self):
+        with self.assertRaises(model.JobError):
+            model.rotate(self.job(), 45)
+
+
+class FrameOnce(unittest.TestCase):
+    """The red traces each shape once, simplified (2026-10-29): cooling rounds repeat the same holes in many layers."""
+    def test_repeated_layers_frame_once(self):
+        circ = [[round(1.65 * math.cos(a * math.pi / 24), 4), round(1.65 * math.sin(a * math.pi / 24), 4)] for a in range(48)]
+        layers = [model.new_layer(f"H{i}", f"HOLES_{i}", i, "line", 100, 2000, 50, 200, 25,
+                                  shapes=[{"type": "polyline", "closed": True, "pts": circ}]) for i in range(8)]
+        fr = plan.frame_outline({"raio": model.SCHEMA, "name": "f", "material": {}, "layers": layers})
+        self.assertLessEqual(len(fr), 20)                              # one circle, ~16 points, not 8 × 49
+        self.assertTrue(all(abs(math.hypot(*p) - 1.65) < 1e-3 for p in fr))
+
+    def test_simplify_keeps_within_tol(self):
+        pts = [(x / 10, math.sin(x / 10)) for x in range(63)]
+        s = geom.simplify(pts, 0.01)
+        self.assertLess(len(s), len(pts))
+        self.assertEqual((s[0], s[-1]), (pts[0], pts[-1]))
 
 
 if __name__ == "__main__":

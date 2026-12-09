@@ -33,7 +33,7 @@ The board page (`index.html`, served on :8877 by `board/server.py`) never talks 
 RaioEye on :8878: `<img src="http://<host>:8878/live.mjpg">` for the live view, `/snap.jpg?full=1` for a still, `/state.json` for `{laser, camera, armed}`. The page embeds the stream directly; the server does not proxy it.
 
 ## Server (`board/server.py`, :8877)
-Serves the raio folder (so `PLAN.html`, `LOG.html`, `MACHINE.html` stay reachable) with `index.html` at `/`; `GET /api/state` returns `{next, live, eye}` merged (eye = RaioEye's state.json or null); `POST /api/go`, `POST /api/stop` touch the flags; bound to 0.0.0.0 for the iPad. Run by `serve.sh` (replaces the plain http.server).
+Serves the raio folder (so `PLAN.html`, `LOG.html`, `MACHINE.html` stay reachable) with `index.html` at `/`; `GET /api/state` returns `{next, live, eye}` merged (eye = RaioEye's state.json or null); `POST /api/go`, `POST /api/stop` touch the flags; bound to 0.0.0.0 for the iPad. Run by `serve.sh` (replaces the plain http.server). `POST /api/rotate?deg=270` turns the job file's drawing a multiple of 90° (ccw; the page's ↻ 90° = 270, a quarter clockwise) about the field centre with `raio rotate`, then loads it again; refused while the red is on, raio is starting or firing (2026-10-27). `POST /api/camera?on=0|1` is the camera's off switch: `cam-off.flag` in the flags folder; the eye stops any capture within a second and answers 423 to `/live.mjpg`, `/snap.jpg`, `/focus.json` while it exists, and `state.json` says `off` (2026-10-27). The page shows it as a small turn off / turn on on the camera feed.
 
 ## Frame and Fire (Edson, 2026-10-21 23:47: "if I want to just fire what is in the screen right now, I need to always have 2 buttons. Frame and Fire")
 - The page shows **frame** and **fire** (two taps) whenever a job is on screen (next.json with a `.raio` file), in every state but firing; while firing, **pause** (not wired yet) and **cancel** (stop.flag).
@@ -43,7 +43,7 @@ Serves the raio folder (so `PLAN.html`, `LOG.html`, `MACHINE.html` stay reachabl
 - 409 while firing, or while a raio the server started is still planning. The started raio's output goes to `~/Library/Caches/raio/board-run.log`; if it exits non-zero before writing next.json, `/api/state.run` carries the last log line and the page shows it.
 - The server drops `RAIO_NO_USB` for the raio it starts (serve.sh sets it for the server only). `RAIO_SPAWN_DRY=1` keeps it (tests).
 - `raio load <job.raio>` (no laser) writes next.json `state: "ready"` + the preview: the way a session puts a job on the page for Edson to frame and fire.
-- The frame (red) follows the job's **contour** since 2026-10-21 23:56 (Edson: "frame boundaried instead of contour"): every output shape's outline in turn, thinned to ≤ 3000 points; the red stays lit on the hops between shapes. `--box` gives the old bounding rectangle.
+- The frame (red) follows the job's **contour** since 2026-10-21 23:56 (Edson: "frame boundaried instead of contour"): every output shape's outline in turn, thinned to ≤ 3000 points; the red stays lit on the hops between shapes. `--box` gives the old bounding rectangle. Since 2026-10-25, layers with `output: false` (reference layers, "the other will only help to frame") join the red too, and are never marked.
 - Pause while firing is on the page but not wired (decision pending: research/04-safety.md #19, a BJJCZ pause once left the beam on).
 
 ## Pause (v0.1, 2026-10-22, measured with `lmc/pause_test.py`)

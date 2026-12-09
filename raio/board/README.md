@@ -25,3 +25,7 @@ Test without the laser or the real flags:
 `RAIO_NO_USB=1 RAIO_SPAWN_DRY=1 RAIO_BOARD_DATA=<fixtures dir> RAIO_FLAGS=<scratch flags dir> python3 board/server.py 8879` (fixtures: `samples/`).
 
 Sigil: *best* (`studio/ipad/icons/best.png` → `board/icon-180.png` via `studio/ipad/make_icons.py`).
+
+## Motion (jeitinho, 2026-10-23)
+
+The page carries the register of gestures from `studio/jeitinho/MOTION.md` through its `studio.css` and `motion.js` copies (refreshed by `python3 studio/jeitinho/transmute.py sync <this folder>`; never edited). **The one element: hairline.** The drawing's 1px frame carries the running red while the frame is on, fills with the progress while firing, rests green when done (60 s), then fades. It follows the board's reported state, never the button. This is the origin of *the line* in the chapter. Its study, with every state playable without the machine: `studio/jeitinho/research/motion/studies/raio/`.

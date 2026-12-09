@@ -1,0 +1,31 @@
+{
+  "raio": 1,
+  "name": "brass-1.5-fast-square",
+  "created": "2026-12-01T18:54:42",
+  "source": null,
+  "material": {"name": "brass sheet", "thickness_mm": 1.5},
+  "notes": "Brass 1.5 test: 10 x 10 square, the copper 1.1 fast recipe (LOCKED on copper 2026-05-13: 400 mm/s 100 % 75 kHz 500 ns wobble 0.30/0.03, through at ~72 passes). 20 passes per run; fire again until the square falls, count the runs. Groove ~0.5 wide. Scrap brass, lifted, air on.",
+  "layers": [
+    {
+      "id": "L1",
+      "name": "SQUARE_FAST",
+      "order": 1,
+      "output": true,
+      "mode": "line",
+      "power_pct": 100,
+      "speed_mm_s": 400,
+      "freq_khz": 75,
+      "pulse_ns": 500,
+      "passes": 20,
+      "wobble": {"size_mm": 0.3, "step_mm": 0.03},
+      "fill": null,
+      "kerf_mm": 0,
+      "delays": {"on_us": -300, "off_us": 100, "poly_us": 100, "jump_us": 500, "end_us": 300},
+      "shapes": [
+        {"type":"polyline","closed":true,"pts":[[-5,-5],[5,-5],[5,5],[-5,5]]}
+      ]
+    }
+  ],
+  "z": null,
+  "log": []
+}

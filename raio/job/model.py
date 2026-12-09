@@ -140,6 +140,9 @@ def validate(job):
         k = L.get("kerf_mm", 0)
         if not _num(k) or abs(k) > 5:
             e.append(f"{tag}: kerf_mm must be a number within ±5 mm, got {k!r}")
+        c = L.get("cool_s", 0)
+        if c is not None and (not _num(c) or not 0 <= c <= 600):
+            e.append(f"{tag}: cool_s (seconds of cooling after this layer, emission off) must be 0…600, got {c!r}")
         d = L.get("delays")
         if not isinstance(d, dict) or any(not isinstance(d.get(x), int) or isinstance(d.get(x), bool) for x in DELAYS_DEFAULT):
             e.append(f"{tag}: delays must hold integer µs for {list(DELAYS_DEFAULT)}")
@@ -270,6 +273,26 @@ def dumps(job):
     out.append("}")
     del head
     return "\n".join(out) + "\n"
+
+
+def rotate(job, deg):
+    """Turn the whole drawing `deg` degrees counter-clockwise about the field centre (0,0), in place: every point and dot,
+    every fill's hatch angle, reference layers too. A multiple of 90 keeps a drawing inside the square field.
+    job["rotated_deg"] keeps the running total (0..359), so a file says how far it was turned from how it was drawn."""
+    deg = int(deg) % 360
+    if deg % 90:
+        raise JobError([f"rotate: {deg} is not a multiple of 90"])
+    turn = {0: lambda x, y: (x, y), 90: lambda x, y: (-y, x), 180: lambda x, y: (-x, -y), 270: lambda x, y: (y, -x)}[deg]
+    for L in job["layers"]:
+        for s in L["shapes"]:
+            if s.get("type") == "polyline":
+                s["pts"] = [[c + 0.0 for c in turn(x, y)] for x, y in s["pts"]]     # + 0.0: no -0.0 in the file
+            elif s.get("type") == "dot":
+                s["x"], s["y"] = (c + 0.0 for c in turn(s["x"], s["y"]))
+        if L.get("fill"):
+            L["fill"]["angle_deg"] = (L["fill"]["angle_deg"] + deg) % 180
+    job["rotated_deg"] = (job.get("rotated_deg", 0) + deg) % 360
+    return job
 
 
 def save(job, path, check=True):

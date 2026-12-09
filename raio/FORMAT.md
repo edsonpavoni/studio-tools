@@ -54,10 +54,13 @@ One job, one file, JSON, extension `.raio`. Written 2026-10-21 (Edson: "a raio j
 | `wobble` | `null` or `{size_mm, step_mm}`: raio turns the path into the wobble polyline in software |
 | `fill` | `null` or `{interval_mm, angle_deg, angle_per_pass_deg, bidir, cross, even_odd}`: raio generates the hatch lines per pass in software |
 | `kerf_mm` | outward/inward offset applied to closed outlines before marking (0 = none) |
+| `cool_s` | seconds to wait after this layer, emission off, before the next one (default 0; 0…600). Each layer with it ends a board list: one go runs every list with the cooling between them (2026-10-25) |
 | `delays` | laser on/off/polygon/jump/end, µs; defaults are LightBurn's B6 values |
-| `output` | `false` = shown in the preview, never marked (trilha's COPPER_REF) |
+| `output` | `false` = shown in the preview and traced by the red frame, never marked (trilha's COPPER_REF; frame since 2026-10-25) |
 | `shapes[].type` | `polyline` (open or closed) · `dot` (`{x, y, dwell_us}`) |
 | `z` | `null` or a focus plan (`research/05-focus-z.md` §4): `{z0_source, step_mm, schedule: [{z_mm, passes}], xy_scale_per_mm}` |
+
+Top level, optional: `rotated_deg` = how far the drawing was turned from how it was drawn (0/90/180/270, ccw about the field centre). `raio rotate` and the board's ↻ 90° turn the points themselves; this is only the record (2026-10-27).
 | `log` | appended by raio at run time: when, by whom (go), per layer: started, passes done, seconds, aborted; Z moves |
 
 ### What raio shows before the go (from this file alone)

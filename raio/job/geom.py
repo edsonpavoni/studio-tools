@@ -21,6 +21,30 @@ def length(pts, closed=False):
     return float(np.hypot(*np.diff(a, axis=0).T).sum())
 
 
+def simplify(pts, tol, closed=False):
+    """Douglas–Peucker: the fewest points within `tol` mm of the polyline (the red frame's guide, 2026-10-29). A closed path
+    is split at its first point and the point farthest from it, so the loop keeps its shape."""
+    pts = [tuple(p) for p in pts]
+    if closed and len(pts) > 1 and pts[0] == pts[-1]:
+        pts = pts[:-1]
+    if len(pts) < 3:
+        return pts
+    def dp(a):
+        if len(a) < 3:
+            return a
+        (x0, y0), (x1, y1) = a[0], a[-1]
+        dx, dy = x1 - x0, y1 - y0; n = math.hypot(dx, dy)
+        dist = [abs(dy * (x - x0) - dx * (y - y0)) / n if n else math.hypot(x - x0, y - y0) for x, y in a[1:-1]]
+        i = max(range(len(dist)), key=dist.__getitem__)
+        if dist[i] <= tol:
+            return [a[0], a[-1]]
+        return dp(a[:i + 2])[:-1] + dp(a[i + 1:])
+    if not closed:
+        return dp(pts)
+    far = max(range(len(pts)), key=lambda i: math.dist(pts[0], pts[i]))
+    return dp(pts[:far + 1])[:-1] + dp(pts[far:] + [pts[0]])[:-1]
+
+
 def bbox(polys):
     xs = [p[0] for pl in polys for p in pl]
     ys = [p[1] for pl in polys for p in pl]
