@@ -1,0 +1,404 @@
+[
+ {
+  "slug": "hdgc-2060-clone",
+  "name": "HDGC 2060-452-HDGC / HDGC4001SMD-S-xP (4 mm SMD push-in, a WAGO 2060 copy)",
+  "maker": "HDGC (Shenzhen Huade Co-Create Technology)",
+  "pitch_mm": 4.0,
+  "pins": "1, 2, 3 positions (HDGC4001SMD-S-1P/2P/3P; 2060-452-HDGC = 2P). No 4P listed; blocks can be butted side by side like the WAGO.",
+  "current_a": "9 A (HDGC drawing + LCSC attribute)",
+  "voltage_v": "320 V (HDGC drawing)",
+  "height_mm": "4.5 mm above board (LCSC attribute for C55251566; drawing 4.50 +/-0.25), 11.5 mm deep, 7.9 mm wide for 2P",
+  "lock": "No plug. Bare or ferruled wire pushes into a spring; a top push-button opens it (same action as WAGO 2060). Wire 24-18 AWG (LCSC attribute for HDGC4001SMD-S-2P).",
+  "smd_variants": "Yes, SMD only (LCP UL94V-0 housing, or PA6T option per drawing)",
+  "tht_variants": null,
+  "hold_down_tabs": "No separate metal hold-downs. Each pole has two solder pads (drawing PCB LAYOUT: 2.0 mm wide, 6.0 mm front and 3.5 mm rear, 4.5 mm apart, 14 mm span). That is the same land pattern as the WAGO 2060 drawing (6 / 3.5 x 2 mm, 14 mm span), so the clone drops onto the 2060 footprint. Gap between poles 2.0 mm, fine for the 0.30 mm laser rule.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed: strip and push (strip length not stated on the HDGC drawing).",
+  "crimp_tool": "None",
+  "lcsc": "C55251566 2060-452-HDGC: 21,320 in stock, about $0.238 each at qty 10 (5-49 tier), $0.1885 at 50+ (LCSC). C5197184 HDGC4001SMD-S-2P: 7,885 stock, about $0.24 at qty 10. C5197185 3P: 425 stock, $0.34 at 5+. C5197183 1P: 36,217 stock. JLC price for C55251566 $0.237 qty 1, Extended part (JLC parts API).",
+  "us_source_price": "No US distributor found (Chinese brand, LCSC/JLC only).",
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/7edcae0f97d748745bb64aa3a645f62b.pdf?productCode=C55251566",
+  "beauty_note": "Warm light-grey twin of the WAGO 2060 with the same two little buttons and round mouths; at a glance only the missing WAGO logo tells them apart. Half the price.",
+  "failure_note": "Unknown spring quality: no pull-out force, cycle count or strip length published, -25..+85 C only (WAGO goes to 105 C). Same peel risk as the 2060 on unplated laser copper, wider pads help a little. Order 10 and test wire pull and button feel before trusting it.",
+  "images": [
+   {
+    "file": "images/hdgc-2060-clone/01.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20260721_HDGC-2060-452-HDGC_C55251566_front.jpg",
+    "shows": "2060-452-HDGC on LCSC's 1 cm grid: buttons and wire mouths, true scale",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   },
+   {
+    "file": "images/hdgc-2060-clone/02.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20260721_HDGC-2060-452-HDGC_C55251566_back.jpg",
+    "shows": "Underside: the tin-plated spring/solder tabs that become the pads",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   },
+   {
+    "file": "images/hdgc-2060-clone/03.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20230124_HDGC-HDGC4001SMD-S-2P_C5197184_front.jpg",
+    "shows": "HDGC4001SMD-S-2P, same body in a light grey, on the 1 cm grid",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   }
+  ],
+  "sources": [
+   "https://www.lcsc.com/product-detail/C55251566.html",
+   "https://www.lcsc.com/product-detail/C5197184.html",
+   "https://www.lcsc.com/product-detail/C5197185.html",
+   "https://jlcpcb.com/partdetail/C5197184",
+   "https://datasheet.lcsc.com/datasheet/pdf/7edcae0f97d748745bb64aa3a645f62b.pdf?productCode=C55251566",
+   "https://jlcpcb.com/partdetail/C55251566"
+  ]
+ },
+ {
+  "slug": "dorabo-db2062b",
+  "name": "DORABO DB2062B-4.0-xP-WT (4 mm SMD push-in, 2060-style)",
+  "maker": "Ningbo DORABO Electrical",
+  "pitch_mm": 4.0,
+  "pins": "1, 2, 3 positions (DB2062B-4.0-01..03P); also older DB2062 (out of stock), DB2062C (SMD) and DB2062V (THT)",
+  "current_a": "9 A (UL column, DORABO drawing; LCSC attribute)",
+  "voltage_v": "300 V UL; 500 V IEC (drawing)",
+  "height_mm": "4.5-4.6 mm (drawing: 4.5 body, 4.6 overall), 13.1 mm deep, 11.9 mm wide for 3P",
+  "lock": "No plug. Push-in spring (SUS301 stainless spring, tin-plated copper conductor, PA66 button, per drawing BOM). Release by the PA66 button. Wire 24-18 AWG rigid or flexible (drawing).",
+  "smd_variants": "Yes: DB2062B (in stock) and DB2062C SMD; DB2062 original SMD out of stock",
+  "tht_variants": "Yes: DB2062V-4.0-xP (Plugin, P=4mm): C21547663/4/5, 1P $0.11, 2P $0.23, 3P $0.35 at JLC qty 1",
+  "hold_down_tabs": "No separate tabs; two pads per pole (drawing: 3.5 x 2.0 mm rear pad and 5.0 x 2.0 mm front pad, 14.0 mm overall span). Front pad 1 mm shorter than WAGO's 6 mm, otherwise close to the 2060 pattern; gap between neighbour pads 2.0 mm.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C52748410 DB2062B-4.0-2P-WT: 1,030 stock, about $0.286 each at qty 10 (5-49 tier), $0.2266 at 50+ (LCSC). C52748411 3P: 306 stock, $0.43 qty 1, $0.34 at 10. C52748409 1P: 1,405 stock, $0.14. All JLC Extended.",
+  "us_source_price": "No US distributor found (LCSC/JLC only).",
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/58b21d065112068eb0eeb156b38be9d0.pdf?productCode=C52748410",
+  "beauty_note": "Pure white, slightly boxier than the WAGO, with small round ports on top; clean, but it reads as a generic LED-strip part rather than designed.",
+  "failure_note": "Only partly documented (no pull-out force, no cycles, no strip length). The drawing title says 3P while LCSC photos and listing differ in detail: check one sample against the footprint before a run. Peel risk same as all pad-only SMD terminals.",
+  "images": [
+   {
+    "file": "images/dorabo-db2062b/01.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20251204_DORABO-DB2062B-4-0-2P-WT_C52748410_front.jpg",
+    "shows": "DB2062B 2P on the 1 cm grid: top ports and wire entries",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   },
+   {
+    "file": "images/dorabo-db2062b/02.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20251204_DORABO-DB2062B-4-0-2P-WT_C52748410_back.jpg",
+    "shows": "Underside: the long solder tabs",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   },
+   {
+    "file": "images/dorabo-db2062b/03.jpg",
+    "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20251204_DORABO-DB2062B-4-0-3P-WT_C52748411_front.jpg",
+    "shows": "DB2062B 3P on the 1 cm grid",
+    "context": "cutout",
+    "credit": "LCSC product photo"
+   }
+  ],
+  "sources": [
+   "https://www.lcsc.com/product-detail/C52748410.html",
+   "https://www.lcsc.com/product-detail/C52748411.html",
+   "https://datasheet.lcsc.com/datasheet/pdf/58b21d065112068eb0eeb156b38be9d0.pdf?productCode=C52748410",
+   "https://jlcpcb.com/partdetail/C7435485",
+   "https://jlcpcb.com/partdetail/C55251566"
+  ]
+ },
+ {
+  "slug": "wago-2060-3pole-black",
+  "name": "WAGO 2060 3-pole and black versions (2060-453/998-404 white 3P; 2060-472/473 black 2P/3P)",
+  "maker": "WAGO",
+  "pitch_mm": 4.0,
+  "pins": "1, 2, 3 poles only. No 4-pole 2060 exists; WAGO says strips 'can be assembled side-by-side without pole loss', so 2+2 at 4 mm pitch gives 4 (catalog).",
+  "current_a": "9 A",
+  "voltage_v": "160 V (III/3), 250 V for 2+ poles (catalog)",
+  "height_mm": "4.5 mm (WAGO drawing: 4.5 high, 13.1 long, 11.9 wide for 3P, 7.9 for 2P)",
+  "lock": "No plug; push-in CAGE CLAMP S, push-button on top; fine-stranded wire: press the button with a WAGO 233-335 tool 'or a ball point pen' (catalog). 0.2-0.75 mm2 / AWG 24-18.",
+  "smd_variants": "Yes, tape and reel, reflow",
+  "tht_variants": "No",
+  "hold_down_tabs": "No separate hold-down. Two pads per pole: 6 x 2 mm front and 3.5 x 2 mm rear, 14 mm span, 4 mm pitch (WAGO drawing 2060-453; the 1.2 mm figure is the part's own tab, not the pad). Pole-to-pole pad gap 2 mm.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None (ferrule crimper optional)",
+  "lcsc": "C2765056 2060-453/998-404: stock 1, $0.62 qty 1 / $0.49 at 10. C3310225 2060-472/998-404 (black 2P): 497 stock, $0.86 qty 1 / $0.68 at 10. C3309396 2060-473 black 3P: stock 0, $0.46 at 10. All JLC Extended (JLC parts API).",
+  "us_source_price": "2060-453: DigiKey $0.89 (9,750 stock), Future $0.85, Mouser $2.13 (0 stock). 2060-472 black: DigiKey $1.52 (13,253 stock), Future $0.615 (mymectronic, 2026-10-27/28).",
+  "datasheet_url": "https://www.farnell.com/datasheets/1859065.pdf",
+  "beauty_note": "The black 2060-472 is the quiet version of the one Edson likes: same 4.5 mm body, matte black, vanishes on a dark board. The 3-pole white is the same face, one wider.",
+  "failure_note": "All the 2060 notes apply: spring force and pull go to the pads, no keying. Buy black on DigiKey, JLC stock is thin. Two butted 2-poles are two parts to place and align.",
+  "images": [
+   {
+    "file": "images/wago-2060-3pole-black/01.jpg",
+    "source_url": "https://www.wago.com/medias/1024-020000250000db56000100b6-DE.jpg",
+    "shows": "Black 2060-472 2-pole, buttons and wire mouths",
+    "context": "cutout",
+    "credit": "WAGO product image (wago.com)"
+   },
+   {
+    "file": "images/wago-2060-3pole-black/02.jpg",
+    "source_url": "https://www.wago.com/medias/1024-0200001a00014206000100b6-DE.jpg",
+    "shows": "White 2060-453 3-pole",
+    "context": "cutout",
+    "credit": "WAGO product image (wago.com)"
+   },
+   {
+    "file": "images/wago-2060-3pole-black/03.jpg",
+    "source_url": "https://www.wago.com/medias/1024-0200002000033b86000100b6-DE.jpg",
+    "shows": "WAGO drawing of 2060-453: 4.5 mm height, 13.1 mm length, pad pattern 6 / 3.5 x 2 mm, 14 mm span",
+    "context": "cutout",
+    "credit": "WAGO drawing (wago.com)"
+   },
+   {
+    "file": "images/wago-2060-3pole-black/04.jpg",
+    "source_url": "https://www.farnell.com/datasheets/1859065.pdf",
+    "shows": "WAGO catalog illustration (render, not a photo): a 2060 block on an LED strip board, wire pushed in while the button is pressed with a tool",
+    "context": "on-board",
+    "credit": "WAGO 2060/2061 catalog via Farnell (image extracted from the PDF)"
+   }
+  ],
+  "sources": [
+   "https://www.wago.com/us/pcb-terminal-blocks-and-pluggable-connectors/smd-pcb-terminal-block/p/2060-453_998-404",
+   "https://www.wago.com/us/pcb-terminal-blocks-and-pluggable-connectors/smd-pcb-terminal-block/p/2060-472_998-404",
+   "https://www.farnell.com/datasheets/1859065.pdf",
+   "https://www.mymectronic.com/part-detail/WAGO/2060-453-998-404",
+   "https://www.mymectronic.com/part-detail/WAGO/2060-472-998-404",
+   "https://www.alldatasheet.net/html-pdf/1646292/WAGO/SMD/563/5/SMD.html",
+   "https://www.buerklin.com/en/p/09H3132"
+  ]
+ },
+ {
+  "slug": "wago-2061",
+  "name": "WAGO 2061 SMD push-in, 1.5 mm2 (2061-602/998-404 white, 2061-622 black)",
+  "maker": "WAGO",
+  "pitch_mm": 6.0,
+  "pins": "1, 2, 3 poles (2061-601/602/603 white; 621/622/623 black)",
+  "current_a": "17.5 A IEC (Rapid; WAGO derating curve at 1.5 mm2); catalog says 'up to 9 A or 12 A' across 2060/2061",
+  "voltage_v": "630 V (II/2, Rapid)",
+  "height_mm": "5.6 mm (WAGO drawing), 15.8 mm long, 11.7 mm wide for 2P",
+  "lock": "No plug; push-in CAGE CLAMP, push-button. AWG 20-16 (wago.com), 0.5-1.5 mm2 fine-stranded (catalog). 22 AWG is NOT in range.",
+  "smd_variants": "Yes, tape and reel",
+  "tht_variants": "No",
+  "hold_down_tabs": "No separate tabs; two pads per pole, about 6.5 and 4.5 mm long, 17 mm span (WAGO drawing). Bigger pads than 2060 = more peel area.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C2765058 2061-602/998-404: 814 stock, $1.25 qty 1 / $0.99 at 10, Extended (JLC parts API). Black 2061-622 C3310129: stock 0.",
+  "us_source_price": "DigiKey $1.38 (14,700 stock), Mouser $2.77 (4,597 stock) (mymectronic 2026-10-27/28)",
+  "datasheet_url": "https://www.farnell.com/datasheets/1859065.pdf",
+  "beauty_note": "The 2060's bigger sibling: same soft white form, 1.1 mm taller, 6 mm pitch; reads more serious, still flat.",
+  "failure_note": "Wire range starts at 20 AWG, so thin 22 AWG leads will not clamp; overkill for 3 A. Large body on a small board.",
+  "images": [
+   {
+    "file": "images/wago-2061/01.jpg",
+    "source_url": "https://www.wago.com/medias/1024-8770189-DE.jpg",
+    "shows": "2061-602 2-pole, wire mouths and push-buttons",
+    "context": "cutout",
+    "credit": "WAGO product image (wago.com)"
+   },
+   {
+    "file": "images/wago-2061/02.jpg",
+    "source_url": "https://www.wago.com/medias/1024-020000210000966e000100b6-DE.jpg",
+    "shows": "WAGO drawing: 5.6 mm height, 15.8 mm length, 6 mm pitch, pad pattern",
+    "context": "cutout",
+    "credit": "WAGO drawing (wago.com)"
+   }
+  ],
+  "sources": [
+   "https://www.wago.com/us/pcb-terminal-blocks-and-pluggable-connectors/smd-pcb-terminal-block/p/2061-602_998-404",
+   "https://rapidonline.com/wago-2061-series-smd-terminal-blocks-6mm-tape-and-reel-566227",
+   "https://www.farnell.com/datasheets/1859065.pdf",
+   "https://www.mymectronic.com/part-detail/WAGO/2061-602-998-404"
+  ]
+ },
+ {
+  "slug": "wago-2086-smd",
+  "name": "WAGO 2086 SMD push-in, top entry (2086-1102/700-000/997-604 black; /700-650 white)",
+  "maker": "WAGO",
+  "pitch_mm": 3.5,
+  "pins": "2-12 poles in the family; 2-pole checked",
+  "current_a": "17.5 A IEC rated (family datasheet 2086-3224); 10 A UL/DigiKey for 2086-1102 SMD",
+  "voltage_v": "300 V UL; 160-630 V IEC by variant",
+  "height_mm": "13.85 mm tall, 7.8 mm deep (WAGO drawing for the SMD 2086-1102/700-000/997-604): a vertical tower, not low-profile",
+  "lock": "No plug; push-in CAGE CLAMP with orange push-buttons, wire enters from the top. Solid 28-16 AWG, fine-stranded 26-14 AWG (family datasheet); strip 8-9 mm.",
+  "smd_variants": "Yes (/700-000/997-604 black, /700-650 white)",
+  "tht_variants": "Yes: 2086-1102 THR/THT (C3310345, 183 stock, $0.87 at 10 on JLC)",
+  "hold_down_tabs": "No separate tabs; pads in two rows 11.2 mm apart, 3.5 mm pitch (WAGO drawing). Narrow pads, close: check gap against 0.30 mm laser rule before use.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C3310416 (SMD black): stock 0, $1.38 (JLC, Extended)",
+  "us_source_price": "SMD black: DigiKey/Mouser $2.94, both 0 stock; SMD white /700-650: Mouser $1.21, 0 stock (mymectronic 2026-10-27/28)",
+  "datasheet_url": "https://s3.amazonaws.com/shopforautomation.com/WAGO_DATASHEET/2086-3224.pdf",
+  "beauty_note": "Black tower with orange buttons: industrial, not the quiet LED-board look. Its virtue is top entry for a wire coming straight down.",
+  "failure_note": "Out of stock everywhere in SMD; tall lever arm on two short pads rows = worst peel geometry here. Checked and set aside.",
+  "images": [
+   {
+    "file": "images/wago-2086-smd/01.jpg",
+    "source_url": "https://www.wago.com/medias/1024-3187638-DE.jpg",
+    "shows": "2086 SMD 2-pole tower, top wire entries",
+    "context": "cutout",
+    "credit": "WAGO product image (wago.com)"
+   },
+   {
+    "file": "images/wago-2086-smd/02.jpg",
+    "source_url": "https://www.wago.com/medias/1024-4330262-DE.jpg",
+    "shows": "WAGO drawing: 13.85 mm height, 7.8 mm depth, 3.5 mm pitch",
+    "context": "cutout",
+    "credit": "WAGO drawing (wago.com)"
+   }
+  ],
+  "sources": [
+   "https://www.wago.com/us/pcb-terminal-blocks-and-pluggable-connectors/smd-pcb-terminal-block/p/2086-1102_700-000_997-604",
+   "https://s3.amazonaws.com/shopforautomation.com/WAGO_DATASHEET/2086-3224.pdf",
+   "https://www.digikey.co.uk/en/products/detail/wago-corporation/2086-1102-700-000-997-604/15517129",
+   "https://www.mymectronic.com/part-detail/WAGO/2086-1102-700-000-997-604",
+   "https://www.mymectronic.com/part-detail/WAGO/2086-1102-700-650-997-604"
+  ]
+ },
+ {
+  "slug": "phoenix-spt-smd",
+  "name": "Phoenix Contact SPT-SMD 1,5/ 2-H-3,5 R24 (1824527)",
+  "maker": "Phoenix Contact",
+  "pitch_mm": 3.5,
+  "pins": "2 checked; range SPT 1,5/..-H-SMD has more positions",
+  "current_a": "13.5 A (datasheet on LCSC); current phoenixcontact.com page says 17.5 A; 10 A UL",
+  "voltage_v": "160 V (III/2), 320 V (II/2); 300 V UL",
+  "height_mm": "7.7 mm, 13.6 mm long, 7.5 mm wide (Phoenix datasheet)",
+  "lock": "No plug; push-in spring, side entry, colour-coded (white) actuation lever per pole to release. Solid/flexible 0.2-1.5 mm2, AWG 24-16, strip 8 mm.",
+  "smd_variants": "Yes (R24 tape)",
+  "tht_variants": "Yes, SPT 1,5 THT family exists (not checked in detail)",
+  "hold_down_tabs": "Not metal: two plastic anti-rotation pins ('reduce the mechanical strain on the soldering spots', datasheet) need 1.1 mm holes; one pad per pole (drawing: 1.6 mm pads at 3.5 pitch). On the laser board the holes are easy to cut and the pins take side load off the copper.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C3309324: stock 0, LCSC $1.83 qty 1, $0.71 at 300; JLC $1.94, Extended",
+  "us_source_price": "DigiKey $1.66 (109 stock), Mouser $2.03 (1,471 stock) (mymectronic 2026-10-27/28). MOQ 300 at Phoenix direct.",
+  "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/043a0a5e241c5c02f63fe50f611a2062.pdf?productCode=C3309324",
+  "beauty_note": "Dark grey block with two white release levers: crisp, technical, a little tall; the most 'instrument' looking of the set.",
+  "failure_note": "7.7 mm tall and one pad per pole; anti-rotation pins help but add drilled holes. RS has flagged the H variant as being discontinued, check before designing in.",
+  "images": [
+   {
+    "file": "images/phoenix-spt-smd/01.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/926984/full/b1000?format=jpg",
+    "shows": "SPT-SMD 1,5/2-H-3,5: black body, white release levers, wire entries",
+    "context": "cutout",
+    "credit": "Phoenix Contact product image (phoenixcontact.com)"
+   },
+   {
+    "file": "images/phoenix-spt-smd/02.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/153472/full/b1000?format=jpg",
+    "shows": "Phoenix drawing: 7.7 mm height, 13.6 mm depth, 3.5 mm pitch",
+    "context": "cutout",
+    "credit": "Phoenix Contact drawing"
+   },
+   {
+    "file": "images/phoenix-spt-smd/03.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/99696/full/b1000?format=jpg",
+    "shows": "Phoenix land pattern: 1.6 mm pads, 1.1 mm holes for the anti-rotation pins",
+    "context": "cutout",
+    "credit": "Phoenix Contact drawing"
+   }
+  ],
+  "sources": [
+   "https://www.phoenixcontact.com/us/products/1824527",
+   "https://datasheet.lcsc.com/datasheet/pdf/043a0a5e241c5c02f63fe50f611a2062.pdf?productCode=C3309324",
+   "https://www.lcsc.com/product-detail/C3309324.html",
+   "https://www.mymectronic.com/part-detail/PHOENIX-CONTACT/1824527",
+   "https://uk.rs-online.com/p/pcb-terminal-blocks/1116070"
+  ]
+ },
+ {
+  "slug": "phoenix-ptsm-smd",
+  "name": "Phoenix Contact PTSM 0,5/ 2-2,5-H SMD R24 (1702473), no button",
+  "maker": "Phoenix Contact",
+  "pitch_mm": 2.5,
+  "pins": "2-8 positions in the H-SMD range; 2 checked",
+  "current_a": "6 A",
+  "voltage_v": "160 V (III/2)",
+  "height_mm": "5 mm, 9 mm long (Phoenix datasheet for the 1701075 sample set)",
+  "lock": "No plug, no button: push the solid wire in; release with a 0.4 x 2.0 mm screwdriver (Phoenix SZS 0,4X2,0) in the slot. Solid 0.14-0.5 mm2, flexible 0.2-0.5 mm2, AWG 26-20, strip 6 mm.",
+  "smd_variants": "Yes (R24/R44 tape)",
+  "tht_variants": "Yes, PTSM THR variants exist (not checked)",
+  "hold_down_tabs": "YES: metal solder tabs at both ends of the body (product image; land pattern shows two large side pads, about 2.3 mm wide) plus one pad per pole at 2.5 mm pitch. Best anti-peel geometry of the SMD options here.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C5364129 (1702473): stock 3, $1.31 qty 1 / $1.09 at 10, JLC Extended",
+  "us_source_price": "DigiKey $0.74 (21,032 stock), Mouser $0.74 (4,396 stock) (mymectronic 2026-10-27/28)",
+  "datasheet_url": "https://www.farnell.com/datasheets/2326362.pdf",
+  "beauty_note": "Tiny black cube with two square mouths and steel tabs at the sides: the smallest and most precise looking here.",
+  "failure_note": "Max 20 AWG (0.5 mm2), 18 AWG does not fit; 6 A is fine for 3 A. Release needs a tiny screwdriver. JLC/LCSC stock is near zero: buy on DigiKey and hand-place.",
+  "images": [
+   {
+    "file": "images/phoenix-ptsm-smd/01.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/1279470/full/b1000?format=jpg",
+    "shows": "PTSM 0,5/2-2,5-H SMD: black body, two wire mouths, metal hold-down tabs at both ends",
+    "context": "cutout",
+    "credit": "Phoenix Contact product image (phoenixcontact.com)"
+   },
+   {
+    "file": "images/phoenix-ptsm-smd/02.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/89044/full/b1000?format=jpg",
+    "shows": "Phoenix drawing: 5 mm height, 9 mm depth, 2.5 mm pitch",
+    "context": "cutout",
+    "credit": "Phoenix Contact drawing"
+   },
+   {
+    "file": "images/phoenix-ptsm-smd/03.jpg",
+    "source_url": "https://caas.phoenixcontact.com/caas/v1/stable/media/95786/full/b1000?format=jpg",
+    "shows": "Phoenix land pattern: pole pads plus two large hold-down pads",
+    "context": "cutout",
+    "credit": "Phoenix Contact drawing"
+   }
+  ],
+  "sources": [
+   "https://www.phoenixcontact.com/us/products/1702473",
+   "https://www.farnell.com/datasheets/2326362.pdf",
+   "https://www.phoenixcontact.com/en-pc/products/sample-set-sample-ptsm-05-4-25-h-smd-1701077",
+   "https://www.mymectronic.com/part-detail/PHOENIX-CONTACT/1702473"
+  ]
+ },
+ {
+  "slug": "wago-2601-lever",
+  "name": "WAGO 2601-1102 lever PCB terminal (THT, 3.5 mm)",
+  "maker": "WAGO",
+  "pitch_mm": 3.5,
+  "pins": "2 poles checked (2601 family has more)",
+  "current_a": "17.5 A IEC; 10 A UL/CSA",
+  "voltage_v": "160-320 V IEC; 300 V UL",
+  "height_mm": "12.75 mm above board (16.35 total), 16.58 mm deep, 8.5 mm wide (WAGO datasheet)",
+  "lock": "No plug; push-in CAGE CLAMP with orange levers: open the lever, place wire, close. Solid and fine-stranded 0.14/0.2-1.5 mm2, 26-14 AWG; strip 8-9 mm.",
+  "smd_variants": "No",
+  "tht_variants": "Yes (THT only): 2 pins per pole, 1.0 x 0.5 mm, 3.6 mm long, 1.2 mm drilled holes",
+  "hold_down_tabs": "Not needed: 4 through-pins for 2 poles carry the force, best mechanical hold here. On unplated laser FR4 solder from the copper side only.",
+  "mating_cycles": null,
+  "precrimped_leads": "Not needed",
+  "crimp_tool": "None",
+  "lcsc": "C7509568: 8,188 stock, $3.40 qty 1 / $2.84 at 10, JLC Extended",
+  "us_source_price": "DigiKey $2.47 (9,852 stock), Mouser $2.49 (594), Future $1.09 (mymectronic 2026-10-27/28)",
+  "datasheet_url": "https://static.maritex.eu/file/display/y6Hi1vWmsK9hQr-Zg-Gqgdm-3ivXrAT8/2601-1102.pdf",
+  "beauty_note": "Grey block with orange flip levers, WAGO-branded: tactile and toy-like, the opposite of the hidden 2060.",
+  "failure_note": "Tall (12.75 mm) and 4-6x the price of the 2060; THT. Levers can be knocked open. No SMD lever block this small was found.",
+  "images": [
+   {
+    "file": "images/wago-2601-lever/01.jpg",
+    "source_url": "https://www.wago.com/medias/1024-7394018-DE.jpg",
+    "shows": "2601-1102 with orange levers, THT pins",
+    "context": "cutout",
+    "credit": "WAGO product image (wago.com)"
+   },
+   {
+    "file": "images/wago-2601-lever/02.jpg",
+    "source_url": "https://www.wago.com/medias/1024-6553102-DE.jpg",
+    "shows": "WAGO drawing: 12.75 mm above board, 1.2 mm holes, 3.5 mm pitch",
+    "context": "cutout",
+    "credit": "WAGO drawing (wago.com)"
+   }
+  ],
+  "sources": [
+   "https://www.wago.com/us/pcb-terminal-blocks-and-pluggable-connectors/pcb-terminal-block/p/2601-1102",
+   "https://static.maritex.eu/file/display/y6Hi1vWmsK9hQr-Zg-Gqgdm-3ivXrAT8/2601-1102.pdf",
+   "https://www.mymectronic.com/part-detail/WAGO/2601-1102",
+   "https://www.digikey.fr/en/products/detail/wago-corporation/2601-1102/17122694"
+  ]
+ }
+]

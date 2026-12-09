@@ -1,0 +1,52 @@
+{
+ "name": "Bulk capacitor 470\u20131000 \u00b5F, 25 V",
+ "search": "1000uF 25V electrolytic capacitor polarity",
+ "photos": [],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "rating",
+   "25 V or 35 V; the 16 V ones bought in Aug 2026 are too close to 15 V"
+  ],
+  [
+   "polarity",
+   "the stripe is \u2212"
+  ]
+ ],
+ "id": "cap-bulk",
+ "identity": {
+  "maker": "Tnisesm",
+  "mpn": "470uF 25V radial",
+  "lcsc": null,
+  "variant": "\u00d88.1 \u00d7 12.9, pitch 3.5; lies UNDER the gambiarra board along -y on long legs (hang 9.6)",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": [
+    "470uF 25V radial"
+   ]
+  }
+ },
+ "cravado": null,
+ "box": {
+  "w": {
+   "v": 8.1,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-03"
+  },
+  "h": {
+   "v": 14,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-03"
+  },
+  "z": {
+   "v": 9.6,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-04"
+  }
+ }
+}

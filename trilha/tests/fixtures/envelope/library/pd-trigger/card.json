@@ -1,0 +1,92 @@
+{
+ "name": "USB-C PD trigger board",
+ "search": "USB-C PD trigger board 15V pinout",
+ "photos": [
+  {
+   "src": "edson-front.jpg",
+   "cap": "Edson, Nov 2 16:18 (DtMF): the front, terminal still on; USB-C, DIP 1 2 3 (ON at the right)"
+  },
+  {
+   "src": "edson-side.jpg",
+   "cap": "Edson, Nov 2 16:18: the side; DIP pin tails ~2 mm out of the back, chip under"
+  },
+  {
+   "src": "edson-back.jpg",
+   "cap": "Edson, Nov 2 16:18: the back; HW-44? · PDSink <303PDSinkC1> · GND VBUS"
+  }
+ ],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "bought",
+   "27 in 2025–26 (Amazon)"
+  ],
+  [
+   "set",
+   "15 V; check the output with the meter before the driver"
+  ],
+  [
+   "3D",
+   "module3d composes it from module.json (photos + measures); 5 asks, see module3d/README.md"
+  ]
+ ],
+ "id": "pd-trigger",
+ "identity": {
+  "maker": null,
+  "mpn": "HW-448",
+  "lcsc": null,
+  "variant": "HW-443 or HW-448 (photo's last digit unclear; goughlui.com/?p=64884 reads HW-443) / PDSink 303PDSinkC1, CH224K-like, 15 V, terminal removed",
+  "match": {
+   "mpn": [
+    "HW-448"
+   ],
+   "lcsc": [],
+   "text": [
+    "HW-448",
+    "HW-443",
+    "303PDSinkC1"
+   ]
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "composed",
+  "spec": "module.json",
+  "color": "#2c5aa0",
+  "licence": "ours (module3d); component bodies from KiCad packages3D (CC-BY-SA 4.0 + design exception), cached locally, never republished",
+  "cad": {
+   "_": "module3d output is already in the board frame: z+ up, origin = board centre at the host surface; pins come from the build (holes)"
+  },
+  "checked_against": {
+   "photo": "edson-back.jpg",
+   "by": null,
+   "at": null,
+   "verdict": null,
+   "simplified": "composed from Edson's 3 photos (scaled by the measured 28 x 11): USB-C = GCT USB4105 stand-in, DIP = parametric, chip = KiCad SSOP-10-1EP, passives KiCad; no LED, no via, no silkscreen; terminal left out (removed)"
+  }
+ },
+ "box": {
+  "w": {
+   "v": 11,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-02",
+   "ref": "gambiarra parts/modules.tsx (calipers)"
+  },
+  "h": {
+   "v": 28,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-02",
+   "ref": "gambiarra parts/modules.tsx (calipers)"
+  },
+  "z": {
+   "v": 9.6,
+   "src": "measured",
+   "who": "Edson",
+   "at": "2026-11-03",
+   "ref": "without the terminal: DIP switch / USB-C"
+  }
+ }
+}

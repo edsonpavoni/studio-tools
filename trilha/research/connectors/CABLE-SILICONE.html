@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One soft cable for the studio's leads</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="one-soft-cable-for-the-studios-leads">One soft cable for the
+studio's leads</h1>
+<p><em>Research for Edson, 2026-10-29. Scope: hook-up wire for leads
+under 2 A (CAN, I2C, UART, sensors, and power-adjacent up to 2 A) inside
+kinetic sculptures. Motor power (15–24 V, up to 3 A) is out of scope.
+Nothing here has been bought. Amazon prices are a snapshot taken
+2026-10-29. Items marked <strong>[unverified]</strong> were not
+confirmed on a maker or seller page.</em></p>
+<h2 id="recommendation">Recommendation</h2>
+<p><strong>One family: fine-strand silicone wire, 0.08 mm strands, in
+two gauges.</strong></p>
+<table>
+<thead>
+<tr>
+<th>class</th>
+<th>cable</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>signal</strong> (CAN, I2C, UART, sensors, logic 3.3–5
+V)</td>
+<td><strong>28 AWG silicone, 16 × 0.08 mm, OD 1.2 mm</strong>: BNTECHGO
+10-colour kit, Amazon <strong>B01M5EY57C</strong></td>
+<td>0.08 mm strands, the finest sold at this gauge [S1]. Rated 600 V and
+−60 to 200 °C [S1]. 1.4 A chassis rating (PowerStream table) [S8]. Fits
+JST XH and PH by the JST sheets [S9][S10].</td>
+</tr>
+<tr>
+<td><strong>power-adjacent ≤ 2 A</strong> (sensor or servo supply, 5–15
+V)</td>
+<td><strong>24 AWG silicone, 40 × 0.08 mm, OD 1.6 mm</strong>: BNTECHGO
+10-colour kit, Amazon <strong>B01LY9OC10</strong></td>
+<td>3.5 A chassis rating [S8]. Fits <strong>XH only</strong>: it is 0.1
+mm too thick for PH (table below).</td>
+</tr>
+<tr>
+<td><strong>the 1.25 mm end</strong> (GIM driver headers,
+PicoBlade)</td>
+<td><strong>keep using the elechawk pre-crimped silicone leads you
+own</strong> (Amazon B08RMQP6YP), spliced or soldered to the 28 AWG</td>
+<td>No silicone 28 AWG on sale meets PicoBlade's 1.04 mm insulation
+limit. See uncertainty 1.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three findings change the plan:</strong></p>
+<ol type="1">
+<li><strong>PicoBlade will not take ordinary silicone 28 AWG.</strong>
+<ul>
+<li>The Molex sheet for the PicoBlade terminal (26–28 AWG) gives
+<strong>1.04 mm maximum insulation diameter and 1.0 A per
+contact</strong> [S11].</li>
+<li>Every silicone 28 AWG found is <strong>1.2 ± 0.1 mm</strong>
+[S1][S3].</li>
+<li>30 AWG silicone is 0.8 mm OD [S2][S6], which fits the barrel, but
+its conductor is below the terminal's 26–28 AWG range.</li>
+<li>The elechawk kit evidently uses a thinner-walled wire. Its gauge is
+"28 AWG" only by a buyer's review [S12], and its OD is not
+published.</li>
+<li><strong>Action for Edson:</strong> put calipers on one elechawk lead
+(OD) and count the strands under the USB microscope. That lead is both
+the feel you want and the only proven PicoBlade fit.</li>
+</ul></li>
+<li><strong>24 AWG silicone does not fit PH.</strong>
+<ul>
+<li>SPH-002T-P0.5S takes 0.8–1.5 mm insulation [S10]; silicone 24 AWG is
+1.6 mm [S4][S5].</li>
+<li>On PH, use 26 AWG silicone (30 × 0.08, OD 1.5 mm [S3][S7]). That is
+at the very top of the PH window and has a 2.2 A chassis rating
+[S8].</li>
+<li>Alternatively, use the elechawk PH kit, pre-crimped with 24 AWG
+silicone (B08S32GJRF) [S13]. The seller crimped it, so its fit is the
+seller's word, not JST's <strong>[unverified]</strong>.</li>
+<li>PH itself is rated 2 A at AWG 24 [S10], so 2 A on PH is at the limit
+either way. Put anything that really draws 2 A on XH (3 A at AWG 22
+[S9]).</li>
+</ul></li>
+<li><strong>Silicone is soft and limp, and also weak against cuts and
+abrasion.</strong>
+<ul>
+<li>A maker of silicone high-voltage wire says its "softer nature" makes
+it "more susceptible to … abrasion" [S15]. McMaster sells braid-covered
+silicone for that reason [S16].</li>
+<li>In a moving sculpture, route it away from sharp printed edges and
+moving parts, or sleeve it where it rubs. This is practice, not a maker
+rule.</li>
+</ul></li>
+</ol>
+<p><strong>Colour key (a suggestion; Edson's call).</strong> Every
+colour below is in both 10-colour kits.</p>
+<table>
+<thead>
+<tr>
+<th>conductor</th>
+<th>colour</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>supply (+3.3 / +5 / +V)</td>
+<td><strong>red</strong></td>
+<td>Qwiic [S17], DeviceNet [S18], FTDI [S19] all use red</td>
+</tr>
+<tr>
+<td>GND</td>
+<td><strong>black</strong></td>
+<td>same three</td>
+</tr>
+<tr>
+<td>CAN-H</td>
+<td><strong>white</strong></td>
+<td>DeviceNet [S18]</td>
+</tr>
+<tr>
+<td>CAN-L</td>
+<td><strong>green</strong> (DeviceNet uses <strong>blue</strong>
+[S18])</td>
+<td>changed by suggestion: blue is SDA in Qwiic [S17]. Keeping both
+would put blue on two meanings, the PROBLEMS G3 trap (colours without a
+key).</td>
+</tr>
+<tr>
+<td>I2C SDA / SCL</td>
+<td><strong>blue / yellow</strong></td>
+<td>Qwiic [S17] (SparkFun's own cables, also 28 AWG)</td>
+</tr>
+<tr>
+<td>UART TX / RX (from the adapter's side)</td>
+<td><strong>orange / yellow</strong></td>
+<td>FTDI TTL-232R [S19]. Yellow then means RX on a UART lead and SCL on
+an I2C lead; the connector's colour key on the part says which.</td>
+</tr>
+<tr>
+<td>sensor signal (NTC, hall, beam)</td>
+<td><strong>purple</strong></td>
+<td>studio pick, no standard</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CAN pair:</strong> no factory-twisted silicone pair was found
+in US stock (the one twisted-pair hit, Daburn 2610, does not confirm a
+silicone jacket [S14]). Twist the white and green 28 AWG wires by hand
+with a drill. This is common practice, not a sourced rule. At 150 mm
+lead lengths, twisting is tidiness more than necessity
+<strong>[unverified]</strong>.</p>
+<p><strong>Crimping silicone:</strong> no maker says whether a soft
+silicone jacket holds in an insulation barrel. JST says wires outside
+its listed types may be used "if they are checked for compatibility"
+[S20]. Do a <strong>pull test per batch</strong>: crimp three, tug them,
+and look at the insulation barrel under the microscope. Soldering is
+easy because silicone does not melt back. Tin the fine strands first
+[S21].</p>
+<h2 id="shopping-list-two-boards-worth">Shopping list (two boards'
+worth)</h2>
+<p>Estimated need: about 12 leads per board × 150 mm × up to 4
+conductors ≈ 7 m per board, about 15 m for two with waste
+<strong>[estimate]</strong>. Each kit below holds 3 m per colour, so one
+kit per gauge covers two boards.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>item</th>
+<th>part</th>
+<th>qty</th>
+<th>US price</th>
+<th>where</th>
+<th>delivery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>28 AWG silicone, 10 colours × 10 ft</td>
+<td>BNTECHGO <strong>B01M5EY57C</strong></td>
+<td>1</td>
+<td><strong>$9.98</strong> ($0.33/m)</td>
+<td>Amazon</td>
+<td>1–2 days with Prime <strong>[unverified on the page]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>24 AWG silicone, 10 colours × 10 ft</td>
+<td>BNTECHGO <strong>B01LY9OC10</strong></td>
+<td>1</td>
+<td><strong>$12.48</strong> ($0.41/m)</td>
+<td>Amazon</td>
+<td>same</td>
+</tr>
+<tr>
+<td>3</td>
+<td><em>(optional, for PH leads)</em> 26 AWG silicone, 10 colours × 10
+ft</td>
+<td>BNTECHGO <strong>B01M9800TG</strong></td>
+<td>1</td>
+<td>$12.48</td>
+<td>Amazon</td>
+<td>same</td>
+</tr>
+<tr>
+<td>4</td>
+<td><em>(optional, a tidy 4-wire run)</em> silicone ribbon 4 × 28 AWG, 1
+m, black</td>
+<td>Adafruit <strong>3891</strong></td>
+<td>2</td>
+<td>$1.95 each</td>
+<td>adafruit.com (in stock, "ships today") [S6]</td>
+<td>Adafruit is in Manhattan; 1–2 days
+<strong>[unverified]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><em>(optional)</em> PH 2.0 pre-crimped silicone leads, 24 AWG, 16
+cm</td>
+<td>elechawk <strong>B08S32GJRF</strong></td>
+<td>1</td>
+<td>$15.99</td>
+<td>Amazon</td>
+<td>1–2 days <strong>[unverified]</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Core total: $22.46</strong> (items 1 and 2). <strong>Cheaper
+source:</strong> no LCSC or AliExpress listing was confirmed as
+silicone. The LCSC hits do not state their jacket material. At $0.33/m
+the BNTECHGO kit is already within cents of AliExpress, so the cheaper
+channel is <strong>not worth chasing [not found]</strong>.</p>
+<h2 id="comparison-8-candidates">Comparison (8 candidates)</h2>
+<p>Current is the PowerStream "chassis wiring" figure [S8]: open air, a
+rule of thumb, the same table for every gauge. The seller's own claim is
+shown where there is one.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>candidate</th>
+<th>AWG</th>
+<th>strands</th>
+<th>OD mm</th>
+<th>V / °C</th>
+<th>current</th>
+<th>colours</th>
+<th>$/m</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><strong>BNTECHGO 28 AWG kit</strong> B01M5EY57C</td>
+<td>28</td>
+<td>16 × 0.08</td>
+<td>1.2</td>
+<td>600 / −60…200</td>
+<td>1.4 A [S8]</td>
+<td>10</td>
+<td>0.33</td>
+<td>[S1]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Fermerry 28 AWG kit B089CQ1C8L</td>
+<td>28</td>
+<td>16 × 0.08</td>
+<td>1.2</td>
+<td>600 / 200</td>
+<td>1.25 A (seller)</td>
+<td>6</td>
+<td>0.58</td>
+<td>[S3]</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Adafruit 26 AWG silicone 2513–2520 (25 ft)</td>
+<td>26</td>
+<td>not given</td>
+<td>1.5 (page says 1.4 and 1.5)</td>
+<td>600 / −60…200</td>
+<td>~3.5 A (Adafruit); 2.2 A [S8]</td>
+<td>8</td>
+<td>0.65</td>
+<td>[S7]</td>
+</tr>
+<tr>
+<td>D</td>
+<td>BNTECHGO 26 AWG kit B01M9800TG / Fermerry B089D3T1JD</td>
+<td>26</td>
+<td>30 × 0.08</td>
+<td>1.5</td>
+<td>600 / −60…200</td>
+<td>2.2 A [S8]; 3 A (Fermerry)</td>
+<td>10 / 6</td>
+<td>0.41 / 0.36</td>
+<td>[S3][S1]</td>
+</tr>
+<tr>
+<td>E</td>
+<td><strong>BNTECHGO 24 AWG kit</strong> B01LY9OC10 / Fermerry
+B089D13Y1N</td>
+<td>24</td>
+<td>40 × 0.08</td>
+<td>1.6</td>
+<td>600 / −60…200</td>
+<td>3.5 A [S8]; 4 A (Fermerry)</td>
+<td>10 / 6</td>
+<td>0.41 / 0.40</td>
+<td>[S4][S5]</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Adafruit 30 AWG silicone 3164–3169 (50 ft) / BNTECHGO 30 AWG
+B01M70EDCW</td>
+<td>30</td>
+<td>11 × 0.08 (BNTECHGO)</td>
+<td>0.8</td>
+<td>600 / −60…200</td>
+<td>~0.8 A (Adafruit); 0.86 A [S8]</td>
+<td>6 / 10</td>
+<td>0.32 / 0.34</td>
+<td>[S2][S1]</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Adafruit silicone ribbon 3891 (4 × 28), 3889 (4 × 30), 3892 (4 ×
+26)</td>
+<td>28 / 30 / 26</td>
+<td>not given</td>
+<td>1.2 per wire (3891)</td>
+<td>600 / −60…200</td>
+<td>—</td>
+<td>black only</td>
+<td>1.95 per 1 m of 4</td>
+<td>[S6]</td>
+</tr>
+<tr>
+<td>H</td>
+<td><em>Baseline to avoid:</em> Pololu stranded (UL1007 PVC) 28 AWG</td>
+<td>28</td>
+<td><strong>7 × 0.127</strong></td>
+<td>1.2</td>
+<td>300 / 80 (UL1007, per reseller)</td>
+<td>—</td>
+<td>several</td>
+<td>—</td>
+<td>[S22]</td>
+</tr>
+</tbody>
+</table>
+<p>Pre-crimped silicone kits (not counted in the eight): elechawk 1.25
+mm (B08RMQP6YP, $17.99, 180 leads, "ultra soft silicone" [S12]);
+elechawk PH 2.0 (B08S32GJRF, $15.99, 90 leads, 24 AWG silicone [S13]);
+elechawk XH 2.54 (22 AWG silicone per resellers [S23]
+<strong>[unverified]</strong>).</p>
+<h3 id="fit-against-the-terminals-from-the-jst-and-molex-sheets">Fit
+against the terminals (from the JST and Molex sheets)</h3>
+<table>
+<thead>
+<tr>
+<th>wire (OD)</th>
+<th>XH SXH-001T-P0.6: AWG 28–22, OD 0.9–1.9 [S9]</th>
+<th>PH SPH-002T-P0.5S: AWG 30–24, OD 0.8–1.5 [S10]</th>
+<th>PicoBlade 50079: AWG 26–28, OD ≤ 1.04 [S11]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 AWG silicone (0.8)</td>
+<td>✗ gauge below 28; use SXH-002T-P0.6 (AWG 30–26, OD 0.9–1.3): ✗ OD
+0.8 &lt; 0.9</td>
+<td>✓</td>
+<td>✗ gauge below 26–28</td>
+</tr>
+<tr>
+<td><strong>28 AWG silicone (1.2)</strong></td>
+<td>✓</td>
+<td>✓</td>
+<td><strong>✗ OD 1.2 &gt; 1.04</strong></td>
+</tr>
+<tr>
+<td>26 AWG silicone (1.5)</td>
+<td>✓ (also SXH-001T-P0.6N 26–22, 1.3–1.9)</td>
+<td>✓ at the very edge</td>
+<td>✗ OD</td>
+</tr>
+<tr>
+<td><strong>24 AWG silicone (1.6)</strong></td>
+<td>✓</td>
+<td><strong>✗ OD 1.6 &gt; 1.5</strong></td>
+<td>✗</td>
+</tr>
+</tbody>
+</table>
+<p>Ratings: XH 3 A at AWG 22, 250 V, −25…85 °C [S9]. PH 2 A at AWG 24,
+100 V, −40…105 °C [S10]. PicoBlade 1.0 A per contact [S11]. The
+connector, not the silicone (200 °C), sets the temperature ceiling.</p>
+<h3 id="stiffness-and-memory-what-reviewers-say">Stiffness and memory
+(what reviewers say)</h3>
+<ul>
+<li><strong>Limp:</strong> a reviewer of 24 AWG silicone found it
+"exceedingly limp and flexy, due to many teensy conductors; not at all
+like PVC hookup wire" [S21]. On the Fermerry 24 AWG listing, Amazon's
+review summary quotes a buyer on "very pliable silicone sheathing with
+no memory" [S5]. On the BNTECHGO 24 AWG listing it quotes "limp,
+controllable wiring" [S4].</li>
+<li><strong>Not automatic:</strong> on EEVblog, posters say that both
+silicone and PVC "can be equally soft, or stiff". Conductor stranding
+("huge number of ultra fine strands") matters as much as the jacket. One
+thin silicone lead had "so much memory as to be useless" [S24]. On
+PedalPCB, a poster blames rebound on non-bonded stranding more than on
+the jacket [S25].
+<ul>
+<li>So the strand spec is the guard: <strong>0.08 mm strands</strong>,
+against 0.127 mm in the PVC baseline H [S22].</li>
+</ul></li>
+<li><strong>Flex life:</strong> none of these hobby wires publishes a
+flex-cycle figure <strong>[unverified]</strong>. Finer strands for
+longer flex life is the general engineering claim [S24], not a tested
+number for these products.</li>
+</ul>
+<h2 id="main-uncertainties">Main uncertainties</h2>
+<ol type="1">
+<li><strong>The PicoBlade end.</strong> No catalogue silicone 28 AWG
+meets the 1.04 mm limit. Measure the elechawk lead (OD and strands)
+before deciding to crimp 1.25 mm yourself. Until then, use the
+pre-crimped leads.</li>
+<li><strong>Crimp grip on soft silicone</strong> is untested. Pull-test
+per batch [S20].</li>
+<li><strong>The feel match</strong> rests on sellers' text and reviews.
+Order kit A and hold it against the elechawk lead before
+standardising.</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>[S1] BNTECHGO 28 AWG 10-colour kit, Amazon B01M5EY57C, $9.98, 16 ×
+0.08, OD 1.2, 600 V, −60…200 °C: <a
+href="https://www.amazon.com/dp/B01M5EY57C">https://www.amazon.com/dp/B01M5EY57C</a>.
+Same maker's 26 AWG B01M9800TG (30 × 0.08, OD 1.5, $12.48): <a
+href="https://www.amazon.com/dp/B01M9800TG">https://www.amazon.com/dp/B01M9800TG</a>
+and 30 AWG B01M70EDCW (11 × 0.08, OD 0.8, $10.48): <a
+href="https://www.amazon.com/dp/B01M70EDCW">https://www.amazon.com/dp/B01M70EDCW</a>.
+2-colour 28 AWG B01M8LXFP6 ($6.48): <a
+href="https://www.amazon.com/dp/B01M8LXFP6">https://www.amazon.com/dp/B01M8LXFP6</a></li>
+<li>[S2] Adafruit 3164, silicone 30 AWG 50 ft, $4.95, OD 0.8, 331 Ω/km,
+~0.8 A: <a
+href="https://www.adafruit.com/product/3164">https://www.adafruit.com/product/3164</a></li>
+<li>[S3] Fermerry 28 AWG 6 × 10 ft, B089CQ1C8L, $10.69, 16 × 0.08, OD
+1.2, 1.25 A: <a
+href="https://www.amazon.com/dp/B089CQ1C8L">https://www.amazon.com/dp/B089CQ1C8L</a>.
+Fermerry 26 AWG 6 × 25 ft, B089D3T1JD, $16.49, 30 × 0.08, OD 1.5, 3 A:
+<a
+href="https://www.amazon.com/dp/B089D3T1JD">https://www.amazon.com/dp/B089D3T1JD</a></li>
+<li>[S4] BNTECHGO 24 AWG 10-colour kit, B01LY9OC10, $12.48, 40 × 0.08,
+OD 1.6, 600 V, −60…200 °C; review summary "limp, controllable wiring":
+<a
+href="https://www.amazon.com/dp/B01LY9OC10">https://www.amazon.com/dp/B01LY9OC10</a></li>
+<li>[S5] Fermerry 24 AWG 6 × 25 ft, B089D13Y1N, $18.49, 40 × 0.08, OD
+1.6, 4 A; review summary "very pliable silicone sheathing with no
+memory": <a
+href="https://www.amazon.com/dp/B089D13Y1N">https://www.amazon.com/dp/B089D13Y1N</a></li>
+<li>[S6] Adafruit 3891, silicone ribbon 4 × 28 AWG, 1 m, black, $1.95,
+OD 1.2, 220 Ω/km, "extremely supple": <a
+href="https://www.adafruit.com/product/3891">https://www.adafruit.com/product/3891</a>.
+3892 (4 × 26): <a
+href="https://www.adafruit.com/product/3892">https://www.adafruit.com/product/3892</a>.
+3890 (10 × 28, $3.95): <a
+href="https://www.adafruit.com/product/3890">https://www.adafruit.com/product/3890</a></li>
+<li>[S7] Adafruit 2517, silicone 26 AWG 25 ft, $4.95, OD 1.5, 123 Ω/km,
+~3.5 A: <a
+href="https://www.adafruit.com/product/2517">https://www.adafruit.com/product/2517</a>.
+2 m version 1877, $0.95: <a
+href="https://www.adafruit.com/product/1877">https://www.adafruit.com/product/1877</a></li>
+<li>[S8] PowerStream wire gauge table (from the <em>Handbook of
+Electronic Tables and Formulas</em>; "chassis wiring" column, a rule of
+thumb): 30 AWG 0.86 A, 28 AWG 1.4 A, 26 AWG 2.2 A, 24 AWG 3.5 A: <a
+href="https://www.powerstream.com/Wire_Size.htm">https://www.powerstream.com/Wire_Size.htm</a></li>
+<li>[S9] JST XH catalogue (eXH.pdf): SXH-001T-P0.6 AWG 28–22, OD
+0.9–1.9; SXH-002T-P0.6 AWG 30–26, OD 0.9–1.3; SXH-001T-P0.6N AWG 26–22,
+OD 1.3–1.9; 3 A (AWG 22), 250 V, −25…85 °C: <a
+href="https://www.jst-mfg.com/product/pdf/eng/eXH.pdf">https://www.jst-mfg.com/product/pdf/eng/eXH.pdf</a></li>
+<li>[S10] JST PH catalogue (ePH.pdf): SPH-002T-P0.5S AWG 30–24, OD
+0.8–1.5; 2 A (AWG 24), 100 V, −40…105 °C: <a
+href="https://www.jst-mfg.com/product/pdf/eng/ePH.pdf">https://www.jst-mfg.com/product/pdf/eng/ePH.pdf</a></li>
+<li>[S11] Molex PicoBlade crimp terminal TDS (50079-8100, same 50079
+series as 50079-8000): AWG 26, 28; insulation 1.04 mm max; 1.0 A per
+contact: <a
+href="https://media.distrelec.com/Web/Downloads/_t/ds/50079-8100_eng_tds.pdf">https://media.distrelec.com/Web/Downloads/_t/ds/50079-8100_eng_tds.pdf</a>.
+50079-8000 range 26–28 AWG: <a
+href="https://uk.rs-online.com/web/p/crimp-contacts/6706423">https://uk.rs-online.com/web/p/crimp-contacts/6706423</a></li>
+<li>[S12] elechawk-type 1.25 mm pre-crimped kit, B08RMQP6YP, $17.99, 180
+leads, "ultra soft silicone wire"; gauge 28 AWG only per a buyer's
+review: <a
+href="https://www.amazon.com/dp/B08RMQP6YP">https://www.amazon.com/dp/B08RMQP6YP</a>
+and <a
+href="https://www.desertcart.com.cy/products/382820348-1-25mm-male-and-female-connectors-socket-and-plug-pre.md">https://www.desertcart.com.cy/products/382820348-1-25mm-male-and-female-connectors-socket-and-plug-pre.md</a></li>
+<li>[S13] elechawk PH 2.0 pre-crimped kit, B08S32GJRF, $15.99, "24AWG
+soft silicone wire", 16 cm: <a
+href="https://www.amazon.com/dp/B08S32GJRF">https://www.amazon.com/dp/B08S32GJRF</a></li>
+<li>[S14] Daburn 2610 twisted pair (jacket material not confirmed as
+silicone): <a
+href="https://americancableassemblies.com/daburn-2610-ultra-flexible-daflex-silicone-shielded-signal-cable">https://americancableassemblies.com/daburn-2610-ultra-flexible-daflex-silicone-shielded-signal-cable</a></li>
+<li>[S15] Teledyne Reynolds, silicone rubber HV wire (softer insulation,
+more susceptible to abrasion): <a
+href="https://www.teledynedefenseelectronics.com/reynolds/prod/High%20Voltage%20Wire/Pages/Silicone%20Rubber%20High%20Voltage%20Wire.aspx">https://www.teledynedefenseelectronics.com/reynolds/prod/High%20Voltage%20Wire/Pages/Silicone%20Rubber%20High%20Voltage%20Wire.aspx</a></li>
+<li>[S16] McMaster-Carr, braided silicone wire (outer layer protects if
+cut or struck): <a
+href="https://www.mcmaster.com/products/srml-wire">https://www.mcmaster.com/products/srml-wire</a></li>
+<li>[S17] SparkFun Flexible Qwiic cable (black GND, red 3.3 V, blue SDA,
+yellow SCL; 28 AWG): <a
+href="https://www.sparkfun.com/products/17912">https://www.sparkfun.com/products/17912</a></li>
+<li>[S18] DeviceNet thin cable (red +24 V, black 0 V, white CAN_H, blue
+CAN_L): <a
+href="https://www.mouser.com/datasheet/2/46/DN0935253301-1314787.pdf">https://www.mouser.com/datasheet/2/46/DN0935253301-1314787.pdf</a></li>
+<li>[S19] FTDI TTL-232R datasheet (black GND, brown CTS, red VCC, orange
+TXD, yellow RXD, green RTS): <a
+href="https://www.digikey.be/en/resources/datasheets/ftdi/ttl-232r">https://www.digikey.be/en/resources/datasheets/ftdi/ttl-232r</a></li>
+<li>[S20] JST handling and crimp notes (insulation barrel neither too
+tight nor too loose; other wires "if they are checked for
+compatibility"): <a
+href="https://www.jst.co.uk/downloads/series/J-SP%20SS1_2.pdf">https://www.jst.co.uk/downloads/series/J-SP%20SS1_2.pdf</a></li>
+<li>[S21] softsolder.com, "Silicone insulated wire" (24 AWG "exceedingly
+limp"): <a
+href="https://softsolder.com/2018/05/22/silicone-insulated-wire/">https://softsolder.com/2018/05/22/silicone-insulated-wire/</a></li>
+<li>[S22] Pololu wire table (28 AWG 7 × 0.127 mm, OD 1.2): <a
+href="https://www.pololu.com/category/139/wires">https://www.pololu.com/category/139/wires</a>.
+UL1007, 80 °C, 300 V per Core Electronics' listing: <a
+href="https://core-electronics.com.au/catalog/product/view/sku/POLOLU-2610">https://core-electronics.com.au/catalog/product/view/sku/POLOLU-2610</a></li>
+<li>[S23] elechawk XH 2.54 kit listings (22 AWG silicone): <a
+href="https://www.desertcart.lk/products/467714385-2-54mm-xh-connector-socket-kit-with-pre-crimped-cable">https://www.desertcart.lk/products/467714385-2-54mm-xh-connector-socket-kit-with-pre-crimped-cable</a></li>
+<li>[S24] EEVblog, "Best flexible hook-up wire options": <a
+href="https://eevblog.com/forum/projects/best-flexible-hook-up-wire-options">https://eevblog.com/forum/projects/best-flexible-hook-up-wire-options</a>
+and "Silicone vs PVC measuring leads": <a
+href="https://www.eevblog.com/forum/chat/silicone-vs-pvc-measuring-leads/msg5487448/">https://www.eevblog.com/forum/chat/silicone-vs-pvc-measuring-leads/msg5487448/</a></li>
+<li>[S25] PedalPCB forum, "Silicone vs. PVC stranded wire": <a
+href="https://forum.pedalpcb.com/threads/silicone-vs-pvc-stranded-wire.22015/post-278522">https://forum.pedalpcb.com/threads/silicone-vs-pvc-stranded-wire.22015/post-278522</a></li>
+</ul>
+<p class="foot">CABLE-SILICONE.md</p>
+</main>
+</body>
+</html>

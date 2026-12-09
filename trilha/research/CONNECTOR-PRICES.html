@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the shortlist costs: connector prices</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="what-the-shortlist-costs-connector-prices">What the shortlist
+costs: connector prices</h1>
+<p><em>2026-10-22. Web research only, nothing bought. Companion to
+CONNECTOR-ALTERNATIVES.md.</em></p>
+<p><strong>Where the numbers come from</strong></p>
+<ul>
+<li><strong>live</strong>: read today from the seller's own data (the
+LCSC product API, Tag-Connect, Adafruit and SparkFun pages, Amazon
+search, findchips for Newark and brokers, splitkb's shop feed).</li>
+<li><strong>DK snap</strong>: Digi-Key and Bürklin block scripted reads,
+so these prices are from search-index snapshots retrieved 2026-10-22.
+The capture date is unknown and two snapshots sometimes disagree; where
+they do, both are given. Confirm on the page before ordering.</li>
+<li><strong>FX</strong>: ECB reference rate of 2026-10-21, <strong>1 EUR
+= 1.1234 USD</strong> and <strong>1 GBP = 1.3402 USD</strong>.</li>
+<li>"MOQ 5" means the seller's smallest order is 5 pieces; the qty-1
+column then shows the price per piece at 5.</li>
+<li>The <strong>6-pin link</strong> column is the cost of one finished
+6-wire connection between two boards (or board and cable), with the
+assumption stated. WAGO and turret are 2-pin power, so the 2-pin cost is
+shown instead. [I] marks my arithmetic.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>connector</th>
+<th>part priced</th>
+<th>seller</th>
+<th>qty-1 (USD)</th>
+<th>qty-10 (USD)</th>
+<th>mating part + its price</th>
+<th>6-pin link estimate</th>
+<th>stock</th>
+<th>link</th>
+<th>date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1a</td>
+<td>Mill-Max 315 low-profile socket strip</td>
+<td>splitkb "Set of Sockets" (2 × 1×12 strips of 315-43-112-41-003000),
+MMX-LPS-2SK-P00</td>
+<td>splitkb (NL; prices likely incl. VAT)</td>
+<td><strong>$4.17 / set</strong> (€3.71) = $0.174/pin</td>
+<td>same (no tiers)</td>
+<td>splitkb <strong>25 round pins</strong> (Mill-Max 3320-type) €3.02 =
+<strong>$3.39 → $0.136/pin</strong>. Or a 1×12 header set: "Set of
+Socket Headers" €5.74 = $6.45 (2 × 12)</td>
+<td>6 socket pins + 6 round pins ≈ <strong>$1.86</strong> [I]</td>
+<td>available: true (shop feed, no count)</td>
+<td><a
+href="https://splitkb.com/products/mill-max-low-profile-sockets">splitkb</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>Mill-Max 315, the breakaway strip a distributor sells</td>
+<td>315-43-164-41-003000 (1×64, cut to length)</td>
+<td>Digi-Key ED4764-64-ND</td>
+<td><strong>$11.04–12.29 / strip</strong> = $0.17–0.19/pin</td>
+<td>n/a</td>
+<td><strong>3320-0-00-15-00-00-03-0</strong> loose round pin, DK
+ED1134-ND: <strong>$0.13</strong> each, $0.111 at 10 (another snapshot
+$0.18), 19,164 stock. The <strong>335 header</strong> costs real money:
+335-10-104-00-160000 (4 pos) <strong>$7.43</strong> ≈ $1.86/pin</td>
+<td>6 + 6 ≈ <strong>$1.85</strong> [I]</td>
+<td>457–2,020 (DK snap). Heilind live: 15 at $10.43 (MOQ 3)</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-164-41-003000/1212143">DK
+315</a> · <a
+href="https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/3320-0-00-15-00-00-03-0/4147392">DK
+3320</a></td>
+<td>2026-10-22 (DK snapshot; Heilind live)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mill-Max SMD spring pin</td>
+<td>0965-0-15-20-80-14-11-0</td>
+<td>Newark Canada (CAD 0.61 list, findchips-converted; newark.com US ≈
+$0.66 per search)</td>
+<td>≈ $0.43</td>
+<td>≈ $0.38; ≈ $0.33 at 100</td>
+<td>none: presses on a bare pad, $0</td>
+<td>6 pins ≈ $2.61–3.96; other board = copper only</td>
+<td><strong>11,340</strong></td>
+<td><a
+href="https://www.newark.com/mill-max/0965-0-15-20-80-14-11-0/spring-loaded-pin/dp/74T1332">Newark
+74T1332</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>2′</td>
+<td>same, <strong>the US-buyer price</strong></td>
+<td>same, DK ED1649-ND</td>
+<td>Digi-Key</td>
+<td><strong>$0.57</strong></td>
+<td><strong>$0.485</strong>; 100-pack ≈ $40–48 [U]</td>
+<td>none, $0</td>
+<td>6 × $0.57 = <strong>$3.42</strong></td>
+<td>n/a</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/0965-0-15-20-80-14-11-0/2784013">DK</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>3a</td>
+<td>Tag-Connect no-legs cable</td>
+<td><strong>TC2030-IDC-NL</strong> (to 0.1″ 6-pin IDC)</td>
+<td>tag-connect.com</td>
+<td><strong>$33.95</strong> (one-time)</td>
+<td>—</td>
+<td>board side: 6 pads + 3 laser holes, $0</td>
+<td><strong>$0 per board</strong>; $33.95 once</td>
+<td>InStock</td>
+<td><a
+href="https://www.tag-connect.com/product/tc2030-idc-nl">Tag-Connect</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>3b</td>
+<td>same, 0.05″ IDC end</td>
+<td>TC2030-IDC-NL-050</td>
+<td>tag-connect.com</td>
+<td>$43.00</td>
+<td>—</td>
+<td>—</td>
+<td>$0 per board</td>
+<td>InStock</td>
+<td><a
+href="https://www.tag-connect.com/product/tc2030-idc">Tag-Connect</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>3c</td>
+<td>retaining clip for the NL cable</td>
+<td><strong>TC2030-CLIP-3PACK</strong></td>
+<td>tag-connect.com</td>
+<td><strong>$18.00 / 3</strong> = $6.00 each</td>
+<td>—</td>
+<td>—</td>
+<td>one-time</td>
+<td>available</td>
+<td><a
+href="https://www.tag-connect.com/product/tc2030-clip-retaining-clip-board-for-tc2030-nl-cables">Tag-Connect
+clip</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>3d</td>
+<td>Tag-Connect legged cable (clips itself into 4 board holes)</td>
+<td>TC2030-IDC (TC2030-IDC-ND, 8″)</td>
+<td>Digi-Key</td>
+<td><strong>$43.71</strong></td>
+<td>—</td>
+<td>the board needs 4 more holes, no clip</td>
+<td>$0 per board; $43.71 once</td>
+<td>1,443 (Debug Store UK: £42 ex VAT ≈ $56, sold out)</td>
+<td><a href="https://www.digikey.com/short/q0ntr5ch">DK</a> · <a
+href="https://thedebugstore.com/products/tag-connect-tc2030-idc-cable">Debug
+Store</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>4a</td>
+<td>JST SH 1.0 side-entry, 4-pin (Qwiic)</td>
+<td>SM04B-SRSS-TB(LF)(SN), C160404</td>
+<td>LCSC</td>
+<td><strong>$0.216</strong> (MOQ 5)</td>
+<td>$0.216; $0.175 at 50</td>
+<td>Adafruit <strong>4210</strong> STEMMA QT/Qwiic 100 mm:
+<strong>$0.95</strong>, $0.86 at 10, in stock. SparkFun
+<strong>PRT-14426 is retired</strong> → PRT-17260 flexible 50 mm:
+<strong>$1.50</strong>, in stock</td>
+<td>4-pin: 2 headers + 1 cable ≈ <strong>$1.38</strong> [I]</td>
+<td><strong>40,160</strong></td>
+<td><a href="https://www.lcsc.com/product-detail/C160404.html">LCSC
+C160404</a> · <a href="https://www.adafruit.com/product/4210">Adafruit
+4210</a> · <a href="https://www.sparkfun.com/products/17260">SparkFun
+17260</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>4b</td>
+<td>JST SH 1.0 side-entry, <strong>6-pin</strong></td>
+<td>SM06B-SRSS-TB(LF)(SN), C160405</td>
+<td>LCSC</td>
+<td><strong>$0.90</strong></td>
+<td><strong>$0.74</strong></td>
+<td>Amazon B0BKSNMCV4: 20 pairs of 6-pin SH pigtails, 150 mm, $9.59 =
+<strong>$0.48 / pair</strong></td>
+<td>1 header + 1 pigtail (wires soldered at the far end) ≈
+<strong>$1.38</strong>; header both ends ≈ $2.30 [I]</td>
+<td><strong>645</strong></td>
+<td><a href="https://www.lcsc.com/product-detail/C160405.html">LCSC
+C160405</a> · <a
+href="https://www.amazon.com/dp/B0BKSNMCV4">Amazon</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hirose FH12 1.0 mm FFC, 6-pos</td>
+<td>FH12-6S-1SH(55), C202119 (bottom contact)</td>
+<td>LCSC</td>
+<td><strong>$0.64</strong></td>
+<td><strong>$0.52</strong></td>
+<td>6-pos 1.0 mm FFC 7 cm, LX C90533: <strong>$0.057</strong> each (MOQ
+10 = $0.57). Amazon uxcell 100 mm ×5: $5.69 ($1.14 each). Pick type A/B
+(same-side or opposite contacts) to suit the two connectors</td>
+<td>2 connectors + 1 cable ≈ <strong>$1.33</strong> [I]</td>
+<td><strong>2,021</strong> (Newark: 560 at $0.65 /10)</td>
+<td><a href="https://www.lcsc.com/product-detail/C202119.html">LCSC
+C202119</a> · <a
+href="https://www.lcsc.com/product-detail/C90533.html">LCSC C90533</a> ·
+<a href="https://www.amazon.com/dp/B0FK5FFP22">Amazon</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>6a</td>
+<td>Card-edge socket, 2.54 mm, <strong>6 contacts per face</strong></td>
+<td>Sullins <strong>EBC06DRXN</strong> (12 pos, dual-row = 6 per card
+face; our single-sided board uses one face)</td>
+<td>Digi-Key S9666-ND</td>
+<td><strong>$3.42</strong></td>
+<td>n/a; ≈ $2.10 at 500</td>
+<td>plug = the board's own fingers, <strong>$0</strong></td>
+<td>socket only ≈ <strong>$3.42</strong></td>
+<td>184</td>
+<td><a
+href="https://www.digikey.com/product-detail/en/sullins-connector-solutions/EBC06DRXN/S9666-ND/1318486">DK</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>6a′</td>
+<td>same family, 5 per face</td>
+<td>EBC05DRXN (10 pos)</td>
+<td>Digi-Key S9641-ND</td>
+<td>$2.57–3.66 (two snapshots)</td>
+<td>n/a; $1.86–2.64 at 100</td>
+<td>$0</td>
+<td><strong>5-pin link only</strong> on a single-sided board</td>
+<td>1,892–7,222</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/sullins-connector-solutions/EBC05DRXN/1318485">DK</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>6b</td>
+<td>Card-edge, the part on the shortlist</td>
+<td>Sullins <strong>EBC50MMRN</strong></td>
+<td>component-en (aggregator)</td>
+<td>$4.65</td>
+<td>$4.23</td>
+<td>—</td>
+<td><strong>wrong fit for 6 pins</strong>: listed as a 100-position,
+0.100″ part [U]</td>
+<td>~6,100 (undated)</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/sullins-connector-solutions/EBC50MMRN/1922829">DK</a></td>
+<td>search 2026-10-22, stale</td>
+</tr>
+<tr>
+<td>7a</td>
+<td>WAGO 2060 SMD push-in, 2-pin white</td>
+<td>2060-452/998-404</td>
+<td>Digi-Key (cut tape)</td>
+<td><strong>$1.49</strong></td>
+<td>~$1.08</td>
+<td>the wire itself</td>
+<td><strong>2-pin: $1.49 per end</strong></td>
+<td>lead time 12 wk (DK snap)</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/wago-corporation/2060-452-998-404/15790807">DK</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>7b</td>
+<td>WAGO 2060 black</td>
+<td>2060-472/998-404</td>
+<td>Bürklin</td>
+<td><strong>$0.85</strong> (€0.76 incl. VAT; ≈ €0.64 = $0.72 ex
+VAT)</td>
+<td>~$0.79 at 100</td>
+<td>—</td>
+<td>2-pin: $0.85 per end</td>
+<td>838</td>
+<td><a
+href="https://www.buerklin.com/en/p/wago/pcb-terminal-blocks/2060-472-998-404/09H3134/">Bürklin</a>
+· <a
+href="https://www.digikey.com/en/products/detail/wago-corporation/2060-472-998-404/15537836">DK
+$1.49 / $1.08</a></td>
+<td>search 2026-10-22</td>
+</tr>
+<tr>
+<td>7c</td>
+<td>WAGO 2060 clone (not WAGO)</td>
+<td>"2060-452-HDGC", C55251566</td>
+<td>LCSC</td>
+<td>$0.238 (MOQ 5)</td>
+<td>$0.238; $0.19 at 50</td>
+<td>—</td>
+<td>2-pin: $0.24 per end</td>
+<td>21,345</td>
+<td><a href="https://www.lcsc.com/product-detail/C55251566.html">LCSC
+C55251566</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Keystone brass turret</td>
+<td>1502-3</td>
+<td>Digi-Key 36-1502-3-ND</td>
+<td><strong>$0.43</strong></td>
+<td>n/a; <strong>$0.258 at 100</strong> (100-pack ≈ $25.77)</td>
+<td>the wire, wrapped and soldered</td>
+<td>2-pin: 2 × $0.43 = <strong>$0.86</strong></td>
+<td>~7,945 + 20,500 factory</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/keystone-electronics/1502-3/318224">DK</a></td>
+<td>2026-10-22 (snapshot)</td>
+</tr>
+<tr>
+<td>8′</td>
+<td>same</td>
+<td>1502-3</td>
+<td>Component Electronics (broker, via findchips)</td>
+<td>$0.27</td>
+<td>$0.27; $0.20 at 100</td>
+<td>—</td>
+<td>2-pin: $0.54</td>
+<td>630</td>
+<td><a href="https://www.findchips.com/search/1502-3">findchips</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>9a</td>
+<td><strong>Today: 2.54 male header 1×40</strong></td>
+<td>2.54-1*40P, BOOMELE C2337</td>
+<td>LCSC</td>
+<td><strong>$0.16 / strip</strong> (MOQ 5) = $0.004/pin</td>
+<td>$0.16</td>
+<td>female strip, row 9b</td>
+<td>6 male + 6 female pins ≈ <strong>$0.12</strong> [I]</td>
+<td><strong>69,450</strong></td>
+<td><a href="https://www.lcsc.com/product-detail/C2337.html">LCSC
+C2337</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>9b</td>
+<td><strong>Today: 2.54 female socket 1×40</strong></td>
+<td>2.54-1*40P, BOOMELE C9811</td>
+<td>LCSC</td>
+<td><strong>$0.64 / strip</strong></td>
+<td>$0.52</td>
+<td>—</td>
+<td>(in 9a)</td>
+<td>1,094</td>
+<td><a href="https://www.lcsc.com/product-detail/C9811.html">LCSC
+C9811</a></td>
+<td>live 2026-10-22</td>
+</tr>
+<tr>
+<td>9c</td>
+<td>Today, Amazon</td>
+<td>male 1×40 ×20 (B0FRZW75VS) · female 1×40 ×10 HiLetgo
+(B00VVI1L1W)</td>
+<td>Amazon</td>
+<td>$6.29 / 20 = <strong>$0.31 / strip</strong> · $5.99 / 10 =
+<strong>$0.60 / strip</strong></td>
+<td>pack only</td>
+<td>—</td>
+<td>6 + 6 pins ≈ <strong>$0.14</strong> [I]</td>
+<td>in stock</td>
+<td><a href="https://www.amazon.com/dp/B0FRZW75VS">male</a> · <a
+href="https://www.amazon.com/dp/B00VVI1L1W">female</a></td>
+<td>live 2026-10-22</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading">Reading</h2>
+<ol type="1">
+<li><strong>Today's header and socket cost about $0.12 for a 6-pin
+link.</strong> Every elegant option costs 10 to 30 times more per
+connection, but they all stay <strong>under $4</strong>. On a one-off
+artwork, the connector is never the expensive line.</li>
+<li><strong>Cheapest elegant options by use.</strong> For a flat cable,
+use <strong>FH12 + FFC</strong> (≈ $1.33 for 6 pins, LCSC in stock). For
+a round cable, use <strong>JST SH</strong> (≈ $1.38). For a removable
+XIAO or a board stack, the <strong>Mill-Max 315 + round pins</strong>
+cost about $0.31 per pin (≈ $1.86 for 6). Buy loose 3320 pins ($0.13
+each), not the 335 header (≈ $1.86 per pin).</li>
+<li><strong>The push-only option is the pogo pin.</strong> Mill-Max 0965
+costs <strong>$0.43–0.66 per pin</strong> ($0.57 at Digi-Key US; Newark
+has 11,340 in stock), so a 6-pin link is ≈ $2.6–4.0. The other board
+needs only bare copper.</li>
+<li><strong>The only real money is the Tag-Connect cable,</strong>
+<strong>$33.95 once</strong> (+ $6 for a clip). After that every board's
+programming port costs $0. The legged TC2030-IDC is $43.71 at Digi-Key
+and needs no clip.</li>
+<li><strong>2-pin power.</strong> The brass <strong>Keystone turret
+costs $0.43 each</strong> ($0.26 in a 100-pack), cheaper than a genuine
+<strong>WAGO 2060</strong> ($0.85–1.49). An LCSC WAGO clone costs $0.24.
+The <strong>card-edge socket costs ≈ $3.42</strong>, because the plug is
+the board. A single-sided board touches only one row of the socket, so 6
+pins needs the 12-position EBC06DRXN. The shortlisted EBC50MMRN is the
+wrong part.</li>
+</ol>
+<p class="foot">CONNECTOR-PRICES.md</p>
+</main>
+</body>
+</html>

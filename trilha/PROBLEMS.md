@@ -185,3 +185,22 @@ design (so "not running" read as fault), and bench clutter sat in both sensors' 
 (so gating read as stuck). Separately, LEDC-in-artwork-context ships unresolved: perfect
 duty in an isolated sketch, reported dark in the full firmware, confounded three ways,
 and the show shipped digitalWrite because that was the only path ever confirmed by eye.*
+
+---
+
+## G. Sunrise/Sunset prototype 2, the first gambiarra on trilha 0.3a (2026-10-27/28)
+
+*Same contract: what happened, no solutions. Marked by Edson, 2026-10-28 18:50, as **an important thing the trilha tool should have prevented.***
+
+**G1. A pin order was given from a guess while the maker's answer sat in the tool's own library.** ★ Edson's flag
+The GIM4305's driver manual (`library/gim4305-10/steadywin-driver-manual-v1.1.pdf`, page 5) draws the CAN header as **CAN_H · GND · CAN_L**, with ground in the middle. The bench sheet drew it as H · L · GND (the RS485 header's A · GND · B was right on the same page). The order was inferred from the board's "H" silkscreen and never checked against the PDF. When motor 2's header tore off, Edson soldered yellow/green/white to the three pads in the order he was given, then wired green to the CAN board's CANL. Result: CANL tied to ground on the whole bus. It showed up only as a meter reading (green ↔ ground 0 Ω), was chased as a short on the torn board edge, and Edson re-soldered the joints a second time before he asked for the documentation and it settled in one page. About an hour lost (18:05 → 18:48), one extra heat cycle on already damaged pads. No power was applied, so nothing burned; it would have stopped CAN entirely at first boot.
+
+**G2. The tool's wiring sheet had no source for any pin.** Every pin on `bench.json` is a label typed by the session. Nothing records where a pin order came from (manual page, silkscreen, photo, guess), so a guessed order and a documented one looked identical on the page.
+
+**G3. Wire colours carried meaning without a key on the part.** Yellow = H, green = L, white = GND was the sheet's colour scheme. Once the header was gone, colour was the only label on motor 2, and the colour was attached to the wrong role.
+
+**G4. The base tore the CAN header off motor 2** (cravado ledger R20, Oct 28): the printed ring cleared the Ø39.5 board by 0.6 mm per side; nobody had measured how far the edge headers and plugs reach. The repair (wires to bare pads) is what made G1 possible.
+
+**G5. The meter was set up wrong and the readings were trusted for a while.** The black lead was in the 10 A jack: "no continuity" on a ground that was connected, OL on resistance, beeps after a 2 s delay. Found from a photo of the meter, not from the readings. The bring-up steps say what to read, never how to set the meter.
+
+**G6. Silkscreen and drawing disagreed with the board in hand, and the session went with the drawing.** `driver-drawing.png` (pasted Oct 25) puts RS485 and CAN side by side and PWM as 2 pins; the board has CAN labelled "H" on one side, RS485 "A" opposite, PWM "S" with 3 pins. Finding the RS485 header took three plug moves and two photos (Oct 27, 20:55–21:00).

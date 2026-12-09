@@ -1,0 +1,181 @@
+{
+ "name": "Seeed XIAO ESP32-S3",
+ "search": "XIAO ESP32S3 pinout",
+ "photos": [
+  {
+   "src": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/img/xiaoesp32s3.jpg",
+   "cap": "the board (Seeed)"
+  }
+ ],
+ "pinout": [
+  {
+   "src": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/img/XIAO_ESP32-S3_front_pinout.png",
+   "cap": "front pinout (Seeed)"
+  },
+  {
+   "src": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/img/XIAO_ESP32-S3_back_pinout.png",
+   "cap": "back pinout (Seeed)"
+  }
+ ],
+ "links": [
+  {
+   "t": "Seeed wiki, getting started",
+   "url": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/"
+  },
+  {
+   "t": "schematic v1.4 (PDF)",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH_260226.pdf.pdf"
+  },
+  {
+   "t": "ESP32-S3 datasheet (PDF)",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/esp32-s3_datasheet.pdf"
+  }
+ ],
+ "facts": [
+  [
+   "D4 · D3",
+   "GPIO5 · GPIO4: CAN TX · RX in firmware-gim"
+  ],
+  [
+   "D6 · D7",
+   "GPIO43 · GPIO44 (UART0): the 2025 CAN pins; free because USB CDC is on"
+  ],
+  [
+   "3V3",
+   "powers the CAN board"
+  ],
+  [
+   "bought",
+   "3-pack, Sep 2026 (Amazon)"
+  ]
+ ],
+ "id": "xiao-esp32s3",
+ "identity": {
+  "maker": "Seeed",
+  "mpn": "113991114",
+  "lcsc": "C20467913",
+  "variant": "plain (not Sense, not Plus)",
+  "match": {
+   "mpn": [
+    "113991114"
+   ],
+   "lcsc": [
+    "C20467913"
+   ],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "maker",
+  "source": "Seeed wiki, 3D model zip",
+  "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+  "file": "XIAO-ESP32S3 v2.step",
+  "kicad": null,
+  "sha1": "6158dfd69707848a1c115279c4b1fa9710b048b0",
+  "sha1_of": "the zip",
+  "fetched": "2026-11-03",
+  "licence": "not stated (Seeed wiki)",
+  "redistribute": false,
+  "color": "#6b6f75",
+  "cad": {
+   "model_board_normal_direction": "y+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "model_origin_position": null,
+   "model_origin_alignment": null,
+   "origin_meshes": [
+    "SOLID"
+   ],
+   "_origin": "the PCB slab (mesh SOLID): centre in x,y, its underside at z 0 = the footprint outline 17.79 x 20.95 of xiao.tsx",
+   "pins": {
+    "pin1": [
+     9.378,
+     0,
+     -13.73
+    ],
+    "pin2": [
+     6.838,
+     0,
+     -13.73
+    ],
+    "pin3": [
+     4.298,
+     0,
+     -13.73
+    ],
+    "pin4": [
+     1.758,
+     0,
+     -13.73
+    ],
+    "pin5": [
+     -0.782,
+     0,
+     -13.73
+    ],
+    "pin6": [
+     -3.322,
+     0,
+     -13.73
+    ],
+    "pin7": [
+     -5.862,
+     0,
+     -13.73
+    ],
+    "pin8": [
+     -5.862,
+     0,
+     1.51
+    ],
+    "pin9": [
+     -3.322,
+     0,
+     1.51
+    ],
+    "pin10": [
+     -0.782,
+     0,
+     1.51
+    ],
+    "pin11": [
+     1.758,
+     0,
+     1.51
+    ],
+    "pin12": [
+     4.298,
+     0,
+     1.51
+    ],
+    "pin13": [
+     6.838,
+     0,
+     1.51
+    ],
+    "pin14": [
+     9.378,
+     0,
+     1.51
+    ]
+   },
+   "_pins": "source coords (Y up). Through-hole rows 15.24 apart, pitch 2.54, pin 1 2.902 from the USB edge (Seeed footprint / xiao.tsx Y1 7.201 vs outline 10.103); D0 row = the U.FL side (Seeed top view, USB up: D0..D6 left)"
+  },
+  "bbox_mm": [
+   22.48,
+   17.78,
+   4.46
+  ],
+  "checked_against": {
+   "photo": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/img/xiaoesp32s3.jpg",
+   "by": null,
+   "at": null,
+   "verdict": "NOT checked against an Edson photo (none in library/xiao-esp32s3/). Agent A (2026-11-03) compared numbers only: the PCB slab is 20.95 x 17.78, the same as the LCSC/Seeed outline in xiao.tsx (17.79 x 20.95); USB-C at the pin-1 end, 1.5 mm past the edge; shield 10.6 x 12.6 on top, 4.46 tall overall.",
+   "simplified": "no pin strips or castellation pads; parts are Seeed's simplified bodies; one colour"
+  }
+ }
+}

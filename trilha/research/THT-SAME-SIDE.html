@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Through-hole parts on the copper face — can THT go on the same
+side as the SMDs?</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="through-hole-parts-on-the-copper-face--can-tht-go-on-the-same-side-as-the-smds">Through-hole
+parts on the copper face — can THT go on the same side as the SMDs?</h1>
+<p><em>2026-10-22. Web research only, nothing tested. Process assumed:
+Qimoo 1.6 mm FR4, 35 µm copper on one face, B6 MOPA 60 W isolation +
+holes + outline, no plating, no mask, Sn63 paste on a hot plate (bare
+FR4 face on the metal), pads that lift on rework (PROBLEMS B1), small
+heat budget (B2).</em></p>
+<p>Evidence tags on every claim: <strong>[D]</strong> documented
+(datasheet, standard, manufacturer note, published tutorial) ·
+<strong>[A]</strong> anecdotal (forum post, blog, one person's build) ·
+<strong>[I]</strong> my inference (reasoned from the sources, nobody
+reported doing exactly this).</p>
+<hr />
+<h2
+id="0-the-one-thing-that-decides-everything-which-way-a-pull-loads-the-copper">0.
+The one thing that decides everything: which way a pull loads the
+copper</h2>
+<p>In ordinary single-sided THT the body sits on the bare face and the
+joint on the copper face. A cable pull on the body tugs the lead toward
+the bare face, so the solder fillet <strong>presses the pad into the
+FR4</strong>. The weak bond (copper-to-laminate, about 1.0–1.4 N/mm peel
+at room temperature for 1 oz on FR4, and far less hot [D, vendor
+figures, jlcpcb.com/blog/pcb-copper-peel-strength]) is in
+compression.</p>
+<p>Put the body on the copper face and the same pull <strong>peels the
+pad off the laminate</strong>. That is B1, the failure you already have.
+IHI Connectors' note on SMT wire connectors gives the size of the
+difference: a joint loaded in shear holds roughly <strong>2× or
+more</strong> what the same joint holds in edge peel, and peel failures
+are "much less predictable… crack propagation" [D, IHI,
+lugsdirect.com/PDF Documents/SMT-Power-Connector-Insights.pdf]. Their
+THT connectors resist torque "using mainly favorable compressive
+stresses" [D, same].</p>
+<p>So <strong>every same-side method is only as good as how it moves the
+load off the copper bond.</strong> Getting solder onto the joint from
+above is the easy half. The ranking below is on the hard half.</p>
+<p>Second point: PLAN-SMD.md says "pin-in-paste: never — it needs plated
+holes and mask, and the leads would stop the board lying flat." Read
+against this research:</p>
+<ul>
+<li><em>"Leads stop the board lying flat"</em>: solved when the lead
+tail ends flush with the bare face (§1.3). The plate then heats the lead
+directly, which helps.</li>
+<li><em>"Needs plating"</em>: half-true. Without a barrel there is no
+capillary hole fill [D, all PiP sources assume plated barrels: Würth
+ANP078, JLCPCB PiP guide, PCBSync]. What you get is an SMD-style fillet
+around a lead on the top pad. Electrically fine; mechanically it is an
+SMD joint and peels like one. With a rivet in the hole (§1.4) it becomes
+a real barrel again.</li>
+</ul>
+<hr />
+<h2 id="1-part-class--method-the-short-answer">1. Part class × method
+(the short answer)</h2>
+<table>
+<thead>
+<tr>
+<th>part</th>
+<th>best same-side route</th>
+<th>same reflow?</th>
+<th>load path off the copper</th>
+<th>fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pin headers, female sockets</strong> (hand-plugged)</td>
+<td>reverse-mounted THT, "plate as tile" (§2.3), LCP/PA9T housing, +
+rivets on end pins or glue</td>
+<td>yes, if housing is reflow-rated</td>
+<td>rivet flange / epoxy / staggered SMD legs</td>
+<td>SMD headers with staggered legs (§2.2)</td>
+</tr>
+<tr>
+<td><strong>JST / cable connectors</strong></td>
+<td>SMD side-entry version with solder tabs (JST PH/XH
+<code>-SM4-TB</code>) + laser tie-down slot</td>
+<td>yes</td>
+<td>zip-tie holds the cable, not the joint</td>
+<td>THT JST reverse-mounted, iron after reflow (PA66 housing, not
+reflow-rated)</td>
+</tr>
+<tr>
+<td><strong>big radial electrolytics</strong></td>
+<td>SMD V-chip if the value exists in that size; else lay radial flat,
+glue body, lap-solder bent leads with the iron after reflow</td>
+<td>V-chip yes, radial <strong>no</strong></td>
+<td>glue / tie</td>
+<td>conventional bare-face THT</td>
+</tr>
+<tr>
+<td><strong>TO-220</strong></td>
+<td>already settled in PLAN: D2PAK, or lay TO-220 flat with tab on a
+copper pad + legs bent (DIY D2PAK)</td>
+<td>yes (tab needs a lot of heat)</td>
+<td>the soldered tab is a large shear joint</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>power jack</strong></td>
+<td>panel-mount jack off-board + flying leads to pads + tie-down; or SMD
+barrel jack with pegs in unplated holes + glue</td>
+<td>yes (SMD jack)</td>
+<td>panel/enclosure takes the plug force</td>
+<td>conventional THT</td>
+</tr>
+<tr>
+<td><strong>screw terminals</strong></td>
+<td>Würth WR-TBL SMT with <strong>vertical</strong> screw (torque goes
+into shear)</td>
+<td>yes</td>
+<td>the screw torque is in rotary shear (IHI)</td>
+<td>off-board terminal / wires</td>
+</tr>
+<tr>
+<td><strong>XIAO</strong></td>
+<td>already settled: SMD castellated, flat</td>
+<td>yes</td>
+<td>—</td>
+<td>SMD female headers if it must be removable</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-ranked-solutions-best-first">2. Ranked solutions (best
+first)</h2>
+<h3
+id="21-laser-cut-tie-down-slots-take-the-pull-off-the-joint-completely">2.1
+Laser-cut tie-down slots: take the pull off the joint completely</h3>
+<p><strong>How:</strong> two slots (≈ 1.2 × 3 mm) on each side of every
+cable connector, cut by the B6 in the same outline job. A cable tie
+clamps the cable bundle (or the connector's crimp housing) to the board,
+so a pull on the cable lands on the FR4 between the slots and never on
+the solder. Variant: a 3D-printed or laser-cut clamp bracket screwed
+through two mounting holes. <strong>Who:</strong> strain relief is
+standard practice everywhere; the vendor guides say SMD contacts "rely
+solely on surface solder… vulnerable to cable pulls" and that
+through-hole anchor posts or tabs "transfer stress to the PCB itself"
+[D/vendor, tonful.com SMD pin headers guide; soulinconn.com]. I found no
+source pairing tie-down slots specifically with maskless laser boards
+[I]. <strong>Fit:</strong> perfect. Costs nothing, no heat, no plating,
+independent of how the part is soldered. It is what makes every other
+option below viable for things a hand pulls. <strong>Strength:</strong>
+limited by the tie and the FR4 web between slots; keep ≥ 2 mm of FR4
+between slot and board edge [I]. <strong>Coupon:</strong> the pull test
+in §6 with and without the tie. <strong>trilha:</strong> a
+<code>tiedown</code> feature (two slots, sized for a 2.5 mm or 3.6 mm
+tie) that can be attached to any connector footprint; exported in the
+outline layer; the checker warns when a pull-loaded part has no anchor
+(see §7).</p>
+<h3 id="22-use-the-smd-version-of-the-part-smd-native">2.2 Use the SMD
+version of the part (SMD-native)</h3>
+<p><strong>How:</strong> most "unavoidable" THT parts have a reflowable
+SMD twin:</p>
+<ul>
+<li><strong>SMD pin headers / female sockets</strong> with legs bent
+alternately left and right, so a pull loads one row in shear rather than
+peeling one edge [D, SparkFun SMD female headers "staggered
+surface-mount leg ends for stress relief",
+sparkfun.com/vertical-female-header-1x10-smd.html; A, the "lever effect
+is huge… SMD headers have sideways-bent pins, often alternating" comment
+on dangerousprototypes.com 2014]. Fischer Elektronik makes SMD female
+headers whose closed contact shell blocks solder wicking [D,
+fischerelektronik.de].</li>
+<li><strong>JST side-entry SMD</strong> <code>S*B-PH-SM4-TB</code>,
+<code>S*B-XH-SM4-TB</code>: SMD contacts plus two big solder tabs for
+retention [D, JST ePH.pdf, cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf;
+JLCPCB C295747].</li>
+<li><strong>Würth WR-TBL SMT terminal blocks</strong> (e.g. series 7097,
+5.0 mm, rising cage clamp, M3) [D, Mouser / Digi-Key WR-TBL pages].
+Choose vertical-screw orientations: IHI shows vertical screw torque is
+resisted in rotary shear, horizontal in peel, ≥ 2× difference [D,
+IHI].</li>
+<li><strong>SMD barrel jack</strong> (SparkFun PRT-12748 and similar)
+[D]; better with pegs/legs through holes [D, vistarelectronics barrel
+jack guide: "add mounting tabs or shell stakes"].</li>
+<li><strong>SMD electrolytics</strong>: Panasonic FK up to at least 12.5
+× 13.5 mm (1500 µF 16 V) [D, Farnell EEEFK1C152AQ]; larger SMD cans
+exist in other series but I did not verify sizes [I]. Nichicon allows
+one reflow, ≤ 230 °C at the can top [D, nichicon tec2 guidelines].</li>
+<li><strong>Mill-Max Sure-Hold SMT pins</strong> (1440/1460/1480:
+nail-head base with four grooves that wick solder): a single post
+reflowed onto a pad, to which a wire or a Mill-Max receptacle connects
+[D, mill-max.com sure-hold].</li>
+<li><strong>Würth WA-SMSI SMT steel spacers</strong> (reflowed M2.5/M3
+threaded standoffs): a screw anchor made in the same reflow, for a clamp
+bracket or a module [D, WA-SMSI datasheet + performance flyer on
+Digi-Key]. <strong>Fit:</strong> same reflow, board stays flat, nothing
+enters from the bare face. The risk is B1: every one of these is an SMD
+joint on laser copper and will peel under pull unless §2.1 or §2.6
+carries the load. <strong>Strength:</strong> forum users report SMD
+headers "surprisingly strong" in board-to-board use but weak to side
+load [A, modwiggler.com t=161840; groups.google sci.electronics.design].
+No measured numbers found. <strong>Coupon:</strong> JST PH-SM4-TB and a
+staggered SMD header on laser copper: pull straight up, pull sideways,
+with and without tie-down and glue. <strong>trilha:</strong> nothing new
+beyond "these are SMD" — the footprints exist in tscircuit/KiCad. Add
+pad pullback rules as for any SMD; make the solder tabs larger than the
+datasheet land (more peel area) [I].</li>
+</ul>
+<h3
+id="23-the-plate-is-the-tile-reverse-mounted-tht-reflowed-in-the-same-pass-reverse-pin-in-paste">2.3
+"The plate is the tile": reverse-mounted THT, reflowed in the same pass
+(reverse pin-in-paste)</h3>
+<p><strong>How:</strong> this is the most direct answer to the
+question.</p>
+<ol type="1">
+<li>Insert the THT part <strong>from the copper face</strong>. Body on
+the copper face, leads go down through the board.</li>
+<li>Lay the board on the plate. A standard 2.54 mm header has a ≈ 3 mm
+tail below the plastic; with 1.6 mm board the tails <strong>bottom out
+on the plate</strong> and the plastic rides ≈ 1.4 mm above the copper.
+The board still lies flat. (For longer tails: flush-cut to 1.6 mm before
+assembly, or pre-cut leads to length with a jig.)</li>
+<li>Before inserting: paste (overprinted, or a solder ring, §2.8) on the
+pad around each hole.</li>
+<li>Reflow. The paste wets lead and pad in the 1.4 mm gap under the
+plastic. The lead tip touches the plate, so the lead is the hottest
+metal in the joint — good wetting [I]. The trick for steps 1–2 is
+documented by hand: "Lay the board down copper side up on a flat piece
+of glass or ceramic (a piece of tile works well), then place the header
+with the pins bottoming out on the flat surface. This should create
+enough of a gap to solder in with a small tip," plus epoxy for strength
+[A, allaboutcircuits.com "Soldering header socket on copper side of
+single sided board" thread, via search summary; the page itself returns
+403]. Replacing the tile with the hot plate is my step [I]. Related:
+"For SS boards you may be able to push the pins flush into the plastic
+strip" [A, electro-tech-online.com "DIY PCB's: headers on topside"].
+<strong>The gate — housing temperature:</strong> standard PBT headers
+are "not recommended for reflow" (Sullins PCN) and PBT's soldering limit
+is ≈ 200 °C [D, CJT/LCSC plastics guide, lcsc.com/blog/?p=613]. Your
+Sn63 peak is 205–215 °C: PBT is at or over its limit.
+<strong>Same-reflow needs LCP, PA9T, PA6T or a THR-rated part</strong>
+(LCP/6T/9T rated 260 °C) [D, same + Molex Mini-Fit RTC LCP 260 °C]. JST
+XH housings are PA66 and JST says most of its THT headers cannot take
+reflow [D, JST eXH datasheet; Wikipedia JST connector]. <strong>And the
+housing sees more than the paste peak:</strong> in this method the tails
+touch the plate, so the pins carry plate-surface heat straight into the
+plastic, and PLAN already notes the copper face lags the plate. The
+number to compare a housing against is nearer the <strong>plate
+setpoint</strong> than the 205–215 °C pad peak [I]. That makes PBT a
+clear no and keeps the LCP/PA9T-only rule; measure it (thermocouple on
+the housing, coupon P2). Radial electrolytics: never reflow [D,
+Chemi-Con: "only use chip type capacitors for reflow"].
+<strong>Fit:</strong> no plating needed for the electrical joint; no
+bare-face entry; no protruding leads; same reflow. The joint hides under
+the body, so pads must extend 1–1.5 mm <strong>outside</strong> the body
+outline ("dog-bone" pad) for paste, inspection and iron access [I].
+<strong>Strength:</strong> this is an SMD fillet on a lead. Pull on the
+body peels the pad (§0). It <strong>must</strong> be paired with §2.1,
+§2.4 or §2.6. Without them it is worse than conventional THT.
+<strong>Second risk — solder running down the pin:</strong> the pin
+wets, the unplated FR4 wall does not, and the hottest point is the tip
+on the plate. Molten solder may wick <em>down</em> the pin through the
+clearance and leave a starved top fillet plus a blob on the plate [I].
+Keep the hole tight (pin + 0.10–0.15 mm) to limit it.
+<strong>Coupon:</strong> 1×4 header, LCP vs PBT housing, plate profile
+as planned, thermocouple on the pad <strong>and</strong> on the housing:
+does the housing survive, does the fillet form in the 1.4 mm gap, did
+solder migrate to the tip/plate, does the board sit flat. Then the pull
+test. <strong>trilha:</strong> new face value <code>tht-copper</code>
+(body on copper face, joint on copper face); a lead-trim length on the
+assembly sheet ("tail ≤ 1.6 mm"); dog-bone pad generation; a
+housing-temperature field per part checked against the profile peak;
+stencil apertures overprinted for these pads (the PiP rule of thumb is
+~2× final solder volume in wet paste [D, JLCPCB PiP guide]).</li>
+</ol>
+<h3
+id="24-copper-rivets-as-anchors-pseudo-plating-flange-on-the-bare-face">2.4
+Copper rivets as anchors (pseudo-plating), flange on the bare face</h3>
+<p><strong>How:</strong> a hollow copper rivet goes through the pad
+hole, <strong>flange on the bare face</strong>, flared end on the copper
+pad. The lead of a reverse-mounted part goes inside the rivet. Paste or
+the iron fills the barrel; the flared end is soldered to the pad. A pull
+on the body now puts the <strong>bare-face flange in compression against
+the FR4</strong>, the copper pad is clamped by the flare, and solder in
+the barrel gives a real hole fill. This turns §2.3 from a peel joint
+into something close to a plated joint. <strong>Who:</strong></p>
+<ul>
+<li>Bungard copper rivets DIN 7340 A, ID/OD 0.4/0.6 to 1.5 mm; drill =
+OD + 0.1 mm [D, bungard.de; pcbprototyping.com].</li>
+<li>LPKF EasyContac: "the hole can still be populated with a component
+lead if required before soldering" [D, LPKF store via search]. Illinois
+shop table: rivet OD 0.8/1.0/1.4/1.6 mm → hole 0.9/1.1/1.5/1.7 mm, min
+pad 1.4/1.7/2.5/2.7 mm [D, ece.illinois.edu prototyping
+guidelines].</li>
+<li>MIT fab: 1.0 mm rivets take a header pin; best hole 1.50–1.55 mm
+(1.53 optimum); "you must still solder to these rivets" [D,
+fab.cba.mit.edu/classes/863.16/doc/tutorials/PCB_Rivets].</li>
+<li>M0.9 × 2.5 mm hollow rivets, 1.94 mm flange, sized to flare over 1.6
+mm FR4 [D, probots.co.in]. Note the 0.3 mm wall: ID ≈ 0.3 mm, so a lead
+will <strong>not</strong> fit. That one is a via rivet, not a lead rivet
+— don't buy it for headers [I, from the listed dimensions].</li>
+<li>Fortex PTH400 hand press, max board 1.6 mm [D, RS].</li>
+<li>Japanese 打込スルーホール (brass eyelets, 1.6–1.8 mm boards) [D,
+originalmind.co.jp/goods/07913]; Sunhayato スルピンキット (0.8 mm
+through-pins) [A, two Japanese blogs].</li>
+<li>German users: rivets must still be soldered; crimp alone is not
+gas-tight and oxidises over years [A, mikrocontroller.net
+"LowCost-Durchkontaktierung mit Bungard-Nieten", topic 178465].</li>
+<li>IPC-7721 has eyelet procedures for hole repair (funnel/flat flange;
+flange length 0.020–0.035″ more than board thickness) [D,
+intertronics.co.uk eyelets page, IPC 7711/7721 preview]. Using the rivet
+as a <strong>mechanical anchor for a reverse-mounted part</strong> on a
+single-sided board: I found nobody describing exactly this [I].
+<strong>Fit problems and fixes:</strong></li>
+<li><em>The flange stands 0.1–0.2 mm proud of the bare face, so the
+board rocks on the plate.</em> Laser-engrave a
+<strong>counterbore</strong> in the bare FR4 (≈ flange Ø + 0.2, depth =
+flange thickness) before setting the rivet, so the flange sits flush [I
+— the B6 already engraves FR4; must not char the laminate around the
+hole]. Or put a graphite/ silicone thermal sheet between board and
+plate.</li>
+<li><em>Pitch — the copper face decides:</em> a 1.4–1.5 mm OD rivet
+needs a ≈ 2.5 mm pad [D, Illinois table]. At 2.54 mm pitch two such pads
+leave ≈ 0.04 mm, far under the proven 0.171 mm floor (and copper grows
+when cut). <strong>Adjacent riveted pins are impossible on this
+process</strong>, not just risky [I, arithmetic]. On the bare face the
+~1.9–2.0 mm flanges would also sit ≈ 0.5 mm apart and solder could
+bridge them. So rivet only the <strong>end pins</strong> of a header
+(with the neighbour's pad necked down), or add two dedicated anchor
+holes beside the connector. At 2.0 mm (JST PH) pitch, don't rivet signal
+pins at all.</li>
+<li><em>Hole size:</em> header pin 0.64 mm square (0.9 mm diagonal)
+needs ID ≥ 1.0 mm → OD ≈ 1.4–1.5 mm → hole 1.5–1.55 mm, pad ≥ 2.5 mm [D,
+MIT + Illinois]. <strong>Bonus — B1 fix:</strong> a rivet through a pad
+clamps it to the laminate. The same trick protects any pad that will be
+reworked [I]. <strong>Coupon:</strong> rivets set in laser-cut holes
+(does the laser hole hold a rivet the way a drilled one does? — MIT
+found ±0.03 mm matters), counterbore depth, then the pull test with a
+reverse-mounted header riveted on its end pins. <strong>trilha:</strong>
+a <code>rivet</code> attribute per pad (rivet size → hole = OD + 0.1,
+min pad from the Illinois table); a counterbore layer on the bare face
+(its own LightBurn layer, engraved from the bare side → needs the flip
+registration the outline already uses); the gap check run with the
+<strong>enlarged rivet pad</strong> on the copper face (that is what
+fails first), plus flange-to-flange spacing on the bare face.</li>
+</ul>
+<h3
+id="25-bend-the-leads-turn-the-tht-part-into-an-smd-part-gull-wing-lap-joint">2.5
+Bend the leads: turn the THT part into an SMD part (gull-wing, lap
+joint)</h3>
+<p><strong>How:</strong> trim and bend leads so they lie on copper-face
+pads; no hole. Headers laid flat with pins over the board edge and the
+plastic flush with the edge [A, dangerousprototypes.com 2014, comment by
+Robert Ogburn]; DIP legs bent out, trimmed and folded flat [A, same,
+comment by Steve]; Fab Academy labs routinely convert THT headers to SMD
+when the SMD part is missing ("modify an 8 pin THT header") [A,
+fabacademy.org 2024 Skylab Quentorres page]. IPC-A-610 has acceptance
+criteria for "round or flattened (coined) gull-wing" leads (side joint
+length etc.) [D, IPC-A-610E table of contents; numbers not retrieved].
+TO-220 laid flat with the tab soldered = what D2PAK is [D, KiCad forum;
+Wikipedia TO-220]; bend radius per onsemi SOLDERRM [D].
+<strong>Fit:</strong> same reflow, flat board. Already in PLAN as "odd
+parts". <strong>Strength:</strong> worst of all for pull on headers
+("load on the header can delaminate traces"; "headers can bend over and
+strip copper" [A, dangerousprototypes comments]); fine for TO-220 tabs
+and parts that nothing pulls. <strong>Coupon:</strong> TO-220 tab on a
+large copper pad on the plate: does the tab reach liquidus before the
+small parts overheat? <strong>trilha:</strong> "formed lead" footprints
+(lap pad, length ≥ 3× lead Ø [I], pending IPC numbers).</p>
+<h3 id="26-glue--staking-under-the-body">2.6 Glue / staking under the
+body</h3>
+<p><strong>How:</strong> a dot of epoxy or SMT adhesive under the
+connector body (before reflow if it is a heat-cure SMT glue; after
+reflow if a 2-part epoxy), or an epoxy fillet along the body edge after
+reflow. Edge and corner bonding "reduce stresses in sensitive
+connections" [D/vendor, hoenle.com]; corner bonding is said to move peel
+stress into the polymer, 3–10× drop/vibration life [A, rfessentials
+glossary]. Hand builds of top-side headers say glue was needed after a
+trace lifted [A, dangerousprototypes "KH"]; 5-minute epoxy on Manhattan
+pads "very robust… 20 years" while CA-glued pads came loose on
+resoldering [A, ampgarage.com Manhattan thread]. <strong>Fit:</strong>
+easy, no heat. On bare burnt FR4 the glue grips the laminate directly
+(no mask in between) — better than on masked boards [I]. Flux residue
+under the glue must be cleaned first [I]. <strong>Strength:</strong> the
+glue carries the peel; probably the cheapest way to make §2.3 usable
+[I]. <strong>Coupon:</strong> in the pull test. <strong>trilha:</strong>
+an assembly-sheet note "stake" per part; a keep-out of 1 mm around the
+body edge so glue doesn't flow onto fine-pitch pads [I].</p>
+<h3 id="27-two-passes-same-side-plate-for-smd-then-tht-from-above">2.7
+Two passes, same side: plate for SMD, then THT from above</h3>
+<p><strong>How:</strong> reflow SMDs; then insert reverse-mounted THT
+(non-reflowable housings, electrolytics, JST XH) from the copper face
+and solder by iron or hot air from above, with the board on a spacer
+frame so the lead tails can poke out. This is PLAN's "after reflow" with
+the bodies moved to the copper face — not the same reflow, but nothing
+is entered from the bare face. Gap for the iron: same 1.4 mm "tile"
+trick. <strong>SnBi second plate pass?</strong> A Sn42Bi58 paste melts
+at 138 °C, so a second plate pass peaking ≈ 165–175 °C does not remelt
+the Sn63 (183 °C) joints [D, JLCPCB low-temp paste guide; Microchip
+low-temperature soldering note]. Caveats: SnBi is brittle (bad under
+pull) [D, JLCPCB]; <strong>never let Sn63 and SnBi meet on one
+pad</strong> — "Sn63Pb37 should never be mixed with Sn-Bi" [D, JLCPCB]
+(the Sn-Pb-Bi phase melts near 96 °C [I, from memory, consistent with
+that warning]); and it spends another heat cycle (B2).
+<strong>Fit:</strong> robust and boring; it is the fallback for anything
+not reflow-rated. <strong>trilha:</strong> a <code>pass</code> field per
+part (1 = plate, 2 = iron/hot air, 2b = SnBi plate) driving the two
+assembly sheets.</p>
+<h3 id="28-solder-rings--preforms-instead-of-paste-for-the-tht-pins">2.8
+Solder rings / preforms instead of paste for the THT pins</h3>
+<p><strong>How:</strong> a solder washer dropped over each lead adds
+pure metal (paste is ~50 % flux by volume). Industrial: Alpha Exactalloy
+flux-cored washers for hole fill [D, macdermidalpha.com]; Indium washers
+down to 0.38 mm ID / 0.63 mm OD [D, EDN via search]; PCBWay describes
+paste around the hole plus a preform just outside the annular ring [D,
+pcbway.com PiP with preforms]. Hobby version: wind solder wire round a 1
+mm drill bit and cut into rings [I]. <strong>Fit:</strong> solves the
+"not enough paste for a lead joint" problem of §2.3 without a step
+stencil. <strong>Coupon:</strong> paste-only vs paste + wound ring on
+the reverse-mounted header.</p>
+<h3
+id="29-carrier-plate-with-reliefs-let-leads-stick-out-during-the-plate-reflow">2.9
+Carrier plate with reliefs: let leads stick out during the plate
+reflow</h3>
+<p><strong>How:</strong> a 3–5 mm aluminium plate on the hot plate,
+drilled with clearance holes/pockets where lead tails or THR pins come
+through. Heat still flows into the board everywhere else. Wave/reflow
+pallets do the same with machined pockets [D, IPC paper on pallet pocket
+shielding, electronics.org E10&amp;S29_01; a USPTO pallet patent
+describes heating the pallet from the back so a connector isn't heated
+directly]. A 3 mm aluminium plate on a hot plate for even heat is common
+[D, Hackaday "Tools of the trade: reflow"; repo.hu pcb-rnd pool].
+<strong>Fit:</strong> lets you use normal-length leads and real THR
+parts in the same reflow. Must be drilled, not lasered: a 60 W MOPA is
+"generally limited to very thin materials, &lt;0.5 mm" for cutting [A,
+LightBurn forum]. <strong>Cost:</strong> one plate per board layout (or
+a universal grid plate with holes on 2.54 mm and spring pins) [I]. Plate
+mass slows the ramp; measure with the thermocouple on a copper pad as
+PLAN says.</p>
+<hr />
+<h2 id="3-crazy-but-maybe">3. Crazy but maybe</h2>
+<ul>
+<li><strong>The board edge is the connector (card-edge
+fingers).</strong> Laser-cut a tongue on the board outline, copper
+fingers on it, and plug a card-edge socket on the cable side. No part,
+no solder joint, no pull on any pad. Bare copper fingers survive "10–20
+engagements" on ENIG in hobby use; hard gold is the real spec [A, KiCad
+forum "PCB card edge manufacturing"; EEVblog "PCB tracks into
+connector"]. Bare laser copper will oxidise — tin it (hot-air level with
+the iron) or accept few insertions [I]. Single-sided card-edge sockets
+exist in 3.96 / 2.54 mm [I]. Strong candidate for art pieces that are
+plugged once.</li>
+<li><strong>Wire ferrules as rivets.</strong> Bootlace ferrules
+(Aderendhülsen) stripped of plastic, pushed through, flared with a
+centre punch, trimmed, tinned: "under a minute per rivet once
+practised"; some ferrules are not solderable, file-test first [A,
+datagor.ru "Металлизация… кабельными наконечниками"]. Cheap source of
+1.1–2 mm copper tubes for §2.4.</li>
+<li><strong>Copper tape wrapped through a slot.</strong> The Russian
+foil-tube idea [A, datagor comments] in laser form: cut a 2 mm
+copper-tape tab, push it through a laser slot, fold it flat on the bare
+face, solder it to the copper pad on top. Gives a solderable patch on
+the bare face and a mechanical "staple" holding the pad [I]. Adhesive
+must take the plate temperature (Kapton-backed tape, not the usual
+acrylic) [I].</li>
+<li><strong>Wire staples as pad tie-downs (anti-B1).</strong> A U of 0.5
+mm tinned copper wire through two small holes either side of a pad, legs
+clinched flat on the bare face (in a laser-engraved groove so the board
+stays flat), the bight soldered over the pad. NASA workmanship: clinched
+length ≥ ½ the largest pad dimension [D, workmanship.nasa.gov]. Using it
+as a pad anchor is [I].</li>
+<li><strong>Turret / swage terminals (tube-amp world).</strong> Keystone
+swage turrets are staked into a hole with a TL-1 tool [D, Keystone
+1562/1593 listings]; the flare on the far face takes the pull, wires and
+leads solder to the post on top. Eyelet-board amps solder leads into
+eyelets from the component side [A, forum.pedalpcb.com eyelet thread]. A
+turret per cable wire is a heavy-duty same-side terminal [I].</li>
+<li><strong>Magnetic pogo / spring contacts (SMD).</strong> A magnetic
+connector releases long before the pads would peel; spring contacts take
+compression only [I]. Good for removable art modules.</li>
+<li><strong>FFC/ZIF SMD connectors.</strong> The latch holds the cable;
+the solder sees almost no pull [I].</li>
+<li><strong>Conductive epoxy in the hole</strong> as a pseudo-barrel.
+Reported as a via option at home, below wire and rivets in reliability
+[A, EDN China "在家制作高质量双面PCB"]. Not structural.</li>
+<li><strong>Blind-ablated vias with solder-filled holes</strong> (KiCad
+forum fiber-laser user, untested by him) [A, forum.kicad.info "Making
+double sided PCB vias with fibre laser"]. Interesting if you ever go
+two-sided.</li>
+</ul>
+<hr />
+<h2 id="4-rejected-and-why">4. Rejected, and why</h2>
+<ul>
+<li><strong>Classic pin-in-paste counting on barrel fill.</strong> No
+barrel, no capillary fill; every PiP source assumes ≥ 25 µm plated walls
+[D, bestpcbs PiP rules; Würth ANP078]. Only the top-fillet variant
+(§2.3) or the riveted one (§2.4) survives.</li>
+<li><strong>Reflowing upside-down (copper face to the plate).</strong>
+It would crush the SMD parts. The 30 g/in² surface-tension rule [D,
+Flextronics paper on mikrocontroller.net; LCSC blog] applies to ovens,
+not contact plates.</li>
+<li><strong>Reflowing radial electrolytics or PBT/PA66
+housings.</strong> Manufacturers forbid it [D, Chemi-Con, Nichicon,
+Sullins PCN, JST].</li>
+<li><strong>Press-fit / compliant pins.</strong> Need plated holes with
+tight tolerance; in bare FR4 they only crack the laminate and make no
+contact [I].</li>
+<li><strong>Laser-cutting the aluminium carrier plate.</strong> 60 W
+MOPA cuts &lt; 0.5 mm practically [A, LightBurn forum]. Drill it
+instead.</li>
+<li><strong>Crimped rivets without solder.</strong> Not gas-tight,
+oxidise over years [A, mikrocontroller.net].</li>
+<li><strong>In-studio electroplating of holes (LPKF Contac S4 /
+ProConduct).</strong> Real through-plating, but chemistry, cost, and it
+plates a hole on a board that has copper on only one face [D, lpkf.com].
+Out of scope.</li>
+<li><strong>Same-side THT with nothing carrying the pull.</strong>
+Documented to lift traces [A, dangerousprototypes]; physically worse
+than conventional THT on laser copper (§0).</li>
+</ul>
+<hr />
+<h2 id="5-recommended-path">5. Recommended path</h2>
+<ol type="1">
+<li>Default every cable connector to <strong>SMD-native + tie-down
+slot</strong> (§2.1 + §2.2).</li>
+<li>For headers/sockets that must be THT: <strong>reverse-mounted,
+plate-as-tile</strong> (§2.3), LCP/PA9T housings only, with
+<strong>rivets on the two end pins</strong> and/or <strong>epoxy
+stake</strong> (§2.4, §2.6).</li>
+<li>Anything not reflow-rated: <strong>second pass by iron</strong>,
+bodies still on the copper face (§2.7).</li>
+<li>Keep conventional bare-face THT as the strength reference until the
+pull test says otherwise.</li>
+</ol>
+<h2 id="6-coupon-day-b6--plate-centred-on-a-pull-test">6. Coupon day (B6
++ plate), centred on a pull test</h2>
+<p>No source gave numbers for anything on unplated laser copper, so
+measure. A luggage scale or a cheap spring scale and a loop of wire
+through a mated connector is enough.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>coupon</th>
+<th>measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>conventional THT 1×4 header, bare-face body, iron joint</td>
+<td>pull-off force, straight up and 45° sideways (the reference)</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>reverse-mounted header, plate-as-tile, no anchor</td>
+<td>same + does LCP survive, does PBT deform (thermocouple on the
+housing)</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>P2 + epoxy stake</td>
+<td>same</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>P2 + rivets on the end pins, counterbored flange</td>
+<td>same + board flatness on the plate</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>JST PH-SM4-TB on laser copper, no tie</td>
+<td>same</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>P5 + tie-down slots</td>
+<td>same (should be limited by the tie)</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>staggered SMD header</td>
+<td>same</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>rivets in laser-cut holes: 1.45 / 1.50 / 1.55 / 1.60 mm</td>
+<td>does the rivet hold; does the barrel wet</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>counterbore depth 0.10 / 0.15 / 0.20 mm</td>
+<td>flush flange, FR4 char</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>solder fill in the 1.4 mm gap: paste only vs paste + wound ring;
+hole = pin + 0.10 / 0.15 / 0.25 mm</td>
+<td>fillet shape, voids, solder migrated down to the tip / plate</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>TO-220 tab on 15 × 15 mm pad on the plate</td>
+<td>time to wet vs small parts</td>
+</tr>
+</tbody>
+</table>
+<p>Record failure mode each time: pad peeled, trace tore, solder
+cracked, lead pulled out of solder, laminate broke. That mode is what
+the checks will be written from.</p>
+<h2 id="7-what-trilha-would-need">7. What trilha would need</h2>
+<ul>
+<li><strong>Face per part</strong> (already step 1 of PLAN) grows a
+third value: <code>smd-copper</code>, <code>tht-bare</code> (classic),
+<code>tht-copper</code> (body on copper face, joint on copper
+face).</li>
+<li><strong>Pass per part:</strong> 1 plate · 2 iron · 2b SnBi plate.
+Drives the two assembly sheets.</li>
+<li><strong>Lead-trim length</strong> printed on the sheet for
+<code>tht-copper</code> (≤ 1.6 mm, or "bottoms on plate").</li>
+<li><strong>Dog-bone pads</strong> for <code>tht-copper</code>: pad
+extends outside the body outline for paste and iron.</li>
+<li><strong>Housing temperature</strong> per part, checked against the
+<strong>plate setpoint</strong> (not the pad peak) for
+<code>tht-copper</code> parts whose tails touch the plate; refuse
+<code>tht-copper</code> + pass 1 when the housing is PBT/PA66 or
+unknown.</li>
+<li><strong>Rivet attribute per pad:</strong> rivet size → drill = OD +
+0.1 mm, min pad from the Illinois table; a <strong>bare-face counterbore
+layer</strong> (separate LightBurn layer, needs flip registration); the
+copper gap check run on the enlarged rivet pads, plus flange spacing on
+the bare face.</li>
+<li><strong>Tie-down feature</strong> attachable to a connector, cut
+with the outline.</li>
+<li><strong>Stencil:</strong> overprint apertures for
+<code>tht-copper</code> pads (≈ 2× solder volume), area-ratio check as
+planned.</li>
+<li><strong>Checker warning:</strong> any pull-loaded part (connector,
+jack, terminal, header) on the copper face with no anchor (tie-down,
+rivet, stake, peg) → warn. This replaces PLAN's blanket "never
+pin-in-paste" row with a conditional one.</li>
+<li><strong>3D:</strong> <code>tht-copper</code> bodies sit on the
+copper face raised by the gap (1.4 mm for headers), tails flush with the
+bare face; rivet flanges drawn on both faces.</li>
+</ul>
+<hr />
+<h2 id="8-search-terms-tried-and-what-each-gave">8. Search terms tried
+and what each gave</h2>
+<table>
+<thead>
+<tr>
+<th>language / venue</th>
+<th>terms</th>
+<th>yield</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EN general</td>
+<td>"single sided PCB through-hole components mounted on copper side
+soldered same side"</td>
+<td>only textbook "THT on non-copper side"; confirms nothing documents
+same-side THT as a standard</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"pin in paste unplated holes single sided intrusive reflow";
+"non-plated through hole reflow fillet"</td>
+<td>everything assumes plated barrels; no NPTH data at all</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"solder preform rings through-hole reflow THT washers"; "Indium
+solder washers"</td>
+<td>Alpha Exactalloy, PCBWay, Indium sizes — good</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"Bungard copper rivets…", "LPKF EasyContac", "copper hollow rivets
+M0.9", "fiber laser PCB vias rivets"</td>
+<td>rich: Bungard, MIT fab, Illinois, Probots, Fortex, KiCad fibre-laser
+thread, Hackaday</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"solder pin headers on component side… slide plastic spacer";
+"headers on topside"</td>
+<td>dangerousprototypes (best anecdotal source), electro-tech (403),
+allaboutcircuits tile trick (403, summary only)</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"surface mount pin header pull strength"</td>
+<td>vendor guides + modwiggler/usenet anecdotes; no numbers</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"Würth THR connector… non-plated", "IPC-A-610 lap joint / coined
+leads", "J-STD-001 unsupported holes"</td>
+<td>Würth ANP078 (plated only); IPC sections located but numbers
+paywalled; NASA clinch rule</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"hot plate reflow through hole spacer jig", "reflow pallet
+pockets"</td>
+<td>pallets/pockets documented for wave/reflow; nobody does it on a
+hobby plate</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"radial electrolytic reflow", "PBT PA9T LCP reflow", "JST XH
+reflow"</td>
+<td>clear manufacturer no's; housing temperature table</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"TO-220 bent leads surface mount tab"</td>
+<td>D2PAK equivalence, onsemi bend rules</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"SMD screw terminal / barrel jack", "Phoenix PTSM", "WR-TBL"</td>
+<td>WR-TBL SMT exists; no pull data</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"SnBi second pass after Sn63"</td>
+<td>JLCPCB step-soldering + "never mix with Sn63"; Microchip note</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"fab academy … through hole … single sided", "Quentorres"</td>
+<td>Fab Academy converts THT headers to SMD; rivets for vias; nobody
+reverse-mounts</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"eyelet board", "Keystone swage turret", "Manhattan style"</td>
+<td>tube-amp and QRP practice: same-side leaded joints, glue/epoxy for
+strength</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"IPC-7721 eyelet", "edge bonding / corner staking", "card edge
+DIY"</td>
+<td>eyelet repair dims; staking claims; card-edge plating debate</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"Mill-Max SMT pins", "Würth WA-SMSI", "upside down reflow 30 g/in²",
+"copper peel strength hot"</td>
+<td>Sure-Hold pins, SMT standoffs, second-side rule, peel baselines (no
+hot data)</td>
+</tr>
+<tr>
+<td>EN</td>
+<td>"60 W MOPA cut 1 mm aluminium"</td>
+<td>LightBurn forum: impractical &gt; 0.5 mm</td>
+</tr>
+<tr>
+<td>DE</td>
+<td>"einseitige Platine bedrahtete Bauteile auf der Lötseite bestücken";
+"Durchkontaktierungsnieten… Hohlnieten"</td>
+<td>mikrocontroller.net: one-sided = THT other side, few exceptions, low
+part height on Lötseite; rivets must be soldered (thread pages 403)</td>
+</tr>
+<tr>
+<td>ZH</td>
+<td>"单面板 直插元件 贴片面 焊接 插件 反贴"; "通孔回流焊 单面板
+非金属化孔"; "自制PCB 铆钉 过孔 激光"</td>
+<td>process flows (SMT then wave), THR needs ~30× SMT solder, rivets in
+China ≥ 1 mm OD, conductive epoxy option; nothing on reverse
+mounting</td>
+</tr>
+<tr>
+<td>JA</td>
+<td>"片面基板 部品面 はんだ付け…"; "基板 ハトメ スルーホール 自作"</td>
+<td>brass 打込スルーホール eyelets, Sunhayato スルピン; nothing on
+reverse mounting</td>
+</tr>
+<tr>
+<td>RU</td>
+<td>"radiokot выводные детали со стороны дорожек"; "пустотелые заклёпки
+переходные отверстия"</td>
+<td>ferrule-rivet method (datagor), wire rivets, foil tube; one radiokot
+remark "SOT-23 can be soldered on the track side"</td>
+</tr>
+</tbody>
+</table>
+<p>Not reached: r/PrintedCircuitBoard, r/fiberlasers, B站 video
+descriptions, elecfans, 嘉立创 forum directly (search engine returned
+none of them for these terms). Several forum pages (electro-tech-online,
+allaboutcircuits, mikrocontroller.net) returned 403 to the fetcher;
+their content above comes from search-engine summaries and is marked
+[A].</p>
+<h2 id="9-sources">9. Sources</h2>
+<ol type="1">
+<li>IHI Connectors, <em>SMT Power Wire Connector Insights</em> —
+lugsdirect.com/PDF Documents/SMT-Power-Connector-Insights.pdf</li>
+<li>JLCPCB, copper peel strength —
+jlcpcb.com/blog/pcb-copper-peel-strength</li>
+<li>JLCPCB, pin-in-paste guide —
+jlcpcb.com/blog/pin-in-paste-through-hole-reflow-stencil-guide</li>
+<li>JLCPCB, low-temperature Sn-Bi paste —
+jlcpcb.com/blog/low-temperature-solder-paste-sn-bi-guide</li>
+<li>Microchip, low-temperature soldering — onlinedocs.microchip.com
+(GUID-D882D5ED…)</li>
+<li>Würth ANP078, WE-RJ45 THR — we-online.com/catalog/media/o180061v410
+ANP078_EN_a.pdf</li>
+<li>PCBWay, PiP with preforms —
+pcbway.com/blog/Engineering_Technical/Pin_in_Paste_using_Solder_Preforms_PCBs.html</li>
+<li>MacDermid Alpha Exactalloy washers —
+macdermidalpha.com/assembly-solutions/products/solder-preforms/alpha-exactalloy-washers-hole-fill</li>
+<li>bestpcbs PiP design rules —
+bestpcbs.com/blog/2026/07/pin-in-paste/</li>
+<li>Dangerous Prototypes, soldering headers without drilling holes —
+dangerousprototypes.com/blog/2014/10/10/soldering-headers-without-drilling-holes/</li>
+<li>allaboutcircuits, header socket on copper side of single sided board
+—
+forum.allaboutcircuits.com/threads/soldering-header-socket-on-copper-side-of-single-sided-board.45991/</li>
+<li>electro-tech-online, DIY PCBs headers on topside —
+electro-tech-online.com/threads/diy-pcbs-headers-on-topside.41550/</li>
+<li>MIT fab, PCB rivets —
+fab.cba.mit.edu/classes/863.16/doc/tutorials/PCB_Rivets</li>
+<li>Illinois ECE shop prototyping guidelines —
+ece.illinois.edu/about/eshop/prototyping-guidelines</li>
+<li>Bungard rivets —
+bungard.de/de/produkte-verbrauch/verbrauchsmaterial/durchkontaktier-nieten
+;
+pcbprototyping.com/bungard-elektronik/products/consumables/rivets/</li>
+<li>Probots M0.9 × 2.5 rivets —
+probots.co.in/m0-9-x-2-5mm-copper-hollow-pcb-rivet-20pcs-pack.html</li>
+<li>Fortex PTH400 tools — rs-online.com (2157018, 2157021)</li>
+<li>Hackaday, DIY through-hole plating like a boss —
+hackaday.com/2015/02/25/diy-through-hole-plating-like-a-boss/</li>
+<li>Hackaday, perfecting 20 minute PCBs with laser —
+hackaday.com/2025/01/05/perfecting-20-minute-pcbs-with-laser/</li>
+<li>KiCad forum, double-sided vias with fibre laser —
+forum.kicad.info/t/making-double-sided-pcb-vias-with-fibre-laser/60566</li>
+<li>mikrocontroller.net topics 249960, 184983, 178465, 73053</li>
+<li>datagor.ru, hole metallisation with cable ferrules —
+datagor.ru/practice/diy-tech/2474-metallizaciya-otverstiy-pechatnoy-platy.html</li>
+<li>Original Mind 打込スルーホール — originalmind.co.jp/goods/07913 ;
+Sunhayato スルピン blogs (jp1khy.air-nifty.com 2020/07)</li>
+<li>EDN China, home double-sided PCB —
+ednchina.com/article/8890.html</li>
+<li>SparkFun SMD female headers —
+sparkfun.com/vertical-female-header-1x10-smd.html ; SMD barrel jack
+PRT-12748</li>
+<li>Fischer Elektronik SMD female headers — fischerelektronik.de (press
+release)</li>
+<li>JST PH datasheet (SM4-TB) —
+cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf ; JST eXH datasheet</li>
+<li>Würth WR-TBL —
+digikey.com/en/product-highlight/w/wurth-electronics/wr-tbl-terminal-blocks</li>
+<li>Würth WA-SMSI SMT spacers + performance flyer —
+mm.digikey.com/…/WA-SMSx_Performance_Flyer.pdf</li>
+<li>Mill-Max Sure-Hold SMT pins —
+mill-max.com/products/new/sure-hold-surface-mount-pcb-pins</li>
+<li>LCSC/CJT connector plastics guide — lcsc.com/blog/?p=613 ; Sullins
+PBT PCN (futureelectronics)</li>
+<li>Chemi-Con precautions —
+chemi-con.com/wp-content/uploads/2021/04/Precautions-and-Guidelines-for-Aluminum-Electrolytic-Capacitors.pdf
+; Nichicon tec2</li>
+<li>Panasonic FK 1500 µF 12.5 × 13.5 — farnell EEEFK1C152AQ</li>
+<li>onsemi SOLDERRM; Nexperia AN11172; KiCad forum TO-220 as
+heatsink</li>
+<li>Second-side reflow 30 g/in² —
+mikrocontroller.net/attachment/345860/Component_Candidacy_of_Second_Side_Reflow_with_Lead-Free_Solder.pdf</li>
+<li>IPC pallet pocket paper —
+electronics.org/system/files/technical_resource/E10&amp;S29_01.pdf</li>
+<li>Hackaday tools of the trade: reflow; repo.hu pcb-rnd smd_reflow;
+RepRap HotplateReflowTechnique</li>
+<li>Hoenle edge/corner bonding —
+hoenle.com/products-solutions/applications/bonding-potting/pcb/edge-bonding-and-corner-bonding/</li>
+<li>NASA workmanship, through-hole soldering (clinch) —
+workmanship.nasa.gov</li>
+<li>Intertronics eyelets for PTH repair —
+intertronics.co.uk/product/eyelets-pcb-plated-through-hole-repair/</li>
+<li>Fab Academy: Quentorres (Skylab 2024), Charlotte/Bucknell rivet
+notes</li>
+<li>Manhattan / ugly construction —
+hackaday.com/2016/05/04/getting-ugly-dead-bugs-and-going-to-manhattan/ ;
+ampgarage.com Manhattan thread</li>
+<li>pedalpcb eyelet-board thread; Keystone swage turret listings</li>
+<li>KiCad forum card-edge; EEVblog "PCB tracks into connector"</li>
+<li>LightBurn forum, 60 W MOPA cutting metal</li>
+<li>modwiggler SMD pin headers; sci.electronics.design SMT vs THT
+strength</li>
+</ol>
+<p class="foot">THT-SAME-SIDE.md</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+ "name": "Schottky diode, DO-41 axial (1N5819)",
+ "search": "1N5819 DO-41 dimensions",
+ "photos": [],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "leads",
+   "pitch 10.16 lying flat (gambiarra)"
+  ],
+  [
+   "band",
+   "cathode"
+  ]
+ ],
+ "identity": {
+  "maker": null,
+  "mpn": "1N5819",
+  "lcsc": null,
+  "variant": "DO-41 horizontal, P10.16",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": [
+    "1N5819 DO-41"
+   ]
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "kicad",
+  "kicad": "Diode_THT.3dshapes/D_DO-41_SOD81_P10.16mm_Horizontal.step",
+  "licence": "CC-BY-SA 4.0 + design exception (KiCad libraries)",
+  "fetched": "2026-11-03",
+  "color": "#1c1c1c",
+  "cad": {
+   "model_board_normal_direction": "z+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": [
+    5.08,
+    0,
+    0
+   ],
+   "_origin": "KiCad frame: pin 1 (cathode) at 0,0, pin 2 at 10.16, z 0 = board top",
+   "pins": {
+    "pin2": [
+     0,
+     0,
+     0
+    ],
+    "pin1": [
+     10.16,
+     0,
+     0
+    ]
+   },
+   "_pins": "gambiarra Schottky: pin1 = A, pin2 = K; KiCad pin 1 = K"
+  },
+  "checked_against": {
+   "photo": null,
+   "by": null,
+   "at": null,
+   "verdict": null,
+   "simplified": "KiCad generic DO-41"
+  }
+ },
+ "id": "diode-do41"
+}

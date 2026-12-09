@@ -2,3 +2,18 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+
+# part shapes (merged from trilha-3d)
+module3d/cache/
+library/*/composed/
+models3d/
+archive/pre-part-shapes-*/
+
+# rebuildable caches beside any circuit.json (sandbox and tests), CLEANUP-PLAN step 4 (2026-11-04)
+**/dist/index/parts.glb
+**/dist/index/parts.glb.json
+**/dist/index/parts.glb.key
+**/dist/index/envelopes.json
+sandbox/*/dist/index/handroute-history/
+# ...except the one test_search.HttpSearch / Unit copy in as an input (tests/test_search.py:220)
+!sandbox/ss-gambiarra/dist/index/parts.glb

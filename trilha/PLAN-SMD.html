@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trilha goes SMD — the plan</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="trilha-goes-smd--the-plan">trilha goes SMD — the plan</h1>
+<p><em>2026-10-22. Written from four research passes (AI-PCB-Generator,
+OpenPCB, tscircuit's 3D chain, SMD on this laser process). The hot plate
+is coming; production moves to SMD; a few through-hole parts will stay.
+Nothing below is built yet. The working prototype it stands on is in
+<code>research/smd-3d/</code>.</em></p>
+<h2 id="the-one-idea-underneath">The one idea underneath</h2>
+<p><strong>Every part gets a face.</strong> Today the tool has no notion
+of which side a part sits on, which is why the 3D view is wrong (BACKLOG
+2) and why the XIAO ended up mounted upside down (PROBLEMS A2, A3). With
+SMD the answer becomes a rule:</p>
+<ul>
+<li><strong>SMD parts sit on the copper face</strong> and go through the
+hot plate.</li>
+<li><strong>Through-hole parts go in from the bare face</strong>, and
+are hand-soldered on the copper face <strong>after</strong> reflow.</li>
+</ul>
+<p>Everything else (the 3D view, the assembly sheets, the checks, the
+stencil) reads that one property. So it comes first, before any 3D
+work.</p>
+<h2 id="the-through-hole-question">The through-hole question</h2>
+<p>On the hot plate the bare face lies flat on the metal, so nothing can
+stick out of it during reflow. That decides it:</p>
+<table>
+<thead>
+<tr>
+<th>part class</th>
+<th>how it goes on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>passives, ICs, LEDs, MOSFETs (DPAK/D2PAK), caps (SMD cans)</td>
+<td>SMD, reflowed</td>
+</tr>
+<tr>
+<td><strong>XIAO</strong></td>
+<td><strong>SMD, soldered flat</strong> on its castellated edge. Seeed
+supports it. Clear all copper under the module and its antenna. This
+also ends the upside-down workaround.</td>
+</tr>
+<tr>
+<td>anything a hand pulls (cable connectors, headers, power jacks)</td>
+<td>through-hole, hand-soldered after reflow. Laser copper has no
+plating and already lifts under rework (B1), so an SMD connector under
+cable pull will tear its pads.</td>
+</tr>
+<tr>
+<td>big electrolytics with no SMD version</td>
+<td>through-hole after reflow</td>
+</tr>
+<tr>
+<td>odd parts</td>
+<td>leads bent flat onto copper-face pads, no hole; ugly but works</td>
+</tr>
+<tr>
+<td><strong>same-side through-hole</strong> (body on the copper face,
+tails trimmed to ~3 mm so they rest on the plate)</td>
+<td><strong>maybe, in the same reflow</strong>, only with a heat-rated
+housing (LCP/PA9T) <strong>and</strong> an anchor: cable-tie slot,
+rivets on the end pins, or epoxy. Pulling a part mounted this way peels
+its pad off. Decided by a pull-test coupon. See .</td>
+</tr>
+<tr>
+<td>classic pin-in-paste</td>
+<td>never: it needs plated holes and mask</td>
+</tr>
+</tbody>
+</table>
+<p>The checker grows one rule from this: <strong>iron room</strong> — no
+SMD part within ~2 mm of a through-hole pad, so the iron can reach after
+reflow.</p>
+<h2 id="the-3d-view">The 3D view</h2>
+<p><strong>Its own viewer, inside trilha, on jeitinho</strong> (Edson,
+2026-10-22: not cravado's). three.js vendored into
+<code>studio/trilha/vendor/</code> (no CDN), with
+<code>GLTFLoader</code>, so the models arrive with their colours and
+nothing is split into STLs.</p>
+<p>How a board becomes 3D:</p>
+<pre><code>circuit.json ──node──▶ circuit-json-to-gltf ──▶ parts.glb   (package bodies, placed)
+board.handroute ─────▶ outline @1.6 mm + copper from the strokes   (trilha&#39;s own)
+                       └──▶ one scene: board, copper, SMD on copper face, THT through the bare face</code></pre>
+<ul>
+<li><p><strong>The bodies come from tscircuit</strong>,
+<code>circuit-json-to-gltf@0.0.155</code> +
+<code>jscad-electronics</code>, both MIT. Tested on 2026-10-22: 0402,
+0603, 0805, LED, SOIC-8, SOT-23, QFN-16, TSSOP-14, SOT-223 rotated 90°,
+a header: every one a real body, in ~330 ms, <strong>with the network
+off</strong>. Coverage runs from 01005 to DPAK, TO-220, JST, USB-C,
+crystals, electrolytic and tantalum caps.</p></li>
+<li><p><strong>The board is ours.</strong> tscircuit's board is dropped:
+it is 1.4 mm (Qimoo is 1.6) and its texture shows the autoroute, not the
+hand-drawn copper. trilha extrudes its own outline and lays the
+<code>.handroute</code> strokes as copper, then sets every part on that
+face.</p></li>
+<li><p><strong>Which model a part gets</strong>, in order:</p>
+<ol type="1">
+<li>a measured override (today's <code>BODY</code> table,
+PARTS.md);</li>
+<li>the part's own model (LCSC / KiCad STEP), cached once per
+board;</li>
+<li>the parametric body from the footprint;</li>
+<li>an honest box.</li>
+</ol>
+<p>The order matters. A footprint names the pads, not the part: run
+through the converter, every part on The Source came out as a pin
+header. <strong>The real fix is at design time</strong>: write new
+boards with LCSC part numbers (<code>easyeda convert -i C2040</code>
+tested), so each part carries its own model.</p></li>
+<li><p><strong>The flip stays.</strong> Copper face is the default (SMD
+is assembled from there); one control turns the board to the bare face,
+where the through-hole parts go in. Orientation becomes something you
+see: pin 1, the tab, the USB port.</p></li>
+</ul>
+<p><strong>This is not the "real 3D models" idea killed on Aug
+25.</strong> That one was killed because building models "lives upstream
+in tscircuit". This plan builds no models; it consumes tscircuit's.</p>
+<p><strong>One cost to name:</strong> the converter needs node, and
+trilha is stdlib Python + plain JS. Node is already in the pipeline
+(<code>tsci build</code>), so the cost is a pinned
+<code>package.json</code> in trilha, run by <code>server.py</code> on
+each board load — not a new kind of dependency.</p>
+<h2 id="the-two-repos-you-sent">The two repos you sent</h2>
+<p>Neither is the answer. The reuse is tscircuit's own converter.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>what it is</th>
+<th>take</th>
+<th>leave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AI-PCB-Generator</strong> (MIT)</td>
+<td>demo-grade Qt app: an LLM writes a netlist, every pad comes out
+through-hole 1.6 mm on a 5 mm pitch whatever the footprint</td>
+<td>the idea of a footprint-name → KiCad-model lookup; its IPC-2221
+current-vs-width formula</td>
+<td>the generator, router, DRC, Gerbers, viewers</td>
+</tr>
+<tr>
+<td><strong>OpenPCB</strong> (AGPL, unreleased beta)</td>
+<td>serious Electron/React EDA for fab-made 2- and 4-layer boards</td>
+<td>to learn only: its placement convention for 3D models (KiCad STEPs
+are already Z-up, mm, footprint-centred: identity transform), the
+<code>.model.json</code> file kept beside each model, the IPC-7351B pad
+maths</td>
+<td>all code (AGPL can't go into an MIT tool); no laser or single-sided
+CAM at all</td>
+</tr>
+</tbody>
+</table>
+<p>KiCad's 3D library itself is fine to use (CC-BY-SA with an exception
+for boards made with it); fetch it, don't vendor it.</p>
+<h2 id="the-new-outputs">The new outputs</h2>
+<p>Beside the LightBurn job, in the burn session:</p>
+<ul>
+<li><strong>paste stencil</strong>: pads shrunk ~0.05 mm, plus the mount
+holes for pinning, as a <code>.lbrn2</code> and an SVG; each aperture
+checked for area ratio ≥ 0.66.</li>
+<li><strong>assembly sheet, copper face</strong>: the SMD parts,
+unmirrored, with the part card (pin 1, polarity, value).</li>
+<li><strong>after-reflow list, bare face</strong>: the through-hole
+parts, positions mirrored, text upright (the schematic flip rule).</li>
+<li><strong>mask openings</strong>: only if the solder mask path is
+adopted (decision 3).</li>
+</ul>
+<h2 id="first-experiment-a-header-with-no-holes-edson-2026-10-22">First
+experiment: a header with no holes (Edson, 2026-10-22)</h2>
+<p>Edson will try it once, before anything else. Header soldered flat on
+the copper face, SMD style, no drilled holes (Dangerous Prototypes /
+rampadc's Instructable). The comments under that post are the warning: a
+header under load <strong>delaminated 12 traces</strong>, so a glue blob
+is part of the method, not an extra.</p>
+<ul>
+<li>Right-angle 2.54 header lying flat, plastic spacer at the board
+edge, pins on pads. Pads ~1.5 × 3 mm drawn as copper strokes, so it can
+be cut today.</li>
+<li>Paste + hot plate, or iron if the plate isn't here yet.</li>
+<li>Glue (epoxy or hot melt) under the plastic, as the anchor.</li>
+<li>Then pull it: luggage scale, with and without the glue. Score into
+<code>MATERIAL-QIMOO-FR4.md</code>.</li>
+<li>Commercial SMD headers alternate the pin bends to resist the lever.
+If this works, that's the next variant.</li>
+</ul>
+<h2 id="the-checks-that-change-after-the-coupons">The checks that
+change, after the coupons</h2>
+<p>The pitch rules can't be trusted from documents: the 0.171 mm floor
+is checked on the <em>drawn</em> gap, and the copper grows ~0.05 mm a
+side when it's cut. SOIC (1.27) is safe (~0.67 mm gap). TSSOP (0.65) may
+finish near 0.10 mm, under anything proven. QFN 0.5 is out for now.</p>
+<p>Waiting for coupons: a pitch class per footprint (refuse anything
+finer than proven), SMD pad pullback, necks where traces enter pads,
+thermal spokes in minimal-clear mode, the iron-room rule, a warning on
+pull-loaded SMD connectors.</p>
+<h2 id="the-order">The order</h2>
+<ol type="1">
+<li><strong>Face per part.</strong> In the board data and the UI.
+Asymmetric through-hole footprints warn. Can start now.</li>
+<li><strong>The 3D viewer.</strong> Own page on jeitinho, vendored
+three.js + GLTFLoader, the node converter called from
+<code>server.py</code>, our board + copper + bodies, the flip. Can start
+now; first proof is The Source and the SMD test board side by side.</li>
+<li><strong>Hot-plate bench day</strong> (folds in BACKLOG 1, the
+drawn-outline cut). Coupons, in this order:
+<ol type="1">
+<li>finished SMD gap at SOIC and TSSOP pitch, pullback 0.05 vs 0</li>
+<li>pad peel, and connectors with hold-down tabs</li>
+<li>paste wetting on laser-cleared pads, cleaned vs not</li>
+<li>brass stencil cut on the B6 (no published 60 W settings)</li>
+<li>plate setting vs a thermocouple on a copper pad; warp and char on a
+60×40 board</li>
+<li>a real XIAO soldered flat</li>
+<li>pull test with a luggage scale: conventional THT vs same-side (bare,
+glued, riveted) vs SMD with and without a cable-tie slot</li>
+<li>UV mask ink opened by the laser (only if decision 3 is yes)</li>
+</ol></li>
+<li><strong>The checks</strong>, written from what the coupons
+measured.</li>
+<li><strong>The new outputs</strong>: stencil, both assembly
+sheets.</li>
+<li><strong>The design-time habit</strong>: new boards written with LCSC
+parts so 3D shows the real part.</li>
+</ol>
+<p>Reflow profile to start from (Sn63): ramp ≤ 2 °C/s, soak 150–180 °C
+for 60–90 s, peak 205–215 °C, 60 ± 15 s above 183 °C. Set it from a
+thermocouple on a copper pad, not the plate dial: FR4 conducts poorly,
+the copper face lags.</p>
+<h2 id="still-untested">Still untested</h2>
+<ul>
+<li>The real look inside the new viewer (geometry and winding checked,
+not rendered).</li>
+<li>TSSOP-14 came out 4.45 × 4.15 mm; not checked against a
+datasheet.</li>
+<li>EasyEDA/LCSC terms on reusing their models (a per-board cache looks
+fine).</li>
+</ul>
+<h2 id="decisions-that-are-yours">Decisions that are yours</h2>
+<ol type="1">
+<li><strong>Solder alloy.</strong> Sn63Pb37 paste and wire (default:
+easy, forgiving), or SnBi low temperature (138 °C, kinder to the FR4,
+but then every hand joint must be lead-free too; bismuth + lead goes
+brittle).</li>
+<li><strong>Paste: brass stencil or syringe first.</strong> Syringe
+works for 0603 and SOIC tomorrow; the stencil needs a coupon but is the
+only way below 0.65 pitch.</li>
+<li><strong>Solder mask: try it or not.</strong> UV ink + laser opening
+would make fine pitch and maskless shorts (B3) go away, at the cost of a
+new process.</li>
+<li><strong>XIAO flat</strong>, on every new board.</li>
+</ol>
+<h2 id="what-changes-in-backlogmd-if-you-agree">What changes in
+BACKLOG.md, if you agree</h2>
+<ul>
+<li><strong>2</strong> becomes <em>both faces</em>: SMD on copper, THT
+through the bare face, own viewer.</li>
+<li><strong>3, 4, 5</strong> (bare-face recipe, tags, art) lose their
+reason: the bare face is no longer where you assemble. Tags move to the
+copper face (or a mask print). Keep bare-face art as art only.</li>
+<li><strong>S2, S3</strong> are folded into this plan.
+<strong>6</strong> (<code>--pad-grow</code>) waits for the peel
+coupon.</li>
+</ul>
+<p class="foot">PLAN-SMD.md</p>
+</main>
+</body>
+</html>

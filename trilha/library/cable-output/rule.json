@@ -1,0 +1,31 @@
+{
+ "_": "THE rule for a CABLE OUTPUT (a printed cap over n directly soldered cable ends), Edson 2026-11-05. One place: cable_output.py reads it; parts/cableoutput.tsx in a board project mirrors the same numbers (tests/test_cable_output.py compares them). Frame: long axis = x, pin1 at the top-left, row-major; the cap hangs under the board, copper face up.",
+ "pitch": 3.2,
+ "row_pitch": 3.2,
+ "hole": 0.9,
+ "ring": 2.0,
+ "peg_beyond_pad": 2.7,
+ "peg_hole": 1.7,
+ "body_beyond_peg": 1.7,
+ "across_margin": 3.6,
+ "across_min": 5.2,
+ "hang": 2.8,
+ "_why": "pitch 3.2 / hole 0.9 / ring 2.0: neighbouring rings 1.2 apart (>= 1.0). pegs 2.7 beyond the end pad centre and body 1.7 beyond the pegs are the numbers of cravado's variant A hub cap (pads to +-11.2, pegs +-13.9, body +-15.6). across = max(across_min 5.2, (rows-1)*row_pitch + across_margin 3.6) (cravado 11-05: a one-row cap needs 5.2 for the spring end blocks and printable rails; two rows stay 6.8). hang 2.8 as the hub cap. The sizes are TRILHA'S PROPOSAL for the cap; cravado designs the real part.",
+ "_cravado_2026_11_05": "Tested on the cut gambiarra: one-row caps (CAP_L 3 pins, CAP_R 4 pins) work with the standard beam (free span 3.0, preload 0.40). A SHORT cap (2x2, 6.8 wide) needs the SOFT beam (free span 4.4, same preload 0.40, 0.6 lead-in tip) to be squeezable: file band-bench/parts/proto52/cableout-cap-mp-v2.stl. Rule for the family: short caps get the soft beam.",
+ "soft_max_body": 12.0,
+ "across_soft": 6.8,
+ "beam": {
+  "standard": {
+   "span": 3.0,
+   "width": 5.2,
+   "tip": 0.3
+  },
+  "soft": {
+   "span": 4.4,
+   "width": 6.8,
+   "tip": 0.6
+  },
+  "preload": 0.4
+ },
+ "_family_cravado_2026_11_05": "THE RULE (cravado 18:39, 17 caps n1..n12 one row + 2x2..2x6, studio/cravado/projects/cable-output/caps/manifest.json): SOFT beam (free span 4.4, width 6.8, lead-in tip 0.6) whenever the cap has two rows OR its body is <= soft_max_body (12.0) long (one row n = 1, 2); otherwise (one row, n >= 3) standard (width 5.2, span 3.0, tip 0.3). Body L = 2*((n-1)*1.6 + 2.7 + 1.7); W = 6.8 when soft, 5.2 otherwise. Tested: n3 = CAP_L, n4 = CAP_R, 2x2 = CAP_MP v2 SOFT; the rest by design. One row exits the -v face; two rows exit their own side."
+}

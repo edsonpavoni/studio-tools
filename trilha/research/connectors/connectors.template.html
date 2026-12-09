@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="nigredo">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connectors, seen on boards</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? A contact sheet: every candidate connector as a photographed object on a real board, with the numbers folded behind it. */
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+main{max-width:1180px;margin:0 auto;padding:40px 20px 120px}
+h1{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 6px}
+h2.name{font-size:26px;margin:64px 0 4px;border-top:1px solid var(--rule-strong);padding-top:20px}
+h3.name{font-size:15px;margin:0}
+p{font-size:var(--fs-body);line-height:1.5;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--faint)}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 8px;font-size:var(--fs-meta)}
+.lede{max-width:72ch}
+.read{border:1px solid var(--rule);padding:14px 18px;margin:22px 0;max-width:none}
+.read table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
+.read td,.read th{border-top:1px solid var(--rule);padding:8px 10px 8px 0;text-align:left;vertical-align:top;font-weight:400}
+.said{margin:6px 0;padding-left:18px;font-size:var(--fs-body);line-height:1.6}
+.prices{border-collapse:collapse;width:100%;max-width:900px;font-size:var(--fs-meta);margin:14px 0}
+.prices td,.prices th{border-top:1px solid var(--rule);padding:7px 10px 7px 0;text-align:left;font-weight:400;position:relative}
+.prices td.num{font-variant-numeric:tabular-nums}
+.prices td i{position:absolute;left:0;bottom:3px;height:2px;background:var(--accent);opacity:.7}
+.fam{border-top:1px solid var(--rule);padding:22px 0}
+.fam header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 12px;font-size:var(--fs-meta)}
+.chips .label{margin-right:6px;color:var(--quiet)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+figure{margin:0}
+figure img{width:100%;height:210px;object-fit:cover;display:block;background:#111;border:1px solid var(--rule)}
+figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px;line-height:1.35}
+.ctx{border:1px solid var(--rule-strong);padding:0 5px;margin-right:4px}
+.ctx.cutout{color:var(--faint)}
+.note{font-size:var(--fs-meta);margin:10px 0 0}
+.note .label{margin-right:8px;color:var(--quiet)}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--quiet);min-height:28px}
+.kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px 24px;margin:10px 0}
+.kvs dt{margin:0}.kvs dd{margin:2px 0 0;font-size:var(--fs-meta);line-height:1.4}
+.src{font-size:var(--fs-label)}
+.faint{color:var(--faint)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lb img{max-width:96vw;max-height:94vh}
+@media (max-width:640px){main{padding:24px 16px 80px}}
+</style>
+</head>
+<body><main>
+<p class="label">trilha · research · connectors · 2026-10-29</p>
+<h1>Connectors, seen on boards</h1>
+<p class="lede quiet">Twenty-six candidates, each with real photographs where they exist: on a board, mated, and only then as a catalogue cutout. Click a picture to enlarge it. Numbers are folded under each card, each with its source. Nothing here is bought or tested; "not found" means not found, not zero.</p>
+<nav><a href="#push">push-in</a><a href="#price">price</a><a href="#power">power</a><a href="#signal">bus and sensors</a><a href="#small">small pitch</a><a href="#odd">beautiful and odd</a><a href="PROMPT-CONNECTORS.html">the brief</a></nav>
+
+<div class="read">
+<p class="label">what you told me</p>
+<ul class="said">
+<li><b>WAGO 2060 SMD push-in</b>: the only one you like.</li>
+<li><b>JST VH 3.96</b>: you have it, it is huge. Dropped.</li>
+<li><b>Molex 1.25 mm</b>: you have it, fine, but too fragile. Dropped as the standard.</li>
+</ul>
+<p class="label" style="margin-top:18px">what I recommend, because of that</p>
+<table>
+<tr><th class="label">class</th><th class="label">use</th><th class="label">why, and what it costs</th></tr>
+<tr><td>motor power, charger in, anything wired once</td><td><a href="#wago-2060">WAGO 2060 push-in</a>, or its clone <a href="#hdgc-2060-clone">HDGC 2060-452</a></td><td>9 A, 4.5 mm tall, no plug, no crimp, no tool; $0.34 a header at JLC, about $0.51 with wire; the HDGC copy is $0.24 with the same pads, 21k in stock (see the price table: mid-pack, nothing here costs over $1.55). Two costs: it has no keying, so polarity is red/black wire plus silkscreen; and the spring and the pull land on SMD pads, so every one gets a tie slot behind it. Not for things you unplug often.</td></tr>
+<tr><td>bus, sensors, anything you unplug</td><td><a href="#jst-xh">JST XH</a> (what the board has now)</td><td>$0.26 a connection, we own the kit, 2.54 mm survives the laser. No latch and exactly 3 A, so it is the signal plug and never the motor plug. If you want a latch there: <a href="#jst-pa">JST PA 2.0</a> or <a href="#molex-microfit">Micro-Fit</a>.</td></tr>
+<tr><td>vendor-fixed ends</td><td>adapter leads</td><td>The driver's 1.25 mm header and the Rollers' Grove stay. Buy those leads ready-made; never crimp 1.25 mm by hand.</td></tr>
+</table>
+<p class="note"><b class="label">the cost of money here</b> A connection is $0.25 to $1.55. The real spend is minimum orders (crimp terminals sell by the 100), the tool (a $55 hand crimper if we crimp at all, none if we go push-in and XH leads), and LCSC freight plus 1 to 2 weeks. WAGO needs no tool and no minimum, which is why it wins on effort even where it does not win on cents.</p>
+<p class="note"><b class="label">the question</b> Is a reversed-wire risk acceptable on the motor lead if the lead is wired once and never unplugged? If yes, WAGO takes power; if not, Micro-Fit is the keyed alternative.</p>
+</div>
+<nav><a href="#price">price table</a></nav>
+
+{{BODY}}
+{{PRICES}}
+
+<p class="faint" style="margin-top:80px;font-size:11px">Photos are kept locally as research references with the credit and source link under each; they belong to their makers and sellers. Page built by build_gallery.py from data/*.json.</p>
+</main>
+<div id="lb"><img alt=""></div>
+<script>
+document.querySelectorAll('a.zoom').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();const lb=document.getElementById('lb');lb.querySelector('img').src=a.href;lb.style.display='flex'}));
+document.getElementById('lb').addEventListener('click',e=>e.currentTarget.style.display='none');
+</script>
+</body></html>

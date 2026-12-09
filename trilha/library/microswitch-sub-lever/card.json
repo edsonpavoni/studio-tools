@@ -1,0 +1,89 @@
+{
+ "name": "Subminiature lever microswitch (C / NO / NC)",
+ "search": "subminiature lever microswitch 3 pin",
+ "photos": [],
+ "pinout": [],
+ "links": [
+  {
+   "t": "cravado studio part",
+   "url": "http://edsons-macbook-pro.local:8874/part.html?id=microswitch-sub-lever"
+  }
+ ],
+ "facts": [
+  [
+   "pins",
+   "C (lever-hinge end) · NO · NC at 5.0, 3 long (cravado, measured)"
+  ],
+  [
+   "body",
+   "12.9 x 5.8 x 6 (cravado, measured)"
+  ]
+ ],
+ "identity": {
+  "maker": null,
+  "mpn": null,
+  "lcsc": null,
+  "variant": "straight steel lever",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": [
+    "microswitch-sub-lever"
+   ]
+  }
+ },
+ "cravado": "microswitch-sub-lever",
+ "model": {
+  "rank": "studio",
+  "source": "cravado shelf",
+  "url": null,
+  "licence": "ours",
+  "color": "#202022",
+  "cad": {
+   "model_board_normal_direction": "y+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": -90
+   },
+   "origin": [
+    0,
+    -3,
+    2.9
+   ],
+   "_origin": "cravado's frame: x length, y height (pins at -y, lever +y), z thickness 0..5.8; the body's pin side (y -3) at the board, centred",
+   "pins": {
+    "pin1": [
+     -5,
+     -3,
+     2.9
+    ],
+    "pin2": [
+     0,
+     -3,
+     2.9
+    ],
+    "pin3": [
+     5,
+     -3,
+     2.9
+    ]
+   },
+   "_pins": "C at -x (the lever tip overhangs +x, so the hinge is at -x), NO, NC"
+  },
+  "checked_against": {
+   "photo": null,
+   "by": "cravado (Edson's calipers 2026-10-30)",
+   "at": "2026-10-30",
+   "verdict": "studio part: every dim measured",
+   "simplified": "cravado's own: body box, pins, straight lever"
+  }
+ },
+ "id": "microswitch-sub-lever",
+ "cravado_dims": {
+  "w": "body_w",
+  "h": "body_l",
+  "z": "body_h",
+  "_": "footprint x = thickness, footprint y = length, z = body height (lever not included)"
+ }
+}

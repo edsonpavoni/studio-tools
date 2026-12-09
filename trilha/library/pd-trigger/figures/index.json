@@ -1,0 +1,318 @@
+{
+ "tag": "222e1a740e",
+ "id": "pd-trigger",
+ "stl": "studio/trilha/library/pd-trigger/composed/pd-trigger-222e1a740e.stl",
+ "dims": {
+  "board_l": {
+   "views": [
+    "back",
+    "side"
+   ],
+   "files": {
+    "back": "board_l-back.svg",
+    "side": "board_l-side.svg"
+   },
+   "face": "back",
+   "caliper": "jaws along the board, short edge to short edge",
+   "q": null,
+   "why": null,
+   "what": "board length",
+   "mark": [
+    {
+     "line": [
+      [
+       5.5,
+       -14.0,
+       3.95
+      ],
+      [
+       5.5,
+       14.0,
+       3.95
+      ]
+     ],
+     "label": "28"
+    }
+   ]
+  },
+  "board_w": {
+   "views": [
+    "back"
+   ],
+   "files": {
+    "back": "board_w-back.svg"
+   },
+   "face": "back",
+   "caliper": "jaws across the board, long edge to long edge",
+   "q": null,
+   "why": null,
+   "what": "board width",
+   "mark": [
+    {
+     "line": [
+      [
+       -5.5,
+       0,
+       3.95
+      ],
+      [
+       5.5,
+       0,
+       3.95
+      ]
+     ],
+     "label": "11"
+    }
+   ]
+  },
+  "total_h": {
+   "views": [
+    "side"
+   ],
+   "files": {
+    "side": "total_h-side.svg"
+   },
+   "face": "side",
+   "caliper": "jaws from the back's pin tips to the top of the DIP switch",
+   "q": null,
+   "why": null,
+   "what": "whole height, back pin tips to the top of the DIP switch",
+   "mark": [
+    {
+     "line": [
+      [
+       5.5,
+       14.0,
+       0
+      ],
+      [
+       5.5,
+       14.0,
+       9.6
+      ]
+     ],
+     "label": "9.6"
+    }
+   ]
+  },
+  "hole_pitch": {
+   "views": [
+    "holes",
+    "back"
+   ],
+   "files": {
+    "holes": "hole_pitch-holes.svg",
+    "back": "hole_pitch-back.svg"
+   },
+   "face": "back",
+   "caliper": "inside jaws rim to rim across the two holes, plus one hole",
+   "q": null,
+   "why": null,
+   "what": "GND to VBUS hole, centre to centre",
+   "mark": [
+    {
+     "line": [
+      [
+       -2.6,
+       10.1,
+       2.7
+      ],
+      [
+       2.6,
+       10.1,
+       2.7
+      ]
+     ],
+     "label": "5.2"
+    }
+   ]
+  },
+  "hole_from_far_end": {
+   "views": [
+    "holes",
+    "back",
+    "side"
+   ],
+   "files": {
+    "holes": "hole_from_far_end-holes.svg",
+    "back": "hole_from_far_end-back.svg",
+    "side": "hole_from_far_end-side.svg"
+   },
+   "face": "back",
+   "caliper": "board on its back, USB-C away from you; caliper depth rod on the far short edge, read to the hole's centre (or jaws to the near rim of the hole + half the hole)",
+   "q": "From the far short edge (the end where the green terminal was) to the centre of the GND hole?",
+   "why": "the only link between the module and the host's pads: every mm here moves the whole module, the USB-C mouth with it, along the board",
+   "what": "output holes' centre line to the far short edge (the old terminal end)",
+   "mark": [
+    {
+     "line": [
+      [
+       -2.6,
+       10.1,
+       2.7
+      ],
+      [
+       -2.6,
+       14.0,
+       2.7
+      ]
+     ],
+     "label": "3.9"
+    }
+   ]
+  },
+  "gnd_hole_from_edge": {
+   "views": [
+    "holes",
+    "back"
+   ],
+   "files": {
+    "holes": "gnd_hole_from_edge-holes.svg",
+    "back": "gnd_hole_from_edge-back.svg"
+   },
+   "face": "back",
+   "caliper": "jaws across: one on the long edge next to GND, read to the hole centre",
+   "q": "From the long edge on the GND side to the centre of the GND hole?",
+   "why": "sets the module across its pads (with the measured 5.2 pitch)",
+   "what": "GND hole centre to the long edge on the GND side",
+   "mark": [
+    {
+     "line": [
+      [
+       -5.5,
+       10.1,
+       2.7
+      ],
+      [
+       -2.6,
+       10.1,
+       2.7
+      ]
+     ],
+     "label": "2.9"
+    }
+   ]
+  },
+  "standoff": {
+   "views": [
+    "side"
+   ],
+   "files": {
+    "side": "standoff-side.svg"
+   },
+   "face": "side",
+   "caliper": "caliper depth rod standing on the back face, next to a DIP pin, read to the pin's tip (or: jaws across board + pins at the DIP, minus the board thickness)",
+   "q": "How far do the DIP switch's pins stick out of the back?",
+   "why": "it is where the module sits on the host (its standoff), what must stay clear of copper, and it splits the measured 9.6 between back and front",
+   "what": "tallest thing on the back (the DIP switch's pin tails), from the back face",
+   "mark": [
+    {
+     "line": [
+      [
+       -3.81,
+       0.2,
+       0
+      ],
+      [
+       -3.81,
+       0.2,
+       2.7
+      ]
+     ],
+     "label": "2.7"
+    }
+   ]
+  },
+  "usb_overhang": {
+   "views": [
+    "side"
+   ],
+   "files": {
+    "side": "usb_overhang-side.svg"
+   },
+   "face": "side",
+   "caliper": "board flat on the table, a ruler or the caliper's end face along the board's short edge; read from that edge to the mouth of the USB-C",
+   "q": "Does the USB-C stick out past the board's end? By how much (0 if flush)?",
+   "why": "where the cable comes in: the enclosure's opening and the plug's room",
+   "what": "USB-C mouth past the board's short edge (+ out, - in)",
+   "mark": [
+    {
+     "line": [
+      [
+       0,
+       -14.0,
+       5.605
+      ],
+      [
+       0,
+       -15.5,
+       5.605
+      ]
+     ],
+     "label": "0"
+    }
+   ]
+  },
+  "board_t": {
+   "views": [
+    "side"
+   ],
+   "files": {
+    "side": "board_t-side.svg"
+   },
+   "face": "side",
+   "caliper": "jaws on the long edge, away from the DIP pins and the USB-C",
+   "q": "Board thickness, on a bare edge?",
+   "why": "the USB-C mouth's height and the split of 9.6",
+   "what": "board thickness",
+   "mark": [
+    {
+     "line": [
+      [
+       5.5,
+       4,
+       2.7
+      ],
+      [
+       5.5,
+       4,
+       3.95
+      ]
+     ],
+     "label": "1.25"
+    }
+   ]
+  },
+  "usb_h": {
+   "views": [
+    "side"
+   ],
+   "files": {
+    "side": "usb_h-side.svg"
+   },
+   "face": "side",
+   "caliper": "depth rod from the front face to the top of the USB-C",
+   "q": null,
+   "why": null,
+   "what": "USB-C height over the front face",
+   "mark": [
+    {
+     "line": [
+      [
+       0,
+       -14.0,
+       3.95
+      ],
+      [
+       0,
+       -14.0,
+       7.26
+      ]
+     ],
+     "label": "3.31"
+    }
+   ]
+  }
+ },
+ "engine": "studio/cravado/figures.py + figures_shape.py (imported read-only)"
+}

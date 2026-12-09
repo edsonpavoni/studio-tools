@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the black pin header: connector alternatives for the laser
+board</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="beyond-the-black-pin-header-connector-alternatives-for-the-laser-board">Beyond
+the black pin header: connector alternatives for the laser board</h1>
+<p><em>2026-10-22. Web research only, nothing bought or tested. Asked by
+Edson: "alternatives to the standard male and female pins… more elegant,
+maybe shorter, or different."</em></p>
+<p><strong>The process these parts are judged against</strong>
+(PLAN-SMD.md, THT-SAME-SIDE.md): single-sided Qimoo FR4, copper isolated
+by the B6 fiber laser, no plating, no mask, hot-plate reflow with the
+bare face on the metal, and through-hole soldered by iron after reflow.
+The <strong>0.171 mm floor</strong> applies to the drawn gap. Copper
+grows about 0.05 mm per side when cut, so the finished gap ≈ drawn − 0.1
+mm. <strong>Pads lift when pulled.</strong></p>
+<p><strong>Today's baseline:</strong> 2.54 mm square-pin header in a
+female strip, about 8.5 mm stacked, black PA, easy to seat one pin
+off.</p>
+<p><strong>How to read the "fits?" column</strong></p>
+<ul>
+<li><strong>gap</strong> is my arithmetic from typical pad widths
+<strong>[I]</strong>, to be checked on the datasheet land pattern.</li>
+<li><strong>push</strong> means the mating force <em>presses</em> the
+pad into the FR4. That is the safe direction on this board.</li>
+<li><strong>peel</strong> means a cable pull or unmating force
+<em>lifts</em> the pad. It needs the laser tie-down slot or an anchor
+(THT-SAME-SIDE §2.1).</li>
+<li><strong>OUT</strong> means below the floor or needs plated
+holes.</li>
+</ul>
+<p><strong>Tags:</strong> <strong>[D]</strong> = from a datasheet or
+distributor · <strong>[A]</strong> = anecdote · <strong>[I]</strong> =
+my inference · <strong>[U]</strong> = unverified. Image links marked ✓
+returned HTTP 200 as an image on 2026-10-22. "photo on page" means the
+product page carries the picture.</p>
+<hr />
+<h2 id="1-the-xiao-on-the-board-castellated-module">1. The XIAO on the
+board (castellated module)</h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>maker / family</th>
+<th>pitch</th>
+<th>stacked height</th>
+<th>SMD/THT</th>
+<th>removable / pull</th>
+<th>looks</th>
+<th>fits our process?</th>
+<th>price</th>
+<th>LCSC / DK</th>
+<th>link</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Soldered flat</strong> (castellations to pads)</td>
+<td>Seeed XIAO itself</td>
+<td>2.54</td>
+<td><strong>≈ module only (+0.1)</strong></td>
+<td>SMD</td>
+<td>not removable without hot air (380 °C, 20–30 s) [A, element14]</td>
+<td>invisible: the module <em>is</em> the board</td>
+<td>yes. Seeed calls the XIAO "SMD with standardized stamp holes" [D].
+Already the PLAN</td>
+<td>free</td>
+<td>—</td>
+<td><a
+href="https://community.aisler.net/t/xiao-on-assembled-board/5368">Aisler
+forum</a></td>
+<td><a
+href="https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/3/-/3-113991054-seeed-studio-xiao-esp32c3-back_1.jpg">XIAO
+underside, castellations ✓</a></td>
+</tr>
+<tr>
+<td><strong>Low-profile machined socket strip</strong> + thin round pins
+on the XIAO</td>
+<td>Mill-Max 315-43-1xx-41-003000 (+ 335 header or 3320 pins)</td>
+<td>2.54</td>
+<td><strong>2.11–2.41</strong> above board [D: press release 2.11 vs
+datasheet 2.41 body]; <strong>3.94</strong> board-to-board with the 335
+header [D, eeNews]</td>
+<td>THT (Ø0.97 hole)</td>
+<td>yes, gold multi-finger clips</td>
+<td><strong>gold turret dots in a black bar: jewel-like</strong></td>
+<td>gap fine (~0.6) [I]. Pull is on the socket's THT joint (push side
+when the body is on the bare face). <strong>The 315 takes only round
+leads of 0.38–0.56 mm</strong>, so it won't take square header pins [D,
+Mill-Max/splitkb]. Solder 3320 pins or a 335 header to the
+castellations</td>
+<td>low–mid (€3.71 / 2×12 at splitkb)</td>
+<td>DK, Mouser; LCSC not seen</td>
+<td><a
+href="https://www.mill-max.com/products/interconnect/machined-pin-socket/315/41-003000/315-43-112-41-003000">Mill-Max
+315</a> · <a
+href="https://splitkb.com/products/mill-max-low-profile-sockets">splitkb
+kit</a></td>
+<td><a
+href="https://www.mill-max.com/sites/default/files/external/products/fullsize/soc/46D.gif">socket
+✓</a> · <a
+href="https://splitkb.com/cdn/shop/products/Glamour_Shot-00291_1050x700.jpg?v=1603917923">in
+use ✓</a></td>
+</tr>
+<tr>
+<td><strong>XIAO pressed onto SMD pogo pins</strong> (printed clamp
+holds it)</td>
+<td>Mill-Max 0965-0-15-20-80-14-11-0</td>
+<td>any ≥ 1.27</td>
+<td><strong>2.24</strong> working height (1.93–2.54) [D, Mill-Max
+PR625]</td>
+<td>SMD, reflows on the plate</td>
+<td>yes. 1 M cycles, 2 A, 60–70 g/pin [D]</td>
+<td>tiny gold domes</td>
+<td><strong>push</strong>, the ideal direction. 1.83 mm round pad → ~0.6
+gap at 2.54 [I]. Needs a clamp, lid or magnets to hold the module
+down</td>
+<td>mid (~$1–2/pin [U])</td>
+<td>DK yes</td>
+<td><a href="https://www.mill-max.com/new_products/detail/96">Mill-Max
+ultra-low spring pins</a></td>
+<td><a
+href="https://www.mill-max.com/sites/default/files/external/new-products/fullsize/2020-04/pr625new.jpg">✓</a></td>
+</tr>
+<tr>
+<td>Printed solderless XIAO socket + pogos</td>
+<td>Seeed forum design</td>
+<td>XIAO</td>
+<td>~[U]</td>
+<td>printed + pogo</td>
+<td>friction</td>
+<td>printed cradle</td>
+<td>push. Printable on the P2S</td>
+<td>~free</td>
+<td>—</td>
+<td><a
+href="https://forum.seeedstudio.com/t/xiao-socket-adapter-revision-ii/266872">Seeed
+forum</a></td>
+<td>photo on page [U]</td>
+</tr>
+<tr>
+<td>Zero-profile press-fit receptacle</td>
+<td>Mill-Max PR690 family (e.g. 5650-…)</td>
+<td>any</td>
+<td><strong>0: flush</strong>. Module pins go into the board itself</td>
+<td>press-fit</td>
+<td>yes</td>
+<td>invisible</td>
+<td><strong>OUT for now</strong>. Needs a plated 1.70 mm hole for the
+gas-tight fit. Unplated would need solder or glue: coupon [I]</td>
+<td>mid</td>
+<td>DK</td>
+<td><a
+href="https://www.mouser.in/new/mill-max/mill-max-zero-profile-receptacles/">Mouser</a></td>
+<td>photo on page [U]</td>
+</tr>
+<tr>
+<td>SMD female header (generic)</td>
+<td>LCSC BOOMELE C84005</td>
+<td>2.54</td>
+<td>7.1–8.5 [D]</td>
+<td>SMD</td>
+<td>yes</td>
+<td>today's black bar</td>
+<td><strong>peel</strong> on unplug. No gain in height</td>
+<td>very low</td>
+<td>LCSC</td>
+<td><a href="https://jlcpcb.com/partdetail/85173-2_54_2_7P/C84005">JLC
+C84005</a></td>
+<td>photo on page</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2-a-46-pin-cable-to-a-sensor-or-motor-today-grove--jst--dupont">2. A
+4–6-pin cable to a sensor or motor (today: Grove / JST / Dupont)</h2>
+<p>The JST connectors are all SMD. Every SMD cable connector is
+<strong>peel</strong>: give it the tie-down slot and make its anchor
+tabs the biggest copper on the part.</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>maker / family</th>
+<th>pitch</th>
+<th>height above board</th>
+<th>SMD/THT</th>
+<th>latch / pull</th>
+<th>looks</th>
+<th>fits our process?</th>
+<th>price</th>
+<th>LCSC / DK</th>
+<th>link</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>JST SUR side-entry</strong></td>
+<td>JST SM0xB-SURS-TF</td>
+<td>0.8</td>
+<td><strong>1.75</strong> [D, RS]</td>
+<td>SMD</td>
+<td>friction</td>
+<td>smallest white sliver</td>
+<td>gap ≈0.25 [I]: <strong>marginal, coupon first</strong>. Peel</td>
+<td>~$0.30</td>
+<td>Farnell 9491961; LCSC [U]</td>
+<td><a
+href="https://uk.rs-online.com/web/p/pcb-headers/1774457">RS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td><strong>FFC/FPC 1.0 mm flip-lock</strong></td>
+<td>Hirose FH12 (1 mm)</td>
+<td>1.0</td>
+<td><strong>2.0</strong> (+0.4 with the strong lever) [D]</td>
+<td>SMD</td>
+<td>flip-lock</td>
+<td>flat ribbon; can be beautiful (gold-on-amber)</td>
+<td>gap ≈0.3 [I], fits. Peel is low because the flat cable flexes before
+it pulls. Tie the cable</td>
+<td>~$0.5–1</td>
+<td>DK</td>
+<td><a
+href="https://www.digikey.com/en/product-highlight/h/hirose/fh12-series">DK
+highlight</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>FFC 0.5 mm</td>
+<td>Hirose FH12A-…-0.5SH</td>
+<td>0.5</td>
+<td>2.0</td>
+<td>SMD</td>
+<td>flip-lock</td>
+<td>—</td>
+<td><strong>OUT</strong>: gap ≈0.1 finished</td>
+<td>~$0.5</td>
+<td>DK</td>
+<td><a
+href="https://futureelectronics.com/fr/p/interconnect--ffc-fpc--ffc-fpc-connectors/fh12a-50s-0-5sh-55-hirose-electric-2191235">Future</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>JST SH side-entry</strong> (= Qwiic / STEMMA QT for
+4-pin)</td>
+<td>JST SM0xB-SRSS-TB</td>
+<td>1.0</td>
+<td><strong>2.9</strong> [D]</td>
+<td>SMD</td>
+<td>friction ramp, 2 anchor tabs</td>
+<td>small, clean, off-white</td>
+<td>gap ≈0.3 [I], fits. Peel</td>
+<td>~$0.15–0.40</td>
+<td><strong>LCSC C160404</strong>, DK</td>
+<td><a
+href="https://www.lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-SM04B-SRSS-TB-LF-SN_C160404.html">LCSC</a>
+· <a href="https://www.sparkfun.com/products/15109">Qwiic</a></td>
+<td><a
+href="https://assets.lcsc.com/images/lcsc/900x900/20180914_JST-SM04B-SRSS-TB-LF-SN_C160404_front.jpg">✓</a></td>
+</tr>
+<tr>
+<td>JST SH top-entry</td>
+<td>JST BM0xB-SRSS-TB</td>
+<td>1.0</td>
+<td>4.25 [D, JLC; mapping U]</td>
+<td>SMD</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+<td>~$0.20</td>
+<td>LCSC C160390</td>
+<td><a href="https://jlcpcb.com/partdetail/C160390">JLC</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Molex PicoBlade right-angle</td>
+<td>Molex 53261</td>
+<td>1.25</td>
+<td><strong>3.40</strong> mated [D]</td>
+<td>SMD</td>
+<td>friction lock. Tabs "relieve strain on the solder tails" [D,
+RS]</td>
+<td>beige, ordinary</td>
+<td>gap ≈0.35 [I], fits. Peel</td>
+<td>~$0.30</td>
+<td>DK, LCSC</td>
+<td><a
+href="https://www.molex.com/en-us/products/part-detail/532610471">Molex</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>JST GH (latching)</td>
+<td>JST SM0xB-GHS-TB</td>
+<td>1.25</td>
+<td>4.25 [D]</td>
+<td>SMD</td>
+<td><strong>positive latch</strong></td>
+<td>small, white</td>
+<td>gap ≈0.55 [I], fits. Peel</td>
+<td>~$0.38</td>
+<td>LCSC C189895 (one blog says obsolete [A])</td>
+<td><a href="https://jlcpcb.com/partdetail/C189895">JLC</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Hirose DF13</td>
+<td>DF13-xP-1.25H</td>
+<td>1.25</td>
+<td>5.8 SMT straight / 5.3 THT [D]; right-angle [U]</td>
+<td>SMD/THT</td>
+<td>positive lock</td>
+<td>ordinary</td>
+<td>fits</td>
+<td>~$0.40</td>
+<td>RS, DK</td>
+<td><a
+href="https://uk.rs-online.com/web/p/pcb-headers/7793591">RS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>JST ZH</td>
+<td>SM0xB-ZESS-TB</td>
+<td>1.5</td>
+<td>5.8 [D]</td>
+<td>SMD</td>
+<td>friction + tabs</td>
+<td>ordinary</td>
+<td>fits. Peel</td>
+<td>~$0.30</td>
+<td>DK 1887003</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/jst-sales-america-inc/SM04B-ZESS-TB/1887003">DK</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>JST PH side-entry SMD</td>
+<td>S0xB-PH-SM4-TB</td>
+<td>2.0</td>
+<td>≈5.5 [D, U vs drawing]</td>
+<td>SMD</td>
+<td>friction + big tabs</td>
+<td>ordinary</td>
+<td>gap 1.0, easy. Peel</td>
+<td>~$0.15</td>
+<td>LCSC C295747</td>
+<td><a href="https://jlcpcb.com/partdetail/C295747">JLC</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Harwin Gecko G125</td>
+<td>Harwin</td>
+<td>1.25 dual</td>
+<td>mated [U]</td>
+<td>SMD/THT</td>
+<td>latches or <strong>stainless jackscrews</strong>, hold-down
+tabs</td>
+<td><strong>machined, aerospace</strong>, the most "made"</td>
+<td>fits. Hold-downs help with pull</td>
+<td>high</td>
+<td>DK, Mouser, RS</td>
+<td><a
+href="https://www.harwin.com/videos/gecko-with-latches/">Harwin</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td><strong>Solder-cup header</strong> (wires straight into gold cups,
+no crimp)</td>
+<td>Mill-Max 380 (1 row) / 480 (2 rows)</td>
+<td>2.54</td>
+<td><strong>4.7</strong>; 7.11 mated into the 315/415 socket [D,
+Mill-Max PR683]</td>
+<td>THT</td>
+<td>yes, via the 315 socket</td>
+<td><strong>gold cups, very handmade-electronics</strong></td>
+<td>gap fine. Through-hole on the bare face (push). Tie the cable</td>
+<td>mid</td>
+<td>Mouser</td>
+<td><a
+href="https://www.mouser.com/new/mill-max/mill-max-380-480-headers/">Mouser</a></td>
+<td><a
+href="https://www.mill-max.com/sites/default/files/external/assets/2017-12/PR683%20-%20Low%20Profile%20Solder%20Cup%20Headers_MS.pdf">PR683
+PDF</a></td>
+</tr>
+<tr>
+<td><strong>Magnetic pogo connector</strong></td>
+<td>Adafruit DIY Magnetic Connector 5358 (4-pin RA), 5359 (5), 5360
+(3)</td>
+<td>2.54 RA / 2.2 straight</td>
+<td>[U]</td>
+<td>THT tails</td>
+<td><strong>snaps by magnet</strong>, self-aligns, reversed halves repel
+[D]. Low retention</td>
+<td>black + gold, MagSafe</td>
+<td>push on the contacts. The magnet pull is small, so add a glue
+fillet</td>
+<td>$6.50 (5358)</td>
+<td>Adafruit</td>
+<td><a href="https://www.adafruit.com/product/5358">Adafruit
+5358</a></td>
+<td><a
+href="https://cdn-shop.adafruit.com/970x728/5358-05.jpg">✓</a></td>
+</tr>
+<tr>
+<td>Wire straight to pad + laser tie-down slot</td>
+<td>—</td>
+<td>any</td>
+<td>wire Ø</td>
+<td>—</td>
+<td>permanent; the tie takes the pull</td>
+<td>honest, invisible</td>
+<td>yes: THT-SAME-SIDE §2.1</td>
+<td>free</td>
+<td>—</td>
+<td>THT-SAME-SIDE.md §2.1</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-2-pin-power">3. 2-pin power</h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>maker / family</th>
+<th>pitch</th>
+<th>height</th>
+<th>SMD/THT</th>
+<th>removable / pull</th>
+<th>looks</th>
+<th>fits our process?</th>
+<th>price</th>
+<th>LCSC / DK</th>
+<th>link</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WAGO 2060 SMD push-in</strong></td>
+<td>WAGO 2060-45x/998-404 (white), -47x (black)</td>
+<td>4.0</td>
+<td><strong>4.5</strong> [D]</td>
+<td>SMD, reflowable</td>
+<td>push the wire in, button to release; 24–18 AWG</td>
+<td>low white/black block, very tidy</td>
+<td>big pads, fits. The spring force sits on the joint, so tie the wire
+[I]</td>
+<td>~$0.5–1</td>
+<td>Farnell, DK (some colours NLM)</td>
+<td><a href="https://www.buerklin.com/en/p/09H3134">Bürklin</a></td>
+<td><a
+href="https://www.cutter.com.au/wp-content/uploads/2020/05/2060.jpg">✓</a></td>
+</tr>
+<tr>
+<td><strong>SMT threaded spacer as terminal</strong> (ring lug under a
+screw)</td>
+<td>Würth WA-SMSI (M2.5/M3), Keystone SMT standoffs</td>
+<td>Ø ~5</td>
+<td>1.6–10</td>
+<td>SMD, reflow (150 µm paste) [D]</td>
+<td>screw. Torque loads the joint in <strong>shear</strong>, not
+peel</td>
+<td>machined, industrial (tin-plated steel, <strong>not
+brass</strong>)</td>
+<td>yes: big pad, hot plate. 0.5 Nm max [D]</td>
+<td>$</td>
+<td>Farnell, DK, Mouser</td>
+<td><a
+href="https://cdn.sparkfun.com/assets/5/f/d/7/8/WA-SMSI_SMT_Steel_Spacer_with_internal_Thread_M2.5.pdf">WA-SMSI
+drawing</a></td>
+<td>drawing</td>
+</tr>
+<tr>
+<td><strong>Brass turret terminal</strong></td>
+<td>Keystone 1502-x</td>
+<td>Ø2.36 head / 3.18 flange, 2.39 hole</td>
+<td>5.56 (1502-3) [D]</td>
+<td>THT, swaged</td>
+<td>permanent post; wire wrapped and soldered; very strong</td>
+<td><strong>vintage radio, bright brass</strong></td>
+<td>yes. The swaged flange clamps the pad (the rivet trick). Pad ≥ 4 mm,
+wide spacing only</td>
+<td>$</td>
+<td>DK 1502-3</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/keystone-electronics/1502-3/318224">DK</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Keystone brass screw terminal</td>
+<td>Keystone 8191 / 7693</td>
+<td>5.0</td>
+<td>11.2 [D]</td>
+<td>THT press-in + solder</td>
+<td>screw, 15 A</td>
+<td><strong>exposed brass + screw, real</strong></td>
+<td>yes. Tall. 8191 being discontinued [D, RS]</td>
+<td>~$0.50</td>
+<td>LCSC C238175, DK 151565</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/keystone-electronics/8191/151565">DK</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Würth WR-TBL SMT screw (horizontal)</td>
+<td>Würth 6917097x</td>
+<td>5.0</td>
+<td>[U]</td>
+<td>SMD</td>
+<td>screw</td>
+<td>green/grey block</td>
+<td>fits; a vertical screw puts torque into shear</td>
+<td>$</td>
+<td>RS 1622155</td>
+<td><a
+href="https://uk.rs-online.com/web/p/pcb-terminal-blocks/1622155p">RS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>XT30 right-angle</td>
+<td>Amass XT30PW-M/F</td>
+<td>2-pin</td>
+<td>low, parallel to board [U height]</td>
+<td>THT</td>
+<td>friction, 15 A</td>
+<td>yellow, RC hobby</td>
+<td>fits. Push side if the body is on the bare face</td>
+<td>~$0.50</td>
+<td>LCSC C2913282</td>
+<td><a
+href="https://core-electronics.com.au/right-angle-pcb-mount-xt30-connector-mh-fc-2-pack.html">Core</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>JST PH 2-pin SMD</td>
+<td>S2B-PH-SM4-TB</td>
+<td>2.0</td>
+<td>≈5.5</td>
+<td>SMD</td>
+<td>friction</td>
+<td>ordinary</td>
+<td>peel: tie it</td>
+<td>~$0.15</td>
+<td>LCSC C295747</td>
+<td>(row 2)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2 mm banana socket</td>
+<td>Hirschmann MBU 2</td>
+<td>Ø2</td>
+<td>[U]</td>
+<td>THT</td>
+<td>straight pull, 6 A</td>
+<td><strong>brass + coloured sleeve, lab instrument</strong></td>
+<td>one big pad. Plug force lands on the joint unless panel-held</td>
+<td>$</td>
+<td>RS 190-2728</td>
+<td><a
+href="https://uk.rs-online.com/web/p/banana-connectors/1902728">RS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Binding post</td>
+<td>Keystone 1286 / Pomona</td>
+<td>Ø4</td>
+<td>~20</td>
+<td>THT</td>
+<td>screw clamp</td>
+<td><strong>knurled brass, hi-fi</strong></td>
+<td>panel-mount it and wire to pads; don't load the PCB</td>
+<td>$$</td>
+<td>DK, RS</td>
+<td><a href="https://ibselectronics.in/part/keystone/1286">IBS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Sewable brass snaps</td>
+<td>Adafruit 1126 (tin-plated brass, 5 mm)</td>
+<td>Ø5</td>
+<td>~2–3 [U]</td>
+<td>solder one half to a pad</td>
+<td>snaps on and off</td>
+<td><strong>brass button, garment-made</strong></td>
+<td><strong>peel</strong> on unsnap: rivet the pad (THT-SAME-SIDE
+rivet)</td>
+<td>$3.95 / 24</td>
+<td>Adafruit</td>
+<td><a href="https://www.adafruit.com/product/1126">Adafruit
+1126</a></td>
+<td><a
+href="https://cdn-shop.adafruit.com/970x728/1126-02.jpg">✓</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-board-to-board-stacking-or-edge-joining">4. Board-to-board:
+stacking or edge joining</h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>maker / family</th>
+<th>pitch</th>
+<th>stacked height</th>
+<th>SMD/THT</th>
+<th>removable / pull</th>
+<th>looks</th>
+<th>fits our process?</th>
+<th>price</th>
+<th>LCSC / DK</th>
+<th>link</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mill-Max 315 socket + 335 header</strong></td>
+<td>Mill-Max</td>
+<td>2.54</td>
+<td><strong>3.94</strong> [D] (vs ~8.5 today)</td>
+<td>THT</td>
+<td>yes</td>
+<td>gold turret dots</td>
+<td>gap fine; THT (push). The header has round pins</td>
+<td>low–mid</td>
+<td>DK, Mouser</td>
+<td><a
+href="https://www.eenewseurope.com/en/low-profile-sockets-are-only-2-11-mm-above-the-board/">eeNews</a></td>
+<td><a
+href="https://www.mill-max.com/sites/default/files/external/products/thumbnail/soc/335_00_160000.gif">✓</a></td>
+</tr>
+<tr>
+<td><strong>Pogo pins onto pads</strong> (one board presses on the
+other's copper)</td>
+<td>Mill-Max 0965 (SMD) / 0921, 0926 (THT)</td>
+<td>any</td>
+<td><strong>2.24</strong> (0965); family "as low as 1.75" [D]</td>
+<td>SMD/THT</td>
+<td>1 M cycles; the screws or standoffs hold the stack</td>
+<td>gold domes</td>
+<td><strong>push</strong>: the best match for lifting pads. The other
+board needs only bare pads. THT 0921 needs a ≥1.78 hole, so ≥ 3 mm pitch
+or staggered [I]</td>
+<td>mid</td>
+<td>DK</td>
+<td><a
+href="https://www.mill-max.com/new_products/detail/96">Mill-Max</a></td>
+<td><a
+href="https://www.mill-max.com/sites/default/files/external/new-products/fullsize/2020-04/pr625new.jpg">✓</a></td>
+</tr>
+<tr>
+<td><strong>Card edge: the board's own copper fingers are the
+plug</strong></td>
+<td>socket: Sullins EBC/ECC (2.54 / 3.96, 1.57 mm card)</td>
+<td>2.54 / 3.96</td>
+<td>plug 0 parts; socket ~8–10 [U]</td>
+<td>socket THT</td>
+<td>yes, but bare copper wears; FR4 abrades the socket [D, DK blog]</td>
+<td><strong>the board itself, honest</strong></td>
+<td>plug: fingers ≥ 1 mm wide, gaps ≫ 0.171; tin them and chamfer the
+edge. The socket pushes on the pads</td>
+<td>socket $$</td>
+<td>DK (e.g. EBC50MMRN)</td>
+<td><a
+href="https://www.digikey.com/en/products/detail/sullins-connector-solutions/EBC50MMRN/1922829">DK</a>
+· <a
+href="https://www.digikey.com/en/blog/have-you-thought-about-connector-mating-cycles-lately">DK
+blog</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td><strong>Bottom-entry SMD socket</strong> (pins come up through a
+laser hole)</td>
+<td>Würth WR-PHD 1.27 bottom entry; Harwin M20 SMT (top or bottom)</td>
+<td>1.27 / 2.54</td>
+<td><strong>2.2</strong> body (Würth) [D]</td>
+<td>SMD</td>
+<td>yes</td>
+<td>nearly hidden</td>
+<td>gap ≈0.4 [I]. A hole works unplated [I]. Unmating pulls the pins
+away from the socket's copper face (peel), so anchor it</td>
+<td>mid</td>
+<td>DK, RS</td>
+<td><a href="https://uk.rs-online.com/web/p/pcb-sockets/2339753P">RS
+2339753P</a> · <a
+href="https://kr.rs-online.com/p/pcb-sockets/6816876">M20</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Samtec CLP socket + FTSH header</td>
+<td>Samtec</td>
+<td>1.27</td>
+<td>socket 2.21 [D]; mated ~3.5 [U]</td>
+<td>SMD</td>
+<td>yes</td>
+<td>small black</td>
+<td>gap ≈0.4 [I]. Peel</td>
+<td>mid</td>
+<td>DK</td>
+<td><a
+href="https://sg.rs-online.com/web/p/pcb-sockets/7668751">RS</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Harwin Archer M50</td>
+<td>Harwin</td>
+<td>1.27</td>
+<td>socket 2.2–8.5 [D]</td>
+<td>SMD/THT</td>
+<td>yes</td>
+<td>small black</td>
+<td>gap ≈0.4 [I]</td>
+<td>mid</td>
+<td><strong>LCSC C6293294</strong>, DK</td>
+<td><a
+href="https://www.mouser.ph/new/harwin/harwin-archer-m50-connectors">Mouser</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Samtec TFM/SFM</td>
+<td>Samtec</td>
+<td>1.27</td>
+<td>shrouded; 6.35 is a test case, not the minimum [D]</td>
+<td>SMD/THT</td>
+<td>yes, blind-mating</td>
+<td>engineered</td>
+<td>fits</td>
+<td>mid–high</td>
+<td>DK</td>
+<td><a
+href="https://www.farnell.com/datasheets/1696549.pdf">datasheet</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Würth WR-PHD 1.27 / 2.00 SMD female</td>
+<td>Würth 62300821021 etc.</td>
+<td>1.27 / 2.0</td>
+<td>4.3 (1.27) [D]</td>
+<td>SMD</td>
+<td>yes</td>
+<td>black</td>
+<td>fits. Peel</td>
+<td>low–mid</td>
+<td>DK</td>
+<td><a
+href="https://www.ozdisan.com/en/p/female-headers-294/wurth-62300821021-641711">Ozdisan</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Preci-Dip 853 machined</td>
+<td>Preci-Dip</td>
+<td>1.27</td>
+<td>[U]</td>
+<td>SMD/THT</td>
+<td>yes</td>
+<td>gold</td>
+<td>fits</td>
+<td>mid</td>
+<td>RS (often out)</td>
+<td><a
+href="https://uk.rs-online.com/web/p/pcb-sockets/7023117p/">RS</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hirose DF40 / DF12, Samtec LTH</td>
+<td>Hirose, Samtec</td>
+<td>0.4 / 0.5 / 0.55</td>
+<td>DF40 1.5–4.0; LTH 2.31 [D]</td>
+<td>SMD</td>
+<td>yes</td>
+<td>tiny</td>
+<td><strong>OUT</strong>: finished gap ≈0.07–0.1, below the floor. Only
+with solder mask or a fab board</td>
+<td>mid</td>
+<td>DK</td>
+<td><a
+href="https://cdn-shop.adafruit.com/product-files/2227/ed_DF40_20140305-337786.pdf">DF40
+PDF</a></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-programming--debug-used-once">5. Programming / debug (used
+once)</h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>maker / family</th>
+<th>pitch</th>
+<th>height on our board</th>
+<th>SMD/THT</th>
+<th>removable</th>
+<th>looks</th>
+<th>fits our process?</th>
+<th>price</th>
+<th>LCSC / DK</th>
+<th>link</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tag-Connect TC2030-NL</strong> (6 pads + 3 holes)</td>
+<td>Tag-Connect</td>
+<td>1.27 grid, Ø0.79 pads [U, flux.ai]</td>
+<td><strong>0: just six copper dots</strong></td>
+<td>pads + 3 NPTH holes</td>
+<td>the cable is held there by hand or clip; 100 k cycles</td>
+<td><strong>invisible</strong></td>
+<td><strong>perfect</strong>: exactly what the laser makes (pads +
+unplated holes), push</td>
+<td>cable ~$34 once</td>
+<td>DK, Mouser</td>
+<td><a
+href="https://www.tag-connect.com/product/tc2030-idc-nl">Tag-Connect</a></td>
+<td><a
+href="https://tag-connect.com/wp-content/uploads/2018/03/TC2030-idc-nl-debug-cable.jpg">✓</a>
+· <a
+href="https://hackaday.com/wp-content/uploads/2021/08/pogo-tag-connect.jpg">✓
+in use</a></td>
+</tr>
+<tr>
+<td>TC2050 (10-pin)</td>
+<td>Tag-Connect</td>
+<td>—</td>
+<td>0</td>
+<td>pads + holes</td>
+<td>same</td>
+<td>invisible</td>
+<td>perfect</td>
+<td>cable $$</td>
+<td>DK</td>
+<td><a
+href="https://www.tag-connect.com/product/tc2050-idc-tag-connect-2050-idc">Tag-Connect</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Pogo clamp ("clothespin")</td>
+<td>generic</td>
+<td>2.54 / 2.0 / 1.27</td>
+<td>0</td>
+<td>nothing on the board</td>
+<td>temporary</td>
+<td>a tool, not seen</td>
+<td>perfect on bare pads at the board edge</td>
+<td>&lt; $10</td>
+<td>AliExpress</td>
+<td><a
+href="https://hackaday.com/2021/08/12/who-needs-pin-headers/">Hackaday
+"Who needs pin headers?"</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>Offset-hole friction header (no solder)</td>
+<td>SparkFun "Uncle Pete" trick</td>
+<td>2.54</td>
+<td>0 when unplugged</td>
+<td>staggered holes</td>
+<td>header pushed in for the session</td>
+<td>—</td>
+<td>yes: holes cut by the laser. Contact is pressure only [D]</td>
+<td>free</td>
+<td>—</td>
+<td><a href="https://hackaday.io/project/165032">hackaday.io
+165032</a></td>
+<td>photo on page</td>
+</tr>
+<tr>
+<td>SMT test-point loop</td>
+<td>Keystone 5015 / 5017</td>
+<td>2.67 × 1.02</td>
+<td>1.52 [D]</td>
+<td>SMD</td>
+<td>clip a probe on</td>
+<td>tiny silver staple</td>
+<td>fine for probing. A soldered wire that gets pulled peels it</td>
+<td>¢</td>
+<td>DK</td>
+<td><a href="https://octopart.com/part/keystone/5015">Octopart</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Press-fit header</td>
+<td>Adafruit 5938 / SparkFun 10527</td>
+<td>2.54</td>
+<td>std</td>
+<td>press-in</td>
+<td>permanent</td>
+<td>ordinary</td>
+<td><strong>OUT</strong>: needs plated, tightly sized holes</td>
+<td>$</td>
+<td>Adafruit</td>
+<td><a href="https://www.adafruit.com/product/5938">Adafruit
+5938</a></td>
+<td><a
+href="https://cdn-shop.adafruit.com/970x728/5938-00.jpg">✓</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Also seen, not tabled:</strong> Harwin EZ-BoardWare SMT
+spring fingers (free height 1.7–7.25 mm, reflowable, push) work as
+battery-style contacts [D, harwin.com]. Vector T49 press-in terminals go
+into <strong>unplated</strong> holes with no solder [D, Vector T68 PDF].
+Hackaday's round-up warns that none of the headerless tricks makes a
+removable "hat" [D, hackaday.com/tag/pin-headers]. Wire-wrap posts
+(Vector T49 takes 0.025" square posts) and conductive thread were
+searched only in passing: treat both as [U]. Rows marked "photo on page"
+gave no verifiable direct image link (Digi-Key returns a blank
+placeholder to scripted requests), so open the product link to see the
+part.</p>
+<hr />
+<h2 id="edsons-shortlist">Edson's shortlist</h2>
+<ol type="1">
+<li><strong>XIAO soldered flat.</strong> Zero height and zero parts. It
+is already the PLAN. For the boards where it must come out, use #2.</li>
+<li><strong>Mill-Max 315 low-profile socket + thin round pins</strong>
+(XIAO and board stacks). 2.11–2.41 mm above the board and 3.94 mm
+stacked, against 8.5 today. The gold turret dots read as jewellery.
+<em>Catch: square header pins don't fit, so solder 3320 pins or a 335
+header to the module.</em></li>
+<li><strong>Mill-Max 0965 SMD pogo pins pressing onto bare pads</strong>
+(board-to-board, removable XIAO, sensor pods). 2.24 mm, reflowed on the
+plate. Every mating force <em>pushes</em> the pad down, the one
+direction a laser pad survives. The other board needs nothing but
+copper.</li>
+<li><strong>Tag-Connect TC2030-NL</strong> for programming. Six copper
+dots and three laser holes, nothing on the board, ever. The cleanest
+possible "header used once".</li>
+<li><strong>JST SH 1.0 side-entry (Qwiic-compatible)</strong> for
+4–6-pin cables. 2.9 mm tall, friction-lock (JST GH if a real latch is
+needed), LCSC C160404, and plugs straight into the Qwiic/STEMMA sensor
+world. With a laser tie-down slot it stops being a peel risk. JST SUR at
+1.75 mm is lower still, after a gap coupon.</li>
+<li><strong>FFC 1.0 mm (Hirose FH12)</strong> where a cable can be flat.
+2.0 mm tall, and the ribbon itself can be a visible, graphic element.
+0.5 mm FFC is out.</li>
+<li><strong>Card-edge fingers cut by the laser</strong> for
+board-to-board joins that are rarely unplugged. The board is its own
+plug at zero cost. Tin the fingers. The socket pushes on the pads.</li>
+<li><strong>WAGO 2060 SMD push-in</strong> for 2-pin power (4.5 mm,
+reflowable, no screw). The brass-look alternative is a <strong>Keystone
+1502 brass turret</strong>, whose swaged flange also clamps the
+pad.</li>
+</ol>
+<h2 id="three-crazy-but-beautiful-ideas">Three crazy but beautiful
+ideas</h2>
+<ol type="1">
+<li><strong>The radio chassis.</strong> The power rail comes in on brass
+turrets or SMT threaded spacers, with ring lugs under knurled brass
+nuts. The mounting hardware <em>is</em> the connector, like a 1930s
+receiver. Sources: <a
+href="https://www.digikey.com/en/products/detail/keystone-electronics/1502-3/318224">Keystone
+1502-3</a>, <a
+href="https://cdn.sparkfun.com/assets/5/f/d/7/8/WA-SMSI_SMT_Steel_Spacer_with_internal_Thread_M2.5.pdf">Würth
+WA-SMSI</a>.</li>
+<li><strong>The snap-on board.</strong> Brass garment snaps on riveted
+pads. Modules snap onto the sculpture like buttons onto cloth, and each
+snap is also a switch. Source: <a
+href="https://www.adafruit.com/product/1126">Adafruit 1126</a> (<a
+href="https://cdn-shop.adafruit.com/970x728/1126-02.jpg">image
+✓</a>).</li>
+<li><strong>The magnetic heart.</strong> A board drops into its niche
+onto 0965 pogo pads, pulled down by hidden magnets set into the
+sculpture: a hand-made MagSafe with no visible connector at all.
+Sources: <a href="https://www.adafruit.com/product/5358">Adafruit
+5358</a> (<a
+href="https://cdn-shop.adafruit.com/970x728/5358-05.jpg">image ✓</a>),
+<a href="https://www.mill-max.com/new_products/detail/96">Mill-Max
+0965</a>.</li>
+</ol>
+<h2 id="what-to-test-before-trusting-any-of-this">What to test before
+trusting any of this</h2>
+<ul>
+<li><strong>Gap coupon</strong> at 0.8, 1.0 and 1.27 mm pitch with the
+real land patterns (SUR, SH, FH12). Every gap figure above is [I].</li>
+<li><strong>Pull test</strong> (the luggage scale from PLAN-SMD): SH
+side-entry, bare and with a tie slot. Also a 0965 pad under repeated
+press.</li>
+<li><strong>A 315 socket in a laser hole</strong>: does the press-fit
+body seat in an unplated, laser-cut hole, or does it need solder
+only?</li>
+</ul>
+<p class="foot">CONNECTOR-ALTERNATIVES.md</p>
+</main>
+</body>
+</html>

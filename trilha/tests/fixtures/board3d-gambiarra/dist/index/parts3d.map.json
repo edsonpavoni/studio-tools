@@ -1,0 +1,50 @@
+{
+ "_": "trilha-3d: component -> card + per-board alignment (FORK.md). offset = [x, y, z] mm in the FOOTPRINT's frame (turns with the part), added after the lead fit; rotZ = degrees on top of the board's rotation. Footprints are not swapped.",
+ "U1": {
+  "card": "xiao-esp32s3",
+  "offset": [
+   0,
+   0,
+   2.5
+  ],
+  "_why": "MPN is prose ('113991114 on 2.54 pin strips'); z 2.5 = the pin strips' plastic under the module (assumed)"
+ },
+ "U_CAN": {
+  "card": "waveshare-sn65hvd230",
+  "offset": [
+   0,
+   0,
+   0
+  ]
+ },
+ "U_PD": {
+  "card": "pd-trigger",
+  "offset": [
+   0,
+   -10.7,
+   0
+  ],
+  "_why": "box centre = the footprint's drawn outline (modules.tsx box(11, 28) at the origin), 10.7 below the hole pair; model_offset 0: the composed model's holes are fitted onto pin1/pin2 (module3d), its z 0 = the DIP pin tips",
+  "model_offset": [
+   0,
+   0,
+   0
+  ]
+ },
+ "SW_L": {
+  "card": "microswitch-sub-lever"
+ },
+ "SW_R": {
+  "card": "microswitch-sub-lever"
+ },
+ "D_5V_L": {
+  "card": "diode-do41",
+  "rotZ": 180,
+  "_why": "KiCad's DO-41 has pin 1 = K at its left; this footprint has pin 1 = A at its left"
+ },
+ "D_5V_R": {
+  "card": "diode-do41",
+  "rotZ": 180,
+  "_why": "KiCad's DO-41 has pin 1 = K at its left; this footprint has pin 1 = A at its left"
+ }
+}

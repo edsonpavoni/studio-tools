@@ -1,0 +1,340 @@
+[
+  {
+    "slug": "jst-sh",
+    "name": "JST SH 1.0 mm (= SparkFun Qwiic / Adafruit STEMMA QT when 4-pin)",
+    "maker": "JST",
+    "pitch_mm": 1.0,
+    "pins": "2-15 and 20 (side-entry SM..B-SRSS-TB); 2-16 (top-entry BM..B-SRSS-TB)",
+    "current_a": 1.0,
+    "voltage_v": 50,
+    "height_mm": "side-entry SMD mated height 2.95 (header 2.9); top-entry SMD mated 6.3 (JST eSH drawing p.1)",
+    "lock": "friction lock only (no latch); polarised housing, keyed one way",
+    "smd_variants": "yes: SM0xB-SRSS-TB side entry, BM0xB-SRSS-TB top entry",
+    "tht_variants": "none in the JST SH catalogue (SMT headers only)",
+    "hold_down_tabs": "yes: two tin-plated copper-alloy 'reinforcement' tabs on SM/BM headers",
+    "mating_cycles": null,
+    "precrimped_leads": "JST ASSHSSH28K152 (28 AWG, 152 mm, socket-socket) at DigiKey ~$0.46 each; ready Qwiic/STEMMA QT cables at Adafruit (#4210 100 mm, $0.95) and SparkFun. Studio already owns an SH 1.0 kit.",
+    "crimp_tool": "JST lists only machine applicators (AP-K2N + MKS-L-10-3); hobby hand tool Engineer PA-09 is listed for 1.0-1.9 mm pins, EUR 49.94 at Misumi UK (no US price found). 32-28 AWG wire, so crimping by hand is fiddly.",
+    "lcsc": "C160404 (SM04B-SRSS-TB(LF)(SN), side-entry 4-pin, verified on LCSC API: 59,675 in stock, $0.2168 @5); top-entry C495539 (BM04B-SRSS-TBT)",
+    "us_source_price": "Adafruit STEMMA QT/Qwiic 4-pin cable 100 mm #4210 $0.95; DigiKey JST ASSHSSH28K152 pre-crimped lead ~$0.46; DigiKey header price not verified",
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf",
+    "beauty_note": "The smallest and neatest of the group: a 3 mm-tall ivory sliver that disappears on a board. Coloured Qwiic wires look tidy.",
+    "failure_note": "There is no latch. A tug or vibration can back it out, and pulling by the wires damages the tiny crimps. On the laser board the two small pads and tabs peel up if the cable is yanked, so it needs a cable tie-down. Hand crimping 32-28 AWG at 1.0 mm is hard, so buy pre-made leads.",
+    "images": [
+      {
+        "file": "images/jst-sh/01.jpg",
+        "source_url": "https://www.adafruit.com/product/4566",
+        "shows": "Adafruit AHT20 breakout with two STEMMA QT (JST SH 4-pin side-entry) sockets at the edges; header pins below for scale",
+        "context": "on-board",
+        "credit": "Adafruit Industries (product photo 4566-05)"
+      },
+      {
+        "file": "images/jst-sh/02.jpg",
+        "source_url": "https://www.adafruit.com/product/4566",
+        "shows": "Edge-on view of the same board: the SH socket mouth, showing how low (about 3 mm) it sits above the PCB",
+        "context": "on-board",
+        "credit": "Adafruit Industries (product photo 4566-07)"
+      },
+      {
+        "file": "images/jst-sh/03.jpg",
+        "source_url": "https://www.adafruit.com/product/4528",
+        "shows": "A Grove-to-STEMMA QT cable: the SH end is plugged into a DPS310 sensor board (top), and the Grove end goes into a Feather Grove board. Same file as grove-hy20/01.",
+        "context": "mated",
+        "credit": "Adafruit Industries (product photo 4528-04)"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf",
+      "https://jlcpcb.com/partdetail/C160404",
+      "https://www.lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-SM04B-SRSS-TB-LF-SN_C160404.html",
+      "https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASSHSSH28K152/6009452",
+      "https://www.adafruit.com/product/4210",
+      "https://uk.misumi-ec.com/vona2/detail/223000766804/"
+    ]
+  },
+  {
+    "slug": "jst-gh",
+    "name": "JST GH 1.25 mm (latching; the Pixhawk / Dronecode standard)",
+    "maker": "JST",
+    "pitch_mm": 1.25,
+    "pins": "2-15 (single row)",
+    "current_a": 1.0,
+    "voltage_v": 50,
+    "height_mm": "side-entry SMD mated height 4.35; top-entry mated 7.3 (JST eGH drawing p.2)",
+    "lock": "positive latch: 'large outer latch for positive lock' (JST); polarised",
+    "smd_variants": "yes: SM0xB-GHS-TB side entry, BM0xB-GHS-TBT top entry (plus GHP and GHHD variants)",
+    "tht_variants": "none in the JST GH catalogue (SMT headers only)",
+    "hold_down_tabs": "yes: tin-plated copper-alloy reinforcement tabs",
+    "mating_cycles": null,
+    "precrimped_leads": "JST AGHGH28K152 (28 AWG, 152 mm) at DigiKey: CAD ~0.64 each, no USD price seen; drone shops sell GH cable sets (Holybro). Third-party GH1.25 silicone pre-crimped kits are sold online.",
+    "crimp_tool": "JST lists machine applicator only (AP-K2N + MKS-L-10-3, SSHL-002T-P0.2 contact, 30-26 AWG); hobby hand tool Engineer PA-09, EUR 49.94 at Misumi UK",
+    "lcsc": "C189895 (SM04B-GHS-TB(LF)(SN), verified: 9,825 in stock, $0.946 @5); top-entry C161692 (BM04B-GHS-TBT); 2-pin C189893",
+    "us_source_price": "DigiKey SM04B-GHS-TB [price not verified this session]; LCSC $0.95",
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eGH.pdf",
+    "beauty_note": "Small clean white body with a visible latch tongue. It looks purposeful, like drone and avionics gear.",
+    "failure_note": "It rarely falls out, because you press the latch to remove it. Failures are people yanking the wires without pressing the latch, which pulls crimps out or lifts SMD pads (on the laser board, anchor the cable). GH, PicoBlade, DF13 and Micro-Lock Plus are all 1.25 mm but do NOT mate with each other, so the vendor motor driver's 1.25 mm header decides which family you need.",
+    "images": [
+      {
+        "file": "images/jst-gh/01.jpg",
+        "source_url": "https://holybro.com/products/kakute-h7-cable-for-dji-air-unit",
+        "shows": "Holybro Kakute flight controllers with the JST GH 6-pin and 8-pin sockets highlighted on the boards, plus a GH cable to a DJI Air Unit",
+        "context": "on-board",
+        "credit": "Holybro (product image)"
+      },
+      {
+        "file": "images/jst-gh/02.jpg",
+        "source_url": "https://holybro.com/products/kakute-h7-cable-for-dji-air-unit",
+        "shows": "Holybro GH 8-pin to 6-pin cable with crimped GH plugs, without a board",
+        "context": "cutout",
+        "credit": "Holybro (product image)"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/eGH.pdf",
+      "https://jlcpcb.com/partdetail/C189895",
+      "https://www.digikey.ca/en/products/detail/jst-sales-america-inc/AGHGH28K152/6009449",
+      "https://www.flyingtech.co.uk/product/holybro-spare-cable-set-for-pixhawk-5x-6x",
+      "https://uk.misumi-ec.com/vona2/detail/223000766804/"
+    ]
+  },
+  {
+    "slug": "jst-zh",
+    "name": "JST ZH 1.5 mm",
+    "maker": "JST",
+    "pitch_mm": 1.5,
+    "pins": "2-13",
+    "current_a": 1.0,
+    "voltage_v": 50,
+    "height_mm": "side-entry mated height 3.7 (THT S..B-ZR and SMD S..B-ZR-SM4A-TF); top-entry THT mated 5.9, top-entry SMD mated 6.4 (JST eZH drawing p.2)",
+    "lock": "friction 'locking side' bump on the housing (no latch); polarised",
+    "smd_variants": "yes: S0xB-ZR-SM4A-TF side entry with reinforcement; B0xB-ZR-SM4-TF top entry; S0xB-ZR-SM2-TF side entry with locating boss (no tabs)",
+    "tht_variants": "yes: B0xB-ZR top entry, S0xB-ZR side entry (2.7 or 3.4 mm solder tails; -3.4 for 1.6 mm boards)",
+    "hold_down_tabs": "yes on SM4 types (brass 'reinforcement'); SM2 type has only a locating boss",
+    "mating_cycles": null,
+    "precrimped_leads": "JST ZH assembled leads (28 AWG UL1571, SZH-002T-P0.5 both ends, 51-305 mm) at Farnell; Pololu 3-pin female ZH-style cable 30 cm (#2411); SparkFun JST-ZHR breadboard cables. Studio already owns a ZH 1.5 kit.",
+    "crimp_tool": "JST lists machine applicators only (AP-K2N + MKS-L); hobby: Engineer PA-09 (1.0-1.9 mm pins), EUR 49.94 at Misumi UK",
+    "lcsc": "C485354 (S4B-ZR-SM4A-TF(LF)(SN), SMD side-entry with tabs, verified: 13,315 in stock, $0.2495 @5); THT top-entry C157997 (B4B-ZR); THT side-entry C157924 (S4B-ZR). NOTE: SM04B-ZESS-TB / C697811 is JST ZE series, not ZH.",
+    "us_source_price": "Pololu 3-pin ZH-style cable #2411 [price not captured]; DigiKey B4B-ZR [price not verified]",
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eZH.pdf",
+    "beauty_note": "Ordinary ivory JST look, a size between SH and PH. Neat, but forgettable.",
+    "failure_note": "It has no latch, so it can work loose under vibration. Its big advantage for the laser board is real through-hole headers at 1.5 mm pitch (0.7 mm holes). Those are hard to drill and isolate by laser without plating, so the SMD SM4A with tabs is likelier, and it peels if pulled.",
+    "images": [
+      {
+        "file": "images/jst-zh/01.jpg",
+        "source_url": "https://www.pololu.com/product/2411",
+        "shows": "A Sharp GP2Y0A51 distance sensor with a white JST ZH 3-pin plug mated into the ZH header on its small green PCB",
+        "context": "mated",
+        "credit": "Pololu Corporation (product photo 0J6719)"
+      },
+      {
+        "file": "images/jst-zh/02.jpg",
+        "source_url": "https://www.pololu.com/product/2411",
+        "shows": "Pololu 3-pin female JST ZH-style cable, 30 cm, without a board",
+        "context": "cutout",
+        "credit": "Pololu Corporation (product photo 0J6716)"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/eZH.pdf",
+      "https://jlcpcb.com/partdetail/C485354",
+      "https://jlcpcb.com/partdetail/C157997",
+      "https://www.farnell.com/datasheets/4803950.pdf",
+      "https://www.pololu.com/product/2411",
+      "https://core-electronics.com.au/jst-zhr-cable-5-pin-1-5mm.html.plain.md"
+    ]
+  },
+  {
+    "slug": "molex-picoblade",
+    "name": "Molex PicoBlade 1.25 mm",
+    "maker": "Molex",
+    "pitch_mm": 1.25,
+    "pins": "2-15 (single row headers in 53047/53048/53261/53398 series)",
+    "current_a": 1.0,
+    "voltage_v": 125,
+    "height_mm": "right-angle SMT 53261 mated height 3.40 (Molex sheet via Farnell)",
+    "lock": "friction lock (Molex: 'friction lock ... prevents accidental unmating'); polarised",
+    "smd_variants": "yes: 53261 right-angle SMT, 53398 vertical SMT",
+    "tht_variants": "yes: 53047 vertical THT, 53048 right-angle THT",
+    "hold_down_tabs": "yes on 53261: solder tabs that 'relieve strain on the solder tails' (RS / Molex)",
+    "mating_cycles": 30,
+    "precrimped_leads": "Molex 15134 / 218112-218113 series cable assemblies (RS); PicoBlade-compatible 1:1 cables at Adafruit ($0.95-1.25, 20 cm). The studio's elechawk 1.25 mm pre-crimped kit is probably PicoBlade-compatible (not checked).",
+    "crimp_tool": "Engineer PA-09 for hobby use (EUR 49.94 Misumi UK); genuine Molex hand tool price not found this session",
+    "lcsc": "C696092 (Molex 532610471, 4-pin RA SMT, verified: 29,235 in stock, $0.1505 @5); RA THT 530480410 = C588275; 2-pin RA SMT 532610271 = C177225",
+    "us_source_price": "Adafruit PicoBlade-compatible 4-pin 1:N cable #4924 $0.95; 7-pin 1:1 #4927 $1.25",
+    "datasheet_url": "https://www.farnell.com/datasheets/1901094.pdf",
+    "beauty_note": "Beige-white and generic. It reads as 'inside a laptop or drone'.",
+    "failure_note": "Rated for only 30 mating cycles. The friction lock backs out with vibration, and clones vary in fit. GH, PicoBlade, DF13 and Micro-Lock Plus are all 1.25 mm but do not mate with each other, so check which one the motor driver uses (cheap 'Micro JST 1.25' kits are usually PicoBlade-style). It does have a THT right-angle part, which is good for the laser board.",
+    "images": [
+      {
+        "file": "images/molex-picoblade/01.jpg",
+        "source_url": "https://www.adafruit.com/product/4924",
+        "shows": "PicoBlade-compatible (not genuine Molex) 1.25 mm 4-pin cable beside a US quarter for scale",
+        "context": "cutout",
+        "credit": "Adafruit Industries (product photo 4924-02)"
+      },
+      {
+        "file": "images/molex-picoblade/02.jpg",
+        "source_url": "https://www.adafruit.com/product/4927",
+        "shows": "PicoBlade-compatible (not genuine Molex) 7-pin 1:1 cable, both plugs visible",
+        "context": "cutout",
+        "credit": "Adafruit Industries (product photo 4927-03)"
+      }
+    ],
+    "sources": [
+      "https://www.farnell.com/datasheets/1901094.pdf",
+      "https://my.element14.com/molex/53261-0371/conn-r-a-hdr-3pos-1row-1-25mm/dp/1125359",
+      "https://www.molex.com/en-us/products/part-detail/532610471",
+      "https://jlcpcb.com/partdetail/C696092",
+      "https://jlcpcb.com/partdetail/C588275",
+      "https://adafruit.com/product/4927",
+      "https://www.adafruit.com/product/4924",
+      "https://uk.rs-online.com/web/p/pcb-headers/2799213?gb=s",
+      "https://uk.rs-online.com/web/p/wire-to-board-cables/2248681"
+    ]
+  },
+  {
+    "slug": "hirose-df13",
+    "name": "Hirose DF13 1.25 mm (the old APM / Pixhawk 1 connector)",
+    "maker": "Hirose",
+    "pitch_mm": 1.25,
+    "pins": "2-15 single row; 10-40 double row",
+    "current_a": 1.0,
+    "voltage_v": 150,
+    "height_mm": "right-angle (DIP or SMT) 3.6; DIP straight 5.3; SMT straight 5.8 (Hirose / DigiKey series page)",
+    "lock": "detent lock on the housing (DigiKey); polarised",
+    "smd_variants": "yes: e.g. DF13-4P-1.25H(21) SMT right angle (DigiKey 444062); SMT straight types",
+    "tht_variants": "yes: DF13-xP-1.25DSA / DS straight DIP; right-angle DIP",
+    "hold_down_tabs": null,
+    "mating_cycles": null,
+    "precrimped_leads": "Hirose DF13-2630SCF pre-crimped contacts exist (catalogue); ready-made DF13 cables are sold for APM/Pixhawk 1 (e.g. robu.in), but supply is drying up",
+    "crimp_tool": "genuine Hirose DF13-TB2630HC hand crimper $1,885.30 at DigiKey; hobby Engineer PA-09 (EUR 49.94 Misumi UK)",
+    "lcsc": "C597872 (DF13-4P-1.25H(21), SMT RA, verified: only 34 in stock, $1.20); THT straight C17210693 (DF13-4P-1.25DSA(05), 6,284 in stock)",
+    "us_source_price": "DigiKey DF13-4P-1.25H(21) [price not captured]",
+    "datasheet_url": "https://datasheet.chipsmall.com/DF13-2630SCF-80/320236.pdf",
+    "beauty_note": "Plain white. Respectable, but the oldest-looking of the 1.25 mm family.",
+    "failure_note": "Being phased out (Pixhawk moved to GH). The detent grips tight, so people pull on the wires and the crimps tear out. The genuine tool costs $1,885, and LCSC stock is thin. GH, PicoBlade, DF13 and Micro-Lock Plus are all 1.25 mm but do not mate with each other.",
+    "images": [
+      {
+        "file": "images/hirose-df13/01.jpg",
+        "source_url": "https://ardupilot.org/copter/docs/common-apm25-and-26-overview.html",
+        "shows": "ArduPilot APM 2.5 board: the white DF13 sockets (telemetry, power, I2C, GPS) are labelled on the purple PCB",
+        "context": "on-board",
+        "credit": "ArduPilot Dev Team docs, CC BY-SA 3.0"
+      },
+      {
+        "file": "images/hirose-df13/02.jpg",
+        "source_url": "https://ardupilot.org/copter/docs/common-pixhawk-overview.html",
+        "shows": "3DR Pixhawk 1 with its row of labelled DF13 ports (GPS, CAN, I2C, telemetry, power) in the case top",
+        "context": "on-board",
+        "credit": "ArduPilot Dev Team docs, CC BY-SA 3.0"
+      }
+    ],
+    "sources": [
+      "https://www.digikey.com/en/product-highlight/h/hirose/df13-series",
+      "https://datasheet.chipsmall.com/DF13-2630SCF-80/320236.pdf",
+      "https://www.digikey.co.uk/en/products/detail/hirose-electric-co-ltd/DF13-4P-1-25H-21/444062",
+      "https://jlcpcb.com/partdetail/C597872",
+      "https://discuss.ardupilot.org/t/sourcing-df13-connectors/142982",
+      "https://robu.in/?p=58201"
+    ]
+  },
+  {
+    "slug": "grove-hy20",
+    "name": "Seeed Grove 4-pin 2.0 mm (M5Stack calls its version HY2.0-4P)",
+    "maker": "Seeed Studio (Grove); M5Stack (HY2.0); many Chinese HY2.0 clones",
+    "pitch_mm": 2.0,
+    "pins": "4 (Grove standard); HY2.0 clones also 2-8",
+    "current_a": 3.0,
+    "voltage_v": null,
+    "height_mm": null,
+    "lock": "Seeed header 110990030 has a latch window; Seeed 'buckled' cables click into it, 'unbuckled' cables (and M5Stack's) rely on friction only. Keyed.",
+    "smd_variants": "yes: HY2.0-4P SMD right angle (e.g. CAX HY2.0-4P-WT), M5Stack HY2.0-4P SMD with locating pin",
+    "tht_variants": "yes: Seeed 110990030 Grove 4-pin THT (vertical and right-angle Grove headers)",
+    "hold_down_tabs": null,
+    "mating_cycles": null,
+    "precrimped_leads": "Ready-made cables are everywhere: Seeed buckled 20 cm 5-pack $1.99; Adafruit Grove to STEMMA QT #4528 $1.95; M5Stack unbuckled cables",
+    "crimp_tool": "2.0 mm pitch: Engineer PA-09 covers 1.25-2.5 mm pitch per Misumi (EUR 49.94); the Dupont crimper may work but is not verified",
+    "lcsc": "THT Seeed 110990030 = C403774 (3 A per LCSC, 0 in stock, $1.58); SMD RA HY2.0-4P-WT = C722729 (CAX, verified: 7,520 in stock, $0.0687 @10)",
+    "us_source_price": "Seeed buckled Grove cable 5-pack $1.99; Adafruit #4528 $1.95",
+    "datasheet_url": "https://wiki.seeedstudio.com/How_To_Choose_The_Right_Cable/",
+    "beauty_note": "Chunky white maker-kit block, the friendliest but least elegant of the group. Fixed on the M5 Roller485 anyway.",
+    "failure_note": "Known drop-out: unbuckled or M5Stack HY2.0 plugs in a header without a latch window are held only by friction and work loose. Seeed itself says to 'press firmly until it locks'. Latching fix: a Seeed latch header (110990030) plus a buckled cable, though one reviewer says buckled cables are hard to unplug [anecdote]. M5Stack warns its HY2.0-4P SMD part has 'a different terminal shape' from M5 products, so clone headers may not grip M5 cables [D, M5 docs].",
+    "images": [
+      {
+        "file": "images/grove-hy20/01.jpg",
+        "source_url": "https://www.adafruit.com/product/4528",
+        "shows": "Feather Grove shield with eight white Grove sockets, one mated to a cable running to a STEMMA QT sensor. Same file as jst-sh/03.",
+        "context": "mated",
+        "credit": "Adafruit Industries (product photo 4528-04)"
+      },
+      {
+        "file": "images/grove-hy20/02.jpg",
+        "source_url": "https://www.seeedstudio.com/Grove-Button.html",
+        "shows": "Seeed Grove Button module: a white through-hole Grove 4-pin header on a blue PCB, with the latch window visible",
+        "context": "on-board",
+        "credit": "Seeed Studio (product photo)"
+      },
+      {
+        "file": "images/grove-hy20/03.jpg",
+        "source_url": "https://www.seeedstudio.com/Grove-Universal-4-Pin-Buckled-20cm-Cable-5-PCs-pack.html",
+        "shows": "Close-up of Seeed 'buckled' Grove cable plugs, showing the latch tab, without a board",
+        "context": "cutout",
+        "credit": "Seeed Studio (product photo)"
+      }
+    ],
+    "sources": [
+      "https://wiki.seeedstudio.com/How_To_Choose_The_Right_Cable/",
+      "https://uk.robotshop.com/products/grove-4-pin-buckled-20cm-cable",
+      "https://docs.m5stack.com/en/accessory/converter/hy2.0_4p_smd",
+      "https://jlcpcb.com/partdetail/C403774",
+      "https://jlcpcb.com/partdetail/C722729",
+      "https://www.seeedstudio.com/Grove-Universal-4-Pin-Buckled-20cm-Cable-5-PCs-pack.html",
+      "https://www.adafruit.com/product/4528"
+    ]
+  },
+  {
+    "slug": "molex-microlock-plus",
+    "name": "Molex Micro-Lock Plus 1.25 mm (latching)",
+    "maker": "Molex",
+    "pitch_mm": 1.25,
+    "pins": "2-16 single row (1.25 mm)",
+    "current_a": 1.5,
+    "voltage_v": 50,
+    "height_mm": "right-angle SMT 505567 mated height 4.2; mated depth 7.4, or 10.5 with the optional retainer (Molex drawing 5055670000-SD)",
+    "lock": "positive latch with audible click (outer lock on single row); optional retainer 214528; polarised",
+    "smd_variants": "yes: 505567 right-angle SMT, 505568 vertical SMT",
+    "tht_variants": "none found for 1.25 mm (SMT only)",
+    "hold_down_tabs": "yes: 'robust metal solder tabs ... secure PCB retention and strain relief' (DigiKey / Molex)",
+    "mating_cycles": null,
+    "precrimped_leads": "No loose 1.25 mm pre-crimped leads found (the 2175xxxx leads are for Micro-Lock Plus 2.0, 22 AWG). For 1.25 mm only full assemblies exist: Molex 45111 series, 26 AWG, receptacle to receptacle, 50-600 mm (Farnell/element14)",
+    "crimp_tool": null,
+    "lcsc": "C563985 (5055670471, 4-pin RA SMT, verified: 19,355 in stock, $0.3396 @5); vertical C586123 (5055680471); 2-pin RA C5197296; housing 5055650401 = C505366",
+    "us_source_price": "DigiKey/Mouser stock 505567 [price not verified this session]",
+    "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/a63a46df09ef4e3aa9152c891865c5fd.pdf?productCode=C563985",
+    "beauty_note": "Black, crisp and engineered. The most 'serious product' look of the group, and it doesn't read as maker-kit.",
+    "failure_note": "The latch and metal tabs make it the strongest 1.25 mm option, but it is hard to build cables for: no hobby pre-crimped leads, no known cheap tool, SMT only (so it peels on the laser board). GH, PicoBlade, DF13 and Micro-Lock Plus are all 1.25 mm but do not mate with each other.",
+    "images": [
+      {
+        "file": "images/molex-microlock-plus/01.jpg",
+        "source_url": "https://www.lcsc.com/product-detail/C563985.html",
+        "shows": "Molex 505567-0471 right-angle SMT 4-pin header on a 1 cm grid (real photo, gives scale)",
+        "context": "cutout",
+        "credit": "LCSC product photo"
+      },
+      {
+        "file": "images/molex-microlock-plus/02.jpg",
+        "source_url": "https://www.lcsc.com/product-detail/C505366.html",
+        "shows": "Molex 505565-0401 4-pin receptacle housing (cable side) on a 1 cm grid, showing the latch ramp",
+        "context": "cutout",
+        "credit": "LCSC product photo"
+      }
+    ],
+    "sources": [
+      "https://www.digikey.com/en/product-highlight/m/molex/micro-lock-plus-wire-to-board-connector-system",
+      "https://datasheet.lcsc.com/datasheet/pdf/a63a46df09ef4e3aa9152c891865c5fd.pdf?productCode=C563985",
+      "https://jlcpcb.com/partdetail/C563985",
+      "https://uk.farnell.com/molex/45111-0500/cable-assy-5pos-crimp-socket-50mm/dp/2820663",
+      "https://www.digikey.sg/en/product-highlight/m/molex/micro-lock-plus-2-pre-crimp-leads"
+    ]
+  }
+]

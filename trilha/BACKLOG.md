@@ -4,6 +4,118 @@ One list, ordered by value. Grab the top item that fits the day. History lives i
 `PLAN.md`; settings live in `B6-PCB-RECIPE.md`; nothing here is urgent — the tool
 already makes working boards (V4, The Source P1b, 2026-08-24).
 
+## Ghost and placer after the merge (2026-11-04)
+
+- **In progress · envelope integration.** `studio/trilha-envelope` (built beside the tool, not merged): every placer, search and hand move acts on whole components, pins plus the 3D body, no two bodies overlap, `gap` 0.5 mm (Edson's rule). `envelope.py` + `envelope.schema.json` + gambiarra's fixture; `place_hook.md` says file by file what changes in trilha. A move is accepted only if `layout_problems()` is empty; `fixed` means "not moved by the placer", not "trusted". To do: agree the hook with the Trilha session, copy the fixture to the board's `dist/index/envelope.json`, wire it into `place.mjs` and the page.
+- **Next · the adaptive loop, and a live view of the search.** Try something, read the result, pick the next try, over placement (with anchors), pin swaps and bridge hubs, on `incremental.mjs` (built, unused). The page shows the search as it runs: the board moving, the pair count. (Today's gambiarra search ran in a scratch script, sweep3/gen3 and fasteval, with no view.)
+- **Next · the placer judges with fastroute.** `/place` picks the candidate KRT likes best, and fastroute then routes it worse (rev3: 118/134 against 121/134 on the drawing as it is). fastroute takes about 10 s a candidate on rev3, so 4 fit in the pool. (MERGE-AB, open problem 1.)
+- **KRT's pill and keep-out gaps.** KRT leaves 0.218 mm to J1's pill on rev3 (it sees the round-ended pill; the laser cuts its bounding rect) and enters the U1 keep-out by 0.055 mm in 2 places. In live before the merge too. Fix: give KRT pills as rects, in ghostlib's obstacle list. (MERGE-AB, open problem 2.)
+- **README note: `tools/README.md` points at deleted folders.** Cleanup round 2 (11-04 07:25) removed `~/.local/share/trilha-fast` and `trilha-fastroute`, where that page says the fastroute source tarball (the GPL wants it to travel with the binary if the folder is ever shared), the Freerouting jar and the patched-krt backup live. Say where they are now, or that they are gone and how to fetch them again.
+- Smaller, from MERGE-AB: the page still says "N orderings" when fastroute routes; a fresh `npm i` drops the krt patch; fastroute is an arm64 build of this Mac.
+
+## Autoroute review (Edson, 2026-11-03 23:13) — ◐ partly done 2026-11-04
+
+- **Done 2026-11-04:** the review ran as two forks, both merged. **fastroute** (a Specctra router derived from Freerouting, run as a separate program) is now the default ghost: gambiarra 31/31 pairs with 0 jumpers on the "two halves + 8 bridges" board (0.8 s; KRT 25–28/31), rev3 121/134 with 13 jumpers (KRT 98–103). KRT got a dedupe patch and a worker pool. The short pairs the hand could draw now route.
+- **Still open:** wire links as a first-class thing (each gambiarra bridge is still two nets joined outside the netlist: VMOT / VMOT_R, GND_L / GND_R, …); the bodies on the other face are the envelope item above.
+
+- **Look at how the ghost autoroute really works and whether a better one is worth building.** Evidence from the gambiarra board (Nov 3): the one-layer ghost leaves 4–5 of 18 pairs unrouted on a crowded 139 × 36 board, including SHORT ones (10–15 mm between a switch and a link cap) that a hand can clearly draw; it routes pair by pair in a few orderings at 0.3/0.3 mm, with no rip-up-and-retry, no sense of the parts' bodies hanging on the other face, and no wire-link ("second layer by hand") awareness: a link is two separate nets joined outside the netlist.
+- Questions to answer: how it picks orderings; whether rip-up and reroute, a maze router with cost on the plane, or a push-and-shove step would clear the short ones; whether declared wire links (`links` in the circuit, joined in verify and the ghost) should be a first-class thing; what the best open-source single-layer routers do (Freerouting, TopoR ideas) and whether one can run on a crowded board at the studio's floors.
+- Wire links as a feature: pad pairs the drawing treats as connected through a wire (cap pairs below the board, soldered by hand); shown on the page as a dotted line between the pads; checked by the verifier as one net.
+
+## 0.3 · sonho → gambiarra → profissa (Edson, 2026-10-23 01:20)
+
+- ★ **Every pin carries its source; a guessed pin cannot be wired.** (Edson, 2026-10-28 18:50, after PROBLEMS.md G1: CAN_H · GND · CAN_L was drawn as H · L · GND while the manual sat in the library.) Each pin on a `bench.json` module gets `src`: `manual p.N` · `silkscreen (photo)` · `measured` · `guess`. A `guess` pin draws dashed and amber on the sheet, and any step whose wires touch it stays locked until the source is a document or a measurement. When a part's library card has a PDF, the session reads the pin page before drawing the module, and the card shows that page first in *look*. Before power, a step called **"pins against the paper"** lists each connector with its documented order beside the colours actually used.
+- **The meter is part of each measuring step**: dial position, which jacks (COM + VΩmA, never 10 A), and what a good reading looks like on that range (PROBLEMS G5).
+- **Colours live on the part, not only in the key**: when a connector is replaced by bare wires, the step asks for a tag (tape + letter) on each wire (G3).
+- ★ **gambiarra delivers a core firmware.** (Edson, 2026-10-28 21:33.) trilha's job on a bench is not to make the piece move. It is to hand over a **core firmware**: every part brought up and proven, every important variable and setting exposed, a clean API (commands + a C++ interface), and a log. Other sessions build motion and behaviour on top of it without touching the core. That means:
+  - The core is trilha's: written, flashed and tested by trilha on the bench.
+  - The behaviour layer belongs to the piece's session (for Sunrise/Sunset, ss), which builds on the core's API and never edits the core.
+  - The core ships with its own README: the API, the limits, what each part's `.trilhaPart` says, and the bench tests that prove each function.
+  - A gambiarra stage is "done" when the core passes its test ladder, not when the sculpture moves.
+- ★ **Every part has a `.trilhaPart` file, written for LLMs, not for people.** (Edson, 2026-10-28 21:26, after a night of GIM4305 trial and error.) One file per part in `library/<part>/`, plain Markdown + YAML front matter, dense, every claim tagged with its source (`[S#]` doc · `[measured <date>]` · `[inferred]`). It opens with a **"read this first"** block: the facts that break code or wiring if missed. **Depth follows the part.**
+  - **Simple parts** (a CAN board, a PD trigger, a resistor): the pinout with its source, a photo, the model number, ratings, and how to check it with a meter.
+  - **Complex parts** (motors with drivers, MCUs, anything with firmware or a protocol): the full config tree with each parameter's *real* unit, the protocol byte by byte, the internal code lineage and what it does with each command, known problems from the community, minimal correct code, ranked open questions.
+  - The first one is `library/gim4305-10/gim4305-10.trilhaPartDoc` (research agent, Oct 28). Its shape becomes the template.
+  - A session that writes code or draws wiring for a part reads its `.trilhaPart` first; the bench's open questions link back to it.
+  - **Lessons that belong in these files (Oct 28):**
+    - the GIM's CAN timeout is labelled "cycles" on the device, while the manual says ms;
+    - the driver only replies to a frame;
+    - boot order matters: 15 V (PD) first, then the XIAO;
+    - an RS485 connector is fragile, so plan menu work as one batch.
+- **Measurement points on the drawing, for gambiarra wiring too.** When Edson has to measure, the UI shows *where*: probe points marked on the sheet (red probe here, black probe there), the expected value and range beside them, and a place to give the reading back: a number, a yes/no, or a typed note, whichever the step needs. Boards already do this on the board view; a bench of loose modules and wires needs the same, drawn on the wiring sheet. (Edson, 2026-10-28)
+- **Show the multimeter setting, not a picture of the meter.** Each measuring step shows the dial symbol to set (Ω 200, Ω 20k, V⎓ 20, beep) and the jacks (COM + VΩmA, never 10 A), plus what the screen shows for good, bad and over range ("1"/OL, which read as "0" more than once tonight). (Edson, 2026-10-28; with PROBLEMS G5)
+- **Batch the tests behind a fragile connector.** When a check needs a connector that wears out (the GIM's RS485 header), trilha plans every test that uses it as one session with its expected results written first, instead of plugging it in and out per question. (Edson, 2026-10-28 21:16: "We are trying too much without understanding.")
+
+**Not to be built before the Ashley video is sent.** Research done the same night:
+`research/0.3/README.md` (index), `PROBLEMS-REPORT.md` (160 problems, the 22 costliest,
+the table of which information belongs where), `PROPOSAL-0.3.md` (the three views, the
+`.trilha` folder + ledger, the build order 0.3a–g, decisions for Edson), and eleven
+evidence reports. Rendered at http://localhost:8875/trilha/research/0.3/README.html
+
+- **Trilha works with the stages of a project.** Three views that live together and
+  feed each other, not a wizard: **sonho** (the dream: goal, parameters, a fun
+  schematic Pavoni-style / Bret Victor-inspired, the components for the gambiarra and
+  a mirrored list for the profissa, estimated prices so a price point can be moved),
+  **gambiarra** (EVT: the Frankenstein of boards glued together; trilha helps wire the
+  bench board, test, iterate — the bench page of 2026-10-23 "Two Rollers, one XIAO,
+  one 15 V PD board" is the first example), **profissa** (DVT → PVT: the real board,
+  shaped to the enclosure, environment/EMI/drop, then made exactly as sold; cut on the
+  B6 with raio, or ordered from JLCPCB and the like). The flow is fluid: dream → small
+  gambiarra → update the dream → profissa → a problem → a little gambiarra → update
+  the dream → a new board.
+- **Pente fino**: assisted probing of a board to find and solve problems; the Felix
+  systematic test (before and after a board is closed and goes to a collector) is the
+  prior art in the studio.
+- **Simulation of the whole system**, Bret Victor style: see a system to understand it
+  (would have helped the OW calibration).
+- **The file is `.trilha`.** Extremely connected to the Claude agents (cravado, forno,
+  raio). Best open source first; reverse-engineer what we must. Open to the community,
+  built for the studio.
+- **Why**: the tools exist so Edson spends time in creativity, not in technical details
+  already known, and not in the errors that cost days to find. Research step one:
+  every hardware project we made together, every bug that took long, what information
+  in the right place would have prevented it; then a workflow that puts that
+  information in the right moment of the tool.
+- UI mock (2026-10-23 20:10, Edson's ask: polish 0.3 on the Sunrise/Sunset board): `research/0.3/ui/index.html` → http://edsons-macbook-pro.local:8875/trilha/research/0.3/ui/ · notes `research/0.3/UI-0.3.md`. Still no building.
+
+## SMD (2026-10-22, PLAN-SMD.md — the sunrise/sunset board is the background)
+
+Edson picked A–D for now; E, F, G "soon".
+
+- **A ✅ foundations** — face per part, SMD pads through the whole chain (The
+  Source's job byte-identical before and after), keep-outs. In.
+- **B ⏳ 3D view** — own viewer on jeitinho, tscircuit bodies, our board + copper,
+  the flip. Being built.
+- **C ⏳ design time** — the sunrise rev-1 board in tscircuit with LCSC parts;
+  the part card before tracing (S1) still open.
+- **D ✅ checks** — pitch / neck / iron / pull / keep-out in `verify.check_smd()`.
+  Numbers provisional until the coupons.
+- **E soon: outputs** — paste stencil (.lbrn2 + SVG, aperture check), assembly sheet
+  copper face, after-reflow list bare face, cable-tie slots + card-edge tongue.
+- **F soon: bench** — coupon generators (SMD gap ladder, pull test, the flat-header
+  test board), hot-plate card in the burn session.
+- **G soon** — two clients overwrite each other (FILES.md), probe() in draw view +
+  bring-up checklist (S5, S7), split-screen layout (S11).
+- **Four views + inspectors ✅ (2026-10-22)** — board · connections (new ghost,
+  auto-route test) · components (select, turn, flip, part card, info layer) · 3D
+  (info layer, legend, parts list). Open: J1's 3D body sits 1.6 mm off its pads in y
+  (unexplained); the XIAO has no 3D model (a box); a "goes in reversed" flag per part
+  lives in signals.json `orient` and no board sets it yet (S1).
+- **Placer ✅ (2026-10-22)** — `place.mjs`: with GND as the plane the sunrise circuit
+  is planar; the placer took it 43 → 0 crossings and the ghost 31 → 11 jumpers.
+  Moves carry rotation now. Routing in the loop since the same day (best of N
+  placements by the router's jumper count): sunrise rev 2 → 0 jumpers. Open: pin
+  swaps applied to the tsx + firmware (the placer reports them with `--swaps`); the
+  plane-island check and thermal spokes in the converter (PLAN-SMD, "grounding as a
+  plane").
+- **Ghost ✅ (2026-10-22)** — `ghost.mjs`: the one-layer ghost made here with KRT,
+  jumper map on the canvas and in the alerts. Open: a "GND left to the plane" mode
+  (17 of rev1's 31 jumpers are GND pairs), and Freerouting as a second opinion once
+  its DSN carries every pad (research/ghost-krt/).
+
+Item 2 below is superseded by B. Items 3–5 (the bare face) lose their reason: the
+bare face is no longer where Edson assembles. Kept for the record.
+
 ## Next
 
 1. **🔴 BENCH DAY: prove a drawn board in copper** — the Board tool is BUILT
@@ -120,6 +232,9 @@ already makes working boards (V4, The Source P1b, 2026-08-24).
   moves), but circuit.json stays the design source.
 - **Real 3D component models** (instead of the honest boxes) — not ours to build;
   it lives upstream in tscircuit's viewer and doesn't make a better board.
+  *(2026-11-04: overtaken with Edson's yes of 11-03. Real part shapes came in with the
+  trilha-3d fork, `shapes3d.py`, because hanging modules needed true bodies; see
+  `docs/PART-SHAPES.md`.)*
 - **Name** — resolved: the project is **trilha** (was PCB-Maker), the save file
   is **`.handroute`**. "pcb-art-tool" rejected as generic.
 

@@ -1,0 +1,176 @@
+{
+ "id": "hubcap-gambiarra",
+ "name": "Hub cap, gambiarra RIGHT (printed, cravado variant A)",
+ "search": "",
+ "photos": [],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "what",
+   "printed hub cap, a BOARD COMPONENT of gambiarra: lies on the underside at each end; motor wires (outer row) and link wires (inner row) run in its grooves and rise through the holes, soldered on the top copper"
+  ],
+  [
+   "source",
+   "cravado's make_hubcap_v521.py (copied here; original in artworks/sunrise-sunset/band-bench/parts/proto52/), variant A (peg_out 0.40, Edson 2026-11-04 07:33 'A is the best')"
+  ],
+  [
+   "holding",
+   "2 pegs Ø1.7 through the unplated holes (±13.9 from the centre), 0.8 proud on the copper; at rest each peg sits 0.40 further out (|y| 14.3) than its hole: squeeze the ends to fit"
+  ],
+  [
+   "twin",
+   "the LEFT hub is this part mirrored in x: card hubcap-gambiarra-left (cravado's own hubcap-left.stl), because the map has no mirror flag"
+  ]
+ ],
+ "identity": {
+  "maker": "ours (cravado)",
+  "mpn": null,
+  "lcsc": null,
+  "variant": "right hub (HR); component origin = footprint centre",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "maker",
+  "source": "cravado (band-bench proto52, make_hubcap_v521.py), copied into the library",
+  "url": "file://///Users/edsonpavoni/Library/CloudStorage/Dropbox/0000%20AI/studio/trilha/library/hubcap-gambiarra/hubcap-component.stl",
+  "file": "hubcap-component.stl",
+  "licence": "ours",
+  "redistribute": true,
+  "fetched": "2026-11-04",
+  "color": "#3a3a3c",
+  "cad": {
+   "model_board_normal_direction": "z+",
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "_rotation": "cravado's frame has the body BELOW z 0 (board underside) and the pegs up; trilha places a bare-face body on top first and the view turns it over about y, so it is turned 180 about y here (a rotation, not a mirror): body up, pegs down, then the view brings it back",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "_origin": "source coords of the footprint centre at the board underside (z 0)",
+   "pins": {
+    "pin1": [
+     1.1,
+     -9.6,
+     0
+    ],
+    "pin2": [
+     1.1,
+     -6.4,
+     0
+    ],
+    "pin3": [
+     1.1,
+     -3.2,
+     0
+    ],
+    "pin4": [
+     1.1,
+     0.0,
+     0
+    ],
+    "pin5": [
+     1.1,
+     3.2,
+     0
+    ],
+    "pin6": [
+     1.1,
+     6.4,
+     0
+    ],
+    "pin7": [
+     1.1,
+     9.6,
+     0
+    ],
+    "pin8": [
+     -1.9,
+     -11.2,
+     0
+    ],
+    "pin9": [
+     -1.9,
+     -8.0,
+     0
+    ],
+    "pin10": [
+     -1.9,
+     -4.8,
+     0
+    ],
+    "pin11": [
+     -1.9,
+     -1.6,
+     0
+    ],
+    "pin12": [
+     -1.9,
+     1.6,
+     0
+    ],
+    "pin13": [
+     -1.9,
+     4.8,
+     0
+    ],
+    "pin14": [
+     -1.9,
+     8.0,
+     0
+    ],
+    "pin15": [
+     -1.9,
+     11.2,
+     0
+    ]
+   },
+   "_pins": "source coords of the WIRE holes (not leads: the cap has none): outer row (motor) pin1..7, inner row (links) pin8..15, pitch 3.2; pegs are not pins (unplated holes)"
+  },
+  "bbox_mm": [
+   6.2,
+   31.2,
+   5.2
+  ],
+  "checked_against": {
+   "photo": null,
+   "by": "cravado (its own model of its own part)",
+   "at": "2026-11-04",
+   "verdict": "cravado final, variant A; no print photo yet",
+   "simplified": "none: the part as cravado will print it"
+  }
+ },
+ "box": {
+  "w": {
+   "v": 6.2,
+   "src": "datasheet",
+   "who": "cravado",
+   "at": "2026-11-04",
+   "ref": "hubcap-component.step bbox x -3.1..3.1"
+  },
+  "h": {
+   "v": 31.2,
+   "src": "datasheet",
+   "who": "cravado",
+   "at": "2026-11-04",
+   "ref": "STEP bbox y -15.6..15.6"
+  },
+  "z": {
+   "v": 2.8,
+   "src": "datasheet",
+   "who": "cravado",
+   "at": "2026-11-04",
+   "ref": "STEP bbox: body z -2.8..0 under the board (pegs +2.4 up through it)"
+  }
+ }
+}

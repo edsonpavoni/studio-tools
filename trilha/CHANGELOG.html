@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trilha — changelog</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="trilha--changelog">trilha — changelog</h1>
+<h2 id="2026-11-05--04--lightburn-retired">2026-11-05 · 0.4 · LightBurn
+retired</h2>
+<p>Edson: "retire the Lightburn exporter, everything connected to the
+Lightburn, make a new version without it." The board job
+(<code>boardjob.py</code> -&gt; raio) is the one laser route.</p>
+<ul>
+<li>Archived to <code>archive/2026-11-05-lightburn/</code> (kept, not
+deleted): <code>circuit2lbrn.py</code>, <code>lbrn.py</code>,
+<code>gerber2lbrn.py</code>, <code>negative.py</code>,
+<code>make_holes5.py</code>, <code>make_mount_coupon.py</code>,
+<code>make_width_coupon.py</code>, <code>tests/test_converter.py</code>,
+<code>tests/test_negative.py</code>,
+<code>tests/golden/pcb-v3.lbrn2</code>, every
+<code>coupon/*.lbrn2</code>.</li>
+<li>New <code>circuitgeom.py</code>: the circuit.json readers the board
+job and the tests still need (<code>elements</code>,
+<code>board_outline</code>, <code>holes</code>,
+<code>copper_shapes</code>), copied verbatim from the converter.</li>
+<li>server.py: removed <code>/preview</code>, <code>/raio/load</code>,
+<code>/export?kind=lbrn|fittest|raio</code>,
+<code>burn_build</code>/<code>burn_public</code>/<code>raio_load</code>
+and the raio-import bridge (about 280 lines);
+<code>/export?kind=handroute</code> stays; <code>CONVERTER_PY</code> is
+now <code>VENV_PY</code>. A removed export kind answers 410.</li>
+<li>ui.html: the Burn screen is the Board job panel (write job, drop in
+raio's inbox with confirm, raio's answer) + a picture of the board as
+sent (outline, the server's clipped copper from <code>POST /clip</code>,
+pads, holes) + the <code>.handroute</code> download. Gone: the legacy
+converter section, full clear / plane switches, layers, time, checks,
+log, send to raio, download .raio / .lbrn2, cardboard fit test.</li>
+<li>Not built: a cardboard fit test through raio (needs a small
+board-job variant with a cardboard material).</li>
+<li>Tests: the converter, negative and golden tests archived;
+<code>test_server</code> loses the burn preview test,
+<code>/preview</code> must answer 404; <code>ui.test.mjs</code> loads
+<code>strokeBB</code>; the scratch-dir tests wait for in-flight dirs of
+parallel modules. Before 220 python + 44 node; after see the swap note
+in the gambiarra LOG.</li>
+<li>Rollback copy: <code>studio/trilha-pre-lightburn</code>.</li>
+</ul>
+<h2
+id="2026-11-05--versions-of-a-board-merged-from-trilha-versions">2026-11-05
+· versions of a board (merged from trilha-versions)</h2>
+<p>Edson: a version tag top-left of the draw page; each version is one
+<code>.trilha</code> file; ideas become versions, shown fast.</p>
+<ul>
+<li><code>versions.py</code> (storage), <code>tools/version.py</code>
+(session door), <code>tests/test_versions.py</code> (20). server.py:
+<code>GET /versions</code>, <code>/versions/file</code>,
+<code>POST /versions/{view,current,new,import}</code>, 409 on
+<code>/save /autoroute /place /search/start /search/apply</code> while
+viewing, <code>/save</code> re-checks view and a stale page
+(<code>?v=</code>) under an RLock and mirrors into the current version.
+ui.html: <code>v2.10 ▾</code> list, read-only view, <code>save()</code>
+and the beacon send <code>?v=</code>.</li>
+<li>Merged by 3-way (git merge-file; bases = the live files the fork
+started from), no conflicts; search.py, README, archive and cable-output
+doc NOT taken from the fork. Rollback copy: studio/trilha-pre-versions.
+220 python + 44 node.</li>
+</ul>
+<h2
+id="2026-11-05--board-job-for-raio-boardjobpy-converter-marked-legacy">2026-11-05
+· board job for raio (boardjob.py), converter marked legacy</h2>
+<p>Edson: LightBurn is gone, raio drives the laser and owns the recipe;
+trilha owns the board. Protocol: studio/raio/BOARD-PROTOCOL.md.</p>
+<ul>
+<li><code>boardjob.py</code>: the board job (outline, holes at FINISHED
+d with kind plated|peg|mount, copper_keep = pads + all strokes unioned
+with a 0.05 closing, <code>copper_keep_holes</code> = inner rings (extra
+key), clear "full", rules, stamp {hash = raio's stamp_of, verify = check
+summary, drawing = trilha's own hash}). Refuses when the check is not
+clean. No kerf, no pullback: raio does those. Recipe floors read from
+studio/raio/recipes/<material>.json (<code>recipe_warnings</code>,
+<code>light_warnings</code>).</li>
+<li>Server: <code>POST /boardjob</code> (writes cut/<name>.board.json,
+read-only on the drawing), <code>POST /boardjob?drop=1</code> (also
+copies into studio/raio/job/inbox; the page button asks first),
+<code>GET /boardjob/reply?name=</code>; the full Check lists raio's
+recipe floors (informational).</li>
+<li>Page: Burn screen "Board job for raio" (summary, write job, drop
+button with confirm, raio's answer: status, recipe + "not proven yet",
+warnings, steps, estimate); the old converter section is labelled
+legacy. <code>circuit2lbrn.py</code> header: LEGACY.</li>
+<li>Tests: <code>tests/test_boardjob.py</code> (10: valid job, 53 holes
+43/6/4, stamp, regions &gt;= 0.271 apart, refuses open nets, read-only,
+raio dry run on a scratch copy). 200 python + 44 node.</li>
+</ul>
+<h2
+id="2026-11-05--one-check-verifypy-check-button-live-alerts-art-exemption">2026-11-05
+· one check (verify.py), Check button, live alerts, art exemption</h2>
+<p>Edson: GND sat in two islands while the page looked connected; the
+checks should be a button he can press and alerts when a stroke is
+finished; strokes that touch no pad are composition, not circuit.</p>
+<ul>
+<li><code>verify.full_check(board, strokes, ...)</code> is THE check:
+per-net islands (named pads + where), shorts, gaps (with places),
+edge/hole problems (<code>check_board(detail=True)</code>), the count of
+art strokes. <code>check()</code> is unchanged;
+<code>pad_touch_groups</code> / <code>stroke_connected</code> share one
+union-find. Bounding-box prefilters: 0.25 s on the 236-stroke gambiarra
+(was 2.6 s unfiltered).</li>
+<li>ART EXEMPTION (single source: <code>verify.check_board</code>, the
+converter prints "N art stroke(s) ... exempt"): the edge margin and the
+stroke-to-hole clearance apply only to strokes connected to a pad,
+directly or through other strokes. Art touching two nets is still a
+short; art leaving the board is still reported. The page's
+<code>boardCheck</code> mirrors it.</li>
+<li>Server: <code>POST /verify</code> (body = the drawing as on screen,
+or empty = as saved; <code>?env=0</code> skips the 3D bodies).
+READ-ONLY: writes nothing. <code>Board.verify_full</code>.</li>
+<li>Page: net rows turn red "N islands" once a net is begun and not
+closed; "open net" alert rows (tap = fly to the island); a
+<code>check</code> button (full: islands, shorts, gaps at the 0.3 design
+rule with the 0.171 floor marked fail, edge, holes, bodies) and a
+<code>live</code> switch (runs 0.4 s after each change, no bodies,
+toasts only what is NEW, never saves or blocks; default on, remembered
+per browser).</li>
+<li>Why the page had not shouted: its connection logic equalled
+verify.py (reproduced headless on the 04:22 drawing: GND false), but an
+incomplete net was drawn as a neutral "·". Now it is red as soon as it
+is begun.</li>
+<li>Tests: <code>tests/test_verify.py</code> (FullCheckAndArt),
+<code>tests/test_server.py</code> (verify read-only),
+<code>tests/js/ui.test.mjs</code> (islands, art exemption,
+debounce).</li>
+</ul>
+<h2 id="2026-11-05--free-angle-rotation">2026-11-05 · free-angle
+rotation</h2>
+<p>A part can turn to ANY angle: the Components panel has a rotation
+slider (0–360°, magnet to 0/90/180/270/360 within 3°, live while
+dragging, one undo entry on release). <code>netmap.split_turn</code>
+splits a turn into the nearest quarter (swaps a rect's w/h as before)
+and a residual tilt; tilted rect/pill pads carry <code>rot</code>,
+<code>pad_w0</code>/<code>pad_h0</code> (true size) and
+<code>pad_w</code>/<code>pad_h</code> = bounding box; tilted rect
+keep-outs become polygons; verify, the DSN (polygon padstacks), the
+converter and <code>negative.py</code> carry the tilt;
+<code>geom.mjs</code> <code>rot</code>/<code>turnWH</code> take any
+angle. Multiples of 90 behave exactly as before. Still approximate at
+odd angles: the page's own connection checks and the placer's pad
+overlap use the bounding box (conservative). Tests:
+<code>tests/test_freeangle.py</code>, geom tests.</p>
+<h2
+id="2026-11-04--fastroute-the-forks-merged-real-part-shapes">2026-11-04
+· fastroute, the forks merged, real part shapes</h2>
+<p>Two forks (trilha-fast = A, trilha-fastroute = B) merged in a staging
+copy and swapped into live at 07:25 on Edson's go; the trilha-3d fork
+merged at 00:45. Record: <code>docs/merges/MERGE-AB.md</code>. Tests:
+112 Python OK, 27 node pass. Rollback:
+<code>studio/trilha-pre-AB</code>.</p>
+<ul>
+<li><strong>fastroute is the default ghost</strong>
+(<code>fastghost.py</code>, B): DSN out,
+<code>tools/fastroute-0.1.14/fastroute</code> run as a separate GPL-3.0
+program, SES back to <code>ghost.json</code> (now stamped with
+<code>engine</code> and <code>layers</code>). Pills are routed as their
+bounding rect and the clearance kept at 0.31 mm, so verify.py agrees
+with the route. Gambiarra 31/31 pairs, 0 jumpers; rev3 121/134, 13
+jumpers, 0 gaps.</li>
+<li><strong><code>?engine=krt</code></strong> on <code>/ghost</code>,
+<code>/place</code> or the page's address keeps the old router.
+<code>TRILHA_GHOST_ENGINE</code> sets the default;
+<code>fastroute-j</code>, <code>freerouting</code>,
+<code>freerouting-j</code> are wired (the Freerouting jar is not in the
+folder: those refuse).</li>
+<li><strong>Node worker pool</strong> (A): <code>worker.mjs</code> loads
+core and the KRT wasm once; <code>server.py</code> keeps up to
+<code>TRILHA_POOL</code> (8) workers. KRT tries 2..N run in parallel.
+<code>ghostlib.mjs</code> and <code>placelib.mjs</code> are the ghost
+and the placer as libraries; the CLIs are unchanged. Windowed routing
+only on boards of 60 pairs or more.</li>
+<li><strong>Parallel <code>/place</code></strong> (A): candidates side
+by side, each judged by KRT (3 tries); <code>?placement=</code> picks
+the file; the final ghost from the chosen engine (krt reuses the
+winner's). rev3 placing: 552 s → about 32–42 s.</li>
+<li><strong>Incremental evaluator</strong>
+(<code>incremental.mjs</code>, A): how many jumpers after one move or
+one pin swap, in a live process. The loop that uses it is not
+built.</li>
+<li><strong>Patched krt-wasm 0.1.9</strong> (dedupe, A): same traces, a
+failing pair about 4× cheaper; the npm build kept in
+<code>pkg-node.orig/</code>.</li>
+<li><strong><code>tools/</code></strong> (B): fastroute's binary,
+LICENSE and NOTICE, the krt patch, and <code>tools/README.md</code>
+(versions, sha256, the GPL note: subprocess only).</li>
+<li><strong>Rule: GND is never a plane</strong> for the ghost,
+<code>/place</code> and fastghost: a <code>"plane"</code> key is
+ignored, not deleted. The laser converter's <code>--moat</code>,
+verify's pour and the burn screen still read it (Edson's decision to
+change).</li>
+<li><strong>Real part shapes in 3D</strong> (trilha-3d fork, 00:45):
+<code>shapes3d.py</code> / <code>shapes3d.mjs</code> /
+<code>board3d.mjs</code> / <code>module3d/</code>, a ladder per part
+from the cravado shelf down to an honest box, cards in
+<code>library/</code>; design log <code>docs/PART-SHAPES.md</code>.
+Backup <code>archive/pre-part-shapes-20261104-004537/</code>.</li>
+<li><strong>Pull-to-refresh</strong> (<code>fresh.js</code>,
+<code>/fresh.js</code> route, 32 px <code>#freshStrip</code> over the
+canvas; canvases never start a pull).</li>
+<li><strong>Tests</strong>: fork A's node tests and rev3 golden,
+<code>tests/test_fast.py</code>, <code>tests/test_fastghost.py</code>,
+<code>test_ghost</code> on both engines; <code>sandbox/</code> holds the
+scratch boards they need.</li>
+<li><strong>Beside the tool, not merged:</strong>
+<code>studio/trilha-envelope</code> (whole components: pins + 3D body,
+no two bodies overlap, <code>gap</code> 0.5 mm) with its
+<code>place_hook.md</code> for the Trilha session.</li>
+<li><strong>Known:</strong> the KRT-chosen <code>/place</code> candidate
+routes worse with fastroute on rev3; KRT's own 0.218 mm gap to a pill
+and 0.055 mm into the U1 keep-out (live before the merge too); fastroute
+is an arm64 build of this Mac; <code>tools/README.md</code> still points
+at fork folders deleted in cleanup round 2.</li>
+</ul>
+<h2 id="03a--gambiarra-first-slice-2026-10-27">0.3a · gambiarra, first
+slice (2026-10-27)</h2>
+<ul>
+<li><p>Bench pins settled with the s/s tech: CAN on D6/D7 (GPIO43 TX,
+GPIO44 RX), as in 2025. firmware-gim changes its one line. A new
+read-only step s2c (Pmax; the CAN ID is s1) in the same RS485 menu
+visit.</p></li>
+<li><p><code>/gambiarra</code> on :8481: the bench page for
+Sunrise/Sunset prototype 2 (one GIM4305-10 on CAN). Three views of one
+<code>bench.json</code> (parts have · check · buy · ordered, the wiring
+sheet drawn from the same modules and wires, the bring-up asks with
+expected bands and a keypad), the bench-now summary, the ledger
+thread.</p></li>
+<li><p><code>GET /api/bench</code>, <code>POST /api/event</code>: an
+append-only <code>ledger.jsonl</code> beside the bench file
+(<code>artworks/sunrise-sunset/sunrise-sunset.trilha/</code>). The page
+folds events over the file and never edits it.</p></li>
+<li><p>The server answers http and https on the same port (cravado's
+mixin; Edson, Oct 27).</p></li>
+<li><p>14:40, the <strong>look</strong> module (Edson: "I go into the
+component, take a look, search images, see one diagram or pinout, open
+it in the browser and consult as I go"): the selected part's photos,
+pinout and drawings (open full size in a new tab), its wires on this
+bench, facts, links, an image search. Cards in <code>library/</code> (11
+so far: XIAO, Waveshare CAN, WCMCU-1051, ZK-U485, GIM4305, GIM4310, and
+the five parts still to check). Default columns: parts · bring-up ·
+detail · look.</p></li>
+<li><p>Same morning, Edson's layout: cravado's bar (the stages and the
+bench as ▾ menus), capitu's columns on top (2 · 3 · 4, each column picks
+its module), the table at the bottom (wiring now, board later). Panels
+are modules after capitu's law: <code>modules/</code> (now · parts ·
+detail · bring-up · ledger · open), README there. Bring-up starts with
+the 15 V polarity check before the driver is powered; a reading outside
+its band keeps the ask lit until read again or accepted.</p></li>
+</ul>
+<h2 id="02--2026-10-22--smd">0.2 · 2026-10-22 · SMD</h2>
+<p>One day, built against the sunrise/sunset board as it went from 58
+parts and 11 connectors (rev 1) to 22 parts and 6 (rev 2), and from no
+ghost at all to 38/38 pairs routed on one layer with no jumper. Research
+first (<code>research/</code>), then the tool.</p>
+<h3 id="the-board">The board</h3>
+<ul>
+<li><strong>A face per part</strong>: <code>smd</code> sits on the
+copper face, holes come in from the bare face, <code>mixed</code> (an
+SMD body with anchor legs) on copper. Override in the drawing
+(<code>faces</code>), double-tap in Move. <code>netmap.extract()</code>
+carries <code>kind</code>, <code>face</code>, <code>value</code>,
+<code>lcsc</code>, <code>pin1</code>.</li>
+<li><strong>Keep-outs</strong>: from the circuit
+(<code>pcb_keepout</code>) and drawn in Board view; a trace through one
+refuses the laser file; in <code>--moat</code> the keep-out is cleared
+over the plane. A keep-out travels with its owner (the XIAO's
+underside).</li>
+<li><strong>Moves turn</strong>: <code>[dx, dy, rot]</code> in 90° steps
+about the design centre, one arithmetic in
+<code>netmap.apply_moves</code>, the page and the 3D; a rect pad turned
+90° swaps w/h.</li>
+<li><strong>GND as a plane</strong>: a board choice saved in the drawing
+(<code>plane</code>); the page treats it as the pour, the burn session's
+minimal-isolation mode follows it.</li>
+<li><strong>The SMD rules</strong> (<code>verify.check_smd</code>):
+pitch, neck, iron room, pull, keep-out. One source for the page
+(<code>/checks</code>) and the converter. Numbers provisional until the
+coupons.</li>
+</ul>
+<h3 id="the-guides">The guides</h3>
+<ul>
+<li><strong>The ghost, made here</strong> (<code>ghost.mjs</code>): KRT
+(KiCad's router, wasm, local) one pair at a time on one layer at
+0.3/0.3, GND last or left to the plane; the unroutable pairs are the
+<strong>jumper map</strong> on the canvas and in the alerts. Fresh per
+circuit and per placement.</li>
+<li><strong>The placer</strong> (<code>place.mjs</code>): simulated
+annealing on ratsnest crossings + length + rim + connectors on an edge +
+keep-outs, with <strong>routing in the loop</strong>: best of N
+placements by the router's jumper count. <code>placement.json</code>
+says what it may do.</li>
+<li><strong>Auto-route (test)</strong>: the ghost's lines become strokes
+marked <code>auto</code>, to check and export a board before drawing it;
+one tap clears them.</li>
+</ul>
+<h3 id="the-pages">The pages</h3>
+<ul>
+<li><strong>The home</strong> (<code>/</code>): cravado's blackboard for
+boards (rascunho's engine, read-only), a note to the session (write or
+say it), the projects (<code>projects.json</code>), the components the
+studio has footprints and models for.</li>
+<li><strong>Four views, an inspector each</strong> (<code>/draw</code>):
+board · connections · components · 3D, contextual bottom bar, one
+inspector vocabulary (tool · act · primary act · row · switch · field),
+one scroll per inspector, the Info layer (names, pin 1, polarity,
+values) on 2D and 3D. The legend view is dormant.</li>
+<li><strong>3D</strong> (<code>view3d.js</code>): trilha's own viewer
+(three.js vendored), tscircuit package bodies (<code>parts3d.mjs</code>,
+cached per board, model cache per project), our board at 1.6 mm with the
+hand-drawn copper, bodies on their face, the flip, labels never
+occluded.</li>
+<li><strong>The burn screen</strong>: the trilha sigil at the right of
+the bar; full screen with the job as it will be cut (raio's preview),
+facts, layers in run order, estimate, checks, the mode switch, and
+<strong>send to raio</strong> (<code>/preview</code>,
+<code>/export?kind=raio</code>, <code>/raio/load</code>). raio replaced
+LightBurn in the pipeline.</li>
+<li><strong>The loading sign</strong>: one hairline and one line for
+every wait (<code>busy</code>/<code>unbusy</code>).</li>
+</ul>
+<h3 id="research-in-research">Research (in <code>research/</code>)</h3>
+<ul>
+<li><code>../PLAN-SMD.md</code>: the plan;
+<code>THT-SAME-SIDE.md</code>: through-hole on the copper face (nine
+methods, 46 sources); <code>CONNECTOR-ALTERNATIVES.md</code> +
+<code>CONNECTOR-PRICES.md</code>; <code>ghost-krt/</code>: the router
+trial on rev 1; <code>smd-3d/</code>: the 3D prototype.</li>
+</ul>
+<h3 id="fixed-along-the-way">Fixed along the way</h3>
+<ul>
+<li><code>/save</code> refused three-number moves (every autosave 400
+for an hour).</li>
+<li>The page's saves dropped the plane; the server now keeps board
+choices a save omits.</li>
+<li>Stand-in 3D boxes were turned twice by a rotation.</li>
+<li>The burn session opened the wrong panel from components/3D.</li>
+</ul>
+<h3 id="the-review-same-evening">The review (same evening)</h3>
+<p>Two reviews, 25 bugs fixed, tests in <code>tests/</code> (66 Python,
+<code>unittest</code>) and <code>tests/js/</code> (23,
+<code>node --test</code>), a golden LightBurn file for The Source that
+must stay byte-identical. The ones that mattered: a 90°-turned part's
+handle lay across its pads (the design rotation counted twice); undo
+could not reach a placement (history saved the new drawing, not the
+old); the placer never saw the drawn outline and keep-outs; pill holes
+(USB-C legs) had no copper ring and were cleared; round pads were
+measured as squares (a false pitch FAIL); <code>--moat</code> ignored
+the drawing's plane.</p>
+<h3 id="known">Known</h3>
+<ul>
+<li>J1's 3D body sits 1.6 mm off its pads in y (unexplained).</li>
+<li>The XIAO has no 3D model (a box).</li>
+<li>The job facts show tscircuit's 1.4 mm thickness; the Qimoo board is
+1.6.</li>
+<li>No SMD board has been cut: PLAN-SMD "The order", step 3, the
+coupons.</li>
+<li>USB-C shell legs: the footprint wants a 0.6×1.3 slot; the converter
+drills a 0.6 round hole. A slot shape and its kerf need a coupon.</li>
+<li>tscircuit's <code>qfn16_w3_h3_p0.5mm</code> has overlapping corner
+pads; any board using it is refused (0.5 mm pitch is out of range
+anyway).</li>
+<li>The burn-preview cache has no size limit; <code>/place</code> and
+<code>/autoroute</code> have small windows where an autosave in between
+can be lost.</li>
+</ul>
+<h2 id="01--2026-08-24--proven-end-to-end">0.1 · 2026-08-24 · proven end
+to end</h2>
+<p>tscircuit source → iPad hand-routed artwork → one LightBurn file → a
+working board (The Source P1b). The recipe measured on six coupon runs;
+the Board tool (outline, holes) on 2026-08-25. History in
+<code>PLAN.md</code>.</p>
+<ul>
+<li>2026-11-05: component-owned holes (cap pegs) carry an owner in
+netmap.extract and move/turn with the part in the page; envelope
+silhouettes include a part's own holes and pad rings
+(envelope.with_own_holes).</li>
+</ul>
+<p class="foot">CHANGELOG.md</p>
+</main>
+</body>
+</html>

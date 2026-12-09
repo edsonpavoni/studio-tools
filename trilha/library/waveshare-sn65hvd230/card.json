@@ -1,0 +1,145 @@
+{
+ "name": "Waveshare SN65HVD230 CAN board",
+ "search": "Waveshare SN65HVD230 CAN board pinout",
+ "photos": [
+  {
+   "src": "edson-front.jpg",
+   "cap": "Edson, Oct 27 13:06: 3.3V · GND · CAN RX · CAN TX; terminal CANL · CANH"
+  },
+  {
+   "src": "edson-back.jpg",
+   "cap": "Edson, Oct 27 13:06: the back"
+  },
+  {
+   "src": "https://www.waveshare.com/w/upload/a/a6/SN65HVD230-CAN-Board-2-1.jpg",
+   "cap": "Waveshare"
+  }
+ ],
+ "pinout": [],
+ "links": [
+  {
+   "t": "Waveshare wiki",
+   "url": "https://www.waveshare.com/wiki/SN65HVD230_CAN_Board"
+  },
+  {
+   "t": "schematic (PDF)",
+   "url": "https://files.waveshare.com/upload/c/c5/SN65HVD230-CAN-Board-Schematic.pdf"
+  },
+  {
+   "t": "datasheet (PDF)",
+   "url": "https://files.waveshare.com/upload/3/3a/SN65HVD230-CAN-Board-Datasheets.pdf"
+  }
+ ],
+ "facts": [
+  [
+   "pins",
+   "3.3V · GND · CAN RX · CAN TX (header), CANL · CANH (screw terminal, and a 2-pin header beside it)"
+  ],
+  [
+   "120 Ω",
+   "the wiki does not say; the 60 Ω reading on the bench tells"
+  ],
+  [
+   "wiki warning",
+   "do not short CANL and CANH"
+  ],
+  [
+   "in hand",
+   "2, arrived Oct 27; 1 more due Oct 28"
+  ]
+ ],
+ "id": "waveshare-sn65hvd230",
+ "identity": {
+  "maker": "Waveshare",
+  "mpn": "SN65HVD230 CAN Board",
+  "lcsc": null,
+  "variant": "as bought: blue terminal + right-angle 4-pin header; gambiarra unit: terminal removed, straight header",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": [
+    "SN65HVD230 CAN Board"
+   ]
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "maker",
+  "source": "Waveshare wiki (STEP)",
+  "url": "https://files.waveshare.com/upload/c/ca/CAN%20Transiver%20SN65HVD230.step",
+  "file": null,
+  "kicad": null,
+  "sha1": "fd97eaa9e9bf3d09f7daefe90ad5c0df231aa7cf",
+  "fetched": "2026-11-03",
+  "licence": "not stated (Waveshare wiki); the file header names a Cyrillic local path: maybe a community model re-hosted",
+  "redistribute": false,
+  "color": "#1f4fa8",
+  "cad": {
+   "model_board_normal_direction": "y+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "model_origin_position": null,
+   "model_origin_alignment": null,
+   "drop": [
+    0,
+    3,
+    4,
+    5,
+    9
+   ],
+   "_drop": "0 = blue screw terminal body, 4 5 = its pins, 9 = the right-angle 4-pin header (gambiarra's unit has neither); 3 = the 2-pin CAN jumper header body (8.1 tall in the STEP), dropped 2026-11-04: Edson's calipers (gambiarra LOG, Nov 2) give 3.3 mm overall with the highest component, so that header is not 8 mm on his unit (its 2 tails, meshes 6 7, are kept)",
+   "origin_meshes": [
+    8
+   ],
+   "_origin": "the PCB slab (mesh 8, 27.18 x 10.08): centre in x,y, its underside at z 0. (Was [10], an index the STEP does not have (meshes 0-9), so the bbox of every kept mesh was used; fixed 2026-11-04.)",
+   "pins": {
+    "pin1": [
+     2.74,
+     0,
+     -11.76
+    ],
+    "pin2": [
+     2.76,
+     0,
+     -9.25
+    ],
+    "pin3": [
+     2.76,
+     0,
+     -6.66
+    ],
+    "pin4": [
+     2.74,
+     0,
+     -4.2
+    ],
+    "pin5": [
+     24.76,
+     0,
+     -9.99
+    ],
+    "pin6": [
+     24.76,
+     0,
+     -5.26
+    ]
+   },
+   "_pins": "source coords, read off the STEP's lead tails below the board: header 3.3V GND RX TX, terminal CANL CANH"
+  },
+  "bbox_mm": [
+   32.49,
+   13.78,
+   10.28
+  ],
+  "checked_against": {
+   "photo": "edson-front.jpg",
+   "by": "trilha-3d agent A (photo + Edson's calipers in the gambiarra source)",
+   "at": "2026-11-03",
+   "verdict": "close, not exact (agent A 2026-11-03, photo + calipers; revised 2026-11-04 trilha gambiarra fit). Same board: SOIC-8 in the middle, 2-pin CAN jumper beside the terminal end. Numbers: slab 27.18 x 10.08 (measured 27 x 10.6: 0.52 narrow). The STEP's hole rows (header 1.25 from its edge, terminal 3.92 from the other, 4.73 apart) disagree with Edson's calipers (3.2 from each edge, 5.1 apart): on gambiarra the slab is put on the measured outline and the leads show ~2 mm residual. Height without the jumper header 4.04 (SOIC top) vs Edson's 3.3 overall.",
+   "simplified": "terminal, right-angle header and the 2-pin jumper header body left out (gambiarra's unit: terminal removed, straight strip not modelled, jumper low per Edson's 3.3 mm); slab 0.5 mm narrow; one colour"
+  }
+ }
+}

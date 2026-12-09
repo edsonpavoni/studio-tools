@@ -1,0 +1,374 @@
+[
+  {
+    "slug": "harwin-gecko",
+    "name": "Harwin Gecko G125 (Gecko Latch / Gecko-SL Screw-Lok / Gecko-MT mixed power)",
+    "maker": "Harwin",
+    "pitch_mm": 1.25,
+    "pins": "dual row; 6 to 50 contacts per Harwin/distributor listings (e.g. 3+3 = 6, 5+5 = 10, 13+13 = 26)",
+    "current_a": "2.8 A max single contact; 2.0 A per contact with all contacts loaded (25 C); Gecko-MT power contacts 10 A",
+    "voltage_v": "450 V DC/AC peak working at sea level (Harwin component spec C125-C125XX)",
+    "height_mm": "6.80 above PCB for G125-MV11005L1P (male, vertical, THT, latch); 4.9 above PCB for G125-MV10605M2P (Screw-Lok). Mated height not stated on the pages read.",
+    "lock": "positive: metal latches on the male (Gecko Latch) or stainless jackscrews (Gecko-SL 'mate-before-lok'); polarised housing",
+    "smd_variants": "yes: SMT male and female, vertical and horizontal (e.g. G125-MS...L0P SMT, G125-FS13405L0P SMT female)",
+    "tht_variants": "yes: 'throughboard' 3 mm tails (e.g. G125-MV11005L1P, G125-MV10605L1P)",
+    "hold_down_tabs": "yes: latch versions have through-board barbs that can be soldered 'for additional strain relief'; RS lists SMT hold-downs for PCB retention; Screw-Lok versions have board-mount studs / hex nut G125-4500000B",
+    "mating_cycles": "1,000 (contacts); latches 100 operations",
+    "precrimped_leads": "yes, Harwin pre-crimped single leads: G125-FW10150F94 (female-female, 26 AWG, 150 mm, active per distributor), G125-MW20150F94 (male-female, 28 AWG, 150 mm), G125-FW30150AAF9400 (30 AWG). Several 32 AWG and loose-end variants are obsolete. Also ready-made double/single-ended cable assemblies (backpotted). Price for a 150 mm lead not verified.",
+    "crimp_tool": "Harwin Z125-900 hand crimp frame + Z125-901 positioner + Z125-902 insertion/removal: roughly USD 1,270-1,370 for the frame alone, positioner sold separately (~SGD 546). Effectively: buy pre-crimped leads, never crimp.",
+    "lcsc": "unverified (not found on LCSC in this search)",
+    "us_source_price": "G125-MV10605L1P (6-pos male, THT, latch): DigiKey 952-2807-ND about $5.69 each at qty 1; Mouser 855-G125-MV10605L1P about $4.77 at qty 1 (aggregator snapshots, check live). Lead time 10-13 weeks when not stocked.",
+    "datasheet_url": "https://content.harwin.com/asset/f495c3c3-37f8-41f7-a210-c64d261a5876/C125-C125XX-Component-Specification-Gecko-G125-Series-1-25mm-pitch-High-Reliability.pdf",
+    "beauty_note": "The most 'made' connector in the group: Harwin green glass-filled housing, gold contacts, stainless latches or knurled jackscrews. Aerospace look, but at 1.25 mm dual-row it reads as small and dense, not jewellery.",
+    "failure_note": "Rated 20 G vibration / 100 G shock (Harwin recommends backpotting crimp assemblies for high vibration). On the laser board the real risk is the 1.25 mm dual-row land pattern (finished gap about 0.3 mm or less, marginal) and the cost: $5+ per header and a $1,300 crimp tool, so every cable must be bought pre-made.",
+    "images": [
+      {
+        "file": "images/harwin-gecko/01.jpg",
+        "source_url": "https://www.electronicsforu.com/wp-contents/uploads/2023/09/medium-Gecko_Group_May_20-1.jpg",
+        "shows": "Real photo of the Gecko family: cabled Gecko Latch and Screw-Lok female plugs with white wires, an SMT male with latches, and a male Screw-Lok on PCB tails. Gives the scale of the green housings and the gold pins.",
+        "context": "cutout",
+        "credit": "Harwin press photo, via electronicsforu.com"
+      },
+      {
+        "file": "images/harwin-gecko/02.jpg",
+        "source_url": "https://cms.harwin.com/api/media/file/Gecko%20Latch%20Photo.png",
+        "shows": "Gecko Latch horizontal male header with stainless latch springs, gold pins and the hold-down tab at the side. Render on white.",
+        "context": "cutout",
+        "credit": "Harwin (harwin.com/hri-range/gecko)"
+      },
+      {
+        "file": "images/harwin-gecko/03.jpg",
+        "source_url": "https://cms.harwin.com/api/media/file/G125-2241296F1_cabled-grad.png",
+        "shows": "Gecko-SL female cable plug with the two stainless jackscrews and white wires leaving the back.",
+        "context": "cutout",
+        "credit": "Harwin (harwin.com/hri-range/gecko)"
+      }
+    ],
+    "sources": [
+      "https://www.harwin.com/hri-range/gecko",
+      "https://www.harwin.com/products/G125-MV11005L1P",
+      "https://content.harwin.com/asset/f495c3c3-37f8-41f7-a210-c64d261a5876/C125-C125XX-Component-Specification-Gecko-G125-Series-1-25mm-pitch-High-Reliability.pdf",
+      "https://datasheets.globalspec.com/ds/harwin/g125-mw20150f94/d89f923b-4096-4353-8ef9-ef01a577f4e1",
+      "https://www.773grp.com/collections/jumper-wires-pre-crimped-leads/products/g125-fw10150f94-harwin-inc",
+      "https://uk.rs-online.com/web/p/crimp-tools/9094483",
+      "https://thepartsdirect.com/part/z125900~harwin",
+      "https://www.digikey.com.br/en/products/detail/harwin-inc/G125-MV10605L1P/4953014",
+      "https://befr.rs-online.com/web/p/pcb-headers/9094293",
+      "https://www.electronicsforu.com/news/pioneering-space-expeditions-with-high-reliability-gecko-connectors"
+    ]
+  },
+  {
+    "slug": "millmax-solder-cup",
+    "name": "Mill-Max 380/480 low-profile solder-cup header + 315/415 low-profile socket (no crimp)",
+    "maker": "Mill-Max",
+    "pitch_mm": 2.54,
+    "pins": "380: 1-64 positions single row; 480: 2-72 double row (PR683)",
+    "current_a": "3 A per contact for the 315 socket family (Mill-Max 315-11-117-41-003000 sheet, 4-finger contact); header current listed as 'application specific'",
+    "voltage_v": null,
+    "height_mm": "header standoff 4.7; 7.11 total interconnect height when mated into the 315/415 low-profile socket (PR683). The 315 socket alone sits about 2.11 above the board (DigiKey highlight).",
+    "lock": "none: friction of the 4-finger contacts only, no key (any polarity is by the user)",
+    "smd_variants": "no (both header and socket are through-hole)",
+    "tht_variants": "yes: header tails 0.51 mm dia (0.020 in); 315 socket accepts 0.38-0.56 mm round leads",
+    "hold_down_tabs": "no",
+    "mating_cycles": "1,000 min (315 family sheet, 315-11-117-41-003000)",
+    "precrimped_leads": "not needed: the wire is soldered into a gold cup (up to 22 AWG stranded per PR683)",
+    "crimp_tool": "none; soldering iron",
+    "lcsc": "C17694830 = 380-10-107-00-002000 (7-pos solder cup, verified on lcsc.com, 0 in stock, $2.47); C3320252 = 315-43-112-41-004000 (verified, 0 in stock). No in-stock LCSC part found.",
+    "us_source_price": "DigiKey stocks 380-10-102-00-002000 (2-pos, price not captured). 315-43-104-41-003000 about $0.72 and 315-43-112-41-003000 about $1.07-1.46 at resellers (EIS / ichome). Mill-Max is on Long Island (Oyster Bay NY); DigiKey/Mouser carry both.",
+    "datasheet_url": "https://www.mill-max.com/sites/default/files/external/assets/2017-12/PR683%20-%20Low%20Profile%20Solder%20Cup%20Headers_MS.pdf",
+    "beauty_note": "Turned brass with 10 uin gold: rows of open gold cups above a black nylon bar, and gold turret dots on the board. Of everything here, the one that looks most like handmade jewellery.",
+    "failure_note": "There is no latch, so long-term vibration relies on 4-finger friction alone. The cable must be tied, and a glue drop or printed clip should hold the plug down. Bare solder cups need heat-shrink or they can short to their neighbours. Round tails only: square header pins do not fit the 315.",
+    "images": [
+      {
+        "file": "images/millmax-solder-cup/01.jpg",
+        "source_url": "https://www.mill-max.com/sites/default/files/external/assets/2017-12/PR683%20-%20Low%20Profile%20Solder%20Cup%20Headers_MS.pdf",
+        "shows": "Mill-Max render: 380 solder-cup headers with coloured wires soldered in the cups, mated into the low-profile 315/415 sockets on a green board, plus loose pins.",
+        "context": "mated",
+        "credit": "Mill-Max PR683 (render, extracted from the PDF)"
+      },
+      {
+        "file": "images/millmax-solder-cup/02.jpg",
+        "source_url": "https://github.com/filterpaper/filterpaper.github.io/raw/main/images/8_socket.png",
+        "shows": "Real photo: two rows of Mill-Max 315 low-profile sockets soldered on a keyboard PCB, with a Pro Micro-style module carrying Mill-Max round pins ready to plug in. Shows the real scale and the flush look.",
+        "context": "on-board",
+        "credit": "filterpaper, 'Visual Guide to socket a Microcontroller' (filterpaper.github.io/socket-mcu)"
+      },
+      {
+        "file": "images/millmax-solder-cup/03.jpg",
+        "source_url": "https://github.com/filterpaper/filterpaper.github.io/raw/main/images/2_socket.png",
+        "shows": "Real photo: the same 315 socket rows close up, taped in place while being soldered: gold rims in a black strip.",
+        "context": "on-board",
+        "credit": "filterpaper (filterpaper.github.io/socket-mcu)"
+      }
+    ],
+    "sources": [
+      "https://www.mill-max.com/sites/default/files/external/assets/2017-12/PR683%20-%20Low%20Profile%20Solder%20Cup%20Headers_MS.pdf",
+      "https://www.mill-max.com/products/interconnect/machined-pin-socket/315/41-003000/315-43-112-41-003000",
+      "https://pdf.jiepei.com/315-11-117-41-003000-33572324.html",
+      "https://www.digikey.co.uk/en/product-highlight/m/millmax/super-low-profile-sockets",
+      "https://www.lcsc.com/product-detail/C17694830.html",
+      "https://www.lcsc.com/product-image/C3320252.html",
+      "https://www.integrated-circuit.com/products-detail/315-43-104-41-003000/EIS-3089819.html",
+      "https://ichome.com/product-detail/mill-max/315-43-112-41-003000",
+      "https://filterpaper.github.io/socket-mcu"
+    ]
+  },
+  {
+    "slug": "adafruit-magnetic-pogo",
+    "name": "Adafruit DIY Magnetic Connector, right angle, 4 contacts (5358; 3-pin 5360, 5-pin 5359)",
+    "maker": "Shenzhen Yiwei Technology (MG04254F-RA-1S1N), sold by Adafruit",
+    "pitch_mm": 2.5,
+    "pins": "3, 4 or 5 (Adafruit 5360 / 5358 / 5359)",
+    "current_a": "2.0 A, 3 A peak (maker drawing)",
+    "voltage_v": "36 V DC max (maker drawing)",
+    "height_mm": "face 21 x 7 mm, body about 4 mm deep (maker drawing); mounted right-angle at the board edge it stands about 7 mm (inferred from drawing + Adafruit photo, not stated)",
+    "lock": "NdFeB magnets N/S: snaps on and self-aligns, reversed halves repel (keyed by polarity). Retention force not stated.",
+    "smd_variants": "no",
+    "tht_variants": "yes: right-angle 0.6 mm pins, PCB holes 0.8 mm on 2.5 mm pitch (maker drawing)",
+    "hold_down_tabs": "no",
+    "mating_cycles": null,
+    "precrimped_leads": "no; solder wires to the pins or put the cable half on a tiny carrier board",
+    "crimp_tool": "none",
+    "lcsc": "unverified (maker part MG04254F-RA-1S1N not checked on LCSC)",
+    "us_source_price": "Adafruit 5358: $6.50 each (qty 1-9), $5.85 (10-99); in stock (adafruit.com, NYC)",
+    "datasheet_url": "https://cdn-shop.adafruit.com/product-files/5358/C17000-001_datasheet_MG04254F-RA-1S1N.pdf",
+    "beauty_note": "Black stadium-shaped face with four gold pogo dots and two nickel magnet eyes, like MagSafe. Unmistakably a 'designed object'; reads well when the plug is meant to be seen.",
+    "failure_note": "Retention is only the magnet pull, so a cable tug or steady vibration can break contact. The 3 A is a peak (2 A continuous): fine for signals, too tight for 24 V / 3 A motor power. Pogo springs can bounce under vibration, which matters for CAN/I2C.",
+    "images": [
+      {
+        "file": "images/adafruit-magnetic-pogo/01.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/product-videos/1024x768/5358-06.jpg",
+        "shows": "Real photo: one half soldered to the edge of a small perma-proto board, the other half held between fingers. Shows scale against a hand.",
+        "context": "on-board",
+        "credit": "Adafruit Industries (product video still)"
+      },
+      {
+        "file": "images/adafruit-magnetic-pogo/02.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/5358-00.jpg",
+        "shows": "Both halves snapped together by the magnets, with the right-angle gold pins showing.",
+        "context": "mated",
+        "credit": "Adafruit Industries"
+      },
+      {
+        "file": "images/adafruit-magnetic-pogo/03.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/5358-04.jpg",
+        "shows": "The two faces side by side: pogo dots on one, flat targets on the other, and the magnets.",
+        "context": "cutout",
+        "credit": "Adafruit Industries"
+      }
+    ],
+    "sources": [
+      "https://www.adafruit.com/product/5358",
+      "https://cdn-shop.adafruit.com/product-files/5358/C17000-001_datasheet_MG04254F-RA-1S1N.pdf"
+    ]
+  },
+  {
+    "slug": "pogo-stack",
+    "name": "Pogo-pin board-to-board stack (Mill-Max 0965 SMD / 0921, 0926 THT spring pins onto bare pads; Adafruit pogo strips for prototyping)",
+    "maker": "Mill-Max (production); Adafruit (prototype strips)",
+    "pitch_mm": null,
+    "pins": "any; discrete Mill-Max pins at any pitch >= 1.27 mm (1.83 mm round pad); Adafruit strips at 2.54 mm: 9 in line (5381), 2x3 (5382), 9-pin target header (6483)",
+    "current_a": "2 A continuous, 3 A max (Mill-Max low-profile spring pins)",
+    "voltage_v": null,
+    "height_mm": "0965 SMD: 2.54 free height, 0.3 mm rated travel (mid-stroke); 0921: 1.75 above board; 0926: 2.31 (Mill-Max PR625 figure)",
+    "lock": "none in the connector: the stack is held by screws, standoffs, a lid or magnets",
+    "smd_variants": "yes: 0965 (reflowable, 1.83 mm round pad per DigiKey)",
+    "tht_variants": "yes: 0921-X and 0926-X; Adafruit 5381/5382 strips",
+    "hold_down_tabs": "no (the mating force pushes the pad down, so pull-off is not the load case)",
+    "mating_cycles": "1,000,000 (Mill-Max)",
+    "precrimped_leads": "not applicable (board-to-board; the other board needs only bare copper pads)",
+    "crimp_tool": "none",
+    "lcsc": "unverified",
+    "us_source_price": "Mill-Max 0965-0-15-20-80-14-11-0 at DigiKey 2784013 (USD price not captured; element14 NZ about NZ$0.85 each at 10+). Adafruit 5381 $1.95, 5382 $1.75, 6483 target header $1.50.",
+    "datasheet_url": "https://www.mill-max.com/new_products/detail/96",
+    "beauty_note": "Gold domes on one board and bare copper dots on the other: nothing visible when closed. Honest and clean, and the second board carries zero parts.",
+    "failure_note": "Spring force (DigiKey: 30 gf initial, 115 gf mid-stroke) is the only contact pressure. Vibration and fretting on bare tinned or oxidised copper pads can raise contact resistance over months, so gold or ENIG pads are wise on the fab board. On the laser board, raw copper oxidises unless tinned. A clamp that loosens means intermittent contact.",
+    "images": [
+      {
+        "file": "images/pogo-stack/01.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/6483-04.jpg",
+        "shows": "Real photo: a 9-pin pogo/target header strip held between fingers, with a loose pogo pin. Gives hand scale.",
+        "context": "cutout",
+        "credit": "Adafruit Industries"
+      },
+      {
+        "file": "images/pogo-stack/02.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/6483-02.jpg",
+        "shows": "Real photo: the 9-pin 2.54 mm pogo target strip next to a US quarter, for size.",
+        "context": "cutout",
+        "credit": "Adafruit Industries"
+      },
+      {
+        "file": "images/pogo-stack/03.jpg",
+        "source_url": "https://www.mill-max.com/sites/default/files/external/new-products/fullsize/2020-04/pr625new.jpg",
+        "shows": "Mill-Max render: 0921 (1.75 mm), 0926 (2.31 mm) and 0965 (2.54 mm) ultra-low spring pins seated in a green PCB, with heights.",
+        "context": "on-board",
+        "credit": "Mill-Max PR625 (render)"
+      }
+    ],
+    "sources": [
+      "https://www.mill-max.com/new_products/detail/96",
+      "https://www.digikey.com.mx/en/products/detail/mill-max-manufacturing-corp/0965-0-15-20-80-14-11-0/2784013",
+      "https://nz.element14.com/mill-max/0965-0-15-20-80-14-11-0/spring-loaded-contact-pin-2-54mm/dp/2668372",
+      "https://www.adafruit.com/product/5381",
+      "https://www.adafruit.com/product/5382",
+      "https://www.adafruit.com/product/6483"
+    ]
+  },
+  {
+    "slug": "jst-pa",
+    "name": "2.0 mm locking crimp: JST PA (alternative in the same slot: Hirose DF11)",
+    "maker": "JST (alt: Hirose)",
+    "pitch_mm": 2.0,
+    "pins": "JST PA: 2-16 single row (PAP-02V-S to PAP-16V-S). Hirose DF11: dual row (e.g. DF11-4DP-2DS = 2x2)",
+    "current_a": "JST PA 3 A (AWG 22). Hirose DF11 2 A (22 AWG), 1 A (28 AWG)",
+    "voltage_v": "JST PA 250 V AC/DC",
+    "height_mm": "JST PA top-entry header B0xB-PASK about 7.7 tall; housing PAP 8.0 long x 4.6/5.8 (JST drawing). Mated height not stated.",
+    "lock": "JST PA: positive locking ramp on the housing, polarised; 'to prevent accidental disconnection ... or of vibration' (JST). DF11: locking mechanism.",
+    "smd_variants": "yes: SM0xB-PASS-TBT side-entry SMD (e.g. SM04B-PASS-TBT, LCSC C265073, verified). Also SM0xB-PASS-TB.",
+    "tht_variants": "yes (JST B04B-PASK-1 top entry, S04B-PASK-2 side entry; DF11-4DP-2DS right angle)",
+    "hold_down_tabs": "SMD SM04B-PASS-TBT: metal side fittings visible in the LCSC photo (dimensions not read from the drawing). THT top-entry: flanged press pins resist pull-out (JST).",
+    "mating_cycles": null,
+    "precrimped_leads": "JST SPHD-to-SPHD 150 mm leads exist (RS 161-7844, part SPHD1-SPHD1-24150, sold in bags of 1,000). No hobby-size pack found.",
+    "crimp_tool": "contacts SPHD-001T-P0.5 (26-22 AWG) / SPHD-002T-P0.5 (28-24 AWG); JST hand tool part number and price not verified",
+    "lcsc": "C265073 = SM04B-PASS-TBT(LF)(SN), SMD side entry (verified on lcsc.com: $0.65, 0 in stock on 2026-10-29). C265096 = S04B-PASK-2(LF)(SN), THT side entry (verified: 32,840 in stock, $0.19 at 5 pcs). C160284 = B04B-PASK-1 top entry (search result, not opened). DF11 alt: C202087 = DF11-4DP-2DS(24) (verified, $0.40).",
+    "us_source_price": "DigiKey stocks PA (PAP-02V-S, B02B-PASK-1); unit price not captured",
+    "datasheet_url": "https://static.chipdip.ru/lib/771/DOC033771428.pdf",
+    "beauty_note": "Ordinary white nylon box (DF11 black). Neat and industrial, nothing special to look at.",
+    "failure_note": "The latch holds under vibration, which is the point of choosing it. On the laser board the SMD SM0xB-PASS-TBT is the usual SMD peel case: unmating with a latch pulls on the pads, so the metal side fittings must get the biggest copper and a tie slot. The THT versions sit on unplated holes. Crimping is fiddly without the JST tool, and pre-crimped leads come only in bulk.",
+    "images": [
+      {
+        "file": "images/jst-pa/01.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20181103_JST-S04B-PASK-2-LF-SN_C265096_front.jpg",
+        "shows": "Real photo of JST S04B-PASK-2 side-entry 4-pin header on a centimetre grid: the latch ramp and through-hole legs.",
+        "context": "cutout",
+        "credit": "LCSC (C265096)"
+      },
+      {
+        "file": "images/jst-pa/02.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20230110_JST-PAP-04V-S_C161865_front.jpg",
+        "shows": "Real photo of the matching PAP-04V-S 4-pin crimp housing on a centimetre grid.",
+        "context": "cutout",
+        "credit": "LCSC (C161865)"
+      },
+      {
+        "file": "images/jst-pa/03.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20180914_HRS-Hirose-DF11-4DP-2DS-24_C202087_front.jpg",
+        "shows": "Real photo of the alternative, Hirose DF11-4DP-2DS(24): 2x2 right-angle 2.0 mm header on a centimetre grid.",
+        "context": "cutout",
+        "credit": "LCSC (C202087)"
+      },
+      {
+        "file": "images/jst-pa/04.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20181019_JST-SM04B-PASS-TBT-LF-SN_C265073_front.jpg",
+        "shows": "Real photo of the SMD side-entry PA header SM04B-PASS-TBT on a centimetre grid, with the kapton pick-up pad and the metal side fittings.",
+        "context": "cutout",
+        "credit": "LCSC (C265073)"
+      }
+    ],
+    "sources": [
+      "https://static.chipdip.ru/lib/771/DOC033771428.pdf",
+      "https://lcsc.com/product-detail/Wire-To-Board-Connector_JST-S04B-PASK-2-LF-SN_C265096.html",
+      "https://lcsc.com/product-detail/Wire-To-Board-Connector_JST-B04B-PASK-1-LF-SN_C160284.html",
+      "https://lcsc.com/product-detail/Housings-Wire-To-Board-Wire-To-Wire_JST-PAP-04V-S_C161865.html",
+      "https://lcsc.com/product-detail/Wire-To-Board-Connector_HRS-Hirose-DF11-4DP-2DS-24_C202087.html",
+      "https://icgoo.net/product/DF11-TA22HC.html",
+      "https://uk.rs-online.com/web/p/pcb-headers/6854746P",
+      "https://uk.rs-online.com/web/p/crimped-wire/1617844",
+      "https://www.digikey.com/en/product-highlight/j/jst/pa-series-connectors",
+      "https://lcsc.com/product-detail/Wire-To-Board-Connector_JST-SM04B-PASS-TBT-LF-SN_C265073.html"
+    ]
+  },
+  {
+    "slug": "m8-circular",
+    "name": "M8 4-pin A-coded circular sensor connector, PCB/panel mount (binder 718 series; Amphenol LTW M8)",
+    "maker": "binder (alt: Amphenol LTW, Bulgin)",
+    "pitch_mm": null,
+    "pins": "3, 4 (A-coded); 4-pin used here",
+    "current_a": "binder 86 6618 1120 00004: 4 A at 40 C. Amphenol LTW M8 panel: 3 A",
+    "voltage_v": "binder 86 6618 1120 00004: 60 V (some 718 variants listed at 30 V)",
+    "height_mm": null,
+    "lock": "M8 x 0.5 threaded coupling nut (screw lock), keyed A-coding; IP67 when mated",
+    "smd_variants": "no (dip-solder / THT PCB contacts)",
+    "tht_variants": "yes: binder 86 6618 1120 00004 (female, panel mount, shieldable, dip-solder); 86 6518 1123 00004 (THT); Amphenol LTW M8AS-04PMMR-SF8001 (right-angle)",
+    "hold_down_tabs": "no; the panel nut carries the load if the part is mounted through a panel",
+    "mating_cycles": "> 100 (binder)",
+    "precrimped_leads": "pre-moulded M8 4-pin sensor cables (single- or double-ended, overmoulded) are a standard industrial item; price not verified",
+    "crimp_tool": "none if pre-moulded cables are used",
+    "lcsc": "unverified",
+    "us_source_price": "DigiKey stocks Amphenol LTW M8AS-04PMMR-SF8001 (price not captured); binder via DigiKey/Mouser (not verified)",
+    "datasheet_url": "https://datasheet.eeworld.com.cn/view/23065982.html (binder sheet for 86 6618 1120 00004; page returned empty to a direct read, the 4 A / 60 V / >100 cycles figures come from a search summary of that sheet)",
+    "beauty_note": "Knurled nickel-plated brass and a black moulded body: a precision-instrument look that suits a sculpture's outside wall, but it is big for an internal board link.",
+    "failure_note": "The screw coupling makes it the most vibration-proof here, and IP67. Rated only >100 mating cycles. Bulky (M8 thread, about 10 mm), and a board-mounted socket transfers cable torque to the PCB unless it goes through a panel.",
+    "images": [
+      {
+        "file": "images/m8-circular/01.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:3-pin_M8_plug_and_press-fit_socket.jpg",
+        "shows": "Real photo: angled M8 cable plug made by binder for Escha, with knurled coupling nut, next to an Escha press-fit M8 socket with gold pins (3-pin shown; the 4-pin looks the same).",
+        "context": "cutout",
+        "credit": "Phiarc, Wikimedia Commons, CC BY-SA 4.0"
+      },
+      {
+        "file": "images/m8-circular/02.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:M8_press-fit_socket_profile.jpg",
+        "shows": "Real photo: side profile of an M8 press-fit socket (Escha SESP3S). M8 thread, black body, gold solder pins: shows how it sits through a wall.",
+        "context": "cutout",
+        "credit": "Phiarc, Wikimedia Commons, CC BY-SA 4.0"
+      }
+    ],
+    "sources": [
+      "https://datasheet.eeworld.com.cn/view/23065982.html",
+      "https://uk.rs-online.com/web/p/industrial-circular-connectors/7063156",
+      "https://www.buerklin.com/en/p/binder/sensor-actuator-connectors/86-6518-1123-00004/70P1239",
+      "https://www.ac-solutions.be/en/pdf/productSheet/866518112200004",
+      "https://www.digikey.fr/en/products/detail/amphenol-ltw/M8AS-04PMMR-SF8001/7618859",
+      "https://www.maritex.eu/en/product/amphenol-ltw-8p-04pmmp-sf7001-circular-connectors",
+      "https://commons.wikimedia.org/wiki/File:3-pin_M8_plug_and_press-fit_socket.jpg",
+      "https://commons.wikimedia.org/wiki/File:M8_press-fit_socket_profile.jpg"
+    ]
+  },
+  {
+    "slug": "direct-solder-tie",
+    "name": "Baseline: wire soldered straight to a pad, with strain relief (loop-through holes, tie slot, or glue)",
+    "maker": null,
+    "pitch_mm": null,
+    "pins": "any (pad spacing set by wire OD; >= 2.5 mm comfortable)",
+    "current_a": "limited by wire gauge and pad, not by a contact",
+    "voltage_v": null,
+    "height_mm": "wire diameter only",
+    "lock": "permanent (not removable without an iron)",
+    "smd_variants": "pad on the copper face",
+    "tht_variants": "wire through an unplated hole, or looped through a relief hole then to the pad",
+    "hold_down_tabs": "the strain relief is the hold-down: wire looped through 1-2 holes, a cable tie through two 3-4 mm holes, or flexible hot glue over the insulation",
+    "mating_cycles": "0 (permanent)",
+    "precrimped_leads": "not needed",
+    "crimp_tool": "none",
+    "lcsc": null,
+    "us_source_price": "free",
+    "datasheet_url": null,
+    "beauty_note": "Invisible or honest: coloured wires leaving the board edge. With a laser-cut tie slot it can look deliberate, as in Pololu's looped leads.",
+    "failure_note": "The joint fails at the solder wick line when the wire flexes (fatigue), or the pad peels if pulled. Relief through holes or a tie moves the bend away from the joint. Cannot be unplugged for service.",
+    "images": [
+      {
+        "file": "images/direct-solder-tie/01.jpg",
+        "source_url": "https://eevblog.com/forum/manufacture/what-is-acceptable-ways-of-soldering-wires-directly-to-pcb/?action=dlattach;attach=765996;image",
+        "shows": "Real photo: Pololu-style regulator board with twisted red/black and yellow/black leads looped through strain-relief holes before reaching their pads.",
+        "context": "on-board",
+        "credit": "EEVblog forum attachment 765996 (thread 'What is acceptable ways of soldering wires directly to PCB?'); appears to be a Pololu product photo (unverified)"
+      },
+      {
+        "file": "images/direct-solder-tie/02.jpg",
+        "source_url": "https://cdn-learn.adafruit.com/assets/assets/000/098/832/large1024/led_pixels_assembly1_cpxdummy.jpeg",
+        "shows": "Real photo from an art/hobby build: wires soldered directly to the pads of a Circuit Playground board sitting in a round enclosure, no connector.",
+        "context": "on-board",
+        "credit": "Adafruit Learning System (asset 98832, 'Final Assembly')"
+      }
+    ],
+    "sources": [
+      "https://eevblog.com/forum/manufacture/what-is-acceptable-ways-of-soldering-wires-directly-to-pcb/",
+      "https://www.eevblog.com/forum/projects/female-jst-connector-for-pcb-mount/",
+      "https://jlcpcb.com/blog/how-to-solder-wires-to-a-circuit-board",
+      "https://dorkbotpdx.org/blog/hydronics/strain_relief",
+      "https://learn.adafruit.com/assets/98832"
+    ]
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trilha-envelope/envelope@1",
+  "title": "trilha board envelope: keep-outs, anchors, face limits, per-part overrides",
+  "description": "Lives beside the board's circuit.json as envelope.json (dist/index/envelope.json). Read by envelope.py (load_board) and, through envelope.py build -> envelopes.json, by place.mjs. Units mm, the board's design frame (x right, y up, seen from the copper face), angles in degrees CCW. Faces: copper = top (parts stand up), bare = bottom (parts hang below); top/bottom are accepted as aliases. z ranges are measured AWAY from the named face (0 = the face itself).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "_": { "type": "string", "description": "free note" },
+    "schema": { "const": "trilha-envelope/envelope@1" },
+    "board": { "type": "string" },
+    "gap": { "type": "number", "minimum": 0, "default": 0.5, "description": "mm between two bodies on the same face with overlapping z. 0 = touching allowed; overlap is never allowed." },
+    "face_limits": {
+      "type": "object",
+      "description": "the room on each face: a body taller than z_max is a too_tall problem",
+      "propertyNames": { "enum": ["copper", "bare", "top", "bottom"] },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["z_max"],
+        "properties": {
+          "z_max": { "type": "number" },
+          "except": { "type": "array", "items": { "type": "string" } },
+          "why": { "type": "string" }, "src": { "type": "string" }, "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "keepouts": { "type": "array", "items": { "$ref": "#/$defs/keepout" } },
+    "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+    "parts": {
+      "type": "object",
+      "description": "per-part overrides, keyed by the component name",
+      "additionalProperties": { "$ref": "#/$defs/part" }
+    }
+  },
+  "$defs": {
+    "confidence": { "enum": ["measured", "datasheet", "high", "medium", "low", "assumed", "extrapolated"] },
+    "xy": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "keepout": {
+      "type": "object",
+      "required": ["id", "shape", "face"],
+      "description": "a zone no body may enter (within `gap`). Fixed in the board frame, or, with `owner`, in the owner's LOCAL frame about its pivot (the pcb_component centre): it then moves and turns with the owner, as place.mjs keep-outs do.",
+      "properties": {
+        "id": { "type": "string" },
+        "shape": { "enum": ["rect", "circle", "ring", "poly"] },
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "w": { "type": "number" }, "h": { "type": "number" },
+        "x0": { "type": "number" }, "y0": { "type": "number" }, "x1": { "type": "number" }, "y1": { "type": "number" },
+        "r": { "type": "number", "description": "circle radius" },
+        "r0": { "type": "number", "description": "ring inner radius" }, "r1": { "type": "number", "description": "ring outer radius" },
+        "poly": { "type": "array", "items": { "$ref": "#/$defs/xy" }, "minItems": 3 },
+        "face": { "enum": ["copper", "bare", "top", "bottom", "both"] },
+        "z": { "type": "array", "items": { "type": ["number", "null"] }, "minItems": 2, "maxItems": 2,
+               "description": "[z0, z1] away from the face that the zone fills; null = no top. Default [0, null]. A dog sweeping 6.5 mm above the board: [6.5, null], so only taller bodies clash." },
+        "gap": { "type": "number", "minimum": 0, "description": "overrides the board gap for this zone" },
+        "owner": { "type": "string", "description": "the part this zone belongs to and moves with; never a problem for the owner itself" },
+        "except": { "type": "array", "items": { "type": "string" }, "description": "parts allowed inside (the switches in the dog's sweep)" },
+        "why": { "type": "string" }, "src": { "type": "string" }, "confidence": { "$ref": "#/$defs/confidence" }
+      },
+      "allOf": [
+        { "if": { "properties": { "shape": { "const": "circle" } } }, "then": { "required": ["x", "y", "r"] } },
+        { "if": { "properties": { "shape": { "const": "ring" } } }, "then": { "required": ["x", "y", "r0", "r1"] } },
+        { "if": { "properties": { "shape": { "const": "poly" } } }, "then": { "required": ["poly"] } }
+      ]
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["part", "kind"],
+      "description": "what a part must keep wherever it goes. fixed: the placer never moves it (same list as placement.json fixed). edge: a point of the part (LOCAL frame about its pivot, e.g. a USB-C mouth) stays within max_mm of the board outline. region: the whole body stays inside poly.",
+      "properties": {
+        "part": { "type": "string" },
+        "kind": { "enum": ["fixed", "edge", "region"] },
+        "point": { "$ref": "#/$defs/xy" },
+        "max_mm": { "type": "number", "default": 1.0 },
+        "poly": { "type": "array", "items": { "$ref": "#/$defs/xy" }, "minItems": 3 },
+        "why": { "type": "string" }, "src": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "edge" } } }, "then": { "required": ["point"] } },
+        { "if": { "properties": { "kind": { "const": "region" } } }, "then": { "required": ["poly"] } }
+      ]
+    },
+    "part": {
+      "type": "object",
+      "properties": {
+        "face": { "enum": ["copper", "bare", "top", "bottom"], "description": "overrides netmap's rule and board.handroute faces" },
+        "z": { "description": "height [z0, z1] away from its face, or one number = [0, n]",
+               "oneOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }] },
+        "z_src": { "type": "string" },
+        "box": { "type": "object", "description": "forces a box silhouette (w along the footprint's x, h along its y), as a card box",
+                 "required": ["w", "h"], "properties": { "w": {}, "h": {}, "z": {} } },
+        "body_offset": { "$ref": "#/$defs/xy", "description": "box centre, LOCAL frame about the pivot" },
+        "outside_ok_mm": { "type": "number", "minimum": 0, "description": "the body may pass the outline by this much (a switch corner over a notch)" },
+        "why": { "type": "string" }, "src": { "type": "string" }, "confidence": { "$ref": "#/$defs/confidence" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

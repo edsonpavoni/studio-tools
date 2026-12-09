@@ -1,0 +1,36 @@
+diff --git a/rust_router/src/wasm.rs b/rust_router/src/wasm.rs
+index 795b0eb..6577c70 100644
+--- a/rust_router/src/wasm.rs
++++ b/rust_router/src/wasm.rs
+@@ -206,7 +206,7 @@ fn default_bus_attraction_bonus() -> i32 {
+     5_000
+ }
+ 
+-#[derive(Debug)]
++#[derive(Debug, PartialEq)]
+ struct RoutePlanItem {
+     connection_index: usize,
+     reverse_direction: bool,
+@@ -269,6 +269,7 @@ fn route_simple_route_json_inner(
+     options: &WasmRouterOptions,
+ ) -> Result<Vec<SimplifiedPcbTrace>, JsValue> {
+     let mut attempt_errors = Vec::new();
++    let mut tried_route_plans: Vec<Vec<RoutePlanItem>> = Vec::new();
+     for strategy in [
+         RoutePlanStrategy {
+             bus_order: BusRouteOrder::CenterOut,
+@@ -287,6 +288,14 @@ fn route_simple_route_json_inner(
+             ungrouped_order: UngroupedRouteOrder::LongestFirst,
+         },
+     ] {
++        // A strategy whose route plan equals one already tried routes identically (e.g. any input
++        // with a single connection), so skip it instead of repeating the same failing search.
++        if let Ok(route_plan) = build_route_plan(input, strategy) {
++            if tried_route_plans.contains(&route_plan) {
++                continue;
++            }
++            tried_route_plans.push(route_plan);
++        }
+         match route_connections_with_order(input, options, strategy) {
+             Ok(traces) => return Ok(traces),
+             Err(error) => attempt_errors.push(format!(

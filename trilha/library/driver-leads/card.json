@@ -1,0 +1,50 @@
+{
+ "name": "The driver's leads",
+ "search": "GH 1.25mm connector pre-crimped cable",
+ "photos": [],
+ "pinout": [
+  {
+   "src": "../gim4305-10/driver-drawing.png",
+   "cap": "the headers on the GDJ4 drawing"
+  }
+ ],
+ "links": [],
+ "facts": [
+  [
+   "likely",
+   "1.25 mm pitch (elechawk kit, Aug 2025)"
+  ],
+  [
+   "to confirm",
+   "a close photo of the driver's labels"
+  ]
+ ],
+ "id": "driver-leads",
+ "identity": {
+  "maker": "JST",
+  "mpn": null,
+  "lcsc": null,
+  "variant": "GH 1.25 (likely)",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "kicad",
+  "kicad": "Connector_JST.3dshapes/JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal.step",
+  "licence": "CC-BY-SA 4.0 + design exception",
+  "fetched": null,
+  "cad": {
+   "model_board_normal_direction": "z+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  },
+  "_note": "URL checked 200 on 2026-11-03; no component on any sandbox board uses a GH header yet (no consumer)"
+ }
+}

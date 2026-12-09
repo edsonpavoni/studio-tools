@@ -1,0 +1,202 @@
+[
+ {
+  "name": "source_trace_13",
+  "net": "source_trace_13",
+  "from": "R_VB.pin2",
+  "to": "U2.VBUS",
+  "len": 5.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_3_mst1",
+  "net": "source_net_3",
+  "from": "L1.pin2",
+  "to": "U3.FB",
+  "len": 10,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_2_mst4",
+  "net": "source_net_2",
+  "from": "Q1.pin5",
+  "to": "J_PWR_B.pin1",
+  "len": 10.3,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_108",
+  "net": "source_trace_108",
+  "from": "J_BEAM_B.pin1",
+  "to": "RS_BEAM_B.pin1",
+  "len": 10.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_117",
+  "net": "source_trace_117",
+  "from": "J_HALL_A.pin1",
+  "to": "RS_HALL_A.pin1",
+  "len": 10.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_126",
+  "net": "source_trace_126",
+  "from": "J_BEAM_A.pin1",
+  "to": "RS_BEAM_A.pin1",
+  "len": 10.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_17",
+  "net": "source_trace_17",
+  "from": "R_CFG2.pin2",
+  "to": "U2.VDD",
+  "len": 11.2,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_1_mst19",
+  "net": "source_net_1",
+  "from": "LED_VMOT.cathode",
+  "to": "C_BULK.pin2",
+  "len": 11.3,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_1_mst8",
+  "net": "source_net_1",
+  "from": "J_PWR_A.pin2",
+  "to": "LED_VMOT.cathode",
+  "len": 11.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_19",
+  "net": "source_trace_19",
+  "from": "R_CFG3.pin2",
+  "to": "U2.VDD",
+  "len": 12.5,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_33",
+  "net": "source_trace_33",
+  "from": "C_GS.pin2",
+  "to": "Q1.pin4",
+  "len": 13.2,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_34",
+  "net": "source_trace_34",
+  "from": "R_GD.pin1",
+  "to": "Q1.pin4",
+  "len": 13.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_1_mst23",
+  "net": "source_net_1",
+  "from": "R_ENPD.pin2",
+  "to": "R_S2.pin2",
+  "len": 13.8,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_0_mst10",
+  "net": "source_net_0",
+  "from": "R_VB.pin1",
+  "to": "R_VDD.pin1",
+  "len": 14.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_7",
+  "net": "source_trace_7",
+  "from": "J1.CC2",
+  "to": "U2.CC2",
+  "len": 15.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_6",
+  "net": "source_trace_6",
+  "from": "J1.CC1",
+  "to": "U2.CC1",
+  "len": 15.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_94",
+  "net": "source_trace_94",
+  "from": "J_I2C_B.pin1",
+  "to": "U1.D5",
+  "len": 16.3,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_89",
+  "net": "source_trace_89",
+  "from": "J_I2C_A.pin1",
+  "to": "U1.D10",
+  "len": 16.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_1_mst29",
+  "net": "source_net_1",
+  "from": "C_VDD.pin2",
+  "to": "C_LDI.pin2",
+  "len": 18.2,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_95",
+  "net": "source_trace_95",
+  "from": "J_I2C_B.pin2",
+  "to": "U1.D4",
+  "len": 19,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_40",
+  "net": "source_trace_40",
+  "from": "R_EN.pin2",
+  "to": "U1.D7",
+  "len": 19.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_0_mst11",
+  "net": "source_net_0",
+  "from": "R_VDD.pin1",
+  "to": "C_LDI.pin1",
+  "len": 20.1,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_109",
+  "net": "source_trace_109",
+  "from": "RS_BEAM_B.pin2",
+  "to": "U1.D1",
+  "len": 20.1,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_118",
+  "net": "source_trace_118",
+  "from": "RS_HALL_A.pin2",
+  "to": "U1.D2",
+  "len": 29.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_127",
+  "net": "source_trace_127",
+  "from": "RS_BEAM_A.pin2",
+  "to": "U1.D3",
+  "len": 40.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ }
+]

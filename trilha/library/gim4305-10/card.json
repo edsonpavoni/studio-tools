@@ -1,0 +1,114 @@
+{
+ "name": "Steadywin GIM4305-10 + GDJ4 driver",
+ "search": "Steadywin GIM4305 driver board pinout",
+ "photos": [
+  {
+   "src": "edson-on-base-and-old.jpg",
+   "cap": "Edson, Oct 27 13:50: right, a GIM4305 on the prototype base"
+  },
+  {
+   "src": "edson-driver-back.jpg",
+   "cap": "Edson, Oct 25: the driver, straight on"
+  },
+  {
+   "src": "edson-front.jpg",
+   "cap": "the flange, cover fitted"
+  },
+  {
+   "src": "edson-side.jpg",
+   "cap": "three motors, driver and standoffs"
+  }
+ ],
+ "pinout": [
+  {
+   "src": "manual-pin-definition.png",
+   "cap": "Steadywin manual V1.1 p.5: CAN = CAN_H · GND · CAN_L (GND in the MIDDLE); RS485 = A · GND · B; PWM = GND · 5V · S"
+  },
+  {
+   "src": "driver-drawing.png",
+   "cap": "GDJ4 driver board drawing (pasted by Edson Oct 25)"
+  },
+  {
+   "src": "motor-drawing.png",
+   "cap": "motor drawing (Steadywin)"
+  }
+ ],
+ "links": [
+  {
+   "t": "Steadywin driver manual V1.1 (PDF)",
+   "url": "steadywin-driver-manual-v1.1.pdf"
+  },
+  {
+   "t": "cravado part card",
+   "url": "http://edsons-macbook-pro.local:8874/v2/"
+  },
+  {
+   "t": "AliExpress listing",
+   "url": "https://aliexpress.us/item/3256803626072455.html"
+  }
+ ],
+ "facts": [
+  [
+   "CAN pins",
+   "CAN_H · GND · CAN_L, the middle pin is GND (manual p.5; found Oct 28 after green-on-middle read 0 Ω to GND)"
+  ],
+  [
+   "supply",
+   "12–24 V (24 nominal); the bench uses 15 V"
+  ],
+  [
+   "gear",
+   "10:1, rated 1 N·m, stall 3 N·m"
+  ],
+  [
+   "CAN",
+   "1 Mbit/s fixed, MIT frames; RS485 = settings only"
+  ],
+  [
+   "PWM",
+   "50–1000 Hz, 0.8–2 ms; a valid pulse makes it ignore CAN: leave it unplugged"
+  ],
+  [
+   "back holes",
+   "4 × M3 on 31.1 square, 3 mm deep: short screws only"
+  ]
+ ],
+ "id": "gim4305-10",
+ "identity": {
+  "maker": "Steadywin",
+  "mpn": "GIM4305-10",
+  "lcsc": null,
+  "variant": "with GDJ4 driver",
+  "match": {
+   "mpn": [
+    "GIM4305-10"
+   ],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": "gim4305-10",
+ "model": {
+  "rank": "studio",
+  "source": "cravado shelf",
+  "url": null,
+  "licence": "ours",
+  "cad": {
+   "model_board_normal_direction": "z+",
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "origin": null,
+   "_origin": "cravado's frame: Z up, z 0 = back of the driver stack, centred on the axis"
+  },
+  "checked_against": {
+   "photo": "edson-front.jpg",
+   "by": "cravado",
+   "at": null,
+   "verdict": "studio part (29 dims: 19 datasheet, 8 measured, 2 assumed)",
+   "simplified": "cravado's cylinder stack"
+  }
+ }
+}

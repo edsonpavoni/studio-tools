@@ -1,0 +1,20 @@
+{
+  "_": "four one-pad parts, two nets crossing at the middle: one ratsnest crossing before, none after",
+  "outline": [[-20, -20], [20, -20], [20, 20], [-20, 20]],
+  "comps": [
+    {"name": "A", "x": -10, "y": 0, "w": 2, "h": 2},
+    {"name": "B", "x": 10, "y": 0, "w": 2, "h": 2},
+    {"name": "C", "x": 0, "y": -10, "w": 2, "h": 2},
+    {"name": "D", "x": 0, "y": 10, "w": 2, "h": 2}
+  ],
+  "pads": [
+    {"name": "A.1", "comp": "A", "x": -10, "y": 0, "d": 1, "net": "X"},
+    {"name": "B.1", "comp": "B", "x": 10, "y": 0, "d": 1, "net": "X"},
+    {"name": "C.1", "comp": "C", "x": 0, "y": -10, "d": 1, "net": "Y"},
+    {"name": "D.1", "comp": "D", "x": 0, "y": 10, "d": 1, "net": "Y"}
+  ],
+  "nets": {"X": [0, 1], "Y": [2, 3]},
+  "holes": [],
+  "keepouts": [],
+  "plane": null, "edge": [], "fixed": [], "swaps": []
+}

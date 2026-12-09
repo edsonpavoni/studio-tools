@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="nigredo">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three ways to hold a wire</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+/* what is this thing? A sheet of three side-view sketches: where the pull of a wire goes in each way of holding it to the board. */
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+main{max-width:1100px;margin:0 auto;padding:40px 20px 100px}
+h1{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;margin-top:28px}
+figure{margin:0;border-top:1px solid var(--rule-strong);padding-top:14px}
+svg{width:100%;height:auto;display:block;max-height:260px}
+svg *{vector-effect:non-scaling-stroke}
+.b{fill:none;stroke:var(--fg);stroke-width:1.4}
+.bd{fill:var(--rule);stroke:var(--fg);stroke-width:1.4}
+.part{fill:none;stroke:var(--quiet);stroke-width:1.4}
+.cu{stroke:var(--accent);stroke-width:3;fill:none}
+.so{fill:var(--accent);stroke:none}
+.w{fill:none;stroke:var(--fg);stroke-width:2.2}
+.pull{fill:none;stroke:var(--bad);stroke-width:1.6}
+.path{fill:none;stroke:var(--ok);stroke-width:1.6;stroke-dasharray:4 3}
+text{fill:var(--quiet);font-family:var(--sans);font-size:11px}
+.t{fill:var(--fg)}
+figcaption{font-size:var(--fs-meta);line-height:1.5;margin-top:10px}
+figcaption b{font-weight:400;color:var(--quiet);display:block}
+.key{margin-top:28px;font-size:var(--fs-meta);color:var(--quiet)}
+.key span{margin-right:18px}
+</style>
+</head>
+<body><main>
+<p class="label">trilha · research · connectors</p>
+<h1>Three ways to hold a wire</h1>
+<p class="quiet" style="max-width:68ch;font-size:var(--fs-body)">Side views, not to scale. Red arrow: the pull on the cable. Green dashes: where that pull goes. Gold: copper and solder.</p>
+
+<div class="grid">
+
+<figure><svg viewBox="0 70 360 130" role="img" aria-label="Clamp over the wire and the pad">
+  <!-- board -->
+  <rect class="bd" x="20" y="150" width="320" height="14"/>
+  <!-- pad + solder -->
+  <line class="cu" x1="50" y1="149" x2="105" y2="149"/>
+  <ellipse class="so" cx="80" cy="146" rx="20" ry="4"/>
+  <!-- wire: from the pad, along the board, out to the right -->
+  <path class="w" d="M78 145 L150 138 L290 138 L350 138"/>
+  <!-- lid -->
+  <path class="part" d="M40 100 H255 V138 H40 Z"/>
+  <path class="part" d="M40 138 H255" />
+  <text x="62" y="124">lid (printed)</text>
+  <!-- screws through lid and board -->
+  <line class="b" x1="70" y1="92" x2="70" y2="176"/><rect class="b" x="62" y="88" width="16" height="5"/><rect class="b" x="64" y="168" width="12" height="7"/>
+  <line class="b" x1="225" y1="92" x2="225" y2="176"/><rect class="b" x="217" y="88" width="16" height="5"/><rect class="b" x="219" y="168" width="12" height="7"/>
+  <!-- pull -->
+  <line class="pull" x1="300" y1="125" x2="345" y2="125"/><path class="pull" d="M338 120 L345 125 L338 130"/>
+  <text x="283" y="115" style="fill:var(--bad)">pull</text>
+  <!-- path of force -->
+  <path class="path" d="M255 128 L225 104 L225 176 M255 128 L70 104 L70 176"/>
+      <text x="40" y="184" class="t">pad</text>
+</svg>
+<figcaption><b>1 · Clamp over the wire and the pad</b>Solder the wire to the pad as always. A printed lid then presses the jacket against the board, 5 to 10 mm before the joint, held by two screws through the board. The pull goes into the lid and the screws, not the solder. To service it: unscrew, use the iron.</figcaption></figure>
+
+<figure><svg viewBox="0 90 360 120" role="img" aria-label="Cradle for the board edge">
+  <!-- board enters the cradle from the left -->
+  <rect class="bd" x="20" y="150" width="270" height="14"/>
+  <!-- cradle body with slot -->
+  <path class="part" d="M230 110 H320 V200 H230 Z"/>
+  <path class="b" d="M230 150 H290 M230 164 H290" style="stroke:var(--faint)"/>
+  <text x="240" y="132">cradle</text>
+  <!-- pads at the board edge -->
+  <line class="cu" x1="245" y1="149" x2="285" y2="149"/>
+  <ellipse class="so" cx="262" cy="146" rx="14" ry="3.5"/>
+  <!-- wire out through a tapered boot -->
+  <path class="w" d="M262 145 L300 140 L352 140"/>
+  <path class="part" d="M320 128 L350 134 M320 150 L350 146"/>
+  <text x="326" y="172">boot</text>
+  <!-- pull -->
+  <line class="pull" x1="322" y1="108" x2="352" y2="108"/><path class="pull" d="M345 103 L352 108 L345 113"/>
+  <text x="308" y="100" style="fill:var(--bad)">pull</text>
+  <!-- force path: through the slot into the board edge -->
+    <path class="path" d="M300 128 C 285 128 275 140 270 156"/>
+      <text x="30" y="144" class="t">board</text>
+</svg>
+<figcaption><b>2 · A cradle for the board edge</b>The board's end slides into a printed block, like a card edge. The pads sit on that end. The block grips the board's whole edge, and a tapered boot limits how sharply the wires bend. It needs the board outline to be precise, and it works best for one lead on a board's end.</figcaption></figure>
+
+<figure><svg viewBox="0 0 360 195" role="img" aria-label="Your cone with barbed legs">
+  <rect class="bd" x="20" y="150" width="320" height="14"/>
+  <!-- holes in the board for the legs -->
+  <rect x="110" y="150" width="8" height="14" style="fill:var(--bg)"/><rect x="242" y="150" width="8" height="14" style="fill:var(--bg)"/>
+  <!-- cone -->
+  <path class="part" d="M100 150 L156 52 H204 L260 150 Z"/>
+  <!-- legs with barbs through the board -->
+  <path class="b" d="M114 150 V172 M108 172 L114 180 L120 172"/>
+  <path class="b" d="M246 150 V172 M240 172 L246 180 L252 172"/>
+  <!-- pads and wires -->
+  <line class="cu" x1="150" y1="149" x2="210" y2="149"/>
+  <ellipse class="so" cx="164" cy="146" rx="8" ry="3"/><ellipse class="so" cx="196" cy="146" rx="8" ry="3"/>
+  <path class="w" d="M164 145 C164 110 170 70 172 30 M196 145 C196 110 190 70 188 30"/>
+  <!-- pull upward -->
+  <line class="pull" x1="236" y1="40" x2="236" y2="8"/><path class="pull" d="M231 15 L236 8 L241 15"/>
+  <text x="246" y="22" style="fill:var(--bad)">pull</text>
+  <!-- force path to barbs -->
+  <text x="258" y="178">barb</text>
+  <path class="path" d="M168 60 L130 120 L114 168 M192 60 L230 120 L246 168"/>
+      </svg>
+<figcaption><b>3 · Your cone (from the sketch)</b>Two wires, two pads, a printed cone over them with legs and arrow barbs that snap through holes in the FR4. The taper is the bend relief at the top. The anchor is the board itself, not its copper. To assemble: thread the cone on the wires, solder, slide down, snap.</figcaption></figure>
+
+</div>
+<p class="key"><span>gold: copper, solder</span><span>red: the pull</span><span>green dashes: where the pull goes</span></p>
+<p class="faint" style="font-size:11px;margin-top:30px"><a href="connectors.html">back to the connector gallery</a></p>
+</main></body></html>

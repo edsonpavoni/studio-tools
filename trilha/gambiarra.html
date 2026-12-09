@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-kind="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>trilha · gambiarra</title>
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? trilha's bench under the lamp: the second stage of a piece's electronics (gambiarra), where the
+     dream meets real modules on the table. The table itself is at the bottom (the wiring now, the board later); the
+     notes and readings sit above it in columns, each column choosing its module (capitu's law, studio/trilha/modules).
+     The bar is cravado's: the place in crumbs, a word with a ▾ is a menu (the stages, the bench).
+     Every tap that changes something appends one event to the project's ledger; nothing edits bench.json.
+     instrument · nigredo · no vessels. Edson 2026-10-27 06:33: "panels on the top, the board at the bottom, divided by
+     the columns, let me choose what I want to see together."
+     no one element: nothing here moves by itself yet (the current on the wires waits for a live bench). */
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+  body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top)}
+
+  /* the bar (cravado's): sigil · name · crumbs, each a word; a ▾ word drops a panel under the bar */
+  header{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 16px;border-bottom:1px solid var(--rule);flex:none;position:relative;z-index:20}
+  header .logo{display:flex;align-items:center;gap:10px;border:0;color:var(--fg);text-decoration:none;min-height:var(--hit)}
+  header .logo img{width:22px;height:22px;opacity:.9}
+  header .logo span{font:var(--fs-body) var(--serif)}
+  .crumb{display:flex;align-items:center;font-size:var(--fs-meta);color:var(--quiet);flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+  .crumb .sep{margin:0 6px;color:var(--faint)}
+  .crumb b{font-weight:400;color:var(--quiet)}
+  .ph{border:0;background:transparent;font:var(--fs-meta) var(--sans);color:var(--fg);padding:0 2px;cursor:pointer;height:var(--hit);text-transform:none;letter-spacing:0}
+  .ph i{font-style:normal;color:var(--quiet);margin-left:4px}
+  .ph.serif{font:var(--fs-body) var(--serif)}
+  .cols-n{display:flex;align-items:center}
+  .cols-n span{font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.06em;margin-right:4px}
+  .cols-n button{border:0;background:transparent;font:var(--fs-meta) var(--mono);color:var(--quiet);height:var(--hit);min-width:var(--hit);padding:0;position:relative;cursor:pointer;text-transform:none}
+  .cols-n button.on{color:var(--fg)} .cols-n button.on::after{content:"";position:absolute;left:16px;right:16px;bottom:9px;border-top:1px solid var(--fg)}
+  header .ledger{font:var(--fs-label) var(--mono);color:var(--faint);letter-spacing:.04em;white-space:nowrap;margin-left:6px}
+  header .ledger b{font-weight:400;color:var(--quiet)}
+  .drop{position:absolute;left:0;right:0;top:52px;z-index:30;background:var(--bg);border-bottom:1px solid var(--rule-strong);padding:6px 20px 10px;
+        opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+  .drop.on{opacity:1;transform:none;pointer-events:auto}
+  .prow{display:grid;grid-template-columns:14px 140px 1fr;gap:10px;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);cursor:pointer;text-decoration:none;color:inherit}
+  .prow .cur{width:6px;height:6px;border-radius:50%;background:var(--accent);visibility:hidden} .prow.current .cur{visibility:visible}
+  .prow .n{font:var(--fs-body) var(--serif);color:var(--quiet)} .prow.current .n{color:var(--fg)}
+  .prow .t{font-size:var(--fs-meta);color:var(--faint)}
+  .prow.off{cursor:default} .prow.off .n{color:var(--faint)}
+
+  /* the columns (capitu's parts): each picks its module from one word and a ▾ */
+  #top{flex:1 1 46%;min-height:0;display:grid;border-bottom:1px solid var(--rule)}
+  .col{min-width:0;min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--rule);position:relative}
+  .col:first-child{border-left:0}
+  .col .pick{display:flex;flex:none;align-items:center;padding:0 8px;border-bottom:1px solid var(--rule);height:var(--hit)}
+  .col .menu{position:absolute;left:0;right:0;top:var(--hit);z-index:8;background:var(--bg);border-bottom:1px solid var(--rule-strong);padding:0 14px 6px;
+             opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
+  .col .menu.on{opacity:1;transform:none;pointer-events:auto}
+  .col .menu .prow{grid-template-columns:14px 1fr}
+  .col .menu .prow .n{font:var(--fs-meta) var(--sans)}
+  .pane{flex:1;min-height:0;overflow:auto;padding:10px 14px 24px;box-sizing:border-box}
+
+  /* the table: the stage at the bottom, its own word row (what is drawn) and the wire key */
+  .stagebar{display:flex;align-items:center;gap:4px;height:var(--hit);padding:0 10px;border-bottom:1px solid var(--rule);flex:none}
+  .stagebar button{border:0;background:transparent;font:var(--fs-meta) var(--mono);letter-spacing:.04em;color:var(--quiet);height:var(--hit);padding:0 9px;position:relative;cursor:pointer;text-transform:none}
+  .stagebar button.on{color:var(--fg)} .stagebar button.on::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;border-top:1px solid var(--fg)}
+  .stagebar button.off{color:var(--faint);cursor:default}
+  .key{margin-left:auto;display:flex;gap:14px;font:var(--fs-label) var(--mono);color:var(--faint);overflow:hidden;white-space:nowrap}
+  .key i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+  .key i.dash{border-top-style:dashed}
+  #stage{flex:1 1 54%;min-height:0;position:relative}
+  #stage svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* shared pieces the modules use (their classes, never their own colours) */
+  h2{font:400 var(--fs-name)/1.15 var(--serif);margin:0 0 6px}
+  h2.ask{font-size:var(--fs-body);line-height:1.4}
+  .sub{font-size:var(--fs-meta);color:var(--quiet);margin:0 0 12px;line-height:1.5}
+  .lab{display:flex;align-items:baseline;gap:8px;font:400 var(--fs-label)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+  .lab:first-child{margin-top:4px}
+  .lab .meta{margin-left:auto;font:var(--fs-label)/1 var(--mono);letter-spacing:.02em;text-transform:none}
+  .r{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--quiet);min-height:var(--hit);box-sizing:border-box;cursor:pointer}
+  .r.sel .nm{color:var(--accent)}
+  .r .nm{color:var(--fg);min-width:0}
+  .r .nm.wrap{white-space:normal}
+  .r .n{font-family:var(--mono);color:var(--faint);white-space:nowrap;text-align:right}
+  .r .sub2{grid-column:2/4;color:var(--faint);font-size:var(--fs-label);line-height:1.45}
+  .r.quiet .nm{color:var(--quiet)}
+  /* the hue code: have = plain ink · check = warn (wants a look) · buy = bad (stops the bench) · ordered = busy (on its way) */
+  .sq{width:8px;height:8px;display:inline-block;background:var(--fg);align-self:center}
+  .sq.check{background:var(--warn)} .sq.buy{background:var(--bad)} .sq.ordered{background:var(--busy)}
+  .sq.done{background:var(--ok)} .sq.off{background:var(--bad)} .sq.next{background:transparent;border:1px solid var(--fg)} .sq.wait{background:var(--rule-strong)}
+  .t-have{color:var(--fg)} .t-check{color:var(--warn)} .t-buy{color:var(--bad)} .t-ordered{color:var(--busy)} .t-ok{color:var(--ok)} .t-bad{color:var(--bad)}
+  .word{font:400 var(--fs-name)/1.2 var(--serif);margin:4px 0 4px}
+  .goal{font-size:var(--fs-meta);color:var(--quiet);line-height:1.5;margin:4px 0 0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:var(--fs-meta)}
+  .kv .k{color:var(--quiet)} .kv .v{font-family:var(--mono);color:var(--fg)}
+  .ev{font:var(--fs-label)/1.5 var(--mono);color:var(--faint);padding:6px 0;border-bottom:1px solid var(--rule)}
+  .ev b{font-weight:400;color:var(--quiet)} .ev .v{color:var(--fg)}
+  .acts{display:flex;flex-wrap:wrap;gap:0 4px;margin:4px 0}
+  .act{border:0;background:transparent;color:var(--quiet);font:var(--fs-meta) var(--sans);text-transform:none;letter-spacing:.02em;min-height:var(--hit);padding:0 10px 0 0;position:relative;cursor:pointer}
+  .act.on{color:var(--fg)} .act.on::after{content:"";position:absolute;left:0;right:10px;bottom:9px;border-top:1px solid var(--fg)}
+  .note{font:var(--fs-label)/1.5 var(--mono);color:var(--faint);margin:4px 0 8px}
+  .warnline{font-size:var(--fs-meta);color:var(--warn);margin:6px 0 10px;line-height:1.5} .warnline.t-bad{color:var(--bad)}
+  .val{font-family:var(--mono);font-size:var(--fs-name);text-align:right;border:1px solid var(--fg);min-height:var(--hit);padding:6px 12px;margin:10px 0 8px}
+  .val.empty{color:var(--faint);border-color:var(--rule-strong)}
+  .val small{font-size:var(--fs-meta);color:var(--quiet);font-family:var(--sans)}
+  .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .pad button{min-height:var(--hit);font:var(--fs-body) var(--mono);color:var(--fg);border-color:var(--rule);text-transform:none;letter-spacing:0}
+  .okb{display:block;width:100%;min-height:var(--hit);margin-top:10px;color:var(--fg);border-color:var(--quiet)}
+  .okb:disabled{color:var(--faint);border-color:var(--rule)}
+  .buyrow{padding:8px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta)}
+  .buyrow .p{font-family:var(--mono);color:var(--fg);float:right}
+  .buyrow .w{display:block;color:var(--faint);font-size:var(--fs-label)}
+  .proves{font-size:var(--fs-meta);color:var(--quiet);line-height:1.5;margin:10px 0 0}
+  .proves i{font-style:normal;color:var(--faint)}
+  .err{color:var(--bad);font:var(--fs-label) var(--mono)}
+  /* look: pictures first, each opens full size in a new tab; captions say whose picture it is */
+  .look .lk{display:block;margin:6px 0 12px;text-decoration:none;border:0;color:var(--faint)}
+  .look .lk img{display:block;width:100%;border:1px solid var(--rule);background:var(--surface)}
+  .look .lk span{display:block;font:var(--fs-label)/1.4 var(--mono);color:var(--faint);margin-top:4px}
+  .look .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .look .thumbs .lk{margin:0}
+  .look .thumbs .lk img{aspect-ratio:1;object-fit:cover}
+  .look .kvl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:var(--fs-meta);color:var(--quiet);padding:5px 0;border-bottom:1px solid var(--rule)}
+  .look .kvl i{font-style:normal;font-family:var(--mono);color:var(--fg);white-space:nowrap}
+  .look .ln{display:flex;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--fg);text-decoration:none}
+
+  /* the wiring sheet */
+  .sheet text{font-family:var(--mono);font-size:11px;fill:var(--quiet)}
+  .sheet text.nm{font-family:var(--sans);font-size:13px;fill:var(--fg)}
+  .sheet .blk{fill:var(--bg);stroke:var(--rule-strong);stroke-width:1;cursor:pointer}
+  .sheet .blk.check{stroke:var(--warn);stroke-dasharray:4 3}
+  .sheet .blk.buy{stroke:var(--bad);stroke-dasharray:4 3}
+  .sheet .blk.ordered{stroke:var(--busy);stroke-dasharray:4 3}
+  .sheet .blk.sel{stroke:var(--accent);stroke-dasharray:none}
+  .sheet .pin{fill:var(--bg);stroke:var(--quiet);stroke-width:1}
+  .wire{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .wire.maybe{stroke-dasharray:2 4;opacity:.7}
+  .wire.setup{stroke-dasharray:6 4}
+  .wire.sel{stroke-width:3.4}
+  .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+  /* wire colours are the bench's palette (what he will see on the table), loose hex on purpose: vow 3 broken for the
+     wires only, as in the 0.3 mock. 15 V red · ground grey · 3V3 violet · CAN H yellow · CAN L green · data white · USB blue */
+  .k-v15{stroke:#e0584a;color:#e0584a} .k-gnd{stroke:#8d8d8d;color:#8d8d8d} .k-v3{stroke:#b98be0;color:#b98be0} .k-canh{stroke:#e3c24a;color:#e3c24a}
+  .k-canl{stroke:#5fb07a;color:#5fb07a} .k-sig{stroke:#d8d4cc;color:#d8d4cc} .k-usb{stroke:#6e9fe0;color:#6e9fe0} .k-setup{stroke:#7fa9c9;color:#7fa9c9}
+
+  @media (max-width: 820px){
+    html,body{overflow:auto;height:auto}
+    #top{grid-template-columns:1fr!important}
+    .col{border-left:0;border-bottom:1px solid var(--rule);max-height:70vh}
+    #stage{height:60vh;flex:none}
+    .cols-n,.key{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/"><img src="icon-180.png" alt=""><span>trilha</span></a>
+  <div class="crumb">
+    <span class="sep">›</span><b>sunrise/sunset</b>
+    <span class="sep">›</span><button class="ph serif" id="stageBtn">gambiarra<i>▾</i></button>
+    <span class="sep">›</span><button class="ph" id="benchBtn"><span id="benchName">…</span><i>▾</i></button>
+  </div>
+  <div class="cols-n" id="colsN"><span>COLUMNS</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+  <span class="ledger" id="ledgerLine">ledger · <b>0</b></span>
+  <div class="drop" id="stageDrop">
+    <div class="prow off"><span class="cur"></span><span class="n">sonho</span><span class="t">the dream: the piece as blocks with live numbers · not built yet</span></div>
+    <div class="prow current"><span class="cur"></span><span class="n">gambiarra</span><span class="t">the bench: real modules on the table, wiring, bring-up, readings</span></div>
+    <a class="prow" href="/draw"><span class="cur"></span><span class="n">profissa</span><span class="t">the board under the lamp: B6 or the fab</span></a>
+  </div>
+  <div class="drop" id="benchDrop"></div>
+</header>
+
+<section id="top"></section>
+
+<div class="stagebar">
+  <button class="on">wiring</button>
+  <button class="off" title="the board comes with profissa">board</button>
+  <div class="key" id="key"></div>
+</div>
+<section id="stage"><svg class="sheet" id="sheet" preserveAspectRatio="xMidYMid meet"></svg></section>
+
+<script type="module">
+import { SHELL } from './modules/index.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MODS = SHELL.filter(m => (m.stages || []).includes('gambiarra'));
+let B = null, EV = [], sel = null, err = '';
+let layout = { n: 4, cols: ['parts', 'bringup', 'detail', 'look'] };   /* Edson 14:33: the look column by default */
+try { const l = JSON.parse(localStorage.getItem('trilha.gambiarra.layout') || 'null'); if (l && l.cols) layout = l; } catch (e) {}
+const saveLayout = () => { try { localStorage.setItem('trilha.gambiarra.layout', JSON.stringify(layout)); } catch (e) {} };
+
+/* the ledger folded over the file: the last state per part, the last reading per step, the accepted ones */
+function fold() {
+  const st = {}, rd = {}, acc = {};
+  for (const e of EV) {
+    if (e.type === 'state') st[e.target] = e.value;
+    if (e.type === 'reading') { rd[e.target] = e; delete acc[e.target]; }
+    if (e.type === 'note' && e.value === 'accepted') acc[e.target] = e;
+  }
+  return { st, rd, acc };
+}
+const partState = p => fold().st[p.id] || p.state;
+function verdict(s, r) {
+  if (!r) return null;
+  if (s.expect && typeof r.value === 'number') return (r.value >= s.expect[0] && r.value <= s.expect[1]) ? 'ok' : 'bad';
+  return 'ok';
+}
+const closed = s => { const { rd, acc } = fold(); return !!rd[s.id] && (verdict(s, rd[s.id]) === 'ok' || !!acc[s.id]); };
+const nextStep = () => B.steps.find(s => !closed(s));
+const missing = s => (s.needs || []).map(id => B.parts.find(p => p.id === id)).filter(p => p && ['buy', 'ordered'].includes(partState(p)));
+const hue = k => k ? 't-' + k : '';
+async function post(ev) {
+  const r = await fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ev) });
+  const d = await r.json();
+  if (!d.ok) { err = d.err; paint(); return; }
+  EV.push(d.event); paint();
+}
+const select = s => { sel = s; paint(); };
+const ctx = () => ({ B, EV, esc, partState, fold, closed, nextStep, missing, verdict, sel, select, post, hue });
+
+async function load() {
+  try {
+    const r = await fetch('/api/bench', { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.err || r.status);
+    B = d.bench; EV = d.events; err = '';
+  } catch (e) { err = 'could not read the bench: ' + e.message; }
+  paint();
+}
+
+/* ---- the columns ---- */
+function buildCols() {
+  layout.cols = layout.cols.slice(0, layout.n);
+  while (layout.cols.length < layout.n) layout.cols.push(MODS.find(m => !layout.cols.includes(m.id))?.id || MODS[0].id);
+  $('#top').style.gridTemplateColumns = `repeat(${layout.n}, minmax(0,1fr))`;
+  $('#top').innerHTML = layout.cols.map((id, i) => `<div class="col" data-i="${i}">
+      <div class="pick"><button class="ph" data-pick="${i}"></button></div>
+      <div class="menu" data-menu="${i}"></div>
+      <div class="pane" data-pane="${i}"></div></div>`).join('');
+  document.querySelectorAll('#colsN button').forEach(b => b.classList.toggle('on', +b.dataset.n === layout.n));
+  document.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const m = document.querySelector(`[data-menu="${b.dataset.pick}"]`), was = m.classList.contains('on');
+    closeDrops(); if (!was) m.classList.add('on');
+  });
+}
+function paintCols() {
+  layout.cols.forEach((id, i) => {
+    const mod = MODS.find(m => m.id === id) || MODS[0];
+    document.querySelector(`[data-pick="${i}"]`).innerHTML = `${esc(mod.name)}<i>▾</i>`;
+    document.querySelector(`[data-menu="${i}"]`).innerHTML = MODS.map(m =>
+      `<div class="prow${m.id === mod.id ? ' current' : ''}" data-set="${i}:${m.id}"><span class="cur"></span><span class="n">${esc(m.name)}</span></div>`).join('');
+    const el = document.querySelector(`[data-pane="${i}"]`);
+    try { mod.paint(el, ctx()); } catch (e) { el.innerHTML = `<p class="err">${esc(mod.id)}: ${esc(e.message)}</p>`; }
+  });
+  document.querySelectorAll('[data-set]').forEach(r => r.onclick = () => {
+    const [i, id] = r.dataset.set.split(':'); layout.cols[+i] = id; saveLayout(); closeDrops(); paint();
+  });
+}
+
+/* ---- the table: the wiring, drawn from the same modules and wires the parts hold ---- */
+function pinXY(m, p) {
+  switch (p.side) {
+    case 'l': return [m.x, m.y + p.at, -1, 0];
+    case 'r': return [m.x + m.w, m.y + p.at, 1, 0];
+    case 't': return [m.x + p.at, m.y, 0, -1];
+    default: return [m.x + p.at, m.y + m.h, 0, 1];
+  }
+}
+function find(ref) { const [mi, pi] = ref.split('.'); const m = B.modules.find(x => x.id === mi); return [m, m && m.pins.find(x => x.id === pi)]; }
+function route(a, b, i) {
+  const out = 22 + (i % 4) * 6;
+  const a1 = [a[0] + a[2] * out, a[1] + a[3] * out], b1 = [b[0] + b[2] * out, b[1] + b[3] * out];
+  const ah = a[2] !== 0, bh = b[2] !== 0, pts = [[a[0], a[1]], a1];
+  if (ah && bh) { const mx = (a1[0] + b1[0]) / 2; pts.push([mx, a1[1]], [mx, b1[1]]); }
+  else if (ah && !bh) pts.push([b1[0], a1[1]]);
+  else if (!ah && bh) pts.push([a1[0], b1[1]]);
+  else { const my = (a1[1] + b1[1]) / 2; pts.push([a1[0], my], [b1[0], my]); }
+  pts.push(b1, [b[0], b[1]]);
+  return 'M' + pts.map(p => p.map(n => Math.round(n)).join(' ')).join(' L');
+}
+function paintSheet() {
+  const W = (B.sheet && B.sheet.w) || 1300, H = (B.sheet && B.sheet.h) || 600;
+  $('#sheet').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let g = '';
+  B.wires.forEach((w, i) => {
+    const [ma, pa] = find(w.from), [mb, pb] = find(w.to);
+    if (!pa || !pb) return;
+    const d = route(pinXY(ma, pa), pinXY(mb, pb), i), on = sel && sel.kind === 'wire' && sel.id === i;
+    g += `<path class="wire k-${w.kind}${w.maybe ? ' maybe' : ''}${w.kind === 'setup' ? ' setup' : ''}${on ? ' sel' : ''}" d="${d}"/><path class="hit" data-wire="${i}" d="${d}"/>`;
+  });
+  for (const m of B.modules) {
+    const p = m.part ? B.parts.find(x => x.id === m.part) : null, k = p ? partState(p) : 'have';
+    const on = sel && sel.kind === 'part' && p && sel.id === p.id;
+    const ny = m.y + (m.pins.some(q => q.side === 't') ? 44 : 20);
+    g += `<rect class="blk ${k}${on ? ' sel' : ''}" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" ${p ? `data-part="${p.id}"` : ''}/>`;
+    g += `<text class="nm" x="${m.x + 10}" y="${ny}" pointer-events="none">${esc(m.name)}</text>`;
+    if (k !== 'have') g += `<text class="${hue(k)}" style="fill:currentColor" x="${m.x + 10}" y="${ny + 16}" pointer-events="none">${k}</text>`;
+    for (const pin of m.pins) {
+      const [x, y] = pinXY(m, pin);
+      g += `<circle class="pin" cx="${x}" cy="${y}" r="3.5"/>`;
+      if (!pin.label) continue;
+      const tx = pin.side === 'l' ? x + 8 : pin.side === 'r' ? x - 8 : x, ty = pin.side === 't' ? y + 16 : pin.side === 'b' ? y - 8 : y + 4;
+      g += `<text x="${tx}" y="${ty}" text-anchor="${pin.side === 'l' ? 'start' : pin.side === 'r' ? 'end' : 'middle'}" pointer-events="none">${esc(pin.label)}</text>`;
+    }
+  }
+  $('#sheet').innerHTML = g;
+  $('#sheet').querySelectorAll('[data-wire]').forEach(el => el.onclick = () => select({ kind: 'wire', id: +el.dataset.wire }));
+  $('#sheet').querySelectorAll('rect[data-part]').forEach(el => el.onclick = () => select({ kind: 'part', id: el.dataset.part }));
+}
+
+function paint() {
+  if (!B) { $('#top').innerHTML = `<p class="err" style="padding:16px">${esc(err || 'loading')}</p>`; return; }
+  $('#benchName').textContent = B.bench;
+  $('#benchDrop').innerHTML = `<div class="prow current"><span class="cur"></span><span class="n" style="font:var(--fs-meta) var(--sans);color:var(--fg)">${esc(B.bench)}</span><span class="t">${esc(B.written)}</span></div>`;
+  const last = EV[EV.length - 1];
+  $('#ledgerLine').innerHTML = `ledger · <b>${EV.length}</b>${last ? ' · ' + esc(last.at.slice(11, 16)) : ''}`;
+  if (document.querySelectorAll('[data-pane]').length !== layout.n) buildCols();
+  paintCols(); paintSheet();
+}
+
+function closeDrops() { document.querySelectorAll('.drop.on,.menu.on').forEach(d => d.classList.remove('on')); }
+$('#stageBtn').onclick = e => { e.stopPropagation(); const d = $('#stageDrop'), was = d.classList.contains('on'); closeDrops(); if (!was) d.classList.add('on'); };
+$('#benchBtn').onclick = e => { e.stopPropagation(); const d = $('#benchDrop'), was = d.classList.contains('on'); closeDrops(); if (!was) d.classList.add('on'); };
+document.addEventListener('click', e => { if (!e.target.closest('.drop,.menu,.ph')) closeDrops(); });
+document.querySelectorAll('#colsN button').forEach(b => b.onclick = () => { layout.n = +b.dataset.n; saveLayout(); buildCols(); paint(); });
+$('#key').innerHTML = [['v15', '15 V'], ['gnd', 'ground'], ['v3', '3V3'], ['canh', 'CAN H'], ['canl', 'CAN L'], ['sig', 'data'], ['usb', 'USB'], ['setup', 'setup only', 1]]
+  .map(([k, t, d]) => `<span><i class="k-${k}${d ? ' dash' : ''}"></i>${t}</span>`).join('');
+
+load();
+setInterval(() => { if (!SHELL.some(m => m.busy && m.busy()) && !document.querySelector('.menu.on,.drop.on')) load(); }, 5000);   // agents and the CLI append too
+</script>
+</body>
+</html>

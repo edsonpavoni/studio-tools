@@ -33,15 +33,34 @@ projects/<project>/<board>/
     └── V5-70x45-FITTEST.lbrn2 the cardboard test that preceded it
 ```
 
+(LightBurn retired 2026-11-05: new boards keep no `.lbrn2`; the old ones in `laser/` and `cut/legacy-lightburn/` stay as history.)
+
 `laser/` is the one addition to what grew organically: exported `.lbrn2` files
 belong in their own folder rather than loose at the board root, where they
 currently mix with source. Old drawings (`traces-*.json` from before the
 `.handroute` format) are history and stay put until Edson says otherwise.
 
+### Added 2026-11-04
+
+Beside a board's `circuit.json`, all rebuildable:
+
+| file | what it is |
+|---|---|
+| `dist/index/ghost.json` | the ghost; now stamped with its `engine` (fastroute by default, krt) and `layers`. A ghost made before the merge carries no engine and reads "krt". |
+| `placement*.json` (beside circuit.json, else in the project folder: gambiarra keeps it at the board root) | what the placer may do; `/place?placement=<name>` picks one. A `"plane"` in it is ignored. |
+| `dist/index/parts3d.map.json` + `<project>/models3d/` | which library card each part is, its offsets, and the fetched 3D models (`docs/PART-SHAPES.md`). |
+| `dist/index/envelope.json` | *not yet*: the keep-outs and anchors for whole-component placing, once `studio/trilha-envelope` is merged. |
+
+In the tool folder: `tools/` (fastroute, GPL, run as a separate program; the krt patch;
+`tools/README.md`), `sandbox/` (scratch copies of gambiarra and rev3 for the tests:
+never point `current-board` at a real board from a test), `archive/docs-20261104/`
+(the docs as they were before this update). Rollback copy of the pre-merge tool:
+`studio/trilha-pre-AB`.
+
 ## What Claude does when asked
 
 **"Open trilha on \<board\>"** *(since 2026-10-20 the server is always on,
-port **8481**, kept up by `studio/ipad`; it serves whatever `trilha/current-board`
+port **8481**, kept up by Oraculo (`studio/oraculo`, was `studio/ipad`); it serves whatever `trilha/current-board`
 points at and re-reads that pointer on every request)*
 1. Find the board's `circuit.json`; run `tsci build` first if it is stale.
 2. `python3 studio/trilha/server.py <that circuit.json>`: it writes the pointer

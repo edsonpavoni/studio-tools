@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trilha · UI review of the board page (2026-10-22)</title>
+<link rel="stylesheet" href="../../studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="trilha--ui-review-of-the-board-page-2026-10-22">trilha · UI
+review of the board page (2026-10-22)</h1>
+<p>Edson, 19:06: <em>"Drawing tools should not be visible when I'm
+placing components: the menu on the bottom should be
+contextualized."</em> The Figma shape stays: one collapsible inspector
+at the right, the tools of the moment at the bottom, the views always
+there.</p>
+<h2 id="the-four-views-what-each-is-for">The four views, what each is
+for</h2>
+<table>
+<thead>
+<tr>
+<th>view</th>
+<th>glyph</th>
+<th>the pencil does</th>
+<th>is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>board</td>
+<td>the blob</td>
+<td>shapes the outline, drops holes, draws keep-outs</td>
+<td>the object: its edge, its holes, where copper may not go</td>
+</tr>
+<tr>
+<td>connections</td>
+<td>the board with a trace</td>
+<td>draws and erases copper</td>
+<td>the circuit: the tracks, the checklist, the ghost</td>
+</tr>
+<tr>
+<td>components</td>
+<td>the part with legs</td>
+<td>taps to select a part, drags it</td>
+<td>where the parts sit and which way they face</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>the cube</td>
+<td>orbits</td>
+<td>looking at it, both faces</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-was-there-before">What was there (before)</h2>
+<ul>
+<li><strong>Bottom row, the same in every view</strong>: undo · pen,
+size chevron, smoothness, erase, <strong>move</strong> · the views ·
+and, at the bottom right, fit · grid · copper · ghost. In board and 3D
+the drawing tools were only greyed; in components they stayed lit, the
+pen showing "on" while the pencil actually moved parts.</li>
+<li><strong>Board tools lived inside the inspector</strong> (pen, rect,
+circle, snap in <em>Shape</em>; the hole and keep-out tools as 22 px
+glyphs beside their section titles). Tools were in two places: the
+bottom row and the panel.</li>
+<li><strong>Components</strong>: ⟲ ⟳ flip ⌂ were 36 × 22 px glyphs in
+the panel, ⌂ a text character, not a drawn glyph. <em>place the parts
+for one layer</em> was an export-style row with an unrelated glyph.</li>
+<li><strong>Layers / Info</strong> was a native checkbox (a box)
+repeated in three panels, each with its own state for 2D and 3D.</li>
+<li><strong>Inspector show/hide</strong>: hide at the panel's top left,
+show floating at the stage's top right: two places for one switch.</li>
+<li><strong>The burn session</strong> closed back to the connections
+panel whatever view you were in (bug: from components or 3D it showed
+the wrong panel).</li>
+<li><strong>The 3D caption</strong> sat under the home sigil, top
+left.</li>
+</ul>
+<h2 id="what-breaks-the-vows">What breaks the vows</h2>
+<table>
+<thead>
+<tr>
+<th>vow</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 · 44 px</td>
+<td><code>.mini</code> chevron 22 px · <code>.mini2</code> 36 × 22
+(rotate, flip, home, hole, keep-out, ✕) · <code>.del</code> 36 × 34 ·
+hole and keep-out rows 32 px · fields 34 px · option rows 40 px</td>
+</tr>
+<tr>
+<td>4 · lowercase acts</td>
+<td><em>LightBurn job</em>, <em>Cardboard fit test</em>, <em>Copper full
+clear</em>, <em>Minimal isolation clear</em> · flip tags in uppercase
+(<em>COPPER FACE</em>, <em>COPPER SIDE</em>) are states, not category
+names</td>
+</tr>
+<tr>
+<td>7 · ink for the active</td>
+<td>the pen lit in components while the pencil moved parts; the active
+tool had only a colour change, no mark</td>
+</tr>
+<tr>
+<td>3 · the hue code</td>
+<td>the loading sign was aurum; <em>busy</em> is the blue, "hands off,
+working"</td>
+</tr>
+<tr>
+<td>1 · no boxes</td>
+<td>checkboxes for Info; a popover-sized island of glyphs inside the
+panel</td>
+</tr>
+<tr>
+<td>one place per thing</td>
+<td>tools in the panel and in the row; Info three times</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-new-layout">The new layout</h2>
+<p><strong>One row at the bottom, centred, four groups split by a
+hairline:</strong> <code>undo</code> │ <strong>the tools of this
+view</strong> │ <strong>the views</strong> (always) │ <strong>how you
+look</strong> (of this view).</p>
+<table>
+<thead>
+<tr>
+<th>view</th>
+<th>tools</th>
+<th>how you look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>board</td>
+<td>outline pen · rectangle · circle · hole · keep-out · snap 0.5</td>
+<td>fit · grid · info</td>
+</tr>
+<tr>
+<td>connections</td>
+<td>pen · size (a dot, its size the width) · smoothness · erase</td>
+<td>fit · grid · copper · ghost · info</td>
+</tr>
+<tr>
+<td>components</td>
+<td>move (always on: drag a part, tap to select) · turn left · turn
+right · flip face · design position (ash until a part is tapped)</td>
+<td>fit · grid · ghost · info</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>none (orbit is the tool)</td>
+<td>info · the flip, bottom left, <em>copper face / bare face</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The inspector</strong>, title in its head, the burn sigil and
+the hide switch at its right end; hidden, the same switch waits at the
+same spot on the stage.</p>
+<ul>
+<li><strong>board</strong> · Size (W H) · Position (X Y) · Holes (the
+size for the next hole, the list) · Keep-outs (the list, what each
+protects, remove) · Selected hole (X Y ⌀, delete) · problems.</li>
+<li><strong>connections</strong> · the four counts · Ghost (<em>new
+ghost · auto-route · clear auto</em>) · nets · alerts.</li>
+<li><strong>components</strong> · Place (<em>place for one layer</em>,
+tap twice) · Selected part (X Y R, the part card) · Parts.</li>
+<li><strong>3D</strong> · Bodies · Face · Parts (view3d.js fills
+it).</li>
+<li><strong>burn</strong> · the board · laser recipe · how the copper
+comes off · export; closing it returns to the view you were in.</li>
+</ul>
+<h2 id="one-vocabulary">One vocabulary</h2>
+<ul>
+<li><strong>A tool is a glyph</strong>, 44 × 44, quiet; the active one
+is ink with a 1 px hairline under it. <strong>An act is a lowercase
+word</strong>, 44 high, quiet, a hairline under it while it runs. No
+boxes, no fills.</li>
+<li><strong>Aurum</strong> marks the thing being worked: the selected
+part, hole, net, the outline being shaped, and the burn sigil (kept: it
+is the way out to the laser).</li>
+<li><strong>One loading sign</strong> for every wait: the hairline
+sliding along the top of the stage and the dotted line under the
+inspector's title, both in the <em>busy</em> blue.</li>
+<li><strong>Info is one switch</strong> for the 2D views and the 3D
+labels. <strong>Copper</strong> is a look at the drawn tracks, so it
+lives in connections and turns off when you leave.</li>
+<li><strong>Every target 44 px</strong>: rows, fields, the hole-size
+choice, the remove ✕, the delete.</li>
+</ul>
+<p><em>Amended 19:48: the burn entry is trilha's own sigil at the right
+end of the bottom bar (60 px), not a flame in the inspector head; it
+opens the full-screen burn screen.</em></p>
+<p class="foot">UI-REVIEW-2026-10-22.md</p>
+</main>
+</body>
+</html>

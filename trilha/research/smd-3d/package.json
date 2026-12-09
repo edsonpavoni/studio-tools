@@ -1,0 +1,9 @@
+{
+  "name": "trilha-3d-prototype",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "circuit-json": "0.0.532",
+    "circuit-json-to-gltf": "0.0.155"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "moves": {},
+ "pins": {
+  "HL.I3": "HL.I5",
+  "HL.I5": "HL.I3",
+  "HR.I3": "HR.I5",
+  "HR.I5": "HR.I3"
+ },
+ "dropped": []
+}

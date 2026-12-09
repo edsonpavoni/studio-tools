@@ -1,0 +1,289 @@
+[
+  {
+    "slug": "jst-xh",
+    "name": "JST XH 2.5 mm (THT top/side entry, SMD side entry)",
+    "maker": "JST (many clones: Megastar ZX-XH2.54, HCTL XH-xA, CJT A2501)",
+    "pitch_mm": 2.5,
+    "pins": "THT header and housing 1-16 and 20 circuits (JST). The genuine SMD side-entry header comes in 3, 4 and 6 pins only (S3B/S4B/S6B-XH-SM4-TB). Clone SMD right-angle parts exist in 2 pins and up (Megastar ZX-XH2.54-xPWT)",
+    "current_a": 3,
+    "voltage_v": 250,
+    "height_mm": "Top-entry THT mated height 9.8 mm (JST). The SMD side-entry body height is not clear in the JST drawing (it shows 5.5 and 7). LCSC lists the Megastar clone at 6.2 and 7.8 mm, axis not stated",
+    "lock": "Polarised box shroud. Small lock ramp on the header (marked 'Lock side' in the JST drawing) with no release lever. Retention is the ramp plus contact friction",
+    "smd_variants": "JST S3B/S4B/S6B-XH-SM4-TB, right-angle side entry. Clones: Megastar ZX-XH2.54-2PWT/3PWT (current board)",
+    "tht_variants": "B#B-XH-A top entry (also -AM with boss), S#B-XH-A side entry",
+    "hold_down_tabs": "Yes. JST's SMT header (S#B-XH-SM4-TB) lists 'Solder tab: Brass, copper-undercoated, tin-plated', and JLC lists the Megastar clone C7429671 with an 'auxiliary solder pin'",
+    "mating_cycles": null,
+    "precrimped_leads": "JST 01SXHSXH-26L150, 150 mm, 26 AWG, socket-to-socket: RS 820-1548 at AUD 1.40 each in a pack of 10 (about US$0.90). A Newegg kit has 150 mm 22 AWG wires crimped on one end only. Adafruit 4874 is an XH 4-pin cable pair, 20 cm, $0.95 (an in-line plug + socket pair, not a board header lead)",
+    "crimp_tool": "Contact SXH-001T-P0.6 (AWG 28-22). JST lists only machine applicators (APLMK SXH001-06). Cheap hand tool: Engineer PA-09 (reviewer: about £40, does XH/PH/KK/Dupont). The studio's Dupont crimper is commonly used, not verified here",
+    "lcsc": "C7429671 (Megastar ZX-XH2.54-2PWT, 2P SMD right angle, extended, verified on JLC). C7429672 (3P SMD RA, $0.0716, 57k stock, verified). C158012 (JST B2B-XH-A(LF)(SN) THT top, $0.041, 407k stock, verified). C5306495 (JST S3B-XH-SM4-TB(LF)(SN), $0.48, verified)",
+    "us_source_price": "Adafruit 4874 XH 4-pin cable pair $0.95. Header US price not verified (DigiKey refused scripted requests). LCSC prices above",
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+    "beauty_note": "Plain ivory box, and the industry default (3D printers, chargers). Honest and readable, not elegant. About 10 mm tall on top entry",
+    "failure_note": "Holds well in the plug direction, but the SMD right-angle part puts the cable pull into peel on an unplated laser board. A tug can lift the pads and the tabs. Without a release lever people unplug by pulling the wires, and that pulls crimps out of the housing",
+    "images": [
+      {
+        "file": "images/jst-xh/01.jpg",
+        "source_url": "https://hackaday.com/wp-content/uploads/2018/12/3d-printer-jst-xh.jpg",
+        "shows": "Row of XH 4-pin stepper headers on a 3D printer mainboard, cables plugged in and labelled X/Y",
+        "context": "on-board",
+        "credit": "Hackaday (image from a Dec 2018 Hackaday JST article)"
+      },
+      {
+        "file": "images/jst-xh/02.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/4874-03.jpg",
+        "shows": "XH 4-pin plug+socket mated, US quarter for scale",
+        "context": "mated",
+        "credit": "Adafruit Industries (product 4874)"
+      },
+      {
+        "file": "images/jst-xh/03.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Moving_head_noname_control_board_top_component_side_PC261924.webp",
+        "shows": "Moving-head light control board with a row of ivory XH-style top-entry headers. Identified as XH by look, not by marking",
+        "context": "on-board",
+        "credit": "Alexey Vazhnov, CC BY-SA 4.0, Wikimedia Commons"
+      },
+      {
+        "file": "images/jst-xh/04.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20230703_Megastar-ZX-XH2-54-2PWT_C7429671_front.jpg",
+        "shows": "The current board's part: Megastar ZX-XH2.54-2PWT (C7429671) SMD right-angle on a 1 mm grid",
+        "context": "cutout",
+        "credit": "LCSC product photo"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+      "https://jlcpcb.com/partdetail/C7429671",
+      "https://www.lcsc.com/product-detail/wire-to-board-connector_megastar-zx-xh2-54-2pwt_C7429671.html",
+      "https://www.adafruit.com/product/4874",
+      "https://au.rs-online.com/mobile/p/pre-crimped-leads/8201548/",
+      "https://www.newegg.com/p/0SV-00U8-000F4",
+      "https://www.experimental-engineering.co.uk/?p=5389",
+      "https://www.digikey.co.uk/en/product-highlight/j/jst/xh-series-connectors"
+    ]
+  },
+  {
+    "slug": "jst-ph",
+    "name": "JST PH 2.0 mm (THT, SMD top and side entry)",
+    "maker": "JST (clones: HCTL PH-xA, CJT A2001, HDGC2001)",
+    "pitch_mm": 2.0,
+    "pins": "2-16 (THT B#B/S#B-PH-K-S, SMD B#B-PH-SM4-TB top, S#B-PH-SM4-TB side)",
+    "current_a": 2,
+    "voltage_v": 100,
+    "height_mm": "Top-entry mounting height 8 mm, width 4.5 mm (JST). The SMD side-entry height is not confirmed from the drawing",
+    "lock": "Polarised shroud, friction retention only. No latch",
+    "smd_variants": "B#B-PH-SM4-TB (top entry) and S#B-PH-SM4-TB (side entry), 2-16 pins",
+    "tht_variants": "B#B-PH-K-S top entry, S#B-PH-K-S side entry",
+    "hold_down_tabs": "Yes. The JST SMT header lists a copper-alloy tin-plated 'Reinforcement', and JLC lists C295747 'with auxiliary solder pin'",
+    "mating_cycles": null,
+    "precrimped_leads": "JST ASPHSPH24K152, 152 mm, 24 AWG, socket-to-socket: DigiKey 455-3082-ND, CAD 0.57 each (about US$0.41), about 13.8k in stock (Canadian site). Adafruit 3814 PH 2-pin cable with male header, 200 mm, $0.75. Adafruit 4422 PH 220-piece kit $8.95",
+    "crimp_tool": "Contacts SPH-002T-P0.5S/L (AWG 30-24). JST lists applicators only (APLMK SPH002-05S). Hand tool: Engineer PA-09 (about £40 per reviewer)",
+    "lcsc": "C295747 (JST S2B-PH-SM4-TB(LF)(SN), 2P SMD side entry, extended, verified). C265102 (S4B-PH-SM4-TB, $0.31, 18.6k stock, verified). C131337 (JST B2B-PH-K-S THT top, $0.036, 290k stock, verified). C173752 (S2B-PH-K-S THT side, $0.040, verified)",
+    "us_source_price": "Adafruit 1769 JST-PH 2-pin SMT right angle, $0.75",
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+    "beauty_note": "Smaller and finer than XH, and comes in many colours (black, red, blue...). The black SMD version looks neat. It is the familiar LiPo and Feather battery plug",
+    "failure_note": "Friction only, so it works loose under vibration. The tight fit makes people pull by the wires, which tears crimps or lifts SMD pads (the classic LiPo-plug complaint). 2 A max is too low for the 3 A motor line",
+    "images": [
+      {
+        "file": "images/jst-ph/01.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/1769-08.jpg",
+        "shows": "Black JST-PH 2-pin SMD right-angle header with a white PH cable plug mated. The hold-down tabs are visible",
+        "context": "mated",
+        "credit": "Adafruit Industries (product 1769)"
+      },
+      {
+        "file": "images/jst-ph/02.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/1769-05.jpg",
+        "shows": "The same SMD PH header next to a US quarter for scale",
+        "context": "cutout",
+        "credit": "Adafruit Industries (product 1769)"
+      },
+      {
+        "file": "images/jst-ph/03.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Phconnector_verbinding.jpg",
+        "shows": "White PH 2-pin top-entry header on a green board with the cable plugged in",
+        "context": "on-board",
+        "credit": "FaBjE, CC BY-SA 3.0, Wikimedia Commons"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf",
+      "https://jlcpcb.com/partdetail/C295747",
+      "https://www.adafruit.com/product/1769",
+      "https://www.adafruit.com/product/3814",
+      "https://www.adafruit.com/product/4422",
+      "https://www.digikey.ca/en/products/detail/jst-sales-america-inc/ASPHSPH24K152/6009458",
+      "https://www.experimental-engineering.co.uk/?p=5389"
+    ]
+  },
+  {
+    "slug": "jst-vh",
+    "name": "JST VH 3.96 mm (THT power)",
+    "maker": "JST (clones: CJT A3963, HCTL HC-VH, CAX VH3.96, XYECONN)",
+    "pitch_mm": 3.96,
+    "pins": "Headers B2P-VH up to 10 (RS lists 10-way). Housings VHR-2N to VHR-11N (distributor listing)",
+    "current_a": 10,
+    "voltage_v": 250,
+    "height_mm": "Mated 16.5 mm top entry. The JST datasheet gives depth 10.5 mm for the top-entry type, and RS gives 10.5 mm for side entry",
+    "lock": "Positive lock. JST: 'Secure lock mechanism ... a strong lock ensures easy and secure insertion'. Polarised headers are also available with a post omitted",
+    "smd_variants": "None found in the JST VH datasheet (THT only)",
+    "tht_variants": "B#P-VH top entry. Shrouded -FB-B types seen on JLC (B2P-VH-FB-B). JST also makes side-entry headers (RS gives a side-entry mated height), part code not checked",
+    "hold_down_tabs": null,
+    "mating_cycles": null,
+    "precrimped_leads": "JST ASVHSVH16K152, 152 mm, 16 AWG, socket-to-socket: DigiKey 455-3106-ND, showed 0 stock and an 8-16 week lead time when searched. Price not verified",
+    "crimp_tool": "Contacts SVH-21T-P1.1 (AWG 22-18) and SVH-41T-P1.1 (AWG 20-16). JST lists applicators only (APLMK SVH21-11 / SVH41-11). Hand tool: the Engineer PA-09 tops out at 1.9 mm terminals, so VH needs a larger die (Engineer PA-21 covers 1.6-2.5 mm per reviewer). VH fit not verified",
+    "lcsc": "C160315 (JST B2P-VH(LF)(SN), 2P THT top, $0.063, 253k stock, verified on JLC). C239409 (CJT A3963WV-2P clone, $0.041, verified)",
+    "us_source_price": null,
+    "datasheet_url": "https://www.jst-mfg.com/product/pdf/eng/eVH.pdf",
+    "beauty_note": "Big, chunky white power block. Reads as appliance or power-supply hardware, not jewellery",
+    "failure_note": "Very robust: 10 A, a real latch and THT legs that clamp an unplated pad. The cost is size (16.5 mm tall mated, 3.96 mm pitch) and a larger crimp tool. It almost never falls out. Over-specified for 3 A, but it is the safest 2-pin motor-power option in this group on the laser board. No on-board VH photo was found. The one candidate (hackaday.io u3D board) showed only XH-size headers and was dropped",
+    "images": [
+      {
+        "file": "images/jst-vh/01.jpg",
+        "source_url": "https://assets.lcsc.com/images/lcsc/900x900/20180914_JST-B2P-VH-LF-SN_C160315_front.jpg",
+        "shows": "Genuine JST B2P-VH(LF)(SN) 2-pin header on a 1 mm grid, for scale",
+        "context": "cutout",
+        "credit": "LCSC product photo"
+      },
+      {
+        "file": "images/jst-vh/02.jpg",
+        "source_url": "https://handsontec.com/wp-content/uploads/2022/01/VH3.96-Housing-10.png",
+        "shows": "VH3.96 header, crimp housing and crimp terminals (seller photo with watermark)",
+        "context": "cutout",
+        "credit": "Handsontec product photo"
+      }
+    ],
+    "sources": [
+      "https://www.jst-mfg.com/product/pdf/eng/eVH.pdf",
+      "https://uk.rs-online.com/web/p/pcb-headers/7620724p/",
+      "https://www.futureelectronics.com/p/interconnect--pin-and-socket-connectors--socket-plug-wire-mount/vhr-7n-jst-3150851",
+      "https://www.digikey.com.br/en/products/detail/jst-sales-america-inc/ASVHSVH16K152/6009482",
+      "https://www.experimental-engineering.co.uk/?p=5389",
+      "https://jlcpcb.com/partdetail/C160315"
+    ]
+  },
+  {
+    "slug": "molex-kk",
+    "name": "Molex KK 254 (2.54 mm friction-lock header), incl. Würth WR-WTB 2.54 locking header as the equivalent",
+    "maker": "Molex (Chinese equivalent sold as KF2510)",
+    "pitch_mm": 2.54,
+    "pins": "2 and up (range not checked)",
+    "current_a": 4,
+    "voltage_v": 250,
+    "height_mm": null,
+    "lock": "Friction-lock ramp on the header (Molex 22-23-2021 'Solid Header, Vertical, with Friction Lock'). Polarised by the ramp and wall",
+    "smd_variants": "None found in this search",
+    "tht_variants": "22-23-20x1 vertical, 22-05-30x1 right angle",
+    "hold_down_tabs": null,
+    "mating_cycles": "25 (distributor figure for the sibling 3-pin 22-23-2031)",
+    "precrimped_leads": "No single-ended pre-crimped KK leads found. Loose terminals: Molex 08-50-0113/0159 (2759 series, 22-30 AWG)",
+    "crimp_tool": "Engineer PA-09 is said to crimp Molex KK (about £40 per reviewer). The official Molex tool is about £250 per the same reviewer",
+    "lcsc": "C234180 (Molex 22232021, 2P vertical, $0.116, 58k stock, verified on JLC). C505003 (Molex 22053021, 2P right angle, $0.152, verified)",
+    "us_source_price": null,
+    "datasheet_url": "https://www.molex.com/en-us/products/part-detail/22232021",
+    "beauty_note": "Classic PC fan and old-hardware look: an open ivory comb of posts with a ramp. Utilitarian and dated",
+    "failure_note": "Low mating cycles (25) and an open, unshrouded header that can be plugged in one pin off unless the ramp is used. The friction lock loosens over time. The 4 A rating on THT is good. In practice it is the 'fan header' connector",
+    "images": [
+      {
+        "file": "images/molex-kk/01.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:S76-tech-docs_thelio-b4_motherboard-cpu-fan-header.webp",
+        "shows": "PC motherboard with the CPU fan header (outlined) and more fan headers beside it, cable plugged in. PC fan headers are the KK-style 2.54 mm ramp header. Exact Molex part not marked",
+        "context": "on-board",
+        "credit": "System76, CC BY-SA 4.0, Wikimedia Commons"
+      },
+      {
+        "file": "images/molex-kk/02.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:L%C3%BCfterstecker_mit_Potentiometer.jpg",
+        "shows": "3-pin KK-style fan cable housing close up, with the ramp slot visible",
+        "context": "cutout",
+        "credit": "Klaus Eifert, CC BY-SA 4.0, Wikimedia Commons"
+      },
+      {
+        "file": "images/molex-kk/03.jpg",
+        "source_url": "https://cdn.shopify.com/s/files/1/0677/1005/8731/files/kk254_8a1d9881-a7d8-4d98-810c-43a254f8fbb8.jpg",
+        "shows": "KK 254 family: vertical and right-angle headers, housings, crimp terminals on a strip (seller photo, watermark)",
+        "context": "cutout",
+        "credit": "Keszoox (blog product photo)"
+      }
+    ],
+    "sources": [
+      "https://octopart.com/ko/part/molex/22-23-2021",
+      "https://estore.heilind.com/MOL22-23-2031.html",
+      "https://hkcn.rs-online.com/web/p/pcb-headers/6795606",
+      "https://my.rs-online.com/web/p/crimp-contacts/7631033",
+      "https://jlcpcb.com/partdetail/C234180",
+      "https://www.experimental-engineering.co.uk/?p=5389",
+      "https://keszoox.com/blogs/news/molex-kk254-connector-guide",
+      "https://at.farnell.com/en-AT/wurth-elektronik/61900211121/header-2-54mm-locking-2way/dp/1841369",
+      "https://au.element14.com/wurth-elektronik/61900211621/housing-2-54mm-2way/dp/1841370",
+      "https://www.lcsc.com/product-detail/wire-to-board-connector_wurth-elektronik-61900211121_C7541162.html"
+    ],
+    "voltage_v_note": "250 V per RS (KK 254 header listing). JLC lists C234180 at 500 V, so the sources conflict",
+    "wurth_wr_wtb": {
+      "part": "Würth 61900211121 (2P vertical locking male header, THT), mates with the 61900211621 crimp housing",
+      "current_a": 3,
+      "voltage_v": 250,
+      "lcsc": "C7541162 ($1.25, 212 stock, verified on JLC). The CJT A2543WV-2P clone (C239362, $0.081) came up in the same search",
+      "datasheet_url": "https://www.we-online.com/components/products/datasheet/61900211121.pdf",
+      "note": "No photo collected (Farnell and LCSC gave no image to scripted requests). Whether it mates with genuine Molex KK housings is not verified. Mating cycles, SMD variants and tools not found",
+      "sources": [
+        "https://at.farnell.com/en-AT/wurth-elektronik/61900211121/header-2-54mm-locking-2way/dp/1841369",
+        "https://au.element14.com/wurth-elektronik/61900211621/housing-2-54mm-2way/dp/1841370",
+        "https://www.lcsc.com/product-detail/wire-to-board-connector_wurth-elektronik-61900211121_C7541162.html"
+      ]
+    }
+  },
+  {
+    "slug": "dupont",
+    "name": "Baseline: 'Dupont' 2.54 mm crimp housing on a square-pin header",
+    "maker": "Generic. The original system is Amphenol/FCI (Berg) Mini-PV: 65039 housing + 48235 contact",
+    "pitch_mm": 2.54,
+    "pins": "1-n single row, also 2-row",
+    "current_a": 3,
+    "voltage_v": null,
+    "height_mm": "Female header about 7.1-8.5 mm (JLC C84005, from the prior research doc)",
+    "lock": "None. No polarisation on a plain header",
+    "smd_variants": "SMD pin headers exist (e.g. LCSC C84005 SMD female). No retention",
+    "tht_variants": "Standard 2.54 mm square-pin male and female headers",
+    "hold_down_tabs": "No",
+    "mating_cycles": "1000 (Amphenol 48235 PV contact, distributor figure)",
+    "precrimped_leads": "Pololu 1800: 50 x 150 mm F-F 26 AWG pre-crimped wires for $12.95 (about $0.26 each). Adafruit 266: 40 x 6 in F/F jumpers, $3.95",
+    "crimp_tool": "Already owned. Pololu 1928 crimper (16-28 AWG) $59.95",
+    "lcsc": "C2691448 (XFCN PZ254V-11-04P, 1x4 male header, $0.028, 683k stock, verified). C2337 (BOOMELE 1x40 male header, $0.16, verified)",
+    "us_source_price": "Pololu 1800 $12.95 / 50 leads. Adafruit 266 $3.95 / 40 jumpers",
+    "datasheet_url": "https://www.mouser.com/datasheet/2/18/1/bwb_pv_wtb-2578347.pdf",
+    "beauty_note": "Rainbow jumper nest. Fine on the bench, never beautiful in a finished piece",
+    "failure_note": "No lock and no keying. It plugs in one pin off or reversed, works loose, and wires pull out of the housings. The headers are 8.5 mm tall. The Pico photo shows the bare tuning-fork contacts that hold only by spring. On a laser board a tug peels the pads",
+    "images": [
+      {
+        "file": "images/dupont/01.jpg",
+        "source_url": "https://cdn-shop.adafruit.com/970x728/266-03.jpg",
+        "shows": "Fan of female/female Dupont jumper wires: black single-pin housings on rainbow ribbon",
+        "context": "cutout",
+        "credit": "Adafruit Industries (product 266)"
+      },
+      {
+        "file": "images/dupont/02.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Art_Hack_Day_Berlin_2013_(9997066525).jpg",
+        "shows": "Failure mode: Arduino plus breadboard on a table with a loose nest of Dupont jumper wires",
+        "context": "on-board",
+        "credit": "Open Knowledge Foundation Deutschland, CC BY 2.0, Wikimedia Commons"
+      },
+      {
+        "file": "images/dupont/03.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Raspberry_pi_pico_devboard_with_exposed_female_pin_header_internals.jpg",
+        "shows": "Raspberry Pi Pico board on a female header strip with the plastic removed: the exposed tuning-fork contacts that hold a Dupont pin by spring force only",
+        "context": "on-board",
+        "credit": "Soft-alloy, CC BY 4.0, Wikimedia Commons"
+      }
+    ],
+    "sources": [
+      "https://estore.heilind.com/brg48235-000lf.html",
+      "https://www.mouser.com/datasheet/2/18/1/bwb_pv_wtb-2578347.pdf",
+      "https://www.pololu.com/product/1800",
+      "https://www.pololu.com/product/1928",
+      "https://www.adafruit.com/product/266",
+      "https://jlcpcb.com/partdetail/C84005",
+      "https://techoverflow.net/2021/08/16/what-4-pin-connectors-are-used-on-3d-printer-mainboards-for-stepper-motors/"
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "name": "source_trace_6",
+  "net": "source_trace_6",
+  "from": "J1.CC1",
+  "to": "U2.CC1",
+  "len": 15.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_118",
+  "net": "source_trace_118",
+  "from": "RS_HALL_A.pin2",
+  "to": "U1.D2",
+  "len": 29.9,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_127",
+  "net": "source_trace_127",
+  "from": "RS_BEAM_A.pin2",
+  "to": "U1.D3",
+  "len": 40.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_18",
+  "net": "source_trace_18",
+  "from": "R_CFG3.pin1",
+  "to": "U2.CFG3",
+  "len": 9.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_21",
+  "net": "source_trace_21",
+  "from": "U2.PG",
+  "to": "R_PG.pin1",
+  "len": 20.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_95",
+  "net": "source_trace_95",
+  "from": "J_I2C_B.pin2",
+  "to": "U1.D4",
+  "len": 19,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_109",
+  "net": "source_trace_109",
+  "from": "RS_BEAM_B.pin2",
+  "to": "U1.D1",
+  "len": 20.1,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_7",
+  "net": "source_trace_7",
+  "from": "J1.CC2",
+  "to": "U2.CC2",
+  "len": 15.6,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_trace_13",
+  "net": "source_trace_13",
+  "from": "R_VB.pin2",
+  "to": "U2.VBUS",
+  "len": 5.7,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ },
+ {
+  "name": "source_net_2_mst5",
+  "net": "source_net_2",
+  "from": "J_PWR_B.pin1",
+  "to": "J_PWR_A.pin1",
+  "len": 13,
+  "why": "KRT GridRouter exhausted route-plan retries: RoutePlanStrategy { bus_order: Cent"
+ }
+]

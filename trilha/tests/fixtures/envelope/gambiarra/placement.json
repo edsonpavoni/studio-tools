@@ -1,0 +1,22 @@
+{
+ "_": "gambiarra board (\u00d895 round, 2026-10-30). plane: GND. FIXED: the XIAO and the PD trigger with their USB-C at the bottom edge (6 o'clock: the only way in with the disc on, cravado), the six wire-cone caps on the motor sides (left motor A at the left, right motor B at the right, cables out sideways toward the drivers). The placer arranges the interior: the buck, the CAN module, the bulk cap. Keep the edge zone x \u00b140..47.5 free of pads (switch arms, cravado 21:06): the caps sit at x \u00b131. No pin swaps: the XIAO pins are the rev 3h assignment. 22:30: every part placed by hand by its body and fixed (the placer only sees pads and stacked the GUESS modules). 11-02: SW_L/SW_R are now microswitches standing at (\u00b141, 0).",
+ "plane": "GND",
+ "edge": [],
+ "fixed": [
+  "U1",
+  "U_PD",
+  "U_CAN",
+  "C_BULK",
+  "PWR_L",
+  "CAN_L",
+  "SW_L",
+  "PWR_R",
+  "CAN_R",
+  "SW_R",
+  "D_5V_L",
+  "D_5V_R",
+  "V5_L",
+  "V5_R"
+ ],
+ "swaps": []
+}

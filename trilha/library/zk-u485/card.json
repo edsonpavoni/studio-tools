@@ -1,0 +1,74 @@
+{
+ "name": "USB-RS485 adapter (ZK-U485)",
+ "search": "ZK-U485 USB RS485 converter",
+ "photos": [
+  {
+   "src": "edson-labels.jpg",
+   "cap": "Edson, Oct 27 04:37: A · B · GND · GND · +5V"
+  },
+  {
+   "src": "edson-with-lead.jpg",
+   "cap": "with the 3-wire lead"
+  },
+  {
+   "src": "edson-plug.jpg",
+   "cap": "the plug end"
+  }
+ ],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "lead",
+   "green A · lilac B · black GND; +5V unused"
+  ],
+  [
+   "driver header",
+   "A · GND · B: the black wire must sit in the middle"
+  ],
+  [
+   "menu",
+   "19200 8N1, every line ends CR LF"
+  ]
+ ],
+ "id": "zk-u485",
+ "identity": {
+  "maker": null,
+  "mpn": "ZK-U485",
+  "lcsc": null,
+  "variant": "CH340",
+  "match": {
+   "mpn": [
+    "ZK-U485"
+   ],
+   "lcsc": [],
+   "text": [
+    "ZK-U485"
+   ]
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "box"
+ },
+ "box": {
+  "w": {
+   "v": 70,
+   "src": "datasheet",
+   "confidence": "medium",
+   "ref": "listings: digilog 70 x 27 x 13, uelectronics 70 x 30 x 13"
+  },
+  "h": {
+   "v": 27,
+   "src": "datasheet",
+   "confidence": "medium",
+   "ref": "listings disagree 27 / 30: one ask settles it"
+  },
+  "z": {
+   "v": 13,
+   "src": "datasheet",
+   "confidence": "medium",
+   "ref": "listings"
+  }
+ }
+}

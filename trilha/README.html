@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trilha</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="trilha">trilha</h1>
+<p><em>(named PCB-Maker until 2026-08-25 and hand-route until
+2026-10-20; same tool, same recipe. A</em> trilha <em>is what a PCB
+trace is called in Brazilian Portuguese, and a trail.)</em></p>
+<p>Make circuit boards on the ComMarker B6 MOPA, in the studio, the same
+way twice.</p>
+<blockquote>
+<p><strong>LightBurn is retired (2026-11-05, version 0.4).</strong>
+trilha no longer writes a laser file. It owns the BOARD (outline, holes
+at finished size, the copper to keep, a verified stamp) and sends that
+to raio as a <strong>board job</strong> (<code>boardjob.py</code>,
+<code>studio/raio/BOARD-PROTOCOL.md</code>); raio owns the laser:
+recipe, kerf, pullback, pad growth for slanted holes, tabs, order.
+<code>circuit2lbrn.py</code>, <code>lbrn.py</code>,
+<code>gerber2lbrn.py</code>, <code>negative.py</code>, the coupon
+generators and their tests are in
+<code>archive/2026-11-05-lightburn/</code>. The circuit.json readers
+they shared are now <code>circuitgeom.py</code>. Rollback copy of the
+tool before the retirement: <code>studio/trilha-pre-lightburn</code>.
+Everything below that talks about <code>.lbrn2</code>,
+<code>--clear</code>, <code>--moat</code> or the converter is history,
+kept because the recipe numbers it records still came off real
+coupons.</p>
+</blockquote>
+<p>The point is not that it is cheaper than JLCPCB. The point is that a
+board can ship <strong>inside a sculpture</strong> on the studio's own
+schedule, and that the laser settings live in a file instead of in
+someone's memory. The Source lost its JLC order to a shipping date in
+August 2026; a board that can be made on a Tuesday does not have that
+failure mode.</p>
+<p><strong>Status v0.2 (2026-10-22): SMD.</strong> The board went
+surface-mount (<code>PLAN-SMD.md</code>): every part has a face,
+keep-outs, the SMD rules, moves that turn, the ghost made here on one
+layer with the jumper map, the placer with routing in the loop, GND as a
+plane, the home with the blackboard and the shelf of parts, four views
+with an inspector each, a 3D view with real package bodies, and the burn
+screen that hands the job to raio. Built against the sunrise/sunset rev
+2 board (22 parts, 0 jumpers); nothing SMD has been cut yet, the hot
+plate coupons are next. <code>CHANGELOG.md</code> has the list.</p>
+<p><strong>2026-11-04: two forks merged, and real part shapes.</strong>
+The ghost now comes from <strong>fastroute</strong> by default
+(<code>fastghost.py</code>, a separate GPL program in
+<code>tools/</code>); KRT stays behind <code>?engine=krt</code>. KRT
+ghosts and <code>/place</code> run in a pool of node workers, the
+<code>/place</code> candidates side by side. <strong>GND is never a
+plane for the ghost or the placer</strong> (see the ghost section). The
+3D view takes real part shapes (<code>shapes3d.py</code>, the trilha-3d
+fork, merged 00:45). The page has pull-to-refresh
+(<code>fresh.js</code>). On the gambiarra board fastroute routed 31/31
+pairs with 0 jumpers in under a second. The merge record is
+<code>docs/merges/MERGE-AB.md</code>; the list is in
+<code>CHANGELOG.md</code>.</p>
+<p><strong>v0.1 (2026-08-24): proven end to end.</strong> tscircuit
+source → iPad hand-routed artwork → one laser file → a working board. V4
+(The Source P1b, 60×40, 56 holes, 15 nets, 324 hand strokes) cut,
+continuity-verified, and populated. The recipe is measured, not
+remembered: every number in <code>B6-PCB-RECIPE.md</code> came off a
+coupon, and the converter's defaults produce it automatically.</p>
+<p>The pipeline, in one line:</p>
+<pre><code>tsci build → trilha UI (iPad+Pencil over a ghost autoroute) → boardjob.py (the board job) → raio → B6</code></pre>
+<p><em>(raio, <code>studio/raio</code>, the studio's own laser software,
+replaced LightBurn in this line on 2026-10-22; the board job replaced
+the converter on 2026-11-05.)</em></p>
+<p>The autorouter's spacing is not cuttable on this process, so traces
+are drawn by hand: <strong><code>server.py</code></strong> serves the
+board to the iPad, checks connections live, and an independent verifier
+refuses incomplete or shorted drawings. The drawing saves as a
+<strong><code>.handroute</code></strong> file (strokes + component
+moves) next to the board's circuit.json. The result is a board that is
+also a drawing — V4 carries "the cave" written into the copper.</p>
+<p><strong>Open work lives in <code>BACKLOG.md</code>. Build history
+lives in <code>PLAN.md</code>. Where a board's files live, and what
+Claude does when asked to open or start one, is
+<code>FILES.md</code>.</strong></p>
+<hr />
+<p><strong>Chrome on jeitinho (2026-10-21).</strong> The page is
+nigredo: black, bone for the active glyph, ash for the rest, aurum for
+the one thing being worked on (the focused net, the outline while
+shaping). No islands, no boxes: fields sit on hairlines, the toast is a
+caption, every target is 44px. The board keeps its own FR4 and copper.
+<code>ui.html</code> links <code>studio.css</code> (a synced copy;
+refresh with
+<code>python3 studio/jeitinho/transmute.py sync studio/trilha</code>,
+never edit it). The previous Figma-dark chrome is kept in
+<code>archive/ui-figma-dark-2026-10-21.html</code>. Load the
+<code>jeitinho</code> skill before touching the chrome.</p>
+<h2 id="what-is-here">What is here</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B6-PCB-RECIPE.md</code></td>
+<td><strong>The settings.</strong> Five laser layers, run order, powers,
+speeds, pass counts, the dialed hole cell (70%/8 passes/kerf 0.24), and
+how each number was measured.</td>
+</tr>
+<tr>
+<td><code>MATERIAL-QIMOO-FR4.md</code></td>
+<td><strong>The material log.</strong> What Qimoo 1.6 mm FR4 does on the
+B6: proven settings, capability floors, recorded failures, open
+questions. Append every new bench result here.</td>
+</tr>
+<tr>
+<td><code>boardjob.py</code></td>
+<td><strong>The one laser route.</strong> The drawing + circuit.json in,
+a raio board job out (<code>cut/&lt;name&gt;.board.json</code>: outline,
+finished holes, copper to keep clipped to the board, stamp); refuses a
+drawing that fails the check or leaves two copper regions under raio's
+0.271 mm. <code>circuitgeom.py</code> holds the circuit.json readers it
+uses.</td>
+</tr>
+<tr>
+<td><code>view3d.js</code> + <code>parts3d.mjs</code> +
+<code>vendor/</code> + <code>package.json</code> /
+<code>package-lock.json</code></td>
+<td>The 3D view: our board + drawn copper + tscircuit's part bodies. See
+<strong>3D view</strong> below.</td>
+</tr>
+<tr>
+<td><code>server.py</code> + <code>ui.html</code></td>
+<td>The iPad drawing app: ghost autoroute, live connection checklist,
+net focus, component moves. See <strong>Drawing on the iPad</strong>
+below.</td>
+</tr>
+<tr>
+<td><code>home.html</code> / <code>home.js</code> /
+<code>home-draw.js</code> / <code>projects.json</code></td>
+<td><strong>The home</strong>: blackboard + note, the projects, the
+components. See <strong>The home</strong> below.</td>
+</tr>
+<tr>
+<td><code>place.mjs</code></td>
+<td><strong>The placer</strong>: moves and turns the parts for one layer
+(crossings, length, rim, edges, keep-outs); writes moves with
+rotation.</td>
+</tr>
+<tr>
+<td><code>ghost.mjs</code></td>
+<td><strong>The ghost, made here</strong>: one-layer route at the
+studio's floors with KRT, one pair at a time; the unroutable pairs are
+the jumper map. See <strong>Drawing on the iPad</strong>.</td>
+</tr>
+<tr>
+<td><code>library/cable-output/</code> +
+<code>library/cable-output-n&lt;k&gt;[-2rows]/</code> (2026-11-05)</td>
+<td><strong>Cable outputs</strong>: a printed cap over n directly
+soldered cables; a board declares one by its pin count and the cap size
+follows (<code>rule.json</code>, <code>cable_output.py</code>, 18
+fallback-box cards). See <code>docs/cable-output.md</code>.</td>
+</tr>
+<tr>
+<td><code>fastghost.py</code> (2026-11-04)</td>
+<td><strong>The default ghost</strong>: the board as drawn → Specctra
+DSN → fastroute (or Freerouting) as a subprocess → SES →
+<code>ghost.json</code>. Pills routed as their bounding rect, clearance
+kept at 0.31 where the rule is 0.3 (<code>TRILHA_PILL_AS=pill</code>,
+<code>TRILHA_CLEAR_MARGIN=0</code> undo them).</td>
+</tr>
+<tr>
+<td><code>ghostlib.mjs</code> / <code>placelib.mjs</code> /
+<code>worker.mjs</code> (2026-11-04)</td>
+<td>The KRT ghost and the placer as libraries (the CLIs
+<code>ghost.mjs</code> / <code>place.mjs</code> are unchanged), and the
+persistent node worker <code>server.py</code> keeps in its pool
+(<code>TRILHA_POOL</code>, default 8, about 300 MB each).</td>
+</tr>
+<tr>
+<td><code>incremental.mjs</code> (2026-11-04)</td>
+<td>The incremental evaluator: "if this part moved, or these two pads
+traded nets, how many pairs still need a jumper?", fast, in a live
+process. The adaptive loop that will use it is not built.</td>
+</tr>
+<tr>
+<td><code>tools/</code> (2026-11-04)</td>
+<td>Outside programs run as separate processes:
+<code>fastroute-0.1.14/</code> (GPL-3.0, with its LICENSE and NOTICE;
+never linked) and <code>krt-wasm-0.1.9-dedupe/dedupe.patch</code>.
+Versions, sha256 and the GPL note in <code>tools/README.md</code>.</td>
+</tr>
+<tr>
+<td><code>node_modules/@tscircuit/krt-wasm/pkg-node</code></td>
+<td>KRT 0.1.9 <strong>patched</strong> (dedupe: same traces, a failing
+pair costs about a quarter of the time); the npm original beside it in
+<code>pkg-node.orig/</code>. A fresh <code>npm i</code> drops the
+patch.</td>
+</tr>
+<tr>
+<td><code>shapes3d.py</code> / <code>shapes3d.mjs</code> /
+<code>board3d.mjs</code> / <code>module3d/</code> (2026-11-04)</td>
+<td><strong>Real part shapes</strong> for the 3D view (merged from the
+trilha-3d fork): a ladder per part (cravado shelf → maker STEP → KiCad →
+LCSC → tscircuit → box), <code>module3d/</code> builds a module with no
+maker model from photos + a few measures. Design log:
+<code>docs/PART-SHAPES.md</code>. Needs
+<code>~/.venvs/trilha-3d</code>.</td>
+</tr>
+<tr>
+<td><code>fresh.js</code> (2026-11-04)</td>
+<td>Pull-to-refresh and a "new version" line, the studio's one copy
+(system/optimize O13); canvases are <code>data-fresh="off"</code> so no
+stroke starts a pull; <code>#freshStrip</code> is the 32 px pull handle
+over the canvas.</td>
+</tr>
+<tr>
+<td><code>sandbox/</code> / <code>bench/</code> /
+<code>research/fastroute/</code> (2026-11-04)</td>
+<td>Scratch copies of gambiarra and rev3 for the tests (never the real
+boards), and the forks' bench and measure scripts.</td>
+</tr>
+<tr>
+<td><code>docs/merges/MERGE-AB.md</code></td>
+<td>The record of the A + B merge: file by file, tests, numbers, open
+problems, swap and rollback.</td>
+</tr>
+<tr>
+<td><code>netmap.py</code> / <code>verify.py</code></td>
+<td>Pads + netlist out of circuit.json, and the independent checker the
+board job runs. Shared by the UI and the board job: one source of
+truth.</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>The Python side under <code>unittest</code>:
+<code>~/.venvs/trilha/bin/python -m unittest discover -s tests -v</code>
+(~30 s). See <code>tests/README.md</code>.</td>
+</tr>
+<tr>
+<td><code>coupon/</code></td>
+<td>The coupons' score sheets and pictures — the measurement record.
+(The .lbrn2 files and their generators are in
+<code>archive/2026-11-05-lightburn/</code>.)</td>
+</tr>
+<tr>
+<td><code>archive/</code></td>
+<td>Superseded coupon generators, one line each in its README on what
+they answered.</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>What each version brought; 0.2 is the SMD day.</td>
+</tr>
+<tr>
+<td><code>BACKLOG.md</code></td>
+<td><strong>What to do next</strong>, ordered by value.</td>
+</tr>
+<tr>
+<td><code>PROBLEMS.md</code></td>
+<td><strong>What went wrong in the field</strong>, symptoms only, no
+solutions — the raw material the backlog gets polished from. Started on
+The Source P2 build, 2026-08-27.</td>
+</tr>
+<tr>
+<td><code>PLAN.md</code></td>
+<td>The build phases and everything they taught.</td>
+</tr>
+<tr>
+<td><code>reference/ToR_008-*</code></td>
+<td>The last working LightBurn and drill files from the TRIBE board, May
+2025. <strong>Frozen. Do not edit.</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="running-it">Running it</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># a real board, from tscircuit source</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> your-board-project</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tsci</span> build                                    <span class="co"># writes dist/&lt;name&gt;/circuit.json</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># draw it on the iPad (the trilha page), then, on the page: Burn → write job → drop in raio&#39;s inbox</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># or from the command line, the same thing the button does:</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://edsons-macbook-pro.local:8481/boardjob            <span class="co"># writes cut/&lt;name&gt;.board.json, drops nothing</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST <span class="st">&quot;http://edsons-macbook-pro.local:8481/boardjob?drop=1&quot;</span>    <span class="co"># also copies it into studio/raio/job/inbox (only on Edson&#39;s go)</span></span></code></pre></div>
+<p>Before cutting: dimensions have sources (the project's PARTS.md
+pattern) → a cardboard fit test of any new layout (retired with
+LightBurn; a cardboard job through raio needs a small board-job variant,
+not built yet) → raio loads the job, its red frame, then Edson's go →
+board off the bed, air ON → <strong>stand at the machine for the
+cutout</strong>.</p>
+<hr />
+<h2 id="versions-of-a-board-2026-11-05">Versions of a board
+(2026-11-05)</h2>
+<p>When Edson floats an idea for a board ("what if we move this and drop
+that"), a session makes a <strong>version</strong> of the idea and shows
+it to him fast. A version is ONE file, <code>vN.NN.trilha</code> (a zip:
+circuit.json, board.handroute, envelope.json, ghost.json, meta.json),
+stored in <code>&lt;project&gt;/versions/</code> (the folder above
+<code>dist/</code>) with an <code>index.json</code>. The draw page shows
+<code>v2.10 ▾</code> top-left: tap it for the list; a row opens that
+version read-only (the pen does not draw, saves answer 409);
+<code>make current</code> switches; <code>+ minor</code> /
+<code>+ major</code> fork from what is viewed. Numbering follows cravado
+(v3.20, minors in steps of 10). First use on a board makes v1.00 from
+the board as it is. The tsx source is NOT versioned (a
+<code>tsci build</code> rewrites circuit.json; the next switch snapshots
+it). Code: <code>versions.py</code>, <code>tools/version.py</code>,
+tests <code>tests/test_versions.py</code>; merge notes
+<code>docs/merges/MERGE-VERSIONS.md</code>.</p>
+<p><strong>Session protocol</strong> (every session designing a PCB in
+trilha follows it):</p>
+<ol type="1">
+<li><code>python3 studio/trilha/tools/version.py new "the idea in one line"</code>
+(a new approach: <code>--major</code>). It forks from what he is viewing
+and becomes current.</li>
+<li>Make the change on the working board: the drawing through
+<code>POST /save</code>, or the netlist by editing the source and
+<code>tsci build</code>.</li>
+<li>His page follows by itself within 3 s. Tell him the version number
+and what changed, one line, with the link
+<code>http://edsons-macbook-pro.local:8481/draw</code>.</li>
+<li>Never edit a <code>versions/</code> folder by hand.
+<code>view</code> / <code>current</code> to move between ideas; never
+delete a version. <code>path|export|import</code> hand a
+<code>.trilha</code> around.</li>
+<li>Not on a board unless he is designing it with you; a version per
+idea, not per tweak.</li>
+</ol>
+<h2 id="the-home-2026-10-22">The home (2026-10-22)</h2>
+<p><code>http://edsons-macbook-pro.local:8481/</code> is the bench
+before the lamp is switched on, after cravado's home: on the left a
+blackboard (rascunho's graphite engine, served read-only from
+<code>studio/rascunho</code>, never copied), with a line to
+<strong>write</strong> and a mic to <strong>say</strong> it; a note (the
+drawing and/or the words) lands in <code>notes/&lt;stamp&gt;.md</code>
+(+ .png) for the trilha session to read. On the right the
+<strong>projects</strong> (<code>projects.json</code>: name, a line
+about it, the circuit.json; the row shows parts, nets drawn, when it was
+last saved) and the <strong>components</strong> the studio has
+footprints and models for (every <code>parts/C*.tsx</code> beside a
+registered board, made by <code>easyeda convert</code>; one row per LCSC
+number, naming the boards that use it). Tap a project: the lamp comes
+on, <code>/draw</code>, the board page below. The sigil at the top left
+of that page is the way back.</p>
+<h2 id="drawing-on-the-ipad">Drawing on the iPad</h2>
+<p>The autorouter connects things; it does not compose them. This
+replaces it with your hand: the board's pads and netlist load into a
+canvas, you draw each connection with the Apple Pencil, and a live
+checklist ticks nets off as they complete. The routing becomes part of
+the object, the way the 2025 TRIBE board's big sweeping curve was.</p>
+<p>The server is always on (Oraculo (<code>studio/oraculo</code>) runs
+it on <strong>port 8481</strong> from login; the iPad icon
+<strong>Trilha</strong> → <a
+href="http://edsons-macbook-pro.local:8481">http://edsons-macbook-pro.local:8481</a>).
+It serves the board named in <code>current-board</code> beside this
+script. To switch boards, from any session or terminal:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="st">&quot;/Users/edsonpavoni/Library/CloudStorage/Dropbox/0000 AI/studio/trilha/server.py&quot;</span> /path/to/board/dist/index/circuit.json</span></code></pre></div>
+<p>That writes the pointer, adds the board to
+<code>recent-boards.json</code>, and the running server shows it on the
+iPad's next load (no restart; a <code>tsci build</code> is picked up the
+same way). With no board set, the page lists the recent boards to tap.
+Without a running server the same command serves the board itself
+(<code>--port</code> to choose). Then:</p>
+<p>The shape stays Figma's: one collapsible inspector at the right, the
+tools of the moment at the bottom. Since the UI review of 2026-10-22
+(<code>docs/reviews/UI-REVIEW-2026-10-22.md</code>) the bottom row is
+<strong>contextual</strong>: one centred row, four groups split by a
+hairline, and <code>setView()</code> is the one place that decides what
+shows (each element names its views in <code>data-in</code>). A tool is
+a 44 px glyph, quiet; the active one is ink with a hairline under it. An
+act is a lowercase word.</p>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>board</th>
+<th>connections</th>
+<th>components</th>
+<th>3D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>undo</td>
+<td>undo</td>
+<td>undo</td>
+<td>undo</td>
+</tr>
+<tr>
+<td>2 · the tools</td>
+<td>outline pen · rectangle · circle · hole · keep-out · snap 0.5</td>
+<td>pen · size (a dot as wide as the line; opens the size popover) ·
+smoothness (vertical slider) · eraser</td>
+<td>move (always on: drag a part, tap to select) · turn left · turn
+right · flip face · design position (ash until a part is tapped)</td>
+<td>none (orbit)</td>
+</tr>
+<tr>
+<td>3 · the views</td>
+<td>board · connections · components · 3D</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>4 · how you look</td>
+<td>fit · grid · info</td>
+<td>fit · grid · copper · ghost · info</td>
+<td>fit · grid · ghost · info</td>
+<td>info; the flip (<em>copper face / bare face</em>) bottom left</td>
+</tr>
+</tbody>
+</table>
+<p>Info (names, pin 1, polarity, values) is one switch for the 2D views
+and the 3D labels. The inspector's head holds its title and the hide
+switch; hidden, the same switch waits at the same spot on the stage.
+<strong>Burn</strong> is trilha's own sigil at the bottom row's right
+end, apart from the centred groups, always there and bigger than the
+tools (60 px); it opens the burn screen (below).</p>
+<p><strong>One inspector vocabulary (2026-10-22, Edson: "Figma's
+organization, our style").</strong> Every panel and the burn screen are
+built from the same few pieces, defined once in the page's CSS:
+<code>.sect</code> (20 px between sections, 8 px inside) with a
+<code>.lab</code> title (uppercase, faint) and an optional mono
+<code>.meta</code> at its right; type on jeitinho's four sizes (label 11
+· meta 13 · body 15 · name 26), mono for values, serif for the names of
+things, sans for words. Six controls and no others:
+<strong>tool</strong> (the 44 px glyph in the bottom row) ·
+<strong>act</strong> (a lowercase word, a hairline under it while it
+works or is armed) · <strong>primary act</strong> (one per screen:
+serif, aurum hairlines above and below: <em>place for one layer</em>,
+<em>send to raio</em>) · <strong>row</strong> (44 px: name · meta right
+· faint sub line; selected = aurum name; a fact row reads word · mono
+value) · <strong>switch</strong> (a row with a dot, filled when on: the
+3D face, the burn mode) · <strong>field</strong> (a faint letter, a mono
+value on a hairline). <strong>One scroll per inspector</strong>: the
+panel scrolls as a whole; nets, alerts, holes and the 3D parts list are
+rows in its flow, never boxes with their own scroll. Alerts are rows
+(fail in the bad hue, warn and jumpers in the warn hue, a tap flies
+there); the ghost's status lives only in the Ghost section, <em>place
+for one layer</em> only in Components. The loading sign (a hairline
+sliding along the top of the stage, a dotted line under the inspector's
+title) is in the busy blue.</p>
+<p><strong>Four views, an inspector each (2026-10-22, Edson: "like
+Figma, the inspector changes with the tool").</strong> Board ·
+connections · components · 3D in the island (the schematic legend stays
+as a fifth). Board shapes the object; <strong>connections</strong> draws
+the tracks, and its Ghost section remakes the ghost or
+<strong>auto-routes as a test</strong> (the ghost's lines become strokes
+marked <code>auto</code>, dashed, erasable in one tap, so the board can
+be checked and exported before it is drawn by hand;
+<code>POST /autoroute</code>, <code>?clear=1</code>);
+<strong>components</strong> places and turns the parts (tap to select;
+X, Y, R and the part card in the inspector, ⟲ ⟳ in 90° steps, flip face
+and design position in the bottom row, the placer); 3D has its legend,
+the flip and a parts list. A move is <code>[dx, dy, rot]</code>
+everywhere.</p>
+<p><strong>The right panel belongs to the view.</strong> Draw view shows
+the connections — status lines, net checklist, alerts. Board view shows
+the board's own properties. Schematic keeps the connections panel, since
+that is what it is reading out. 3D is described in <strong>3D
+view</strong> below. The icon at the panel's top right hides it; the
+same icon at the same spot brings it back. Fit and grid sit in the
+bottom row's last group. A millimetre grid sits under everything (1 mm
+and 10 mm, each fading in when it becomes legible).</p>
+<p><strong>Components view and the info layer (2026-10-22).</strong> The
+chip icon opens the Components view: the pencil drags parts, a tap
+selects one, ⟲ ⟳ turn it 90°, the flip moves it to the other face, ⌂
+sends it home. The selected part gets the one aurum line and a
+<strong>part card</strong> (BACKLOG S1): value, type, pad count, face,
+rotation, LCSC number, and a pin table (□ pin 1 first; function from
+signals.json <code>pins</code>, polarity, net). Write the bench fact
+once in signals.json
+<code>"orient": {"QA": "reversed: footprint S-D-G, IRLZ44N is G-D-S"}</code>
+and the card shows a "Seat" row (warn hue when it says reversed). The
+<strong>info layer</strong> (Layers → Info, shown in every 2D view while
+on) whispers over the board in bone: the designator in serif above each
+part (↓ = bare face), its value in mono below, a hairline square around
+pin 1, and the polarity (+ −, K A) or a short pin function (G D S) just
+outside its pad. All of it is board data, never typed in the page:
+value, LCSC and pin 1 come from netmap
+(<code>comps[].value / lcsc / pin1</code>, read from tscircuit's
+<code>source_component</code> and the port numbered 1). Strokes made by
+<strong>auto-route (test)</strong> draw dashed and lighter so they never
+pass for hand copper; <strong>clear auto</strong> in the Ghost section
+removes them and keeps hand strokes.</p>
+<h3
+id="schematic-view-the-printable-legend-dormant-since-2026-10-22">Schematic
+view: the printable legend (dormant since 2026-10-22)</h3>
+<p><em>Retired from the island on 2026-10-22: what it carried, names,
+pin functions, polarity, is the Info layer now, on every view. The code
+stays in <code>ui.html</code> behind <code>viewSchem</code> for the day
+a printed legend is wanted again; <code>probe()</code> still
+works.</em></p>
+<p>The artwork for the face of the board that carries <strong>no
+copper</strong>. A drawing sheet with the blank on it: footprints, port
+numbers, net names, a square shoulder on pin 1, ⌀ on every mount hole,
+and + / − on the electrolytic taken from the netlist rather than typed.
+It reads <code>/board</code> and edits nothing — the pen pans instead of
+drawing.</p>
+<p><strong>Bottom left, only in this view, is the flip.</strong> It
+mirrors <em>positions</em> about the board's centre line and nothing
+else: every glyph stays upright, because a silkscreen whose numbers come
+out backwards is one you cannot print. The tag beside the button says
+which face you are reading — <code>COPPER SIDE · as routed</code> or
+<code>COMPONENT SIDE · mirrored</code>. Leaving the view resets it to
+copper side.</p>
+<p><strong><code>signals.json</code> — what each net actually
+carries.</strong> <code>NET_3</code> tells you nothing standing at a
+bench; <code>SDA</code> tells you everything. Drop a
+<code>signals.json</code> beside the board's <code>circuit.json</code>,
+or in the project directory above it, and the view prints the real
+names:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;nets&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;NET_3&quot;</span><span class="fu">:</span> <span class="st">&quot;SDA&quot;</span><span class="fu">,</span> <span class="dt">&quot;GND&quot;</span><span class="fu">:</span> <span class="st">&quot;GND&quot;</span><span class="fu">,</span> <span class="dt">&quot;NET_1&quot;</span><span class="fu">:</span> <span class="st">&quot;D+&quot;</span> <span class="fu">},</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;pins&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;QA.pin1&quot;</span><span class="fu">:</span> <span class="st">&quot;S&quot;</span><span class="fu">,</span> <span class="dt">&quot;QA.pin2&quot;</span><span class="fu">:</span> <span class="st">&quot;D&quot;</span><span class="fu">,</span> <span class="dt">&quot;QA.pin3&quot;</span><span class="fu">:</span> <span class="st">&quot;G&quot;</span> <span class="fu">}</span> <span class="fu">}</span></span></code></pre></div>
+<p><code>nets</code> maps a net id to what it carries; <code>pins</code>
+gives a part-level pin <em>function</em> where the net name does not
+carry it — G/D/S on a MOSFET being the case that matters, since a
+TO-220's physical lead order and a footprint's pin numbering need not
+agree. Both are optional; anything missing falls back to the raw net id,
+which is at least always true. <strong>It is deliberately data and not
+names typed into the renderer: a silkscreen label that has drifted from
+the netlist is worse than no label.</strong> The server re-reads it on
+every <code>/board</code>, so edit the file and refresh the page — no
+restart. Cross-check with
+<code>python3 netmap.py &lt;circuit.json&gt;</code>.</p>
+<p>Net names on a 2.54 row stand up and read along the pin: at that
+pitch there is no width for them to lie down in. The sheet has a margin,
+and a deeper foot for the title block, because the outermost parts sit 5
+mm from the board edge and their names need somewhere to land.</p>
+<h3 id="the-burn-session">The burn session</h3>
+<p><strong>A screen, not a panel (2026-10-22, Edson: "think of the
+preview of forno before going to print"); rebuilt 2026-11-05 when
+LightBurn was retired.</strong> Trilha's sigil at the bottom row's right
+end opens it full screen over the page; ✕ (or Escape) goes back to the
+view you were in. Left: the board as trilha sends it to raio (the
+outline, the copper exactly clipped to the board by the server's one
+clip, <code>POST /clip</code>, the pads and the holes). Right, one
+column in the inspector's vocabulary:</p>
+<ul>
+<li><strong>Board job for raio</strong>: <em>write job</em> checks the
+drawing as saved (the same check as the Check button, plus raio's 0.271
+mm isolation between copper regions) and writes
+<code>cut/&lt;name&gt;.board.json</code>; <em>drop in raio's inbox</em>
+(asks first) copies it to <code>studio/raio/job/inbox</code>; raio's
+answer (its reply: accepted / refused, steps, compensation) appears
+below and refreshes while raio works. Nothing fires from trilha: raio
+loads the job, the laser fires only from raio's page, red frame first,
+then Edson's go.</li>
+<li><strong>Files</strong>: <em>.handroute</em> (the drawing
+itself).</li>
+</ul>
+<p>Any unsaved change is flushed before the preview, the load or a file
+is built, so what goes to the laser is what is on screen. The busy sign
+runs along the screen's head while it builds.</p>
+<p>There is no save button: every change autosaves 2 s after the pen
+lifts (with a 15 s retry heartbeat and a flush when the page hides);
+only a failure announces itself.</p>
+<table>
+<thead>
+<tr>
+<th>gesture</th>
+<th>does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pencil (pen tool)</td>
+<td>draw a trace</td>
+</tr>
+<tr>
+<td>one finger drag</td>
+<td>pan</td>
+</tr>
+<tr>
+<td>pinch</td>
+<td>zoom</td>
+</tr>
+<tr>
+<td>Pencil (eraser tool)</td>
+<td>delete traces (slide to erase many)</td>
+</tr>
+<tr>
+<td>Pencil drag (move tool)</td>
+<td>reposition a component, pads and all</td>
+</tr>
+<tr>
+<td>Pencil (board view)</td>
+<td>draw the board's outline, place holes, drag a hole</td>
+</tr>
+<tr>
+<td>tap a net in the checklist</td>
+<td>focus it — everything else greys; tap again to release</td>
+</tr>
+<tr>
+<td>⌘Z / Ctrl+Z</td>
+<td>undo, in any view — traces, component moves, outlines, holes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="board-view-the-object">Board view: the object</h3>
+<p>Switch to <strong>board view</strong> and the canvas shows the object
+— outline, its holes, and the component holes as bare drills. Copper
+recedes to a whisper: it is not what you are working on. The side panel
+becomes the board's inspector:</p>
+<ul>
+<li><strong>Shape</strong> — freehand, rectangle, circle, and a 0.5 mm
+snap toggle.</li>
+<li><strong>Size / Position</strong> — the real numbers, typed. Width
+and height scale the shape about its centre; X and Y move it under the
+parts. Committed on Enter or blur, never mid-keystroke.</li>
+<li><strong>Holes</strong> — the M2/M2.5/M3 standards (clearance and
+bite) in a picker, a list of every hole, and an inspector for the
+selected one with exact X, Y and Ø.</li>
+<li>Board problems are listed underneath; tap one to fly to it.</li>
+</ul>
+<p><strong>Touching a hole always picks it up</strong>, whatever shape
+tool is selected — nudging holes is the commonest thing you do here, and
+the numbers count up in the inspector as your hand moves. Selecting a
+hole and choosing a size from the picker resizes it.</p>
+<p>A freehand outline closes itself: the tool welds the ends and keeps a
+consistent winding, so the cutout polygon never depends on which way
+your hand travelled. Live width × height shows while you draw.</p>
+<p><strong>This is the split that matters: tscircuit is the source of
+the circuit — components, nets, pads. trilha is the source of the board
+— outline, free holes, and all drawn copper.</strong> An authored board
+lives in the <code>board</code> section of <code>board.handroute</code>
+and overrides circuit.json's outline and free holes; component holes are
+never touched, because those belong to footprints.</p>
+<p>The board is checked as an object, live in the panel and again in
+<code>verify.py</code> before any laser file is written: the outline may
+not cross itself, every pad and trace must sit inside it with 0.5 mm to
+spare, and a hole must leave a 1.0 mm web to the rim (⚠️ that web is an
+<strong>assumption</strong> until the PLAN-BOARD Phase 5 coupon measures
+where it actually tears — <code>--edge-web</code> overrides it). Moving
+a shape never moves what is on it: the warnings tell you what is now
+wrong, and fixing it by hand is the honest fix.</p>
+<p>Stroke ends <strong>snap to pads</strong> within ~1 mm, and to
+existing traces for junctions. Strokes are simplified and smoothed (RDP
++ Chaikin) so the line stays organic without the jitter. Width buttons
+set the trace width for the next stroke.</p>
+<p><strong>Focus</strong> exists for the moment that matters: pick the
+net you are routing and see only its pads, its ghost, and its copper in
+colour. Shorts stay red even in focus — a short is never allowed to
+hide.</p>
+<p><strong>Move</strong> drags a whole component (its outline shows as a
+handle; orange = moved, with the offset in mm). No auto rerouting, on
+purpose: strokes never move with the part, the checklist unticks by
+itself when a pad leaves its drawn copper, and redrawing the connection
+is the honest fix. Drag a part back over its design position to zero the
+move.</p>
+<p><strong>The checklist</strong> shows every net. A net ticks green
+when all its pads are connected through drawn copper. A stroke that
+bridges two different nets turns red and raises a SHORT alert. A stroke
+that passes closer than <strong>0.171 mm</strong> to foreign copper gets
+an orange halo and a gap warning.</p>
+<p>The faint dashed lines are the ghost, a reference of what connects to
+what; the Ghost button hides them, and a completed net's ghost
+disappears on its own.</p>
+<p><strong>The ghost is made here now (2026-10-22,
+<code>ghost.mjs</code>).</strong> tscircuit's own routers are
+all-or-nothing and skip a board over 50 connections, so the sunrise
+board arrived with no ghost at all. <code>ghost.mjs</code> routes one
+pad pair at a time with KRT (KiCad's routing tools compiled to wasm,
+local, no network: <code>@tscircuit/krt-wasm</code>), on one layer at
+the studio's floors (0.3 mm trace, 0.3 mm gap), feeding every routed
+trace back as an obstacle; GND goes last. ~5 s an ordering, a few
+orderings per run. It writes <code>ghost.json</code> beside the
+circuit.json, which <code>netmap.py</code> prefers over tscircuit's
+autoroute while it is fresh (made from that circuit.json). <strong>The
+pairs it cannot route are the jumper map</strong>: dotted straight lines
+in the warn hue on the canvas, and <code>⤼ JUMPER</code> rows in the
+alerts, tap to fly there. The alerts' ghost line ("108/139 pairs on one
+layer") remakes it with more orderings on a tap; a board with nets and
+no ghost gets one made when it opens. It only draws the dashed guide:
+the Pencil still makes every trace, and autoroute assist stays killed
+(Edson, 2026-08-25). Install: <code>npm i --ignore-scripts</code> in
+this folder (the versions are pinned; core must match math-utils or it
+will not import). Research and the trial on rev1:
+<code>research/ghost-krt/</code>.</p>
+<p><strong>fastroute is the default ghost (2026-11-04).</strong>
+<code>fastghost.py</code> writes the board as drawn to a Specctra DSN,
+runs <code>tools/fastroute-0.1.14/fastroute</code> as a separate program
+(GPL-3.0, never linked) and reads the SES back into
+<code>ghost.json</code> (which now carries <code>engine</code> and
+<code>layers</code>; the ghost line ends with the engine's name). Fewer
+jumpers than KRT on every board measured: gambiarra 31/31 with 0 jumpers
+(under a second), rev3 121/134 with 13 (10 s), against KRT's 28/31 and
+103/134. <code>?engine=krt</code> on <code>/ghost</code> or on the
+page's address keeps KRT (now patched and in the worker pool);
+<code>fastroute-j</code>, <code>freerouting</code> and
+<code>freerouting-j</code> are wired too, but the Freerouting jar is not
+in the folder and those two refuse with a clear message.
+<code>TRILHA_GHOST_ENGINE</code> changes the default. "N orderings"
+means nothing to fastroute: its effort is fixed (multi-start 4, 10
+s).</p>
+<p><strong>GND is never a plane (rule, 2026-11-04).</strong>
+<code>make_ghost</code>, <code>/place</code> and
+<code>fastghost.py</code> ignore any <code>"plane"</code> in a drawing
+or a placement file and route GND like every other net (Edson caught it
+on gambiarra: the plane left no ground trails in the drawing). The key
+is left in the file as it is. verify's pour still reads it.</p>
+<p><strong>The placer (<code>place.mjs</code>, 2026-10-22).</strong> 31
+jumpers on the sunrise board was a lot, so: the circuit was checked as a
+graph (<code>networkx</code>, in <code>~/.venvs/trilha</code>): with GND
+left as a plane it is planar, so the crossings were placement, not
+circuit. The alerts' line "place the parts for one layer" (tap twice)
+moves and turns every part: cost = ratsnest crossings (an MST per net,
+the plane left out) + trace length + parts kept 1.2 mm apart + inside
+the rim + connectors on an edge + nothing but its owner over a keep-out;
+simulated annealing, a few seconds. <strong>Moves can carry a rotation
+now</strong>: <code>[dx, dy, rot]</code>, about the part's design centre
+in 90° steps, in <code>netmap.apply_moves</code>, the page and the 3D
+alike (a rect pad turned 90° swaps width and height). The old moves go
+to <code>handroute-history/</code> first; strokes stay; the ghost is
+remade. What the placer may do is <code>placement.json</code> beside the
+circuit.json: <code>plane</code>, <code>edge</code> (parts held at the
+rim), <code>fixed</code>, <code>swaps</code> (pins of one part that may
+trade nets, e.g. the XIAO's D0–D10; reported, applied by hand to the tsx
+and the firmware, <code>--swaps</code>). <strong>The plane</strong> is a
+board choice saved in the drawing (<code>"plane": "GND"</code>): the
+page treats it as the pour (no ghost, no checklist row) and the burn
+session's minimal isolation mode follows it. On rev1: 43 → 0 crossings,
+and the ghost went from 31 jumpers to 11 (ratsnest crossings are not
+routability: pad order around a chip and clearances still cost some). So
+the page's "place" runs <strong>routing in the loop</strong>: several
+placements from different seeds (<code>/place?candidates=N</code>, 4 by
+default), each ghosted on a scratch copy, and the one the router likes
+best wins (fewest jumpers, then crossings, then length). A keep-out
+travels with its part (the XIAO's underside), in the converter, the page
+and the router; a part is as big as its pads reach (hold-down tabs);
+mount holes keep pads 1 mm off; a connector lies along its rim. The
+sunrise rev 2 board (22 parts, 6 connectors) placed to <strong>38/38
+pairs routed, 0 jumpers</strong>, GND as the plane, in 30 s.</p>
+<p><em>2026-11-04:</em> the plane is no longer left out here (the rule
+above). <code>/place</code> runs its candidates side by side in the node
+pool, each judged by KRT with 3 tries (rev3, 4 candidates: 41.5 s with
+the fastroute ghost, 31.6 s with krt; the old tool took 552 s);
+<code>?placement=placement*.json</code> picks the placement file. The
+final ghost comes from the chosen engine: fastroute remakes it on the
+winner's moves, <code>engine=krt</code> reuses the winner's KRT ghost.
+Open: on rev3 the KRT-chosen candidate routes worse with fastroute
+(118/134) than the drawing as it is (121/134), so the candidates should
+be judged with fastroute (BACKLOG). The placer still sees pads, not
+bodies: <code>studio/trilha-envelope</code> (whole components, 3D bodies
+kept apart) is built beside the tool and not merged yet. Everything
+saves to <strong><code>board.handroute</code></strong> next to the
+circuit.json — strokes and component moves in one JSON file — with a
+timestamped snapshot in <code>handroute-history/</code> at most once a
+minute. (Boards drawn before 2026-08-25 had a <code>traces.json</code>;
+it is read as a fallback and migrates to <code>.handroute</code> on the
+first save.)</p>
+<p><strong>The UI is not trusted.</strong> The converter re-verifies the
+saved file independently (<code>verify.py</code>): every net complete,
+no two nets bridged, no gap under <code>--floor</code> (default 0.171
+mm, the proven value), with any component moves applied identically on
+both sides. It refuses to write a laser file otherwise. Two constants
+were tuned the hard way and matter:</p>
+<ul>
+<li>contact tolerance is <strong>0.08 mm</strong> — it must be
+<em>below</em> the minimum clearance, or a trace passing legally close
+to a foreign pad reads as touching it</li>
+<li>hand-drawn widths are <strong>never widened</strong> by
+<code>--min-trace</code>; the verifier validated the drawn geometry and
+widening afterwards would invalidate it</li>
+</ul>
+<h3 id="faces-keep-outs-and-the-smd-rules-2026-10-22">Faces, keep-outs
+and the SMD rules (2026-10-22)</h3>
+<p>The board went SMD (<code>PLAN-SMD.md</code>). Three things came with
+it:</p>
+<ul>
+<li><strong>Every part has a face.</strong> <code>/board</code> gives
+each part a <code>kind</code> (smd · tht · mixed, read from its pads)
+and a <code>face</code>: an SMD part sits on the <strong>copper</strong>
+face and goes through the hot plate; a part with holes is pushed in from
+the <strong>bare</strong> face and soldered on the copper face after
+reflow. In Move mode the face is written under the part's name;
+<strong>double-tap a part to flip it</strong> (for the same-side
+through-hole experiments). An override lives in
+<code>board.handroute</code> as
+<code>faces: {"J1": "copper"}</code>.</li>
+<li><strong>Keep-outs</strong>: no copper may be drawn here (an antenna,
+a module's underside). Board view has a keep-out tool: drag a rectangle,
+name what it protects. They come from the circuit too (tscircuit
+<code>pcb_keepout</code>). A trace through one refuses the laser file;
+in <code>--moat</code> mode the keep-out is cleared over the plane.</li>
+<li><strong>The SMD rules</strong> live in
+<code>verify.check_smd()</code>, one source for the page
+(<code>/checks</code>, refreshed after every save, listed with the
+alerts) and the converter: <code>pitch</code> (pads of different nets
+closer than the floor: FAIL; finer than any SMD coupon has cut, 0.30 mm:
+WARN), <code>neck</code> (a trace wider than 0.6× its pad's narrow side
+wicks the solder off the joint), <code>iron</code> (an SMD pad within 2
+mm of a through-hole joint leaves no room for the iron),
+<code>pull</code> (a surface-mounted connector holds its cable by copper
+alone: give it a cable-tie slot or glue), <code>keepout</code>. The
+numbers are constants at the top of that block and are
+<strong>provisional until the hot-plate coupons</strong> (PLAN-SMD, "The
+order", step 3).</li>
+</ul>
+<p>The board job and the envelope need numpy and shapely;
+<code>server.py</code> runs its subprocesses with
+<code>~/.venvs/trilha</code> when that exists.
+<code>TRILHA_BOARD=&lt;circuit.json&gt; python3 server.py --port 8499</code>
+serves one board for testing without touching the iPad's pointer.</p>
+<h3 id="3d-view-2026-10-22">3D view (2026-10-22)</h3>
+<p>The board as it will be in your hand. Its own viewer
+(<code>view3d.js</code>, three.js 0.160 vendored in
+<code>vendor/</code>, no CDN), loaded the first time the cube is
+tapped.</p>
+<ul>
+<li><strong>The board is ours</strong>: the outline (drawn or
+tscircuit's), 1.6 mm FR4, every hole; copper = the drawn strokes + the
+pads, 35 µm on the copper face. Nothing else: the laser clears the
+rest.</li>
+<li><strong>The bodies are tscircuit's</strong>: <code>server.py</code>
+runs <code>node parts3d.mjs</code> (circuit-json-to-gltf 0.0.155, MIT)
+and caches <code>parts.glb</code> beside circuit.json, rebuilt when
+circuit.json is newer. Its board is dropped. A part's own model
+(LCSC/KiCad URL) is fetched once into
+<code>&lt;project&gt;/models3d/</code> and then works offline; out of
+reach, that part falls back to its footprint body and the caption says
+so. Order: measured body (the table in <code>view3d.js</code>, per
+board: The Source's pin-header footprints carry a bent resistor, a can,
+a TO-220) → tscircuit body → an honest box. No node or no install: boxes
+for every part, and the caption says so.</li>
+<li><strong>Faces</strong>: <code>face: copper</code> parts sit on the
+copper face; <code>face: bare</code> parts are mirrored through the
+board, body under the bare face, leads through the holes. The mirror
+keeps every lead in its hole, so an asymmetric through-hole body that
+looks mirrored is the footprint telling you it needs mirroring at design
+time.</li>
+<li><strong>Flip</strong> (bottom left): turns the board over about its
+vertical axis, copper face ↔︎ bare face; copper face first. Designators
+float above every part, faint when the part is on the far face; a dot
+marks pin 1 on the near face. Component moves apply.</li>
+<li>One finger or the Pencil orbits, two fingers pinch and pan; mouse
+drag, wheel, right-drag. It renders only when something changes.</li>
+<li><strong>Info layer + panel</strong> (2026-10-22, all in
+<code>view3d.js</code>, fills ui.html's <code>#p3dBody</code>): the Info
+toggle (<code>#info3dB</code>) shows names + the value
+(<code>c.value</code>, cut at 14 chars), "bare" for bare-face parts, pin
+1 as a square + "1", and polarity marks just outside the pads:
+<code>signals.polarity</code> (+ −), diode pad names (A K), MOSFET
+<code>signals.pins</code> (G D S, one mark per group). DOM overlay, so
+never occluded; faint on the far face. The panel: Bodies (n tscircuit ·
+n measured · n boxes, and one "why" per fallback reason), Face (same as
+the bottom-left flip), Parts (44 px rows, body source + move rotation):
+tap lights the part in aurum, camera still; tap again releases. Rebuilt
+on every <code>render3d()</code>, so moves and turns follow. A move's
+rotation turns the body about the design centre exactly as
+<code>applyMoves</code> turns the pads (checked on rev2: every body
+centred on its pads, JP1/U1 turned +90° and back); boxes used to count
+the turn twice (fixed: they take the design <code>brot</code>).</li>
+</ul>
+<p>Install once (the flag is required: jscad-electronics ships a broken
+install script):</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> studio/trilha <span class="kw">&amp;&amp;</span> <span class="fu">mkdir</span> <span class="at">-p</span> node_modules <span class="kw">&amp;&amp;</span> <span class="ex">xattr</span> <span class="at">-w</span> <span class="st">&#39;com.apple.fileprovider.ignore#P&#39;</span> 1 node_modules</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> i <span class="at">--ignore-scripts</span>      <span class="co"># pinned by package.json + package-lock.json</span></span></code></pre></div>
+<p><code>server.py</code> finds node on PATH or in <code>~/.nvm</code>
+(the iPad runner has no nvm on PATH). The prototype and its notes:
+<code>research/smd-3d/</code>; screenshots in
+<code>research/smd-3d/shots/</code>.</p>
+<h3 id="why-tscircuit-rather-than-gerber">Why tscircuit rather than
+Gerber</h3>
+<p><code>circuit.json</code> carries the board outline, every hole with
+its real diameter, every pad and every routed trace in <strong>one
+millimetre coordinate system centred on the board</strong>. So holes are
+exact rather than re-derived, the outline is a real polygon rather than
+stitched from Gerber segments, and <strong>there is no registration step
+at all</strong>, because nothing was ever in separate files.</p>
+<h3 id="the-negative">The negative</h3>
+<p>The one thing <code>circuit.json</code> does not hand you is where
+copper has to be <em>removed</em>. <code>--clear</code> computes it:
+paint every pad and trace into a boolean raster, grow by the kerf
+pullback, subtract from the board, then march the boundary back out to
+polygons and simplify. Copper islands come out as their own loops, so
+LightBurn's even-odd fill leaves them standing.</p>
+<h3 id="trace-width">Trace width</h3>
+<p><code>--min-trace</code> (default <strong>0.8 mm</strong>) is a
+floor: any trace the router drew narrower gets widened to it. A laser
+board has no plating and the kerf eats the edges, so fab-house widths
+are too thin. For reference, the 2025 TRIBE board's Gerber has exactly
+one stroked aperture, <strong>0.508 mm (20 mil)</strong>, and everything
+else is region fill.</p>
+<p><code>--trace-width</code> forces every trace to one width, ignoring
+the router. <code>--min-trace 0</code> keeps the router's widths
+untouched.</p>
+<p>⚠️ <strong>tscircuit's autorouter drew 0.15 mm on the test
+board.</strong> Whatever the router picks, check it. The tool prints the
+router's widths and says how many it widened.</p>
+<h3 id="the-short-check">The short check</h3>
+<p>Widening traces and pulling the clear region back both make copper
+grow, and growing copper is how two nets become one. So the tool counts
+<strong>connected copper regions</strong> in the design and requires
+that number to survive both operations.</p>
+<p>It counts components, not boundary loops. Those are not the same
+thing and using loops was wrong: one region with a hole in it has two
+loops, and two nested regions have two loops as well. The failure
+message names which operation did the damage:</p>
+<pre><code>FAIL copper that is separate in the design gets fused: widening to 0.80 mm
+     (6 regions -&gt; 4) and the 0.05 mm pullback (4 -&gt; 3). The finished board
+     would be shorted.</code></pre>
+<p><strong>A 0.8 mm floor needs room.</strong> On a tightly packed board
+it will short things and the tool will refuse. The fix is to spread the
+placement, not to lower the floor.</p>
+<p>⚠️ <strong><code>--pullback</code> is kerf compensation, not design
+clearance.</strong> Copper survives that much wider than drawn, so a
+large value fuses nearby traces into a short that looks deliberate on
+the finished board. Default is 0.05 mm. The tool counts copper boundary
+loops before and after the pullback and <strong>fails the run if the
+count drops</strong>, which is what catches a fused pair before it
+reaches the laser.</p>
+<h3 id="what-it-checks-before-you-cut">What it checks before you
+cut</h3>
+<p>Every hole inside the board outline · no duplicate holes · holes too
+small for a laser the coupon has not yet qualified · multi-layer boards,
+which this single-sided process cannot make · circuits with no routed
+traces · the fraction of board actually cleared · and the pullback merge
+check above.</p>
+<p><strong>Registration is solved, not guessed.</strong> The drill file
+and the SVG do not share an origin, so the tool finds the offset by
+minimising the distance from every drill hole to the nearest piece of
+copper. A pad is a ring around its hole, so at the right offset that
+distance collapses to about the pad radius. On the 2025 board it lands
+at <strong>0.270 mm</strong> and the naive bounding-box fit lands at
+0.853 mm, which is how you can tell the minimum is real. Above 0.45 mm
+the tool warns; above 0.9 mm it fails and tells you to pass
+<code>--iso-offset</code> yourself.</p>
+<hr />
+<h2 id="the-gerber-route-retired-2026-11-05">The Gerber route (retired
+2026-11-05)</h2>
+<p><code>gerber2lbrn.py</code> (Gerber set from Flux or KiCad +
+pcb2gcode) made the 2025 TRIBE board. It wrote LightBurn files, so it is
+in <code>archive/2026-11-05-lightburn/</code> with the rest. A board
+from another tool would need a board-job importer; none exists.</p>
+<h2 id="what-this-does-not-do">What this does not do</h2>
+<ul>
+<li>No double-sided boards: vias would need through-plating this shop
+does not have. GND as a plane (<code>--moat</code>) is how a single
+layer breathes. <em>(2026-11-04: the ghost and the placer route GND as a
+net; a second layer is done by hand as wire bridges, e.g. gambiarra's 8
+hub-to-hub wires.)</em></li>
+<li>No solder mask, no silkscreen ink. Text is laser-marked into the
+copper; the bare side can be marked too (BACKLOG).</li>
+<li>No pitch finer than the coupons have proven: 0.30 mm drawn gap for
+SMD until coupon 1 of <code>PLAN-SMD.md</code> says otherwise; the
+checks refuse under 0.171 mm.</li>
+<li>The ghost and the placer draw guides; the Pencil makes every
+trace.</li>
+</ul>
+<hr />
+<h2 id="machine">Machine</h2>
+<p>ComMarker B6 MOPA 60 W, driven by raio (<code>studio/raio</code>,
+:8877) since 2026-10-22; LightBurn 1.7.08 (device <code>B6 Mopa</code>)
+cut every board before that. General material settings for engraving and
+cutting metal live in <code>tools/B6-Mopa/MATERIAL-SETTINGS.md</code>.
+<strong>Those are for solid copper, brass and aluminium sheet.</strong>
+PCB foil is 35 µm on FR4 and wants a different recipe, which is why it
+has its own file here.</p>
+<h2 id="motion-jeitinho-2026-10-23">Motion (jeitinho, 2026-10-23)</h2>
+<p>The page carries the register of gestures from
+<code>studio/jeitinho/MOTION.md</code> through its
+<code>studio.css</code> and <code>motion.js</code> copies (refreshed by
+<code>python3 studio/jeitinho/transmute.py sync &lt;this folder&gt;</code>;
+never edited). <strong>The one element: edge.</strong> The board's real
+outline carries a busy-blue running dash while the machine works on the
+board (the ghost routing, the checks after a save, the burn file
+building, the send), rests red on a failed check or a refused file until
+the hand moves, rests green when the file is sent to raio, then fades to
+the 1px rule. The board, the copper and a trace being drawn never
+animate. <code>server.py</code> serves <code>/motion.js</code> beside
+<code>studio.css</code>. Its study, with every state playable without
+the machine:
+<code>studio/jeitinho/research/motion/studies/trilha/</code>.</p>
+<p class="foot">README.md</p>
+</main>
+</body>
+</html>

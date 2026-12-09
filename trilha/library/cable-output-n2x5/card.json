@@ -1,0 +1,55 @@
+{
+ "id": "cable-output-n2x5",
+ "name": "Cable output cap, 10 pins, 2 rows (printed)",
+ "search": "",
+ "photos": [],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "what",
+   "printed cap over 10 directly soldered cables: the cable ends rise through 10 holes (0.9, ring 2.0, pitch 3.2) and are soldered on the top copper; the cap holds them under the board"
+  ],
+  [
+   "size",
+   "21.6 x 7.2, hangs 2.8 under the board; 2 pegs 18.2 apart (hole 1.7)"
+  ],
+  [
+   "rule",
+   "library/cable-output/rule.json: the size follows the pin count (trilha proposal, cravado designs the real part)"
+  ]
+ ],
+ "identity": {
+  "maker": "ours (cravado to design)",
+  "mpn": null,
+  "lcsc": null,
+  "variant": "n=10, rows=2",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "_model": "fallback box only (trilha, rule.json). The real cap per size is cravado's (after the first test succeeds): drop cap.stl here and add a model block like library/hubcap-gambiarra/card.json",
+ "box": {
+  "w": {
+   "v": 21.6,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  },
+  "h": {
+   "v": 7.2,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  },
+  "z": {
+   "v": 2.8,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  }
+ }
+}

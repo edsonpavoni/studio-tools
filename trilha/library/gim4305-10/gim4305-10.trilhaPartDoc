@@ -1,0 +1,512 @@
+---
+format: trilhaPartDoc/0.1
+part: Steadywin GIM4305-10 gimbal-gear motor with integrated GDJ4 FOC driver
+id: gim4305-10
+maker: Steadywin (Skyline Innovation Co., Ltd. / 深圳 稳定赢 "SteadyWin")
+aliases: [GIM4305-10, "GIM4305 with driver", GDJ4, "SensoredFoc24V-GD32", "GD32E103 MIT driver"]
+siblings_on_bench: [GIM4310-10 (spare, 2025, same driver family)]
+firmware_seen:
+  - "Version: 1.21" (RS485 menu, bench units, Oct 27-28 2026) [S8]
+  - "Version: 1.10" (manual screenshot; flashed file GD32E103_1.09.bin) [S1 p.6, p.9]
+date: 2026-10-28
+author: trilha research session (Claude), for the Sunrise/Sunset bench
+status: bench bring-up; motion over CAN NOT yet achieved; two live causes: (a) v, t are limits in FB and the bench sent 0, 0; (b) t = 200-cycle timeout, possibly acting as a brake. See §5.7, §7.4, §9.8, §10
+sources:
+  S1: "Steadywin SensoredFoc24V-GD32 Drive instruction manual V1.1 (GDJ4), 17 pp, 2022-08-17. Local: steadywin-driver-manual-v1.1.pdf. Web: https://14180476.s21i.faiusr.com/61/ABUIABA9GAAgsPTvpAYoqvCh8wE.pdf"
+  S2: "Steadywin 'MIT Driver board documentation V1.3' (GDM6 family), Jan 2020. Local: steadywin-mit-driver-board-instruction-GDM6-V1.3.pdf. States the source code is Ben Katz Hobbyking_Cheetah."
+  S3: "Ben Katz, Hobbyking_Cheetah (Compact, DRV8323) mbed firmware, VERSION_NUM 1.9, last commit fc2f94b 2019-07-17. Original os.mbed.com/users/benkatz/code/Hobbyking_Cheetah/ (now redirects to github.com/ArmMbed, offline). Mirror read: https://github.com/mokezhang/Hobbyking_Cheetah_Compact_DRV8323_mbed (main.cpp, CAN/CAN_com.cpp, FOC/foc.cpp, PositionSensor/PositionSensor.cpp, Config/*.h, math_ops.cpp, hw_setup.cpp, Calibration/calibration.cpp)"
+  S4: "Ben Katz, bgkatz/motorcontrol (STM32F446 HAL C port, 2020+), https://github.com/bgkatz/motorcontrol ; read at d50aedd (2022-06-19) and 3586419 (2023-07-18 'fixed dumb CAN watchdog bug')"
+  S5: "Local research GIM4305-2026-10-25.md (artworks/sunrise-sunset/band-bench/research/), which cites the AliExpress listing https://aliexpress.us/item/3256803626072455.html, its spec image https://ae-pic-a1.aliexpress-media.com/kf/H0d3297f539b74dcb83a2ea6d58908624Y.png, motor drawing https://ae-pic-a1.aliexpress-media.com/kf/H29905227a2ce40acad86e0a362e8138fJ.jpg, and reseller https://www.roboticscenter.ai/store/product/steadywin-gim4305-planetary-reducer-servo-motor"
+  S6: "Edson's 2025 GIM4310 CAN sketches (XIAO ESP32-S3, TWAI), studio/trilha/research/0.3/found/2025-steadywin-can/ (README + 3 main.cpp)"
+  S7: "Bench firmware artworks/sunrise-sunset/band-bench/firmware-gim/ (src/main.cpp, README.md, TRILHA-CHANGES.md), read-only"
+  S8: "Bench ledger artworks/sunrise-sunset/sunrise-sunset.trilha/ledger.jsonl (Oct 27-28 2026) + the brief given to this session (Edson/trilha, Oct 28)"
+  S9: "Listing board drawing driver-drawing.png and Edson's photo edson-driver-back.jpg (this folder)"
+  S10: "Stanford Pupper V3 tech specs https://pupper-v3-documentation.readthedocs.io/en/latest/learn_more/tech_specs.html"
+  S11: "Steadywin GIM Motor Driver Protocol Specification rev2.2 (GDS/GDZ family, NOT GDJ4). Local: steadywin-gim-driver-protocol-spec-GDS.pdf"
+  S12: "ji zhi (极智?) motor CAN doc candoc.txt — sibling firmware with the same menu strings (MAX(Position), VToBL, CAN Timeout (cycles), CAN BitRate) and the same FC/FD/FE/F9/FA/FB frames; defines what v and t mean per mode. https://github.com/zhangyan612/armController/blob/HEAD/motors/jizhi/candoc.txt (committed 2025-10-09; line numbers = raw file)"
+  S13: "ji zhi speed-mode code jizhiCloseLoop.py, same repo: https://github.com/zhangyan612/armController/blob/HEAD/motors/jizhi/jizhiCloseLoop.py"
+  S14: "tamago117/pyGIM4310 (GDJ4 scales P 12.5 / V 65 / C 4 / KP 500 / KD 5; sends the mode frame before each command): https://github.com/tamago117/pyGIM4310/blob/HEAD/include/pyGIM4310.py"
+  S15: "Plain-Katz GIM4305 hosts: https://github.com/Rooholla-KhorramBakht/MITModeTutorial/blob/HEAD/motor/gim4305.py ; https://github.com/machines-in-motion/KinovaPy/blob/HEAD/KinovaPy/gim4305.py (driver board unknown)"
+  S16: "Arduino forum, GIM8115-9 via MCP2515 (pages 1-2): https://forum.arduino.cc/t/interfacing-my-gim-8115-9-actuator-with-arduino-via-mcp2515-can-module/1279444"
+  S17: "Bart Dring, SteadyWin V3 notes (Katz-based motor): https://docs.google.com/document/d/1QIEI6IdHOcW4N1cRyucb33io4LriNYafIMs1sjLfTQU/edit"
+  S18: "Steadywin download pages (only GDJ4 doc = manual V1.1, EN + ZH): https://steadywin.cn/en/col.jsp?id=124 ; https://steadywin.cn/col.jsp?id=124 . Local ZH copy: steadywin-gdj4-driver-manual-zh-V1.1.pdf"
+  S19: "Other Steadywin docs saved here, NOT GDJ4: steadywin-mit-protocol-manual-zh-GDS34.pdf (rev1.4; there FF×6,F_CMD,FB = get/clear fault), steadywin-gim-product-manual-zh-GDK-2026.pdf (newer GDK driver, pure MIT law), steadywin-mit-driver-board-zh-GDM6-V1.3.pdf"
+---
+
+# GIM4305-10 + GDJ4 — trilhaPartDoc
+
+## About this format (.trilhaPartDoc v0.1)
+
+A trilhaPartDoc is one UTF-8 Markdown file per part, written for an AI session that is about to write code against the part.
+- YAML front matter: identity, firmware versions seen, date, and the source list `S#`.
+- Then **Read this first**: the facts that break code if missed, one line each.
+- Then ten fixed sections, always in this order: 1 identity/variants · 2 ratings · 3 connectors/pinouts · 4 configuration · 5 bus protocol · 6 secondary interface (PWM) · 7 internal code/lineage · 8 known problems/community · 9 recipes · 10 open questions (ranked).
+- Every claim carries a tag: `[S#]` (source, with page/line where possible), `[measured <date>]` (bench), `[inferred]` (reasoning; treat as a hypothesis). Untagged text is structure, not a claim.
+- Upstream line numbers `S3 main.cpp:217` refer to the mirror commit named in the front matter.
+- Tables for layouts. No narrative. If a fact is not here, assume it is unknown.
+
+---
+
+## Read this first
+
+1. CAN is 1 Mbit/s, standard 11-bit IDs, the command frame's identifier = the driver's CAN ID (menu `i`); the driver never talks unless it receives a frame, and it answers every frame (special or not, in any state) [S1 p.12; S3 main.cpp:61-85].
+2. Header pin order (manual p.5): CAN = **CAN_H · GND · CAN_L** (middle is GND); RS485 = A · GND · B; PWM = GND · 5V · S [S1 p.5; measured Oct 28].
+3. Reply = 6 bytes, byte0 = the driver's own ID, sent with identifier = master ID (menu `m`, e.g. 100 = 0x64); filter replies by byte0, not by identifier [S1 p.13; S3 main.cpp:82, 401; CAN_com.cpp:31; measured Oct 28].
+4. **The meaning of v and t depends on the run mode** (sibling firmware with the same menu, "VToBL" and F9/FA/FB): position mode (FB, "position-speed-torque three-loop") = v is the MAX speed and t the MAX current; speed mode (FA) = v is the speed, t the max current; torque mode (F9) = t is the current. **v = 0 or t = 0 in position mode allows no motion** — one of two live explanations of the bench stall (the other is the timeout, #7-8) [S12 lines 92-95; inferred for GDJ4 1.21, not yet bench-proven].
+5. Therefore a position command on GDJ4 is: FB, then frames with p = target, v = speed limit (e.g. 2–5 rad/s), Kp, Kd, t = current limit (e.g. +1 A, positive) [S12 line 100-116; inferred].
+6. Send a command frame BEFORE FC: FC starts the motor with whatever command is stored ("if the motor has not received a command before start, its motion is unknown") [S12 line 9].
+7. **CAN timeout `t` is in control-loop cycles, not ms** (upstream: one count per 40 kHz ISR → 200 = 5 ms, 8000 = 200 ms); the manual's "in ms" contradicts its own menu label. Set t ≥ 3 × your frame period, or 0 while debugging [S3 main.cpp:125,166,217-228; S1 p.10; GDJ4 loop rate inferred].
+8. **Bench, Oct 28 21:37–21:43, RS485 only, no CAN host:** menu Position + `m`, t = 8000: the output is NOT held; t = 0: it holds and springs back. Menu Speed + `m` turns the output even at t = 8000. So the timeout runs with no CAN host and drops the position hold. Debug with t = 0, and set t ≥ 3 × the frame period when a host streams [measured Oct 28]. What the timeout DOES on GDJ4 is otherwise unsettled: upstream zeroes Kp/Kd/t_ff and stays in motor mode [S3 main.cpp:217-223]; Steadywin says it "stops the motor" [S1 p.10]; the "heavy, no spring-back" feel on Oct 28 with all-zero frames fits a brake (equal phase duties = phase short) more than either [measured Oct 28; inferred]. Code for all cases: after any host gap > timeout, assume rest and redo the enter sequence (§9.2).
+9. Position field: p16 around 0x8000, full scale ≈ ±Pmax **output** turns (manual: (p − 32768)/32768 × 6.25 × Pmax rad; sibling: × 360° × Pmax); Pmax must equal menu `x` (bench: 2.0) [S1 p.13; S12 lines 65-69; measured Oct 28: 84° read for ~90° hand turn].
+10. Torque field and reply current are in **amperes** (±4 A, 12 bits); Kp 0–500 and Kd 0–5 on the wire (the sibling calls them unitless 0–4095 codes); v ±65 rad/s [S1 p.13; S12 lines 87-90].
+11. FD = stop (motor free, still replies); FE = zero position: only while disabled (after FD), clears the multi-turn count, NOT saved at power-off [S1 p.12; S12 line 19].
+12. Power-on position is NOT the true output angle (encoder is on the rotor, before the 10:1 gear; no second encoder fitted). Keep the zero on the host [S3 PositionSensor.cpp:13,49-50; S9 photo; inferred].
+13. Replies cannot tell rest from motor mode: a driver in rest (after FD, a reset, or possibly a timeout) keeps replying and ignores commands, so "no reply" checks never fire; watch for a position jump and for ~0 current under a large error, then redo §9.2 [S3 main.cpp:65-84; inferred].
+14. Configure over RS485 only from rest (FD or power-cycle first); upstream ignores every key except ESC in motor mode [S3 main.cpp:253-357; measured Oct 28 "menu silent while busy"].
+16. **Bench verdict, Oct 28 22:15 [measured]:**
+    - FB position mode is unusable for slow, precise motion: with Kp 10–40 step targets overshoot 35–85° and peak speed ignores v; a streamed 10°/s target stick-slips (stands still while the error grows 20–30°, then jumps). The "20° short whatever Kp" sweep was a host error (Kp sent as 0.3–1), so it is void. See research-position-mode-2026-10-28.md, which also corrects #4/#5: Steadywin's own FB trace runs at 28–40 rad/s with v ≈ 0.5–1.5, so **v is not a speed limit** in FB.
+    - FA speed mode tracks, but in 0.03 rad/s steps.
+    - **What works:** F9 torque mode plus a host PID at 100 Hz (i = kp·e + kd·Δw + ∫ki·e + ~0.1 A friction feed-forward, clamped at 0.8 A). Unloaded: 0.2°/s within 1.5°, settles to 0.0–0.5°.
+    - Gearbox breakaway is about 0.15 A.
+    - Reference implementation: artworks/sunrise-sunset/band-bench/core-gim/lib/GimCore.
+    - In F9 with t = 0, a dead host leaves the last current on: keep t > 0 (2000 ≈ 50 ms).
+    - The driver's position counter can boot at the ±716° range edge (Pmax 2). Send FD then FE at startup to re-centre it (RAM only).
+17. **LEDs:** no setting turns them off (manual, menu, CAN) [S1; measured Oct 28]. In upstream, the status LED is on in motor mode [S3 main.cpp:132-143]. Cover them physically (Edson, Oct 28: black tape or paint).
+15. Leave the PWM header unplugged (a valid pulse overrides CAN); never send 00×8 (the sibling firmware treats it as "switch to extended CAN mode", 8-byte replies); no temperature, voltage or fault over CAN [S1 p.12-13; S12 line 5].
+
+---
+
+## 1. Identity and variants
+
+| item | value | tag |
+|---|---|---|
+| motor | GIM4305-10: outrunner gimbal BLDC, 14 pole pairs, planetary 10:1 | [S5] |
+| driver | GDJ4 = "SensoredFoc24V-GD32", Ø39 board, GD32 MCU (listing photo: GD32E103C8T6) mounted on the motor back | [S1 p.2-5; S5] |
+| board editions | Standard (2 A rated / 4 A peak, 4 × Ø2.2 holes on 18×18) and High-power (3 A / 6 A, 4 × Ø3 on 18×18) | [S1 p.2-3, p.5] |
+| our edition | menu shows `l` range 0–6 → firmware built for the high-power limits; board edition not confirmed by hole size | [measured Oct 27; inferred] |
+| motor encoder | one 14-bit single-turn magnetic encoder on the rotor (AS5047-class, Ø6×2.5 magnet) — before the gear | [S1 p.5 "Single-lap position accuracy 14 bits"; S5 drawing] |
+| second encoder (E2) | optional output-side encoder accessory ("ENCODER2"), factory calibrated, gives absolute output position across power cycles; with it Pmax must be 1 and range is ±0.5 turn | [S1 p.9, p.17] |
+| E2 on our units | **not fitted** (no cable on the 4-pin E2 header in Edson's photo; menu `x` = 2.0, which the manual forbids with E2; ledger says GIM4305-10 ships without it) | [S9 photo; measured Oct 27; S5; inferred] |
+| siblings | GIM4310-10 (taller, same driver family; our 2025 spare: `b` 1000, ID 1, `m` 100, `l` 4.0, `x` 2.0, t 0 as read) ; GIM6010-8 / GIM8108 use other Steadywin drivers (GDS/GDZ/GDM) with different protocols | [measured Oct 27; S11; S5] |
+| other Steadywin drivers that fit a GIM43xx | GDS34 (34 mm, own GIM protocol + optional MIT, serial 921600), GDZ34 (ZE300, own CAN protocol V3.07). Not this part. | [S5; S11] |
+| lineage | MIT/Ben Katz "Hobbyking_Cheetah" FOC firmware ported to GD32 (see §7) | [S2; S3; S1 menu text] |
+
+## 2. Electrical and mechanical ratings
+
+### Driver (GDJ4)
+| parameter | value | tag |
+|---|---|---|
+| supply | rated 0–26 V, peak 30 V (motor rated 24 V); bench runs 15 V from a USB-PD trigger | [S1 p.5; measured Oct 27: 15 V] |
+| phase current | std 2 A rated / 4 A peak; HP 3 A / 6 A; > (2) 3 A needs extra heatsink | [S1 p.5] |
+| MCU | GD32 (GD32E103) | [S1 p.5; S5] |
+| CAN | 1 Mbit/s fixed (menu `r` exists on 1.21, reads 0) | [S1 p.12; measured Oct 27] |
+| RS485 | 19200 8N1, commands end CR LF; settings saved to flash | [S1 p.6] |
+| protections documented | current limit, CAN timeout only; none reported over CAN | [S1 p.9-10, p.13] |
+
+### Motor (GIM4305-10)
+| parameter | value | tag |
+|---|---|---|
+| gear | planetary 10:1, backlash ≈ 15 arcmin, back-drivable | [S5] |
+| rated / stall torque (output) | 1 N·m / 3 N·m (listing); 1.05 / 3.82 (reseller) | [S5] |
+| speed (output) | 300 rated / 400 max rpm at 24 V; ≈16.75 rpm/V | [S5] |
+| torque constant (output) | 0.39–0.48 N·m/A (reseller figure vs rated torque/current) | [S5; inferred range] |
+| R / L phase-phase | 1.4 Ω / 0.78 mH (listing); 1.11 Ω / 0.28 mH (reseller) | [S5] |
+| pole pairs | 14 | [S5] |
+| weight | 140 g, 150 g with driver | [S5] |
+| bearing loads | axial 125 N, radial 500 N; no moment rating | [S5] |
+| back holes | 4 × M3 on 31×31 square, 3 mm deep; screws must not exceed thread depth | [S5; card.json] |
+| used by | Stanford Pupper V3 legs (~3.5 N·m peak, ~1 N·m continuous) | [S10] |
+
+## 3. Connectors and pinouts
+
+Header order is as printed on the manual's pin page, reading along the header; silkscreen letters on the bench boards identify the header, not pin 1.
+
+| header | pins in order | silkscreen seen | source |
+|---|---|---|---|
+| power | + , − (2 solder pads / 2-pin) ; 24VDC input | — | [S1 p.5; S9] |
+| CAN (3-pin JST-style) | **CAN_H · GND · CAN_L** | "H" next to the header | [S1 p.5; measured Oct 28: middle pad 0 Ω to GND; ledger 18:48] |
+| RS485 / UART (3-pin) | **A · GND · B** (Steadywin cable: red = T/R+ = A, black = GND, yellow = T/R− = B) | "A" | [S1 p.5, p.10 photo] |
+| PWM (3-pin) | **GND · 5V · S** (5 V is an output; current rating unknown) | "S" | [S1 p.5; S1 p.6 "with 5V power supply"] |
+| ENCODER2 (4-pin) | pin order not documented | — | [S1 p.4-5; S9] |
+| Debug (4-pin) | SWD-type debug port; pin order not documented | — | [S9 driver-drawing.png] |
+| U V W | motor phase pads | — | [S1 p.5] |
+
+Wiring facts from the bench:
+- Ground is shared through the CAN lead: driver CAN pin 2 (GND) = driver power GND = PD supply minus [measured Oct 28 20:11].
+- Termination: 53.5 Ω CANH–CANL with power off on the bench bus (two 120 Ω + transceiver input) [measured Oct 28 18:05].
+- The driver board appears to carry no 120 Ω terminator of its own [inferred from the 53.5 Ω reading with two breakout terminators; verify].
+- Transceiver: SN65HVD230 (3.3 V) on XIAO ESP32-S3 GPIO43 TX / GPIO44 RX, as in 2025 [S6; S7 main.cpp:43].
+
+## 4. Configuration (RS485 menu)
+
+Access: USB-RS485, 19200 8N1, send keys followed by CR LF. A bare Enter prints the menu [S1 p.6; measured Oct 27-28].
+
+### 4.1 Top menu (firmware 1.10 per manual; 1.21 on bench)
+| key | name | what it does | tag |
+|---|---|---|---|
+| m | MotorRun | runs the motor "forward" in the stored program mode: Speed → 32 rpm; Moment(Current) → 1 N·m; Position → locks at the current position | [S1 p.6-7] |
+| b | MotorRunBackward | same, reverse (−32 rpm / 1 N·m) | [S1 p.7] |
+| r | RestMode | motor stops | [S1 p.7] |
+| p | ProgramRunMode | submenu: p Position, s Speed, c Current, v Pos-3loop (on 1.21), t Custom ("not available for retail"), e exit. It does **not** print which mode is stored. | [S1 p.8; measured Oct 28] |
+| c | CalibrateEncoder | phase-order + encoder calibration (rotor turns forward and back; see §7.8). Factory-calibrated: do not run without reason | [S1 p.7; S2; S3 calibration.cpp] |
+| s | Setup | parameter table below | [S1 p.9] |
+| z | SetZeroPosition | sets the zero (upstream: saves rotor offset M_OFFSET to flash) | [S1 p.7; S3 main.cpp:282-293] |
+| f | UpdateFirmware | bootloader / firmware upgrade over RS485 (the boot banner "\0 V\0 … VToBL" is the bootloader) | [S1 p.6-7] |
+| e | ExitToMenu | leave the current level | [S1 p.7] |
+
+Boot banner (manual): `Version: 1.10` then `ADC1: 0.499548 ADC2: 0.497736 ADC3 : 0.497388` (current-sensor zero offsets, as upstream prints "ADC1 Offset") [S1 p.6; S3 main.cpp:427-429].
+
+### 4.1b Firmware differences seen
+| build | where | differences | tag |
+|---|---|---|---|
+| upstream Katz mbed "1.8"/"1.9" | S3 | menu m/c/s/e/z/esc; setup b, i, m, l, f (FW current), t; 921600 baud; no modes, no Pmax | [S3 main.cpp:13, 88-130] |
+| GDJ4 1.10 (file GD32E103_1.09.bin) | manual | top menu adds b backward, r rest, p program mode, f update; setup adds p, d, x (1–5); `l` 0–4.0; sub-modes Position/Speed/Current/Custom; 19200 baud | [S1 p.6-9] |
+| GDJ4 1.21 | bench units | adds Pos-3loop (`p v`) and `r` CAN BitRate (100000–1000000, reads 0); `l` range 0–6 | [measured Oct 27-28] |
+| sibling "ji zhi" | S12 | `x` 1–100; adds `f` CAN FD EN, `.` CW/CCW, `g` STEP CONFIG; 00×8 → extended CAN mode with 8-byte replies | [S12 lines 5, 120-149] |
+| 2025 GIM4310 unit | spare | version not read; settings b 1000, l 4.0, x 2.0 as read Oct 27 | [measured Oct 27] |
+
+### 4.2 Setup table (`s`), syntax `<prefix><value><CR LF>`, e.g. `b1000` (verbatim from upstream: "To change a value, type 'prefix''value''ENTER' i.e. 'b1000''ENTER'")
+| key | parameter | unit | range (menu) | manual default | bench values | what it really does | tag |
+|---|---|---|---|---|---|---|---|
+| b | Current Bandwidth | Hz | 100–2000 | 1000 | L motor 500 (Oct 28 21:00); spare 1000 | upstream: proportional gain k = 0.0001·b (V/A) and the current-reference filter α = 1 − 1/(1 − DT·b·2π); higher = stiffer, noisier current loop | [S1 p.9; S3 foc.cpp:82-89; measured] |
+| p | P (Position) | — | 1–100 | 50 | 50 | position-loop P for **PWM** control only | [S1 p.9 "invalid for can control"] |
+| d | D (Position) | — | 0–100 | 50 | 50 | position-loop D for **PWM** control only | [S1 p.9] |
+| x | MAX(Position) = Pmax | turns | 1–5 | 1.0 | 2.0 (all bench units) | sets the CAN position span ±6.25·Pmax rad (≈ ±Pmax output turns); must be 1 with E2 | [S1 p.9, p.13; measured Oct 27] |
+| i | CAN ID | — | 0–127 | 1 | L=1 (shipped 60), R=2 (shipped 1) | frame identifier the driver accepts; reply byte0 | [S1 p.9; measured Oct 27] |
+| m | CAN Master ID | — | 0–127 | 100 | 100 | identifier used for the reply frame | [S1 p.9; S3 main.cpp:401] |
+| l | Current Limit | A | 0–4 (manual) / 0–6 (bench 1.21) | 3.0 | 1.5 (set Oct 27; shipped 3.0 / 4.0) | clamps |i_dq ref| amplitude every cycle in all modes | [S1 p.10; S3 foc.cpp:171] |
+| t | CAN Timeout (cycles)(0 = none) | control-loop cycles | 0–100000 | 0 | 200 (Oct 27) → 8000 (L 21:02, R 21:07 Oct 28) → R 0 (21:42, debugging) | see §7.4 | [S1 p.10; S3 main.cpp:125,217] |
+| r | CAN BitRate | bit/s | 100000–1000000 | (absent in 1.10) | 0 | probably 0 = default 1 Mbit/s; do not change | [measured Oct 27; inferred] |
+
+Notes:
+- Values are written to flash on Enter and survive power-off [S1 p.6; S3 main.cpp:324-327].
+- Upstream sets the CAN filter from CAN_ID at boot, so power-cycle after changing `i` [S3 main.cpp:399; inferred for GDJ4].
+- The menu prints nothing useful while in motor mode; FD or power-cycle first [S3 main.cpp:253-357; measured Oct 28].
+- Factory units arrive with different IDs and limits (60/3.0 A, 1/4.0 A): always read every unit [measured Oct 27].
+
+## 5. The CAN protocol
+
+### 5.1 Bus
+- 1 Mbit/s, classic CAN, standard 11-bit identifiers, DLC 8 to the driver, DLC 6 back [S1 p.12-13].
+- Slave–response only: one reply per received frame addressed to the driver's ID (any frame, including special frames) [S1 p.12; S3 main.cpp:65-84].
+- Reply latency: upstream sends it inside the CAN RX interrupt (mbed) or within one 25 µs loop (2022 port) [S3 main.cpp:82-83; S4 stm32f4xx_it.c:298-304].
+
+### 5.2 Special frames (identifier = driver ID, DLC 8)
+| bytes 0–6 | byte 7 | meaning | behaviour | tag |
+|---|---|---|---|---|
+| FF×7 | **FC** | start / enter motor mode | sibling: "starts the motor in the set mode with the stored position, speed, torque commands; if no command was received before start, the motion is unknown" → send a command frame first. Upstream: gate driver on, reset_foc; previous commands kept | [S1 p.12; S12 line 9; S3 main.cpp:67-70,132-143] |
+| FF×7 | **FD** | stop | "motor gives no output force"; upstream: rest/menu state, gate driver off; replies continue | [S1 p.12; S12 line 11; S3 main.cpp:71-75,88-90] |
+| FF×7 | **FE** | set zero | sibling: current position = mechanical zero, clears the multi-turn count, **must be sent while disabled**, not saved at power-off. Manual code: "Set Zero Position(temp)" | [S1 p.12, p.15; S12 line 19, 52] |
+| FF×7 | **F9** | torque mode | sibling: "torque control mode" (t = current) | [S1 p.12; S12 line 13] |
+| FF×7 | **FA** | speed mode | sibling: "speed-torque control mode" (v = speed, t = max current) | [S1 p.13; S12 line 15] |
+| FF×7 | **FB** | position mode | sibling: "position-speed-torque three-closed-loop mode" (v = max speed, t = max torque) | [S1 p.13; S12 line 17] |
+| 00×8 | — | sibling only: switch to "extended CAN mode" (8-byte replies). Never send on GDJ4 | [S12 line 5] |
+
+- F9/FA/FB are Steadywin/sibling additions; upstream Katz has none [S3]. Persistence across FD/FC and power cycles is unknown; tamago117 and the sibling's code re-send the mode frame before commands [S14; S13].
+- On GDS-family drivers FB in a different frame means "get/clear fault": do not reuse GDS/GDZ/GDK code [S19].
+- Upstream checks all 8 bytes (with a harmless `*` for `&` on byte 4 in the FD/FE tests) [S3 main.cpp:71,76].
+
+### 5.3 Command frame (DLC 8, identifier = driver ID)
+| byte | bits 7–4 | bits 3–0 |
+|---|---|---|
+| 0 | p[15:12] | p[11:8] |
+| 1 | p[7:4] | p[3:0] |
+| 2 | v[11:8] | v[7:4] |
+| 3 | v[3:0] | Kp[11:8] |
+| 4 | Kp[7:4] | Kp[3:0] |
+| 5 | Kd[11:8] | Kd[7:4] |
+| 6 | Kd[3:0] | t[11:8] |
+| 7 | t[7:4] | t[3:0] |
+
+Plainly: `d0=p>>8, d1=p&FF, d2=v>>4, d3=((v&F)<<4)|(Kp>>8), d4=Kp&FF, d5=Kd>>4, d6=((Kd&F)<<4)|(t>>8), d7=t&FF` [S1 p.13, p.16; S3 CAN_com.cpp:39-66].
+
+### 5.4 Reply frame (DLC 6, identifier = master ID)
+| byte | content |
+|---|---|
+| 0 | driver's own CAN ID |
+| 1 | p[15:8] |
+| 2 | p[7:0] |
+| 3 | v[11:4] |
+| 4 | v[3:0] (high nibble) · i[11:8] (low nibble) |
+| 5 | i[7:0] |
+[S1 p.13-14; S3 CAN_com.cpp:27-37]
+
+### 5.5 Scaling (GDJ4)
+| field | bits | manual formula | range | 1 LSB | tag |
+|---|---|---|---|---|---|
+| position p | 16 | (p − 32768)/32768 × 12.5 × 0.5 × Pmax rad | ±6.25·Pmax rad (Pmax 2: ±12.5 rad = ±716°) | 12.5·Pmax/65536 rad (Pmax 2: 0.022°) | [S1 p.13] |
+| velocity v | 12 | (v − 2048)/2048 × 65 rad/s | ±65 rad/s (output) | 0.0317 rad/s | [S1 p.13] |
+| Kp | 12 | Kp_int/4096 × 500 | 0–500 | 0.122 | [S1 p.13] |
+| Kd | 12 | Kd_int/4096 × 5 | 0–5 | 0.00122 | [S1 p.13] |
+| torque t (cmd) / current i (reply) | 12 | (t − 2048)/2048 × 4 A | ±4 A | 1.95 mA | [S1 p.13-14] |
+
+- Units of the gains: upstream Kp is N·m/rad and Kd N·m·s/rad on the output, torque = Kp·(p_des − θ) + t_ff + Kd·(v_des − ω), then i_q = torque/KT_OUT [S3 foc.cpp:222-227]. GDJ4 documents t and the reply in amperes, so its Kp is most likely A/rad and Kd A·s/rad (KT_OUT folded to 1) [inferred]. The bench firmware assumes A/rad [S7 main.cpp:48].
+- Position and velocity are output-side (rotor ÷ GR) [S3 main.cpp:180-181; measured Oct 28: 84° read for ~90° hand turn].
+- Centre convention: manual uses 32768/2048 as zero; upstream float_to_uint spans 2^n − 1 (zero = 32767.5 / 2047.5). The difference is ½ LSB; ignore [S1 p.13; S3 math_ops.cpp:44-57].
+- Velocity reply is a 40-sample moving average at 40 kHz (1 ms window) of the rotor speed ÷ GR [S3 PositionSensor.cpp:56-78].
+- Reply current = i_q_filt, a one-pole filter (0.95/0.05 per 25 µs, τ ≈ 0.5 ms): unfiltered for host purposes; ±200 mA noise at rest seen [S3 foc.cpp:156; measured Oct 28]. Average ≥ 10 replies on the host.
+- The reply is generated **when the frame arrives, before the new command acts**, so it shows the state produced by the previous command (or by a timed-out, zero-gain interval) [S3 main.cpp:79-83; inferred].
+
+### 5.6 Range and wrap
+- Command p is clamped to ±full scale by the host's float_to_uint (manual code clamps) [S1 p.15].
+- Sibling firmware: outside the ±Pmax-turn range the reported position **sticks at 0xFFFF or 0x0000** ("can be used to detect out of range") [S12 line 69].
+- Upstream mbed would instead wrap (no clamp, low 16 bits sent) [S3 math_ops.cpp:44-49, CAN_com.cpp:28-33]. GDJ4 behaviour: unknown; treat 0x0000/0xFFFF as "out of range" and keep the work range well inside ±Pmax turns [inferred].
+- Full scale: manual 6.25·Pmax rad; sibling exactly 360°·Pmax (2π·Pmax rad). 0.5 % apart; settle with a measured full turn [S1 p.13; S12 lines 66-69].
+
+### 5.7 Which modes obey which fields
+| run mode (CAN / menu `p`) | p | v | Kp, Kd | t | tag |
+|---|---|---|---|---|---|
+| position, FB ("position-speed-torque three-loop"; menu Position or Pos-3loop?) | target | **max speed** (magnitude) | position-loop gain and damping, no integral | **max torque/current** | [S12 lines 20, 92-95, 100] |
+| speed, FA ("speed-torque") | — | speed | — | max current at that speed | [S12 line 94; S13 sends kp = kd = 0, v, t = +0.1·FS] |
+| torque, F9 | — | — | — | current | [S12 line 95] |
+| Custom (menu `p t`) | "not available for retail"; may be the plain MIT law | | | | [S1 p.8; inferred] |
+| upstream Katz MIT (reference) | p_des | v_des | Kp, Kd | feed-forward | [S3 foc.cpp:223] |
+
+- Source caveat: the per-mode meanings come from a sibling firmware (same menu strings, VToBL, F9/FA/FB), not from Steadywin; GDJ4 1.21 lists Position and Pos-3loop separately, so FB may map to either [S12; measured Oct 28; inferred].
+- The sibling's worked example: "position loop, 100 rad/s, max current 2 A, move to 180°, kp 0x100, kd 0x020" = `C0 00 C0 01 00 02 0C 00` (p 0xC000, v 0xC00, Kp code 0x100, Kd code 0x020, t 0xC00 = +2 A) [S12 lines 100-116].
+- "Any mode, the uploaded values are real-time values" [S12 line 96].
+- Kp/Kd codes: sibling says unitless 0–4095, "adjust per motor and load"; the GDJ4 manual maps them to 0–500 / 0–5 [S12 lines 87-90; S1 p.13].
+
+**Bench evidence (Oct 28):** Kp 10 (and 50), Kd 0.2, **v = 0, t = 0**, frames every ~20 ms, timeout 200: no motion, reply current only noise, in the stored mode, after FB and after F9 [measured Oct 28 20:44–20:46; S7 TRILHA-CHANGES.md]. Under the sibling semantics this is expected: FB with v = 0, t = 0 allows zero speed and zero current; F9 with t = 0 commands zero current [S12; inferred].
+
+**2025 evidence, conflicting:** the 2025 GIM4310 sketches sent t = 0 A (code 2047/2048) in both the position frames (v = ±20, Kp 100, Kd 5) and the speed-only frames after FA [S6 004 main.cpp:75-111; 005 main.cpp:66-91]. Under the sibling semantics neither would move; the README says the 2025 code "worked", but no log survives [S6 README]. Either the 2025 unit ran different firmware/mode semantics or the "worked" claim is broader than these frames. Ask Edson what he saw [inferred].
+
+### 5.8 Timing
+- Send ≥ 100 Hz per motor for smooth position control; 500 Hz–1 kHz is common for MIT drives; 1 Mbit/s carries ≈ 7000 frames/s [inferred].
+- The CAN timeout must exceed the worst gap between frames by a margin (§7.4).
+- After FC, upstream needs one ISR (25 µs) to enable; wait ≥ 2 ms before the first command [S3 main.cpp:200-204; inferred margin].
+
+## 6. The PWM interface
+
+| item | value | tag |
+|---|---|---|
+| signal | 50–1000 Hz, pulse 0.8–2.0 ms; 1.45–1.55 ms = dead zone (motor idle) | [S1 p.11] |
+| torque mode | t > 1.55: T = (t − 1.55) × 2.5 N·m forward; t < 1.45: T = (1.45 − t) × 2.5 N·m reverse | [S1 p.11] |
+| speed mode | (t − 1.55) × 1000 rpm / (1.45 − t) × 1000 rpm | [S1 p.11-12] |
+| position mode | position = (t − 1.5) × 1.952 turns, held continuously; uses menu p/d | [S1 p.12, p.9] |
+| priority | a valid PWM signal overrides CAN; invalid PWM → CAN obeyed | [S1 p.12] |
+| readback | none | [S1] |
+| verdict | not used on Sunrise/Sunset: leave the header unplugged | [S5] |
+
+## 7. Internal code (lineage and behaviour)
+
+### 7.1 Lineage
+- Steadywin's own MIT driver document (GDM6, V1.3, Jan 2020) states: "Source code address: https://os.mbed.com/users/benkatz/code/Hobbyking_Cheetah/" and describes the same menu, the five-field CAN command and unpack_cmd/onMsgReceived [S2 p.3-4].
+- The GDJ4 setup screen repeats upstream strings verbatim: "Current Bandwidth (Hz) 100 2000", "CAN Timeout (cycles)(0 = none) 0 100000", "To change a value, type 'prefix''value''ENTER' i.e. 'b1000''ENTER'", the `prefix parameter min max current value` layout, and the ADC offset banner [S1 p.6, p.9; S3 main.cpp:110-127, 427-429].
+- The GDJ4 ranges match the later MIT/Katz defaults (P ±12.5, V ±65, Kp 0–500, Kd 0–5) with Steadywin changes: P scaled by Pmax, torque in ±4 A [S1 p.13; S4 main.c:174-179 at d50aedd; S3 CAN_com.cpp:4-13].
+- A sibling firmware ("ji zhi") carries the same menu strings, "VToBL", the r CAN BitRate line and the F9/FA/FB frames, plus CAN FD/step options: the Steadywin additions are shared by more than one vendor's build [S12 lines 120-149].
+- Steadywin added: run modes (Position/Speed/Current/Pos-3loop/Custom), F9/FA/FB, PWM input, `p d x r` settings, the "VToBL" bootloader, a GD32 port. These additions are closed source [S1; inferred].
+- Conclusion: GDJ4 firmware = a GD32 port of the mbed Hobbyking_Cheetah lineage (2017–2019) with Steadywin modes on top. Upstream behaviour below is the best available model; anything Steadywin added is unverified [inferred, high confidence for the core].
+
+### 7.2 Control loop and rates (upstream)
+- One interrupt per PWM period at **40 kHz** ("This runs at 40 kHz, regardless of the mode"), DT = 25 µs; TIM1 center-aligned, ARR 0x8CA, update once per up/down cycle [S3 main.cpp:165-167; Config/current_controller_config.h:17; hw_config.h:13; hw_setup.cpp:27-36].
+- Each cycle: sample ADCs and encoder, compute θ_mech = rotor/GR and ω = rotor speed/GR, run the state machine; in motor mode: timeout check → torque_control → commutate (dq current PI + SVM) → timeout++ [S3 main.cpp:167-232].
+- GDJ4 loop rate is **not published**; GD32E103 runs at 120 MHz vs STM32F446 at 180 MHz, so 20–40 kHz is plausible [inferred].
+
+### 7.3 Frame handling (upstream onMsgReceived, S3 main.cpp:61-86)
+1. Only frames with id == CAN_ID are handled (hardware filter + software check).
+2. timeout = 0 for **any** handled frame (special or not) — mbed. In the 2022 port only command frames reset it [S4 stm32f4xx_it.c:316-319].
+3. FC → MOTOR_MODE; FD → REST_MODE; FE → zero; otherwise, if in MOTOR_MODE, unpack_cmd writes p_des, v_des, kp, kd, t_ff. In rest, command frames are **ignored but still answered** (mbed). The 2022 port and the sibling firmware store commands in any state, so a frame sent before FC is used at start [S4 stm32f4xx_it.c:316-318; S12 line 9].
+4. pack_reply(θ_mech, ω_mech, i_q_filt·KT_OUT) → one 6-byte reply on the master ID.
+
+### 7.4 CAN timeout (the key question)
+- Unit: **control-loop cycles**. `controller.timeout++` once per 40 kHz ISR in motor mode; menu label "(cycles)"; range 0–100000; 0 = disabled [S3 main.cpp:125, 217-228, 415].
+- Conversion at 40 kHz: t = 200 → 5 ms; 2000 → 50 ms; 8000 → 200 ms; 100000 → 2.5 s. At 20 kHz double these [S3; inferred for GDJ4 rate].
+- On expiry (mbed): i_d_ref = i_q_ref = 0, kp = kd = t_ff = 0, every cycle while expired; the current loop keeps running (motor limp, actively at zero current); stays in MOTOR_MODE; the next valid frame restores all five fields at once [S3 main.cpp:217-226, 79-80].
+- 2020–2023 STM32 port: zero_commands (also p_des = v_des = 0) **and skip commutation**, freezing the PWM duty at its last value — fixed 2023-07-18 [S4 3586419 diff of fsm.c:64-72; foc.c:292-299]. GDJ4 menu matches the mbed lineage, so the mbed behaviour is the likely one [inferred].
+- Manual text says "Timeout setting of can communication in ms … the equipment will automatically stop the motor" [S1 p.10]. The unit claim (ms) contradicts the label on the same screen (cycles): trust the label and the lineage for the unit [inferred]. The action ("stop the motor") may be a Steadywin change to exit-to-rest; unsettled (§10 Q1, test §9.8 step 0).
+- Consequence on the bench: t = 200 with ~20 ms between frames → the PD law ran for ≤ 5 ms (≤ 10 ms at 20 kHz) after each frame and was zero for the rest; each reply was sampled at frame arrival, after ≥ 10 ms at zero current → **reply current reads ~0 by construction** [inferred from S3 + S7 loop of delay(20)]. If instead GDJ4 exits to rest on timeout, the first 5 ms gap after FC dropped it to rest and every later frame was ignored but answered: no motion and zero current, which matches the bench better [inferred]. Independently, the bench frames carried v = 0 and t = 0, which under the sibling mode semantics allow no motion at all (§5.7) — the stronger explanation [S12; inferred].
+
+### 7.5 Motor mode enter / exit
+- Enter (FC or menu m): gate driver on, reset_foc (PWM 50 %, integrators and i refs zero), LED on. Commands from the previous session remain (mbed) → send a limp frame immediately after FC, and a limp frame before every FD [S3 main.cpp:132-143; inferred].
+- Exit (FD / ESC / menu e): REST: gate driver off (phases floating, motor free), menu printed [S3 main.cpp:88-108].
+- RS485 in motor mode: only ESC (27) is acted on; letters are ignored [S3 main.cpp:253-263, 351-357].
+
+### 7.6 Zero and the boot position
+- Boot: rotations = 0; θ = (raw single-turn angle + LUT correction)·2π/CPR − M_OFFSET, then ÷ GR. So the boot reading lies in a 36° output window set by where the rotor sits, not 0 and not the true output angle [S3 PositionSensor.cpp:13, 28-50; main.cpp:180, 417].
+- Menu `z`: M_OFFSET = current rotor angle, saved to flash; affects only the boot window [S3 main.cpp:282-293].
+- CAN FE (mbed): rotations = 0, MechOffset = current position, RAM only, any state → reply reads 0 now; lost at power-off [S3 PositionSensor.cpp:106-111]. Sibling: only while disabled (after FD), clears multi-turn, not saved [S12 line 19]. Use the sibling rule on GDJ4.
+- Without E2 the output angle cannot be recovered after a power cycle: the host must home (index sensor) or assume "pose at power-on" [S1 p.17; S5].
+
+### 7.7 Current loop and bandwidth
+- PI in dq: k = K_SCALE·I_BW with K_SCALE = 0.0001 V/A/Hz; integral zero KI = 0.0255 rad/sample; reference filter α from I_BW; current limit applied as |(i_d, i_q)| ≤ I_MAX each cycle; field weakening optional [S3 foc.cpp:82-89, 160-192; current_controller_config.h:4-9].
+- Upstream gains were tuned for Katz's 0.13 Ω / 20 µH motor; Steadywin must have retuned for a 0.7 Ω / ~0.1–0.4 mH-per-phase gimbal motor. The 500 vs 1000 Hz difference between our units is unexplained [inferred; measured].
+
+### 7.8 Encoder calibration (`c`)
+- order_phases: holds a voltage vector on d, steps it, checks rotation direction, sets PHASE_ORDER [S3 calibration.cpp:12-72].
+- calibrate: turns the rotor one mechanical revolution forward then back (n = 128·NPP points × 40 sub-steps, 100 µs each → ≈ 7 s each way for 14 pole pairs, i.e. 36° of output each way), computes E_OFFSET and a 128-entry linearity LUT, writes flash [S3 calibration.cpp:74-244; inferred timing].
+- Needs a free output. Overwrites the factory calibration. Not part of normal bring-up [S2; inferred].
+
+### 7.9 The "heavy" / "springs back" observation
+| observation [measured Oct 28 20:33–20:41] | plain MIT/upstream predicts | candidate explanation |
+|---|---|---|
+| A springs back to ≈ −14.5° when powered and "sent the limp frame" | limp frame = zero current = free | the bench firmware holds each drum with Kp 10 toward its start for 5 s after boot and in STOPPED; the spring-back may be that hold, not the limp frame [S7 main.cpp:364, 437; inferred] |
+| first limp try: both crept back toward their start | as above | same; log the frames on the wire [inferred] |
+| after F9 (A) and untouched (B): both heavy to move, not coming back | zero-current FOC should feel as free as unpowered | **brake**: viscous, no spring-back = a zero/frozen voltage vector (equal phase duties short the phases). Produced by the frozen-PWM watchdog of the 2020–23 Katz port [S4 3586419] or by a Steadywin timeout that "stops" by braking; with t = 200 the driver spent ≥ 75 % of each 20 ms in timeout. The mode-limit reading cannot explain it: with t = 0 as a current cap (FB) or command (F9) the output should be free [S12 lines 92-95; inferred]. Discriminator: §9.8 step B |
+| power off: turns easily | gate off, phases float | consistent [S3] |
+
+## 8. Known problems and community notes
+
+- **Mode-dependent fields (the bench stall).** Sibling firmware: in position mode v = max speed, t = max torque; in speed mode t = max current. Hosts that send v = 0, t = 0 see no motion [S12 lines 92-95].
+- Steadywin publishes only manual V1.1 for GDJ4 (EN and ZH identical); it never explains what modes do with v/t; it lists no Pos-3loop, so firmware 1.21 is newer than every public document; the ZH text also says the timeout is "in ms" [S18; S1].
+- tamago117/pyGIM4310 (closest public host for this driver): sends the mode frame before every command; speed path FA + (p 0, Kp 0, Kd 0, v, c 0); position path FB + (p, Kp, Kd, v 0, c 0) is commented out — no evidence it worked [S14].
+- Sibling speed-mode code: one command, then FA, then FC; speed frames carry kp = kd = 0, v, and t = +0.1 of full scale; frames every 50 ms [S13].
+- Plain-Katz GIM4305 hosts (FC/FD/FE only, V ±30, T ±5; driver board unknown): KinovaPy claw at 50 Hz with Kp 0, Kd 0.04, v ±2, t ±2 [S15].
+- Arduino GIM8115-9 thread: driver "based on Ben Katz"; kp 100, kd 1, v 0, steps every 1 s; the only fix reported was CAN-module grounding (CAN-L referenced to battery ground) plus Steadywin's code; a GIM4305 poster with v = 300 (out of range) saw "LED lit but motor didn't turn", unresolved [S16].
+- Bart Dring (Katz-based SteadyWin V3): "If you enable the motor it will turn green, but the rotor will not lock. If you send it to a position, it will go there and lock." 100 Hz updates [S17].
+- Steadywin GDM6 Q&A: motor answers MotorMode/RestMode but ignores parameter frames → "Fault" printed on serial: P, V, Kp, Kd, t "unreasonable", self-protection; power-cycle to clear [S2 p.5]. Watch the RS485 terminal for "Fault".
+- The mbed upstream prints `printf("%df\n\r", rxMsg.id)` on serial for every received CAN frame [S3 main.cpp:63]; if kept, the RS485 terminal streams characters while the host sends [inferred].
+- Upstream bugs that may survive in ports: CAN watchdog froze the PWM instead of commutating (2020–23 STM32 port, fixed 2023-07-18) [S4 3586419]; `*` for `&` in special-frame tests [S3 main.cpp:71,76]; sin-table bug "since the original mini cheetah fw" fixed 2026-07 [S4 c82f86d]; velocity gear-ratio bug fixed 2022-05 [S4 b983cca].
+- Reddit, AliExpress Q&A, CSDN/bilibili/zhihu: nothing GDJ4-specific found (AliExpress and Reddit blocked fetching) [research agent, Oct 28].
+
+## 9. Recipes (ESP32, ESP-IDF TWAI; also compiles in Arduino-ESP32 2.x)
+
+Assumptions: Pmax = 2 (menu `x`), master ID = 100, IDs 1 and 2, timeout t = 8000, current limit 1.5 A. Tags: [inferred] unless noted; layouts from [S1 p.13-16].
+
+```c
+#include <string.h>
+#include "driver/twai.h"
+#include "esp_timer.h"
+
+#define GIM_PMAX   2.0f                      // = RS485 menu x
+#define GIM_P_LIM  (6.25f * GIM_PMAX)        // rad, output side
+#define GIM_V_LIM  65.0f                     // rad/s
+#define GIM_KP_MAX 500.0f
+#define GIM_KD_MAX 5.0f
+#define GIM_I_LIM  4.0f                      // A, torque field / reply current
+#define V_LIM_RUN  2.0f                      // rad/s: speed LIMIT sent in v when in FB (position) mode
+#define I_LIM_RUN  0.8f                      // A: current LIMIT sent in t in FB mode (positive)
+#define I_CAP      I_LIM_RUN
+
+typedef struct {
+  uint8_t  id;
+  float    p, v, i;         // last reply: rad (output), rad/s, A
+  float    p_prev;
+  int64_t  t_us;            // time of last reply
+  bool     heard;
+} gim_t;
+
+static uint32_t f2u(float x, float lo, float hi, int bits) {
+  if (x < lo) x = lo; if (x > hi) x = hi;
+  return (uint32_t)((x - lo) / (hi - lo) * (float)((1u << bits) - 1) + 0.5f);
+}
+static float u2f(uint32_t u, float lo, float hi, int bits) {
+  return lo + (hi - lo) * (float)u / (float)((1u << bits) - 1);
+}
+
+bool gim_bus_begin(int tx_gpio, int rx_gpio) {
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)tx_gpio, (gpio_num_t)rx_gpio, TWAI_MODE_NORMAL);
+  g.tx_queue_len = 16; g.rx_queue_len = 32;
+  twai_timing_config_t t = TWAI_TIMING_CONFIG_1MBITS();
+  twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();   // replies come on the MASTER id
+  return twai_driver_install(&g, &t, &f) == ESP_OK && twai_start() == ESP_OK;
+}
+
+static bool send8(uint8_t id, const uint8_t d[8]) {
+  twai_message_t m = {0};
+  m.identifier = id; m.data_length_code = 8; memcpy(m.data, d, 8);
+  return twai_transmit(&m, 0) == ESP_OK;          // never block the control loop
+}
+
+bool gim_special(uint8_t id, uint8_t code) {      // 0xFC enter, 0xFD stop, 0xFE zero, 0xF9/FA/FB mode
+  uint8_t d[8] = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF, code};
+  return send8(id, d);
+}
+
+bool gim_cmd(uint8_t id, float p, float v, float kp, float kd, float i_ff) {
+  uint32_t P = f2u(p, -GIM_P_LIM, GIM_P_LIM, 16), V = f2u(v, -GIM_V_LIM, GIM_V_LIM, 12),
+           KP = f2u(kp, 0, GIM_KP_MAX, 12),   KD = f2u(kd, 0, GIM_KD_MAX, 12),
+           T = f2u(i_ff, -GIM_I_LIM, GIM_I_LIM, 12);
+  uint8_t d[8] = { (uint8_t)(P >> 8), (uint8_t)(P & 0xFF), (uint8_t)(V >> 4),
+                   (uint8_t)(((V & 0xF) << 4) | (KP >> 8)), (uint8_t)(KP & 0xFF),
+                   (uint8_t)(KD >> 4), (uint8_t)(((KD & 0xF) << 4) | (T >> 8)), (uint8_t)(T & 0xFF) };
+  return send8(id, d);
+}
+
+bool gim_limp(gim_t *g) { return gim_cmd(g->id, g->heard ? g->p : 0, 0, 0, 0, 0); }
+
+// Call often (every loop). Matches replies by byte 0 (the driver's own ID).
+void gim_pump(gim_t *motors, int n) {
+  twai_message_t m;
+  while (twai_receive(&m, 0) == ESP_OK) {
+    if (m.data_length_code < 6) continue;
+    for (int k = 0; k < n; k++) if (m.data[0] == motors[k].id) {
+      gim_t *g = &motors[k];
+      uint32_t P = (m.data[1] << 8) | m.data[2];
+      uint32_t V = (m.data[3] << 4) | (m.data[4] >> 4);
+      uint32_t I = ((m.data[4] & 0xF) << 8) | m.data[5];
+      g->p_prev = g->p;
+      g->p = u2f(P, -GIM_P_LIM, GIM_P_LIM, 16);
+      g->v = u2f(V, -GIM_V_LIM, GIM_V_LIM, 12);
+      g->i = u2f(I, -GIM_I_LIM, GIM_I_LIM, 12);
+      g->t_us = esp_timer_get_time(); g->heard = true;
+    }
+  }
+}
+
+void gim_bus_health(void) {
+  twai_status_info_t s;
+  if (twai_get_status_info(&s) != ESP_OK) return;
+  if (s.state == TWAI_STATE_BUS_OFF) twai_initiate_recovery();   // then it goes STOPPED
+  else if (s.state == TWAI_STATE_STOPPED) twai_start();
+}
+```
+
+### 9.1 Read without enabling
+Send a limp frame while the driver is in rest: upstream answers any frame with its position and does not act on it [S3 main.cpp:79-83]. Use this at boot to learn p0 before FC [inferred; verify on GDJ4].
+
+### 9.2 Enter (jolt-free, position mode)
+1. `gim_limp(g)`; pump 5 ms; record p0 = g->p (driver still in rest).
+2. `gim_special(id, 0xFB)` (position mode); wait 2 ms.
+3. `gim_cmd(id, p0, V_LIM_RUN, 0, 0, I_LIM_RUN)` — a safe command stored BEFORE start [S12 line 9]. V_LIM_RUN e.g. 2 rad/s, I_LIM_RUN e.g. 0.8 A (positive: it is a limit in FB).
+4. `gim_special(id, 0xFC)`; wait 2 ms; send step 3's frame again.
+5. Ramp Kp from 0 to the target over ≈ 0.5 s, p = p0, at ≥ 100 Hz.
+If step 5 does not hold under a push, the stored semantics are not the sibling's: run §9.8.
+
+### 9.3 Limp (output free, angle still read)
+Use **FD** (motor gives no force; replies continue) and keep sending any non-special frame (e.g. the hold frame with Kp = 0) to read the angle [S12 line 11; S3 main.cpp:79-83]. A Kp = Kd = t = 0 frame in motor mode is NOT reliably limp on GDJ4: in FB/FA a speed loop may still run (felt "heavy" on Oct 28) [§7.9; inferred]. Re-enter with §9.2.
+
+### 9.4 Hold (FB)
+`gim_cmd(id, p_hold, V_LIM_RUN, Kp, Kd, I_CAP)` every 5–10 ms. In FB the t field is the current cap: this replaces the host-side lead clamp (`Kp·lead ≤ cap`) of the bench firmware [S12 line 93; inferred]. Start Kp 5–10, Kd 0.1–0.3 (codes ≈ 41–82 and 82–246). RS485 `l` stays the hard ceiling.
+
+### 9.5 Move
+FB: either send the final target with v = the speed limit (driver plans the move), or stream a host trajectory p(t) with v = a limit slightly above the trajectory speed; t = current cap; at ≥ 100 Hz [S12 lines 92-100; inferred].
+Plain MIT (if §9.8 shows Custom/stored mode is MIT): p_des(t), v_des(t) = dp/dt, Kp, Kd, t = feed-forward; with v_des = 0 the Kd term brakes every move [S3 foc.cpp:223].
+
+### 9.6 Zero
+Keep the zero on the host: `zero = p_at_boot` (or at the index sensor), work in `p − zero`. If FE is used: send it only after FD (disabled), it clears the multi-turn count and is lost at power-off [S12 line 19; S1 p.15 "temp"].
+
+### 9.7 Recover
+| event | detection | action |
+|---|---|---|
+| CAN timeout (host gap > t) | host knows its own gap (time since last send) | assume rest: redo §9.2 (limp, FC, limp at p_now, ramp Kp). Harmless if the driver stayed in motor mode (mbed) [S3; S1 p.10] |
+| bus-off | `twai_get_status_info` state | `gim_bus_health()` every 100 ms |
+| driver silent | no reply > 50 ms after a send | ALERT; keep sending limp/hold frames |
+| **driver reset (supply dip)** | replies continue but: position jumps (> 5° between replies at low speed), or |i| < 0.05 A while Kp·|error| > 0.5 A for > 200 ms | treat as rest: the angle reference is lost; FC + §9.2 enter at the current position; re-home before resuming choreography [inferred] |
+| FC while already in motor mode | — | upstream re-runs enter_torque_mode (integrators reset, ~1 cycle glitch); acceptable for recovery, avoid as a heartbeat [S3 main.cpp:200-204] |
+
+### 9.8 Bench test ladder (to settle §10 Q1–Q3, one motor, no load)
+Change one variable at a time. Both motors first at the same t (the right motor is still at 200).
+B. **Brake discriminator (cheap, hand feel):** FC + limp frames (Kp = Kd = 0, v = 0, t = 0) at 50 Hz; turn the output by hand with t = 0 (none), then with t = 200. Heavy only at 200 → the timeout action is a brake/freeze.
+A. **Mode semantics:** t = 0 or 8000; FD; FB; frame (p = now + 0.5 rad, v = 3 rad/s, Kp 10, Kd 0.3, t = +1.0 A); FC; repeat at 100 Hz. Moves → sibling semantics. Then p = now − 0.5 rad with t = +1.0 A: moves → limits are magnitudes; stalls → signed (send t with the sign of the move). Then FD; F9; FC; frame (Kp = Kd = 0, t = +0.05…0.1 A): an unloaded GIM4305 accelerates toward ~250 output rpm at 15 V even at small current — keep FD ready. Then FA + (v = 2 rad/s, t = +0.5 A) → turns at ≈ 2 rad/s.
+Note: re-testing with v = 0 and t = 0 at t = 8000 proves nothing about either hypothesis.
+0. Timeout behaviour (left motor, now t = 8000): enter, hold at Kp 10 at 100 Hz, push it to feel the hold; stop sending for 1 s; resume the same hold frames WITHOUT FC. Holds again → mbed behaviour (gains zeroed, motor mode kept). Stays limp until FC → timeout exits to rest. Then press Enter on RS485: menu prints → driver is in rest.
+1. t = 0 on the motor; FC; hold frames Kp 10, Kd 0.2, v 0 at 100 Hz; command +20°. Moves → the timeout was the blocker.
+2. Same with t = 8000 and frames every ≤ 20 ms. Moves → confirms cycles ≫ ms.
+3. Repeat 1 with v = 0, t = 0 vs v = 3, t = +1 A: isolates the mode semantics from the timeout.
+4. FD; F9; FC; frame Kp = Kd = 0, t = +0.3 A. Spins → torque mode obeys t. Then FA + v = 2 rad/s, Kp = Kd = 0. Then FB.
+5. Menu `p` → `t` (Custom) if accepted, then step 1 again: tests "Custom = MIT".
+6. Log every frame on the wire (ID, 8 bytes, ms) beside every reply during each step.
+
+## 10. Open questions (ranked)
+
+1. **Which of two live causes stopped the motion — or both?** (a) mode semantics: in FB v = max speed and t = max current, and the bench sent v = 0, t = 0 [S12 lines 92-95]; (b) the 200-cycle timeout: ≤ 5–10 ms of control per 20 ms frame, then gains zeroed, exit to rest, or a brake. (b)-as-brake also explains the "heavy" feel; (a) does not. Tests: §9.8 B, then A, then 0.
+2. **What does the GDJ4 timeout do, and at what loop rate?** Unit = cycles (upstream + menu label). Action: gains → 0 and stay (upstream mbed), frozen PWM (2020–23 port), or "stop the motor" (Steadywin; rest or brake). Rate: set t = 4000, stop sending, time the hold: 100 ms ⇒ 40 kHz, 200 ms ⇒ 20 kHz.
+3. **Did the 2025 GIM4310 really move with t = 0 frames** (position v = ±20, Kp 100, Kd 5; speed-only after FA)? If yes, its firmware/mode semantics differ from the sibling's; read its menu version and ask Edson what he saw.
+4. Does FB map to menu Position or Pos-3loop; do F9/FA/FB persist across FD/FC and power cycles; which mode is stored on each unit?
+5. Kp/Kd units on GDJ4 (A/rad vs N·m/rad vs raw codes): Kp 5, error 0.1 rad against a spring scale, read reply current.
+6. Is the reply sent in rest; does FE work only when disabled and stay RAM-only?
+7. Why `b` = 500 on the left unit and 1000 on others?
+8. Out-of-range reply: clamp to 0x0000/0xFFFF (sibling) or wrap (upstream)? Full scale 6.25·Pmax rad vs 2π·Pmax rad (measure a full output turn; also the 84° vs 90°).
+9. Driver boot time and state after a supply dip; "Fault" printed on RS485 after bad frames?
+10. Does the driver carry a CAN terminator? (120 Ω across CAN_H–CAN_L of a bare, unpowered driver.)

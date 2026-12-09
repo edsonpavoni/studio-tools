@@ -1,0 +1,145 @@
+{
+ "id": "cable-output-n10-2rows",
+ "name": "Cable output cap, 10 pins, 2 rows (printed)",
+ "search": "",
+ "photos": [],
+ "pinout": [],
+ "links": [],
+ "facts": [
+  [
+   "what",
+   "printed cap over 10 directly soldered cables: the cable ends rise through 10 holes (0.9, ring 2.0, pitch 3.2) and are soldered on the top copper; the cap holds them under the board"
+  ],
+  [
+   "size",
+   "21.6 x 6.8, hangs 2.8 under the board; 2 pegs 18.2 apart (hole 1.7)"
+  ],
+  [
+   "rule",
+   "library/cable-output/rule.json: the size follows the pin count (trilha proposal, cravado designs the real part)"
+  ]
+ ],
+ "identity": {
+  "maker": "ours (cravado to design)",
+  "mpn": null,
+  "lcsc": null,
+  "variant": "n=10, rows=2",
+  "match": {
+   "mpn": [],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "_model": "real model from cravado (manifest cable-output-2x5.stl): by design. SOFT beam",
+ "box": {
+  "w": {
+   "v": 21.6,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  },
+  "h": {
+   "v": 6.8,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  },
+  "z": {
+   "v": 2.8,
+   "src": "rule",
+   "who": "trilha",
+   "at": "2026-11-05"
+  }
+ },
+ "model": {
+  "rank": "maker",
+  "source": "cravado (studio/cravado/projects/cable-output/caps/cable-output-2x5.stl, manifest stamp 8cb4ef036ac4), copied into the library",
+  "url": "file://///Users/edsonpavoni/Library/CloudStorage/Dropbox/0000%20AI/studio/trilha/library/cable-output-n10-2rows/cap.stl",
+  "file": "cap.stl",
+  "licence": "ours",
+  "redistribute": true,
+  "fetched": "2026-11-05",
+  "color": "#d8d8d0",
+  "bbox_mm": [
+   21.6,
+   6.8,
+   5.2
+  ],
+  "checked_against": {
+   "photo": null,
+   "by": "cravado (its own model of its own part)",
+   "at": "2026-11-05",
+   "verdict": "by design, never printed",
+   "simplified": "none: the part as cravado prints it"
+  },
+  "cad": {
+   "model_board_normal_direction": "z+",
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "_rotation": "as library/hubcap-gambiarra: cravado's frame has the body BELOW z 0 (board underside) and the pegs up; turned 180 about y here (a rotation, not a mirror)",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "_origin": "source coords of the footprint centre at the board underside (z 0); u = row axis, v across",
+   "pins": {
+    "pin1": [
+     -6.4,
+     1.6,
+     0
+    ],
+    "pin2": [
+     -3.2,
+     1.6,
+     0
+    ],
+    "pin3": [
+     0.0,
+     1.6,
+     0
+    ],
+    "pin4": [
+     3.2,
+     1.6,
+     0
+    ],
+    "pin5": [
+     6.4,
+     1.6,
+     0
+    ],
+    "pin6": [
+     -6.4,
+     -1.6,
+     0
+    ],
+    "pin7": [
+     -3.2,
+     -1.6,
+     0
+    ],
+    "pin8": [
+     0.0,
+     -1.6,
+     0
+    ],
+    "pin9": [
+     3.2,
+     -1.6,
+     0
+    ],
+    "pin10": [
+     6.4,
+     -1.6,
+     0
+    ]
+   },
+   "_pins": "the cable (wire) holes, not leads; pegs are unplated holes"
+  }
+ }
+}

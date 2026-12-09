@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-kind="reading" data-face="sol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge request · trilha-versions into studio/trilha
+(2026-11-05)</title>
+<link rel="stylesheet" href="studio.css">
+<style>
+  /* what is this thing? a page of the studio's papers, rendered from markdown by studio/jeitinho/render.py. reading · sol. */
+  main img{max-width:100%;height:auto;display:block;margin:14px 0}
+  main figure{margin:14px 0} main figcaption{font-size:var(--fs-label);color:var(--quiet);margin-top:4px}
+  main ul,main ol{padding-left:22px}
+  main input[type=checkbox]{accent-color:var(--fg);margin-right:6px}
+  main h1 a,main h2 a,main h3 a{color:inherit;border:0}
+  .foot{font:var(--fs-label) var(--mono);letter-spacing:.06em;color:var(--faint);margin-top:70px}
+</style>
+</head>
+<body>
+<main>
+<h1
+id="merge-request--trilha-versions-into-studiotrilha-2026-11-05">Merge
+request · trilha-versions into studio/trilha (2026-11-05)</h1>
+<p>For the session that merges. Edson approved the look and the
+behaviour; he has seen it work on a scratch board.</p>
+<p><strong>What it is.</strong> Versions of a board. <strong>A version
+is ONE FILE: <code>vN.NN.trilha</code>, a zip container</strong>
+(Edson's decision, 2026-11-05: "each version of each project has its own
+.trilha file"). It holds <code>circuit.json</code> (its own parts and
+nets), <code>board.handroute</code> (its drawing),
+<code>envelope.json</code>, <code>ghost.json</code> and
+<code>meta.json</code> (id, title, parent, date, file times), so an idea
+like "drop this capacitor, move that hub" is a version of its own, and
+pointing at the file points at everything that version needs. The page
+shows <code>v2.10 ▾</code> top-left; tapping it drops the list
+(cravado's numbering: v3.20, minors in steps of 10). Tapping a row views
+that version read-only; <code>make current</code> makes it the working
+one; <code>+ minor</code> / <code>+ major</code> fork from what is
+viewed.</p>
+<p><strong>Why (Edson's intention, the part that matters).</strong> When
+a session is working on a PCB in trilha and Edson says "what if we move
+this and drop that", the session makes a <strong>version</strong> of the
+idea and shows it to him as fast as it can. Versions are how we look at
+new possible ideas while designing a PCB. The session's door is
+<code>tools/version.py</code> (below); Edson's page follows a version
+made or switched by a session within 3 seconds, no refresh.</p>
+<h2 id="where-things-are">Where things are</h2>
+<ul>
+<li>Fork: <code>studio/trilha-versions</code> (dev server :8491, scratch
+board <code>sandbox/ss-gambiarra</code>, <code>current-board</code>
+points at it). <code>FORK.md</code> lists the changes file by file. Live
+trilha (:8481) was never touched by the fork.</li>
+<li>Live trilha's <code>server.py</code> and <code>ui.html</code> were
+<strong>not changed</strong> since the fork (live mtimes Nov 4 09:25 /
+08:39; the only differences from the fork are this feature's).
+<code>search.py</code>, <code>README.md</code>, <code>archive/</code>
+and <code>docs/cable-output.md</code> differ because of live's own later
+work (stage5, cable output): <strong>do not copy those from the
+fork.</strong></li>
+</ul>
+<h2 id="merge-copy-these-nothing-else">Merge (copy these, nothing
+else)</h2>
+<table>
+<thead>
+<tr>
+<th>from <code>trilha-versions</code></th>
+<th>to <code>trilha</code></th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>versions.py</code></td>
+<td>same</td>
+<td>new. The storage (docstring explains the rules)</td>
+</tr>
+<tr>
+<td><code>tools/version.py</code></td>
+<td>same</td>
+<td>new. The session door, stdlib only</td>
+</tr>
+<tr>
+<td><code>tests/test_versions.py</code></td>
+<td>same</td>
+<td>new. 20 tests, own scratch copy of
+<code>sandbox/ss-gambiarra</code>, own port</td>
+</tr>
+<tr>
+<td><code>server.py</code></td>
+<td>same</td>
+<td><code>import versions</code>; <code>_save_lock</code> is an RLock;
+<code>current_board()</code> reads a viewed version;
+<code>GET /versions</code>;
+<code>POST /versions/{view,current,new}</code>; 409 on
+<code>/save /autoroute /place /search/start /search/apply</code> while
+viewing; <code>/save</code> re-checks view and a stale page
+(<code>?v=</code>) under the lock and mirrors into the current
+version</td>
+</tr>
+<tr>
+<td><code>ui.html</code></td>
+<td>same</td>
+<td>css <code>#verCss</code>, markup after <code>#toast</code>, script
+<code>#verJs</code>; <code>save()</code> and the pagehide beacon send
+<code>?v=&lt;current&gt;</code></td>
+</tr>
+<tr>
+<td>(add)</td>
+<td><code>README.md</code>, <code>CHANGELOG.md</code></td>
+<td>a short "versions" section and entry; the session protocol
+below</td>
+</tr>
+</tbody>
+</table>
+<p>First check
+<code>diff trilha/server.py trilha-versions/server.py</code> and the
+same for <code>ui.html</code>: if live has changed them since, do a
+3-way merge instead of copying (the hunks are the ones in the
+table).</p>
+<h2 id="how-it-behaves-so-the-merge-can-be-checked">How it behaves (so
+the merge can be checked)</h2>
+<ul>
+<li>Storage: <code>&lt;project folder&gt;/versions/index.json</code> and
+<code>versions/vN.NN.trilha</code> (one zip per version). A viewed
+version is unpacked into the disposable
+<code>versions/.open/vN.NN/</code> because the server reads files; the
+zip is the truth. File mtimes are kept in <code>meta.json</code> and
+restored on unpack (a ghost is fresh only while it matches its
+circuit.json's mtime).</li>
+<li>Hand a version around: <code>GET /versions/file?id=v2.10</code>
+downloads it; <code>POST /versions/import</code> (file in the body)
+makes it a new minor and the current version;
+<code>tools/version.py path|export|import</code>. Imports are validated
+(zip, circuit.json and board.handroute JSON, 64 MB cap, only the known
+member names are ever read).</li>
+<li>Folders from the first cut (<code>versions/vN.NN/</code>, or inside
+<code>dist/index/</code>) migrate to <code>.trilha</code> files by
+themselves. The project folder is the one <strong>above</strong>
+<code>dist/</code> (a rebuild may wipe <code>dist/</code>);
+<code>versions.py</code> finds it like <code>project_name()</code> does.
+A first-cut folder inside <code>dist/index/</code> is moved up
+automatically.</li>
+<li>First use on a board makes <strong>v1.00</strong> from the board as
+it is now. Nothing from <code>handroute-history</code> is
+backfilled.</li>
+<li>The files in the board folder stay the working copy of the current
+version. Every switch snapshots the current one first.</li>
+<li>View is global server state (the server reads that version's folder
+for every endpoint, and refuses writes with 409). The page reloads on
+every switch; while viewing, the pen does not draw and nothing saves;
+fingers still pan and zoom.</li>
+<li><strong>Not versioned: the tsx source.</strong> A
+<code>tsci build</code> rewrites the working <code>circuit.json</code>;
+the next switch or <code>new</code> snapshots it into the current
+version. A version's netlist is the <code>circuit.json</code> it holds,
+not the tsx.</li>
+<li>Known, left alone: <code>/autoroute</code>, <code>/place</code>,
+<code>/search/apply</code> save outside the lock (the switch race could
+reach them); <code>parts.glb</code> is not versioned (the 3D bodies
+rebuild when the netlist differs).</li>
+</ul>
+<h2 id="verify-after-merging">Verify after merging</h2>
+<ol type="1">
+<li><code>~/.venvs/trilha/bin/python -m unittest tests.test_versions</code>
+: 20 OK. Then the existing suites (<code>tests/test_server.py</code>
+etc.).</li>
+<li>Restart live trilha through Oraculo (:8481), open a
+<strong>copy</strong> of a board first (not the board Edson is cutting):
+<code>GET /versions</code> makes v1.00,
+<code>tools/version.py new "test"</code> makes v1.10,
+<code>view v1.00</code> shows read-only (409 on <code>/save</code>),
+<code>current v1.10</code>.</li>
+<li>Delete the copy's <code>versions/</code> folder afterwards. Do not
+leave versions on a real board unless Edson asks.</li>
+<li>Edson's board right now (sunrise/sunset gambiarra): do not run
+<code>new</code> on it as a test. Tell him it is ready.</li>
+</ol>
+<h2
+id="the-session-protocol-put-it-in-trilhas-readme-and-in-the-guidance-sessions-read">The
+session protocol (put it in trilha's README and in the guidance sessions
+read)</h2>
+<blockquote>
+<p>When Edson floats an idea for a board in trilha ("what if we…"):</p>
+<ol type="1">
+<li><code>python3 studio/trilha/tools/version.py new "the idea in one line"</code>
+(a new approach: <code>--major</code>). It forks from what he is viewing
+and becomes current.</li>
+<li>Make the change on the working board: the drawing through
+<code>POST /save</code>, or the netlist by editing the source and
+<code>tsci build</code>.</li>
+<li>His page follows by itself. Tell him the version number and what
+changed, one line, with the link
+<code>http://edsons-macbook-pro.local:8481/draw</code>.</li>
+<li>Never edit a <code>versions/</code> folder by hand.
+<code>view</code>/<code>current</code> to move between ideas; never
+delete a version.</li>
+<li>Do not run it on a board unless he is designing it with you; a
+version per idea, not per tweak.</li>
+</ol>
+</blockquote>
+<p>Also worth a memory line for sessions: <em>trilha: Edson's ideas on a
+PCB become versions (tools/version.py), shown fast.</em></p>
+<h2 id="tests-run-before-this-request">Tests run before this
+request</h2>
+<p>20/20 in <code>tests/test_versions.py</code> (an Opus agent wrote
+them and fixed two bugs they found: ghost freshness on switch, a
+save/switch race); then by hand: stale-page save refused with 409, an
+unreadable <code>index.json</code> rebuilt from the folders (the bad one
+kept as <code>index.json.bad</code>), the page following
+<code>version.py view</code> within 3 s, the migration out of
+<code>dist/</code>.</p>
+<p class="foot">MERGE-VERSIONS.md</p>
+</main>
+</body>
+</html>

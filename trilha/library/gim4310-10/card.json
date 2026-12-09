@@ -1,0 +1,82 @@
+{
+ "name": "Steadywin GIM4310-10 (the 2025 motor)",
+ "search": "Steadywin GIM4310 driver",
+ "photos": [
+  {
+   "src": "edson-old-in-hand.jpg",
+   "cap": "Edson, Oct 27 13:50: left, in hand"
+  },
+  {
+   "src": "2025-motor.webp",
+   "cap": "from The Source 2025 folder"
+  },
+  {
+   "src": "2025-image_18.webp",
+   "cap": "from The Source 2025 folder"
+  }
+ ],
+ "pinout": [
+  {
+   "src": "../gim4305-10/driver-drawing.png",
+   "cap": "the same driver family (GDJ4 drawing)"
+  }
+ ],
+ "links": [
+  {
+   "t": "Edson's 2025 CAN code",
+   "url": "http://edsons-macbook-pro.local:8875/trilha/research/0.3/found/2025-steadywin-can/README.html"
+  },
+  {
+   "t": "Steadywin driver manual V1.1 (PDF)",
+   "url": "../gim4305-10/steadywin-driver-manual-v1.1.pdf"
+  }
+ ],
+ "facts": [
+  [
+   "ran on CAN",
+   "Aug 15–26 2025, XIAO ESP32-S3, D6/D7, ID 2"
+  ],
+  [
+   "bought",
+   "2, Apr 2025, $394.40, 'with JZ driver'; one in the studio, one maybe with Nima"
+  ]
+ ],
+ "id": "gim4310-10",
+ "identity": {
+  "maker": "Steadywin",
+  "mpn": "GIM4310-10",
+  "lcsc": null,
+  "variant": "-10 (not the -40)",
+  "match": {
+   "mpn": [
+    "GIM4310-10"
+   ],
+   "lcsc": [],
+   "text": []
+  }
+ },
+ "cravado": null,
+ "model": {
+  "rank": "box"
+ },
+ "box": {
+  "w": {
+   "v": 53,
+   "src": "extrapolated",
+   "confidence": "low",
+   "ref": "GIM4305-10 cravado 53 x 53 (same 43xx housing family)"
+  },
+  "h": {
+   "v": 53,
+   "src": "extrapolated",
+   "confidence": "low",
+   "ref": "as w"
+  },
+  "z": {
+   "v": 39.7,
+   "src": "extrapolated",
+   "confidence": "low",
+   "ref": "GIM4305-10 34.7 + 5 (10 mm stator vs 5): to measure"
+  }
+ }
+}

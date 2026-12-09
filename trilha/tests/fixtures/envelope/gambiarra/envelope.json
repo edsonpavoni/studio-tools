@@ -1,0 +1,44 @@
+{
+ "_": "gambiarra (sunrise-sunset) envelope, 2026-11-04 from LOG.md + placement.json + parts/*.tsx. Proposed: goes to dist/index/envelope.json beside circuit.json once the Trilha session takes it. Frame: design mm, seen from the copper face; bare = the underside where every module hangs.",
+ "schema": "trilha-envelope/envelope@1",
+ "board": "artworks/sunrise-sunset/pcb/gambiarra/dist/index/circuit.json",
+ "gap": 0.5,
+ "face_limits": {
+  "bare": { "z_max": 11.0, "why": "hang room = raise 7 + 4 (Edson 22:02, cravado 22:01)", "src": "LOG 2026-11-03 22:02", "confidence": "high" }
+ },
+ "keepouts": [
+  { "id": "spacer-38-11", "shape": "circle", "x": 38, "y": 11, "r": 4, "face": "bare", "why": "Ø8 printed standoff on the boss, fills the whole hang height", "src": "LOG 2026-11-03 21:55 / 22:12", "confidence": "high" },
+  { "id": "spacer-38--11", "shape": "circle", "x": 38, "y": -11, "r": 4, "face": "bare", "why": "Ø8 standoff", "src": "LOG 2026-11-03 21:55", "confidence": "high" },
+  { "id": "spacer--38-11", "shape": "circle", "x": -38, "y": 11, "r": 4, "face": "bare", "why": "Ø8 standoff", "src": "LOG 2026-11-03 21:55", "confidence": "high" },
+  { "id": "spacer--38--11", "shape": "circle", "x": -38, "y": -11, "r": 4, "face": "bare", "why": "Ø8 standoff", "src": "LOG 2026-11-03 21:55", "confidence": "high" },
+  { "id": "m3head-38-11", "shape": "circle", "x": 38, "y": 11, "r": 2.75, "z": [0, 3.0], "face": "copper", "why": "M3 head on the copper face", "src": "ISO 4762 M3 head Ø5.5 x 3 (assumed: screw type not on file)", "confidence": "assumed" },
+  { "id": "m3head-38--11", "shape": "circle", "x": 38, "y": -11, "r": 2.75, "z": [0, 3.0], "face": "copper", "why": "M3 head", "src": "assumed Ø5.5 x 3", "confidence": "assumed" },
+  { "id": "m3head--38-11", "shape": "circle", "x": -38, "y": 11, "r": 2.75, "z": [0, 3.0], "face": "copper", "why": "M3 head", "src": "assumed Ø5.5 x 3", "confidence": "assumed" },
+  { "id": "m3head--38--11", "shape": "circle", "x": -38, "y": -11, "r": 2.75, "z": [0, 3.0], "face": "copper", "why": "M3 head", "src": "assumed Ø5.5 x 3", "confidence": "assumed" },
+  { "id": "dog-sweep-left", "shape": "ring", "x": -95, "y": 0, "r0": 32.5, "r1": 50, "z": [6.5, null], "face": "copper", "except": ["SW_L", "SW_R"],
+    "why": "the drum's dog sweeps here 7.35 above the board: parts there <= 6.5 tall, except the switches", "src": "LOG 2026-11-03 (outline round 2); cravado's JSON keep_out says r 38-58: OPEN", "confidence": "medium" },
+  { "id": "dog-sweep-right", "shape": "ring", "x": 95, "y": 0, "r0": 32.5, "r1": 50, "z": [6.5, null], "face": "copper", "except": ["SW_L", "SW_R"],
+    "why": "as the left", "src": "as the left", "confidence": "medium" },
+  { "id": "switch-arm-SW_L", "shape": "rect", "owner": "SW_L", "x0": -1.0, "y0": -18, "x1": 6.5, "y1": 18, "face": "copper",
+    "why": "placement.json's sentence 'keep the edge zone x ±40..47.5 free (switch arms)', written when the switch stood at ±41: re-based onto the switch (from 1 mm inboard to 6.5 outboard of its pins, across the board) so it moves with it. SW_L is turned 180, so outboard (-x on the board) is +x local.",
+    "src": "gambiarra/placement.json _ (cravado 21:06); switches now at ±51 (LOG 11-02)", "confidence": "low" },
+  { "id": "switch-arm-SW_R", "shape": "rect", "owner": "SW_R", "x0": -6.5, "y0": -18, "x1": 1.0, "y1": 18, "face": "copper",
+    "why": "as SW_L; SW_R is turned 180 too, so outboard (+x on the board) is -x local",
+    "src": "as SW_L", "confidence": "low" }
+ ],
+ "anchors": [
+  { "part": "U_PD", "kind": "edge", "point": [0, -24.1], "max_mm": 1.0, "why": "PD USB-C at the bottom edge (6 o'clock): the only way in with the disc on", "src": "placement.json, cravado" },
+  { "part": "U1", "kind": "fixed", "why": "placement.json fixed" },
+  { "part": "U_PD", "kind": "fixed", "why": "placement.json fixed" },
+  { "part": "SW_L", "kind": "fixed", "why": "switch at the drum's finger" },
+  { "part": "SW_R", "kind": "fixed", "why": "switch at the drum's finger" },
+  { "part": "HL", "kind": "fixed", "why": "hub cap under the motor cables" },
+  { "part": "HR", "kind": "fixed", "why": "hub cap under the motor cables" }
+ ],
+ "parts": {
+  "HL": { "z": [0, 2.8], "z_src": "hubcap.tsx: cap body 2.8 high", "why": "silkscreen says y ±15.6, the comment says ±13.55: silkscreen used (the larger), OPEN", "confidence": "medium" },
+  "HR": { "z": [0, 2.8], "z_src": "hubcap.tsx: cap body 2.8 high", "why": "as HL", "confidence": "medium" },
+  "SW_L": { "outside_ok_mm": 0.5, "why": "the outer corner hangs 0.4 past the notch edge; it stands on its pins, harmless", "src": "LOG 2026-11-03 outline round 2" },
+  "SW_R": { "outside_ok_mm": 0.5, "why": "as SW_L", "src": "LOG 2026-11-03 outline round 2" }
+ }
+}
