@@ -1,3 +1,79 @@
+# ── PUBLIC REPO (github.com/edsonpavoni/studio-tools). Allow-list: only the folders named here are published. ──
+# A new tool stays private until it gets a "!/name/" line here (and its private data is ignored below).
+/*
+!/.gitignore
+!/README.md
+!/FOR-YOUR-AI.md
+!/LICENSE
+!/studio.css
+!/PT-Transcriber/
+!/heic2jpg/
+!/rascunho/
+!/trilha/
+!/raio/
+!/dtmf/
+!/cravado/
+!/biscoito/
+!/borogodo/
+!/capitu/
+# clarisse held back 2026-12-09: the book's titles and the editors' house prompt are written into its code
+!/deixa/
+!/estalo/
+!/jeitinho/
+!/oraculo/
+!/voice/
+!/voice-fast/
+!/equipment/
+/equipment/*
+!/equipment/tools/
+/equipment/tools/p2s/slices/
+/equipment/tools/p2s/snaps/
+/equipment/tools/p2s/dfm/*/
+!/equipment/tools/p2s/dfm/ninhada/
+
+# ── never, anywhere: keys, certificates, secrets, licensed fonts, backups, generated junk ──
+certs/
+*.pem
+*.key
+*.p12
+.env
+*.env
+fonts/
+*.otf
+*.ttf
+*.woff
+*.woff2
+*.bak*
+*.pre-*
+*.log
+node_modules/
+venv/
+.venv/
+
+# ── media is data, not code: photos, audio, video, prints. Icons and sigils are the exception. ──
+*.jpg
+*.jpeg
+*.JPG
+*.heic
+*.HEIC
+*.mp4
+*.mov
+*.MOV
+*.m4a
+*.mp3
+*.wav
+*.webm
+*.stl
+*.3mf
+*.gcode
+*.step
+*.STEP
+*.pdf
+*.png
+!icon-*.png
+!sigil.png
+!oraculo/icons/*.png
+
 # Transcripts, caches, and hand-verification notes contain private
 # conversations. They never leave the machine that made them.
 PT-Transcriber/transcripts/
@@ -68,3 +144,85 @@ raio/lmc/*.cor
 dtmf/inbox/
 dtmf/certs/
 dtmf/README.html
+dtmf/library/
+
+# ── 2026-12-09 publish for Dennis: each tool's private data (the code goes public, what it holds does not) ──
+# drawing tools (rascunho and its copy inside cravado): drawings, inbox, replies
+**/inbox/
+**/sheets/
+**/replies/
+**/graphite/reference/
+# runner logs and session state
+**/.runner/
+**/old/
+# borogodo: the applicant profile (personal), every run, the seen-state, the scouting + triage of real calls
+borogodo/PROFILE.md
+borogodo/runs/
+borogodo/state/
+borogodo/scouting/
+borogodo/triage/
+borogodo/runs-overview.html
+borogodo/launchd/old/
+# biscoito: ratings and selections of the works' photos
+biscoito/state*.json
+biscoito/exports/
+# cravado: artwork parts and the projects list; studio parts (bought motors, bearings) stay, they are public datasheets
+cravado/projects/
+cravado/projects.json
+cravado/archive/
+# clarisse: the book (narration, outline, manuscript) is private
+clarisse/narration/
+clarisse/outline.json
+clarisse/manuscript/
+clarisse/chapters/
+# deixa: the scripts, the takes and their reviews
+deixa/takes/
+deixa/scripts/
+deixa/reviews/
+# estalo: the catalog of unmade artworks
+estalo/backup/
+estalo/ideas*.json
+estalo/*.md
+!estalo/README.md
+# oraculo: Edson's own today/sprint list and the strays ledger
+oraculo/NEXT.*
+oraculo/next.json
+oraculo/strays-ledger.json
+# voice: the reference script for the cloned voice, voice samples
+voice/oracle/
+voice-fast/samples/
+# raio: real jobs and the recipe library
+raio/job/inbox/
+raio/recipes/
+# trilha: the artwork boards (sunrise/sunset), the project list, archives, a GPL binary (fetch it from its source)
+trilha/sandbox/
+trilha/projects.json
+trilha/asks.json
+trilha/archive/
+trilha/tools/fastroute-*/fastroute
+# forno: the printer's live state and history
+equipment/tools/p2s/board/*.json
+equipment/tools/p2s/result.json
+equipment/tools/p2s/HANDOFF.md
+
+# third-party reference pictures used for study
+**/refs/
+*.webp
+*.gif
+*.rtf
+# private research: trilha 0.3 archaeology (clients, session transcripts, the studio's projects), connector prompt (address)
+trilha/research/0.3/
+trilha/research/connectors/PROMPT-*
+# jeitinho motion studies: the OKR study and the grant mock hold real data
+jeitinho/research/motion/studies/prumo/
+jeitinho/research/motion/studies/borogodo/mock.json
+# borogodo: the watched calls are Edson's own targets (sources.yaml, the listing pages, stays)
+borogodo/watch.yaml
+# third-party documents extracted to text (Apple accessory guidelines, vendor datasheets)
+cravado/parts/*/drawings/*.txt
+# capitu: the registry of the artworks' sims (names, paths); trilha: routing results on the sunrise/sunset boards
+capitu/sims.json
+trilha/research/fastroute/results/ss-*
+# deixa: the brief and the first page carry the script's text
+deixa/BRIEF.*
+deixa/research/
