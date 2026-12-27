@@ -162,7 +162,6 @@ One folder per tool, each with its own README covering: what it is for, how to r
 | Bambu P2S printing (`studio/equipment/` tool) | `studio/equipment/tools/p2s/` | none (CLI `p2s.py` + `/print`) | none · printer 192.168.204.181 (8883 MQTT, 990 FTPS, 322 camera) |
 | rascunho, iPad graphite → Claude Code (`studio/` tool) | `studio/rascunho/` | http://localhost:8880 | 8880 page + API (always on via `studio/ipad`; iPad: `http://edsons-macbook-pro.local:8880`) |
 | iPad tools hub + runner (`studio/` tool) | `studio/ipad/` | http://localhost:8888 | 8888 hub · runs rascunho 8880 and trilha 8481 from login (`install.sh`, LaunchAgent) |
-| Orbital Temple, 12 artists deck v2 (Oct 16) | `artworks/orbital-temple/orbital-temple-chapel/deck/v2-2026-10-16/` | http://localhost:8816 | 8816 6-page deck (`index.html`) → PDF `Orbital-Temple-12-Artists-v2-2026-10-16.pdf` (`serve.sh`) |
 | Failing Spectacularly study (report + notes) | `artworks/_studies/failing-spectacularly/tools/` | http://localhost:8840/tools/ | 8840 hub, pandoc-rendered pages (`serve.sh`) |
 | Brazil Vegan Core deck (Vegan Trouble NY dinner) | `commercial/vegan-trouble/ny-event-oct-2026/presentation/` | http://127.0.0.1:8812 | 8812 deck · `/?presenter` notes + timer (`serve.sh`) |
 | Vegan Trouble website draft (home + Brazil × US report) | `commercial/vegan-trouble/website/` | http://127.0.0.1:8813 | 8813 static (`serve.sh`) |
