@@ -41,8 +41,8 @@ camera grant for it.</li>
 <li><strong>ClaudeShot is retired</strong> (2026-10-22 17:15: agent
 unloaded, plist in <code>~/Library/LaunchAgents/retired/</code>, source
 and app kept). Buggy; to be built better later, inside Oraculo.</li>
-<li><strong>Commercial work is out</strong>: the Felix flasher keeps its
-own agent and is never mentioned by Oraculo.</li>
+<li><strong>Commercial work is out</strong>: commercial tools keep their
+own agents and are never mentioned by Oraculo.</li>
 <li><strong>UI first.</strong> The menu bar is being built as a
 prototype that reads the live states and opens pages
 (<code>studio/oraculo/</code>, <code>./build.sh</code>). The runner
@@ -99,14 +99,6 @@ session's socket</td>
 <td><code>studio/claude-shot/</code></td>
 <td>nothing</td>
 <td>screen recording, accessibility, Dropbox</td>
-</tr>
-<tr>
-<td><code>art.edsonpavoni.felix-flasher</code></td>
-<td>Felix Factory flasher, 127.0.0.1:8478, own python +
-teensy_loader_cli</td>
-<td><code>commercial/felix/factory/flasher/</code></td>
-<td>nothing</td>
-<td>USB serial</td>
 </tr>
 <tr>
 <td><code>com.pavoni.borogodo</code></td>
@@ -218,9 +210,6 @@ session that leaves a server behind is seen. Nothing kills a stray; it
 is only shown.</p>
 <p><strong>Stays separate, on purpose:</strong></p>
 <ul>
-<li><code>felix-flasher</code>: client work (commercial/felix), ships to
-the factory, its own python. Only renamed to the one label scheme if we
-touch it at all.</li>
 <li><code>borogodo</code> Monday crawl: a calendar job, not a resident.
 Keeps its plist; later it can become a <code>"schedule"</code> kind in
 tools.json if the supervisor grows a clock, not before.</li>
@@ -297,7 +286,7 @@ memory.</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Relabel felix-flasher and borogodo to the one scheme (plists
+<td>Relabel borogodo to the one scheme (plists
 only).</td>
 <td>none</td>
 <td>—</td>

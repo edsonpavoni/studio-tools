@@ -63,8 +63,8 @@ evidence reports. Rendered at http://localhost:8875/trilha/research/0.3/README.h
   B6 with raio, or ordered from JLCPCB and the like). The flow is fluid: dream → small
   gambiarra → update the dream → profissa → a problem → a little gambiarra → update
   the dream → a new board.
-- **Pente fino**: assisted probing of a board to find and solve problems; the Felix
-  systematic test (before and after a board is closed and goes to a collector) is the
+- **Pente fino**: assisted probing of a board to find and solve problems; a systematic
+  test (before and after a board is closed and goes to a client) is the
   prior art in the studio.
 - **Simulation of the whole system**, Bret Victor style: see a system to understand it
   (would have helped the OW calibration).

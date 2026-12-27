@@ -157,7 +157,6 @@ One folder per tool, each with its own README covering: what it is for, how to r
 | First Witness series | `artworks/orbital-witnesses/tools/` | http://localhost:8777 | 8777 hub · 8788 base (8787 retired Sep 27, fleet_page.py deleted — base page replaces it) |
 | Orbital Temple launch | `exhibitions/birth-of-a-temple/tools/` | http://127.0.0.1:8791 | 8791 hub + run of show |
 | Instrument (AV Theremin) | `studio/instrument/tools/` | http://127.0.0.1:8795 | 8795 settings over USB (Source page, no WiFi) |
-| Felix (Brian, commercial) | `commercial/felix/tools/` | http://127.0.0.1:8480 | 8480 hub + feel test · 8478 Felix Flasher (LaunchAgent) |
 | Photo Picker (cross-project, `studio/` tool) | `studio/photo-picker/` | http://127.0.0.1:8801 | 8801 grid + API (`serve.sh`) |
 | 2026 OKRs glance (`system/` tool) | `system/plans/tools/` | http://localhost:8810 | 8810 page + `okrs.json` (`serve.sh`) |
 | Bambu P2S printing (`studio/equipment/` tool) | `studio/equipment/tools/p2s/` | none (CLI `p2s.py` + `/print`) | none · printer 192.168.204.181 (8883 MQTT, 990 FTPS, 322 camera) |
@@ -169,4 +168,4 @@ One folder per tool, each with its own README covering: what it is for, how to r
 | Vegan Trouble website draft (home + Brazil × US report) | `commercial/vegan-trouble/website/` | http://127.0.0.1:8813 | 8813 static (`serve.sh`) |
 | Sunrise/Sunset (ribbon simulator v1 + v2 no-crossing, progress pages) | `artworks/sunrise-sunset/tools/` | http://localhost:8822/tools/ | 8822 static, rooted at `artworks/sunrise-sunset/` (`serve.sh`) |
 
-**Ports in use (pick a free one for a new project):** 8765 av-studio · 8777 / 8788 First Witness · 8791 Orbital Temple launch · 8795 Instrument · 8480 Felix tools · 8478 Felix Flasher · 8801 Photo Picker · 8802 grantHunter · 8812 Brazil Vegan Core deck · 8813 Vegan Trouble website · 8840 Failing Spectacularly study · 8850 Grants files (`proposals/grants/tools/serve.sh`) · 8880 rascunho · 8481 trilha · 8888 iPad hub (`studio/ipad`).
+**Ports in use (pick a free one for a new project):** 8765 av-studio · 8777 / 8788 First Witness · 8791 Orbital Temple launch · 8795 Instrument · 8801 Photo Picker · 8802 grantHunter · 8812 Brazil Vegan Core deck · 8813 Vegan Trouble website · 8840 Failing Spectacularly study · 8850 Grants files (`proposals/grants/tools/serve.sh`) · 8880 rascunho · 8481 trilha · 8888 iPad hub (`studio/ipad`).

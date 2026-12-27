@@ -638,7 +638,7 @@ per stray, <code>"bind": "all" | "local"</code> and
 <code>bind</code> is on every tool entry, and the wall links a service
 only when it can be reached (Voicebox stays on <code>127.0.0.1</code> on
 purpose: "mac only"). A server from outside <code>0000 AI</code>
-(FelixFlasher, Superset, Dropbox) is not a stray and is never
+(Superset, Dropbox) is not a stray and is never
 bridged.</p>
 <p>Order, since 2026-10-24 (Edson): the strays are newest first, on the
 slip's tools and on <code>wall.html</code>. Each stray in
@@ -658,7 +658,7 @@ Amphetamine › untick <em>Allow closed-display sleep</em>).</p>
 <h2 id="checks">Checks</h2>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8888/status <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-40</span>     <span class="co"># access ok? every entry up?</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">launchctl</span> list <span class="kw">|</span> <span class="fu">grep</span> edsonpavoni                                     <span class="co"># oraculo, borogodo (Monday), felix-flasher (commercial, separate)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">launchctl</span> list <span class="kw">|</span> <span class="fu">grep</span> edsonpavoni                                     <span class="co"># oraculo, borogodo (Monday)</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> ~/Library/Logs/oraculo/oraculo.log ~/Library/Logs/oraculo/runner.log</span></code></pre></div>
 <h2 id="next">Next</h2>
 <ul>

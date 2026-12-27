@@ -188,7 +188,7 @@ Order, since 2026-10-24 (Edson): the ledger is newest first, by `first_seen`, ea
 
 ## The strays, from the iPad (2026-10-23)
 
-A stray is a server a session left running inside `0000 AI` that is not in `tools.json` (a `serve.sh`, a `python -m http.server`). The wall lists them under the plaques, and since 2026-10-23 every one of them is a link. Most of them listen on `127.0.0.1` only, which the iPad cannot reach; for those the runner opens a **bridge**: it listens on the Mac's own Wi-Fi address at the *same* port and copies the bytes both ways to `127.0.0.1:<port>`. So `http://edsons-macbook-pro.local:8822/` on the iPad is `http://localhost:8822/` on the Mac, byte for byte: same paths, same assets, no rewriting, nothing for the session to change. A bridge opens within 30 s of the stray appearing and closes when it goes (or when the stray is stopped from the wall). `/status` says, per stray, `"bind": "all" | "local"` and `"reach": "direct" | "bridge" | "none"`; the same `bind` is on every tool entry, and the wall links a service only when it can be reached (Voicebox stays on `127.0.0.1` on purpose: "mac only"). A server from outside `0000 AI` (FelixFlasher, Superset, Dropbox) is not a stray and is never bridged.
+A stray is a server a session left running inside `0000 AI` that is not in `tools.json` (a `serve.sh`, a `python -m http.server`). The wall lists them under the plaques, and since 2026-10-23 every one of them is a link. Most of them listen on `127.0.0.1` only, which the iPad cannot reach; for those the runner opens a **bridge**: it listens on the Mac's own Wi-Fi address at the *same* port and copies the bytes both ways to `127.0.0.1:<port>`. So `http://edsons-macbook-pro.local:8822/` on the iPad is `http://localhost:8822/` on the Mac, byte for byte: same paths, same assets, no rewriting, nothing for the session to change. A bridge opens within 30 s of the stray appearing and closes when it goes (or when the stray is stopped from the wall). `/status` says, per stray, `"bind": "all" | "local"` and `"reach": "direct" | "bridge" | "none"`; the same `bind` is on every tool entry, and the wall links a service only when it can be reached (Voicebox stays on `127.0.0.1` on purpose: "mac only"). A server from outside `0000 AI` (Superset, Dropbox) is not a stray and is never bridged.
 
 Order, since 2026-10-24 (Edson): the strays are newest first, on the slip's tools and on `wall.html`. Each stray in `/status` carries `since`, its process start time (`ps -o lstart`; the ledger's `first_seen` when ps gives none), shown in mono beside it ("17:02" today, "Oct 23" otherwise); a group with no server takes the time of its newest handed link. The plaques keep `tools.json`'s order.
 
@@ -200,7 +200,7 @@ Every page serves on `0.0.0.0`, so the iPad reaches it at `http://edsons-macbook
 
 ```bash
 curl -s localhost:8888/status | python3 -m json.tool | head -40     # access ok? every entry up?
-launchctl list | grep edsonpavoni                                     # oraculo, felix-flasher (commercial, separate); borogodo's Monday is her clock now
+launchctl list | grep edsonpavoni                                     # oraculo; borogodo's Monday is her clock now
 cat ~/Library/Logs/oraculo/schedules.json                             # when each job on the clock last started
 tail -f ~/Library/Logs/oraculo/oraculo.log ~/Library/Logs/oraculo/runner.log
 ```

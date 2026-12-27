@@ -9,7 +9,7 @@
 - **Any tool that needs something from the OS** (a permission, a device, a hotkey) adds itself to Oraculo instead of becoming its own app. She holds the keys.
 - **OracleEars becomes a feature of Oraculo.** **RaioEye becomes a feature of Raio**: the camera page and `cam.py serve` belong to raio's entry; Oraculo only holds the camera grant for it.
 - **ClaudeShot is retired** (2026-10-22 17:15: agent unloaded, plist in `~/Library/LaunchAgents/retired/`, source and app kept). Buggy; to be built better later, inside Oraculo.
-- **Commercial work is out**: the Felix flasher keeps its own agent and is never mentioned by Oraculo.
+- **Commercial work is out**: commercial tools keep their own agents and are never mentioned by Oraculo.
 - **UI first.** The menu bar is being built as a prototype that reads the live states and opens pages (`studio/oraculo/`, `./build.sh`). The runner merge, the ears and the installer come once the UI is right.
 
 ## 1. What runs in the background today
@@ -23,7 +23,6 @@
 | `com.edsonpavoni.raio-eye` | RaioEye.app: owns the camera, runs `cam.py serve` :8878 | `studio/raio/cam/` | 👁 eye in the menu bar (not visible in this morning's shot) | camera |
 | `com.edsonpavoni.voicebox-server` | Voicebox TTS, third-party binary, 127.0.0.1:17493 | `/Applications/Voicebox.app` | nothing | none |
 | `art.edsonpavoni.claude-shot` | ClaudeShot.app: Ctrl+Opt+Cmd+4 → PNG into shots/, path pasted | `studio/claude-shot/` | nothing | screen recording, accessibility, Dropbox |
-| `art.edsonpavoni.felix-flasher` | Felix Factory flasher, 127.0.0.1:8478, own python + teensy_loader_cli | `commercial/felix/factory/flasher/` | nothing | USB serial |
 | `com.pavoni.borogodo` | Monday 07:00 crawl (calendar job, not resident) | `studio/borogodo/` | nothing | — |
 
 ### Under the runner (tools.json, all up as of 09:32)
@@ -81,7 +80,6 @@ Why this shape and not one big binary: the Swift part stays a thin, rarely recom
 **Hub (8888):** gains the services row and a "strays" row: any listening port whose process runs from inside `0000 AI` and is not in tools.json, with its folder, so a session that leaves a server behind is seen. Nothing kills a stray; it is only shown.
 
 **Stays separate, on purpose:**
-- `felix-flasher`: client work (commercial/felix), ships to the factory, its own python. Only renamed to the one label scheme if we touch it at all.
 - `borogodo` Monday crawl: a calendar job, not a resident. Keeps its plist; later it can become a `"schedule"` kind in tools.json if the supervisor grows a clock, not before.
 - Voicebox app itself: third party; only its server moves under the runner.
 
@@ -100,6 +98,6 @@ Why this shape and not one big binary: the Swift part stays a thin, rarely recom
 | 2 | Merge the Swift: one `<Name>.swift` = stub + ears + shot + eye-state + the one menu. Build to a scratch bundle, run by hand beside the old agents on a different label, check: hotkey, press, tint, menu. | medium: five permissions prompt at once, each needs Allow | all five grants show in Privacy & Security for the new bundle |
 | 3 | One `install.sh`: builds, writes the one plist, boots out the four old agents, deletes their bundles, loads the new one. Keep `--uninstall` and a `--rollback` that reinstalls the four old agents from their `install.sh` files. | medium: a bad morning if the merged app crashes; KeepAlive restarts it in 5 s, servers reattach as "external" until the next free port | `launchctl list` shows one `art.edsonpavoni.*` resident, ears and shot work, hub answers |
 | 4 | Move logs, rename the folder, update READMEs, `/tools`, memory. | low | no doc points to iPadTools / OracleEars / RaioEye / ClaudeShot |
-| 5 | Relabel felix-flasher and borogodo to the one scheme (plists only). | none | — |
+| 5 | Relabel borogodo to the one scheme (plists only). | none | — |
 
 Rollback at any step before 4: the four old `install.sh` scripts still exist and rebuild everything in a minute (grants re-asked).

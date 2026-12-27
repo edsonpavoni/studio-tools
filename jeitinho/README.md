@@ -27,7 +27,7 @@ A session loads the `jeitinho` skill before writing any tool page. It asks the n
 | skill | what a session reads before writing a page | `.claude/skills/jeitinho/SKILL.md` |
 
 ## Scope
-jeitinho is for the studio's own tools: `studio/`, `system/`, the tools of the artworks. **Commercial projects (`commercial/`) do not follow it** (Edson, 2026-10-21 00:50): a client's tool has the client's face. Felix was put on jeitinho by mistake that night and taken off again.
+jeitinho is for the studio's own tools: `studio/`, `system/`, the tools of the artworks. **Commercial projects (`commercial/`) do not follow it** (Edson, 2026-10-21 00:50): a client's tool has the client's face.
 
 **Renames (Edson, 2026-10-21 02:00):** photo-picker → `studio/biscoito`, grantHunter → `studio/borogodo` (folders, venv `~/.venvs/borogodo`, cache `~/.cache/borogodo`, launchd `com.pavoni.borogodo`, command `/borogodo`, every reference). Only the print board keeps its folder (`p2s/board`, page name forno), the print session's to move.
 
