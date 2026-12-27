@@ -9,6 +9,8 @@ shape = {"kind": "cylinder", "dia": 41, "h": 14.8, "holes": [...on the top face.
 
 Values come from the dims when a dim id is named: "w": "outline_w" reads dims[outline_w].value.
 """
+import re
+
 from figures import Sheet, lab, dims, fmt
 
 
@@ -43,6 +45,12 @@ def rect_of(ft, D):
     return dict(ft, **{k: (val(ft, k, D) or 0) for k in ("x", "y", "w", "d")})
 
 
+def away(s, room, near, end):
+    """how far a dimension line stands from the body, in mm: 6, but at least `near` px (on the iPad 6 mm is 8 px, and the width was
+    written on its own edge) and with `end` px left before the sheet ends (on a 13 mm switch 6 mm was outside it)"""
+    return max(near / s.s, min(6, room - end / s.s))
+
+
 def shape_top(part, ask, marks=None):
     D = dims(part); sh = part.get("shape") or {}
     if sh.get("kind") == "cylinder":
@@ -50,7 +58,7 @@ def shape_top(part, ask, marks=None):
         s = Sheet(-dia * 0.85, -dia * 0.85, dia * 0.85, dia * 0.85)
         s.circle(0, 0, dia, "ln lit" if asked(sh, "dia", ask) else "ln")
         s.line(-dia / 2 - 3, 0, dia / 2 + 3, 0, "cl"); s.line(0, -dia / 2 - 3, 0, dia / 2 + 3, "cl")
-        s.hdim(-dia / 2, dia / 2, -dia / 2 - 6, "Ø " + (lab(D[sh["dia"]], asked(sh, "dia", ask)) if isinstance(sh.get("dia"), str) else fmt(dia)), asked(sh, "dia", ask), ext_from=-dia / 2)
+        s.hdim(-dia / 2, dia / 2, -dia / 2 - away(s, dia * 0.35, 22, 14), "Ø " + (lab(D[sh["dia"]], asked(sh, "dia", ask)) if isinstance(sh.get("dia"), str) else fmt(dia)), asked(sh, "dia", ask), ext_from=-dia / 2)
     else:
         w, d = val(sh, "w", D) or 10, val(sh, "d", D) or 10
         m = max(w, d)
@@ -59,8 +67,8 @@ def shape_top(part, ask, marks=None):
         s.line(-w / 2 - 3, 0, w / 2 + 3, 0, "cl"); s.line(0, -d / 2 - 3, 0, d / 2 + 3, "cl")
         wl = lab(D[sh["w"]], asked(sh, "w", ask)) if isinstance(sh.get("w"), str) else fmt(w)
         dl = lab(D[sh["d"]], asked(sh, "d", ask)) if isinstance(sh.get("d"), str) else fmt(d)
-        s.hdim(-w / 2, w / 2, -d / 2 - 6, wl, asked(sh, "w", ask), ext_from=-d / 2)
-        s.vdim(-d / 2, d / 2, w / 2 + 6, dl, asked(sh, "d", ask), ext_from=w / 2, side="right")
+        s.hdim(-w / 2, w / 2, -d / 2 - away(s, m * 0.85 - d / 2, 22, 14), wl, asked(sh, "w", ask), ext_from=-d / 2)
+        s.vdim(-d / 2, d / 2, w / 2 + away(s, m * 0.85 - w / 2, 14, 50), dl, asked(sh, "d", ask), ext_from=w / 2, side="right")
     pitch = val(sh, "pitch", D) if sh.get("pitch") else None
     holes = []
     for hole in sh.get("holes", []):
@@ -105,9 +113,26 @@ def shape_top(part, ask, marks=None):
         lit = bool(ask) and isinstance(ft.get("dia"), str) and ft["dia"] == ask
         lab_ = ("Ø " + lab(D[ft["dia"]], lit)) if isinstance(ft.get("dia"), str) and ft["dia"] in D else "Ø " + fmt(fd)
         s.text(cx, cy - fd / 2 + 1.6 + 2.2 * k, "%s %s" % (ft.get("what", ""), lab_), "t lit" if lit else "t q")
-    feats = [rect_of(ft, D) for ft in sh.get("features", []) if ft.get("kind") == "rect"]
-    for k, ft in enumerate(feats):
-        s.rect(ft["x"], ft["y"], ft["w"], ft["d"], "hid")
+    feats = [(ft, rect_of(ft, D)) for ft in sh.get("features", []) if ft.get("kind") == "rect"]
+    uses = lambda v: isinstance(v, str) and bool(ask) and ask in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", v) and ask not in (sh.get("w"), sh.get("d"))
+    for k, (raw, ft) in enumerate(feats):
+        lit = {key: uses(raw.get(key)) for key in ("x", "y", "w", "d")}
+        s.rect(ft["x"], ft["y"], ft["w"], ft["d"], "ln lit" if any(lit.values()) else "hid")
+        x1, y1, x2, y2, gap = ft["x"], ft["y"], ft["x"] + ft["w"], ft["y"] + ft["d"], 16 / s.s
+        n = (D.get(ask) or {}).get("value")
+        if lit["w"]:                 # the asked size of a feature, shown where the caliper goes
+            s.hdim(x1, x2, y1 - gap, "?", True, ext_from=y1)
+        elif lit["d"]:
+            s.vdim(y1, y2, x2 + gap, "?", True, ext_from=x2)
+        elif isinstance(n, (int, float)) and sh.get("kind") != "cylinder":     # or its distance from an edge of the body
+            if lit["x"]:
+                for a, b in ((-w / 2, x1), (x2, w / 2)):
+                    if abs(b - a - n) < 0.02:
+                        s.hdim(a, b, y1 - gap, "?", True, ext_from=y1); break
+            elif lit["y"]:
+                for a, b in ((-d / 2, y1), (y2, d / 2)):
+                    if abs(b - a - n) < 0.02:
+                        s.vdim(a, b, x2 + gap, "?", True, ext_from=x2); break
         # nested features (a holder, then a lens on it) would print on top of each other: label each at its own top edge
         s.text(ft["x"] + ft["w"] / 2, ft["y"] + ft["d"] - 1.2 - 2.2 * k, ft.get("what", ""), "t q")
     return s.svg("%s · top" % part.get("name", part["id"]))

@@ -28,7 +28,7 @@
   header img{width:28px;height:28px;opacity:.9}
   header .name{font-size:var(--fs-body)}
   header .job{color:var(--quiet);font-size:var(--fs-meta)}
-  header .right{margin-left:auto;display:flex;gap:6px}
+  header .right{margin-left:auto;display:flex;gap:6px} @media (max-width:500px){header{flex-wrap:wrap;gap:8px} header>*{min-width:0;overflow-wrap:anywhere} header .right{flex-wrap:wrap}}
   header button{min-height:var(--hit);min-width:var(--hit)}
   .dots{display:flex;gap:4px;padding:10px var(--edge);flex:none;overflow-x:auto}
   .dots button{flex:1;min-width:48px;height:var(--hit);border:1px solid var(--rule);color:var(--faint);letter-spacing:.08em;padding:0;font-family:var(--mono)}
@@ -58,7 +58,6 @@
   .dwg text.lit{fill:var(--accent);font-size:12px} .dwg text.q{fill:var(--faint);font-size:9px} .dwg text.cap{fill:var(--faint);font-size:9px;letter-spacing:.08em}
   .fig .sw{position:absolute;right:8px;top:8px;display:flex;gap:4px}
   .fig .sw button{min-height:var(--hit);min-width:var(--hit);background:var(--bg)}
-  .fig.drop{outline:1px solid var(--accent)}
   .text .code{font-family:var(--mono);color:var(--quiet);font-size:var(--fs-meta)}
   .text .title{margin:2px 0 10px}
   .text .obj{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:12px}
@@ -127,7 +126,6 @@
   </div>
 </header>
 <div class="dots" id="dots"></div>
-<input type="file" id="file" accept="image/*" capture="environment" hidden>
 <main>
   <div class="sheet" id="sheet"></div>
   <div class="ledger" id="ledger" hidden></div>
@@ -248,8 +246,7 @@ function render() {
       ${a.kind === 'number' ? `<div class="pad">${['7','8','9','4','5','6','1','2','3'].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button data-k="." class="k">${state.lang === 'pt' ? ',' : '.'}</button><button data-k="0">0</button><button data-k="bs" class="k">⌫</button></div>` : ''}
       <div class="acts">
         <button id="cant">${U('cant')}</button>
-        <button id="shot">${U('photo')}</button>
-        <button id="undo" class="undo" ${f && !f.withdrawn ? '' : 'disabled'}>${U('undo')}</button>
+        <button id="undo" class="undo" ${(f && !f.withdrawn) || a.said ? '' : 'disabled'}>${U('undo')}</button>
         <button id="go" class="go" ${canGo ? '' : 'disabled'}>${a.answered ? U('again2') : U('ok')}</button>
       </div>
     </div>`;
@@ -259,16 +256,12 @@ function render() {
   $('#sheet').querySelectorAll('.pad button').forEach(b => b.onclick = () => key(b.dataset.k));
   $('#go').onclick = () => submit(a, 'measured', v);
   $('#cant').onclick = () => submit(a, 'cant', null);
-  $('#undo').onclick = () => post('/api/undo', { part: a.part, dim: a.dim }).then(j => { after(j); if (state.embed) parent.postMessage({ cravado: 'fact', part: a.part, dim: a.dim }, '*'); });
-  $('#shot').onclick = () => $('#file').click();
+  $('#undo').onclick = () => post('/api/undo', { part: a.part, dim: a.dim, ...('said' in a ? { fact: a.said || null } : {}) }).then(j => { after(j); if (state.embed) parent.postMessage({ cravado: 'fact', part: a.part, dim: a.dim }, '*'); });
   const sd = $('#swDwg'), sp = $('#swPhoto');
   if (sd) sd.onclick = () => { state.photo = false; render(); };
   if (sp) sp.onclick = () => { state.photo = true; render(); };
   const fig = $('#sheet .fig');
   if (fig.querySelector('img') && !a.photo) fig.onclick = () => { state.ph = (state.ph || 0) + 1; render(); };
-  fig.ondragover = ev => { ev.preventDefault(); fig.classList.add('drop'); };
-  fig.ondragleave = () => fig.classList.remove('drop');
-  fig.ondrop = ev => { ev.preventDefault(); fig.classList.remove('drop'); const file = ev.dataTransfer.files[0]; if (file) sendPhoto(a, file); };
   if (state.embed) requestAnimationFrame(postSize);
 }
 
@@ -280,6 +273,7 @@ function key(k) {
   state.val = v; render();
 }
 function after(j) {
+  if (!j.asks) { alert(j.error || 'not saved'); return; }        // nothing was saved: say it, keep what is on the page
   const cur = state.job.asks[state.i];
   state.job = j; state.val = ''; state.choice = null;
   const i = j.asks.findIndex(a => cur && a.part === cur.part && a.dim === cur.dim); if (i >= 0) state.i = i;
@@ -331,14 +325,13 @@ async function renderPart(a) {
   if (part.shape && prev && prev.dataset.pid === pid) el.prepend(prev);
   el.querySelectorAll('.dl[data-ask]').forEach(r => r.onclick = () => { const i = state.job.asks.findIndex(k => k.id === r.dataset.ask); if (i >= 0) { state.i = i; state.val = ''; state.choice = null; render(); } });
 }
-async function sendPhoto(a, file) {
-  $('#shot').textContent = U('sending');
-  const r = await fetch(`/api/photo?part=${encodeURIComponent(a.part)}&dim=${encodeURIComponent(a.dim)}${PQ}`, { method: 'POST', headers: { 'Content-Type': file.type || 'image/jpeg' }, body: file });
-  const keep = state.val, keepC = state.choice; state.job = await r.json(); state.val = keep; state.choice = keepC; render();
-}
 async function post(url, body) { if (PROJ) body = Object.assign({ project: PROJ }, body); const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
+// the project this device remembered is gone (moved, renamed): forget it and start again, or the page would stay empty for ever
+function forgotten(r) { if (r.status !== 404 || !PROJ || new URLSearchParams(location.search).get('project')) return false; try { localStorage.removeItem('cravado.project'); } catch (e) { return false; } location.reload(); return true; }
 async function load() {
-  const r = await fetch('/api/job?t=' + Date.now() + PQ); state.job = await r.json();
+  const r = await fetch('/api/job?t=' + Date.now() + PQ); if (forgotten(r)) return;
+  const j = await r.json(); if (!r.ok) { $('#sheet').textContent = j.error || r.status; return; }
+  state.job = j;
   const asks = state.job.asks || [];
   const wantAsk = Q.get('ask'), wantPart = Q.get('part'), wantDim = Q.get('dim');
   let i = -1;
@@ -348,7 +341,6 @@ async function load() {
   state.i = i >= 0 ? i : 0;
   render();
 }
-$('#file').onchange = e => { const f = e.target.files[0]; if (f) sendPhoto(state.job.asks[state.i], f); e.target.value = ''; };
 $('#lang').onclick = () => { state.lang = state.lang === 'en' ? 'pt' : 'en'; try { localStorage.setItem('cravado.lang', state.lang); } catch (e) {} Object.keys(DWG).forEach(k => delete DWG[k]); render(); };
 $('#ledgerBtn').onclick = () => { state.showLedger = !state.showLedger; render(); };
 $('#partBtn').onclick = () => { state.part = !state.part; try { localStorage.setItem('cravado.measure.part', state.part ? '1' : '0'); } catch (e) {} render(); };

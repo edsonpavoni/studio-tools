@@ -16,7 +16,7 @@ Each run: a fresh namespace (__name__ = "__main__", __file__ = the script), cwd 
 sibling modules purged from sys.modules (a stale `import make_lid_6705` would hide an edit), os.environ restored after.
 One job at a time (chdir is process-wide). Only scripts under the fork folder (F) run here.
 """
-import contextlib, io, json, os, sys, time, traceback
+import contextlib, functools, importlib, io, json, os, sys, time, traceback
 
 T0 = time.perf_counter()
 F = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +34,22 @@ except Exception:
     pass
 IMPORT_MS = (time.perf_counter() - T0) * 1000
 MODEL_EXT = (".stl", ".glb", ".3mf", ".step", ".obj")
+ROOT = os.path.dirname(os.path.dirname(F))          # 0000 AI: every project's scripts, not only cravado's own folder
+sys.dont_write_bytecode = True                      # a .pyc is trusted by its second and its size: an edit inside one second would be missed
+real = functools.lru_cache(4096)(os.path.realpath)  # folders only, so a build does not resolve a thousand library files
+
+
+def ours(mod):
+    """is this module (or package folder) one of the studio's scripts? Those are read again at every build, libraries never."""
+    d = getattr(mod, "__dict__", {})
+    f = d.get("__file__")
+    if f and "site-packages" in f:
+        return False
+    try:
+        places = [os.path.dirname(f)] if f else list(d.get("__path__") or [])
+        return any((real(p) + os.sep).startswith(ROOT + os.sep) for p in places)
+    except (TypeError, ValueError):
+        return False
 
 
 def snapshot(folder):
@@ -62,7 +78,6 @@ def probe(path):
 def run(req):
     script = os.path.abspath(req["script"])
     folder = os.path.dirname(script)
-    ROOT = os.path.dirname(os.path.dirname(F))          # 0000 AI (0.3: the server already keeps builds inside a known project)
     if not script.startswith(ROOT + os.sep) or not os.path.isfile(script):
         return {"ok": False, "error": "script must be a file inside 0000 AI: %s" % script, "files": [], "ms": 0}
     checks = {}
@@ -74,9 +89,9 @@ def run(req):
     for k, v in (req.get("env") or {}).items():
         os.environ[k] = str(v)
     for name, mod in list(sys.modules.items()):          # purge the project's own modules (siblings, ../proto3 helpers)
-        f = getattr(mod, "__file__", None) or ""
-        if f.startswith(F + os.sep) and not f.startswith(os.path.join(F, "worker.py")):
+        if name != "__main__" and ours(mod):             # one project's `common` was used for another's, and an edited sibling was not seen
             del sys.modules[name]
+    importlib.invalidate_caches()
     out, err = io.StringIO(), io.StringIO()
     t = time.perf_counter()
     ok, error = True, ""

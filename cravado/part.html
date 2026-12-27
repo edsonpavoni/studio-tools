@@ -14,10 +14,10 @@
   header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}   /* the sigil + the name go home (Edson, 13:48) */
   header img{width:28px;height:28px;opacity:.9}
   header .name{font-size:var(--fs-body)}
-  header .right{margin-left:auto;display:flex;gap:6px}
+  header .right{margin-left:auto;display:flex;gap:6px} @media (max-width:500px){header{flex-wrap:wrap;gap:8px} header>*{min-width:0;overflow-wrap:anywhere} header .right{flex-wrap:wrap}}
   header button{min-height:var(--hit);min-width:var(--hit)}
   main{padding:14px var(--edge) 60px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--gap)}
-  @media (max-width:900px){main{grid-template-columns:1fr}}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
   .title{margin:6px 0 2px}
   .meta{color:var(--quiet);font-size:var(--fs-meta);margin-bottom:12px}
   .model{aspect-ratio:1/1;max-height:calc(100vh - 190px);width:100%}      /* the one viewer (viz.js): keys 1–0, the tap row */
@@ -56,6 +56,7 @@
   th{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);font-weight:400;text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule-strong)}
   td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
   td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.n.long{white-space:normal} td{overflow-wrap:break-word} .ref{overflow-wrap:anywhere}      /* a value that is a sentence wraps, or the page is wider than the screen */
   td.c{white-space:nowrap}
   .conf{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:middle;background:var(--faint)}
   .conf.high{background:var(--ok)} .conf.medium{background:var(--warn)} .conf.low{background:var(--bad)} .conf.measured{background:var(--quiet)}
@@ -73,7 +74,6 @@
   <span class="quiet" id="crumb">studio part</span>
   <div class="right">
     <button onclick="location.href='studio.html'">studio parts</button>
-    <button id="dwgBtn">drawings</button>
     <button onclick="location.href='measure.html'">measure</button>
   </div>
 </header>
@@ -81,7 +81,6 @@
   <div>
     <div class="model" id="model"></div>
     <div class="cap" id="modelCap"></div>
-    <input type="file" id="dwgFile" accept="image/*,.pdf" multiple hidden>
     <div class="views" id="views"></div>
   </div>
   <div>
@@ -110,7 +109,7 @@ function rows() {
   tb.innerHTML = (part.dims || []).map(d => {
     const c = cls(d), on = open === d.id, ask = askOf(d);
     const src = d.source === 'measured' ? 'measured by me' : d.source;
-    return `<tr class="${c} dim ${on ? 'on' : ''}" data-dim="${d.id}"><td class="c"><span class="conf ${c}"></span></td><td>${d.what}${ask ? ` <span class="faint mono">${ask.id}</span>` : ''}${d.cant ? ` <span class="faint">· can't: ${d.cant}</span>` : ''}</td><td class="n">${fmt(d.value)} ${d.unit || ''}</td><td class="${c === 'measured' ? 'measured-src' : c === 'high' ? 'high-src' : ''}">${src}<span class="ref">${d.ref || ''}</span></td></tr>` + (on ? entry(d) : '');
+    return `<tr class="${c} dim ${on ? 'on' : ''}" data-dim="${d.id}"><td class="c"><span class="conf ${c}"></span></td><td>${d.what}${ask ? ` <span class="faint mono">${ask.id}</span>` : ''}${d.cant ? ` <span class="faint">· can't: ${d.cant}</span>` : ''}</td><td class="n${String(fmt(d.value)).length > 14 ? ' long' : ''}">${fmt(d.value)} ${d.unit || ''}</td><td class="${c === 'measured' ? 'measured-src' : c === 'high' ? 'high-src' : ''}">${src}<span class="ref">${d.ref || ''}</span></td></tr>` + (on ? entry(d) : '');
   }).join('');
   tb.querySelectorAll('tr.dim').forEach(tr => tr.onclick = () => { open = open === tr.dataset.dim ? null : tr.dataset.dim; choice = null; rows(); const i = $('#val'); if (i) i.focus(); });
   const d = part.dims.find(x => x.id === open); if (!d) return;
@@ -135,17 +134,17 @@ function rows() {
   const check = () => {
     const v = value(); go.disabled = v === null || v === undefined;
     const ex = $('#exp'); if (!ex) return;
-    const was = d.source === 'measured' ? (d.prev || {}) : d;
-    if (typeof v === 'number' && typeof d.tol === 'number' && typeof was.value === 'number') {
-      const ok = Math.abs(v - was.value) <= d.tol;
-      ex.className = 'exp ' + (ok ? 'ok' : 'bad'); ex.textContent = (ok ? 'in range' : 'outside · read again?') + ` · expect ${fmt(was.value - d.tol)} – ${fmt(was.value + d.tol)} ${d.unit || ''}`;
+    const e = d.expect;          // the server's range: the drawing's number under all the readings, not the reading before
+    if (typeof v === 'number' && e) {
+      const ok = v >= e.lo && v <= e.hi;
+      ex.className = 'exp ' + (ok ? 'ok' : 'bad'); ex.textContent = (ok ? 'in range' : 'outside · read again?') + ` · expect ${fmt(e.lo)} – ${fmt(e.hi)} ${d.unit || ''}`;
     } else { ex.className = 'exp'; ex.textContent = `now ${fmt(d.value)} ${d.unit || ''} · ${d.source === 'measured' ? 'measured by me' : d.source}`; }
   };
   if (inp) { inp.oninput = check; inp.onkeydown = ev => { if (ev.key === 'Enter' && !go.disabled) go.click(); if (ev.key === 'Escape') { open = null; rows(); } }; }
   document.querySelectorAll('.ent .opt').forEach(b => b.onclick = ev => { ev.stopPropagation(); choice = b.dataset.opt; document.querySelectorAll('.ent .opt').forEach(x => x.classList.toggle('on', x === b)); check(); });
   check();
   $('#cancel').onclick = ev => { ev.stopPropagation(); open = null; rows(); };
-  const un = $('#undoE'); if (un) un.onclick = async ev => { ev.stopPropagation(); un.disabled = true; await post('/api/undo', { part: part.id, dim: d.id }); await load(); };
+  const un = $('#undoE'); if (un) un.onclick = async ev => { ev.stopPropagation(); un.disabled = true; const j = await post('/api/undo', { part: part.id, dim: d.id, fact: ('cant' in d ? d.cant_fact : d.fact) || null }); if (j.error) { $('#exp').className = 'exp bad'; $('#exp').textContent = j.error; un.disabled = false; return; } await load(); };
   go.onclick = async ev => {
     ev.stopPropagation(); go.disabled = true;
     const j = await post('/api/measure', { part: part.id, dim: d.id, value: value(), note: $('#note').value.trim() });
@@ -171,17 +170,22 @@ function entry(d) {
       <span class="exp" id="exp"></span>
     </div></div></td></tr>`;
 }
+// the project this device remembered is gone (moved, renamed): forget it and start again, or the page would stay empty for ever
+function forgotten(r) { if (r.status !== 404 || !PROJ || new URLSearchParams(location.search).get('project')) return false; try { localStorage.removeItem('cravado.project'); } catch (e) { return false; } location.reload(); return true; }
 async function load() {
-  part = await (await fetch('/api/part?id=' + id + '&t=' + Date.now())).json();
-  try { const j = await (await fetch('/api/job?t=' + Date.now() + PQ)).json(); asks = j.asks || []; } catch (e) {}
+  const got = await fetch('/api/part?id=' + id + '&t=' + Date.now()).catch(() => null);
+  if (!got || !got.ok) { $('#crumb').textContent = decodeURIComponent(id); $('#pname').textContent = got && got.status === 404 ? 'there is no such part' : 'cannot be read right now, trying again'; if (got && got.status === 404) return false; await new Promise((r) => setTimeout(r, 3000)); return load(); }
+  part = await got.json();
+  try { const r = await fetch('/api/job?t=' + Date.now() + PQ); if (forgotten(r)) return; asks = (await r.json()).asks || []; } catch (e) {}
   $('#crumb').textContent = part.id;
   $('#pname').textContent = part.name || part.id;
   $('#pmeta').textContent = [part.sku, part.status, part.status_note].filter(Boolean).join(' · ');
   rows();
   if (window.cravado && part.shape) window.cravado.load([{ part: part.id, name: part.name || part.id }]);
+  return true;
 }
 async function main() {
-  await load();
+  if (!await load()) return;
   $('#files').innerHTML = (part.files || []).length ? 'files · ' + part.files.map(f => `<a href="parts/${part.id}/drawings/${f}" target="_blank">${f}</a>`).join('') : '';
   // views
   const views = part.id === 'roller485-lite' ? ['side', 'bottom', 'top'] : part.id === 'bearing-6701zz' ? ['bearing'] : part.shape ? ['shape-top', 'shape-side'] : [];
@@ -193,18 +197,6 @@ async function main() {
   if (part.shape) {
     window.cravado = mount($('#model'), { models: [{ part: part.id, name: part.name || part.id }] });   // the one viewer, as on the assembly
   } else $('#modelCap').textContent = 'no shape yet: the session writes one when it solves the part';
-  $('#dwgBtn').onclick = () => $('#dwgFile').click();
-  $('#dwgFile').onchange = async e => {
-    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
-    let n = 0, ok = true;
-    for (const f of files) {
-      $('#dwgBtn').textContent = 'sending ' + (++n) + '/' + files.length;
-      const r = await fetch('/api/drawing?part=' + part.id, { method: 'POST', headers: { 'Content-Type': f.type || 'image/jpeg' }, body: f });
-      ok = ok && (await r.json()).notified;
-    }
-    $('#dwgBtn').textContent = 'drawings';
-    $('#modelCap').textContent = (ok ? 'filed; the session is reading' : 'filed; no session listening') + ' · ' + files.map(f => f.name).join(', ');
-  };
 }
 
 main();

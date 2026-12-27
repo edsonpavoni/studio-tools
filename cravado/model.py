@@ -13,7 +13,7 @@ The shape grammar (part.json "shape"):
 Any numeric field may instead name a dim id ("w": "base_w"): the value is read from dims, so the model follows
 the measurements. Holes are cut through the primitive they belong to; "depth" limits them.
 """
-import json, sys, pathlib
+import os, json, sys, pathlib
 from build123d import *
 
 
@@ -103,7 +103,11 @@ def main():
     if solid is None:
         print("no shape"); return 1
     out = pj.parent / "model.stl"
-    export_stl(solid, str(out), tolerance=0.02, angular_tolerance=0.1)
+    part_way = out.with_name("model.%d.tmp.stl" % os.getpid())        # written beside it and renamed: a build stopped in the middle never leaves half a model
+    try:
+        export_stl(solid, str(part_way), tolerance=0.02, angular_tolerance=0.1); os.replace(part_way, out)
+    finally:
+        part_way.unlink(missing_ok=True)
     try:
         export_step(solid, str(pj.parent / "model.step"))
     except Exception as e:

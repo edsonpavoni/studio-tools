@@ -41,6 +41,8 @@ No importmap is needed and a host page's own importmap cannot collide: the modul
 `mount(el, opts)` → `v`:
 - `opts.models[]`: `{ part }` · `{ file }` · `{ src }` · `{ stl: ArrayBuffer }` · `{ assembly }`, each with optional `name`, `color` (`bone` default · `ash` · `accent` · `ink` · a hex), `opacity`, `at [x,y,z]`, `rot [rx,ry,rz]` in degrees, or `places [{at, rot}, …]` for several copies, `marks`, `visible`.
 - `opts`: `view` (initial key), `grid`, `edges`, `layers` (the tap list of layers; on by itself with more than one model), `row` (true default · 'touch' · false), `units`, `lang`.
+- `opts.look: 'today'` keeps the drawing from before 2.5 (lights fixed in the room, pale lines) · `opts.human: false` leaves the person out of the row.
+- `v.human(on?)` · `v.hasHuman()`: the person of the row (below).
 - `v.view(n)` · `v.fit()` · `v.ortho(on?)` · `v.edges(on?, only?)` · `v.show(name, on)` · `v.load(models)` · `v.add(models)` · `v.items()` · `v.bbox()` · `v.ready` (a promise) · `v.dispose()`.
 - The element fires `cravado:ready` with `{bbox, failed}` after every load.
 
@@ -56,6 +58,18 @@ Or export the feature as its own STL and load it as a second model with `color: 
 
 ## What the viewer does on its own
 Creased normals at 30° (curved faces look smooth, edges stay sharp) · edge lines skipped above 300k triangles (an organic mesh would turn every face into an edge) · renders only while the camera moves (the iPad's battery) · two cameras, the target kept on the ortho/perspective switch · `fit` from the union of the visible layers · `units?` in the caption when the model is smaller than 1 mm.
+
+## Many pieces at once (2.5)
+Items have an `id` (their place in the assembly's list) because names repeat. `show`, `select` and `fitTo` take a name, an id or a list. `v.visible(id => true|false)` sets all of them in one go · `v.kin(id => ({ with: [ids], near: [ids] }))` says who is lit with a piece · `v.raise(id => mm)` pulls apart, `v.raise(null)` puts back · `v.turn(deg)` is the model's own front (keys 1 to 4 and 7 follow it) · `v.parts()` gives the meshes, read only.
+
+## The drawing (2.5, 2026-12-24)
+The light comes from the eye, a line is a darker tone of its own piece, a near-black piece is raised to a dark grey with a pale line. A selected piece is gold. Edson's scale figures (`escala humana N`, `escala-N.stl`) are never raised: they stay black. Key 9 (edges only) keeps the pale lines, because dark ones would vanish on black. Do not add lights or recolour lines from outside.
+
+## The person (key `h`, the last button of the row)
+One tap puts one of Edson's figures beside the model, 1.75 m, on its floor; one more takes it out and the view goes back. Drag the figure to walk it on the floor; a tap on it changes who it is (man, woman, kid, seated, wheelchair, cyclist). It lives in the view only: nothing is written, it is not in `items()`, the caption still measures the model. When the assembly has its own figures (`escala.place`, PROTOCOL §30), the button hides and shows those. From a host: `postMessage({ cravado: 'human', on: true }, '*')`.
+
+## Saves and long lines (2026-12-26)
+`v.reload(files)` swaps only what changed: camera, light, what is hidden and what is pulled apart stay, also when the files were renumbered. A model that fails to load is named under the drawing and tried again; the last good shape stays. At rest nothing is drawn. `fastgeo.js` (welding and edges) is imported by viz.js and must sit beside it.
 
 ## What not to do
 No own three.js page. No CDN. No `localhost` in an embed. No second set of keys. If the viewer lacks something, ask the cravado session; the change lands here for everyone.

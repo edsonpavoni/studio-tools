@@ -8,7 +8,7 @@ Why each piece exists: system/optimize/research/reports/Cravado drawing to 3D sp
   - drawing session (runner)        (headless `claude -p` per project answers the drawings; the cravado session is told AFTER each turn)
 Standard library only (the server runs on the system python3).
 """
-import ast, json, os, pathlib, queue, subprocess, threading, time, uuid
+import ast, json, math, os, pathlib, queue, subprocess, threading, time, uuid
 
 HERE = pathlib.Path(__file__).resolve().parent            # studio/cravado
 ROOTS = []                                                # the known projects' folders (server.main sets them): builds may run there
@@ -43,11 +43,28 @@ def status_line(kind):
             "at": time.strftime("%H:%M"), "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "t": round(time.time(), 3)}
 
 
+_CHAT = threading.Lock()
+
+
 def append_chat(chat_file, msg):
     chat_file = pathlib.Path(chat_file)
     chat_file.parent.mkdir(parents=True, exist_ok=True)
-    with chat_file.open("a") as h:
-        h.write(json.dumps(msg, ensure_ascii=False) + "\n")
+    with _CHAT, chat_file.open("a+b") as h:                 # one write a line: two long messages at once never mix
+        cut = b""
+        if h.seek(0, 2):
+            h.seek(-1, 2); cut = b"" if h.read(1) == b"\n" else b"\n"      # the last line was cut: this one starts on its own
+        h.write(cut + (json.dumps(msg, ensure_ascii=False) + "\n").encode())
+
+
+def said_at(msg):
+    """when a chat line was said, epoch seconds; None when it does not say (the older lines only have `ts`)"""
+    msg = msg or {}
+    if isinstance(msg.get("t"), (int, float)):
+        return msg["t"]
+    try:
+        return time.mktime(time.strptime(str(msg.get("ts"))[:19], "%Y-%m-%d %H:%M:%S"))
+    except (ValueError, OverflowError):
+        return None
 
 
 def last_it_line(chat_file, tail=16384):
@@ -60,7 +77,7 @@ def last_it_line(chat_file, tail=16384):
         if size > tail:
             h.seek(size - tail)
         chunk = h.read().decode("utf-8", "replace")
-    lines = [l for l in chunk.splitlines() if l.strip()]
+    lines = [l for l in chunk.split("\n") if l.strip()]
     if size > tail:
         lines = lines[1:]                     # the first line may be cut
     last = None
@@ -69,7 +86,7 @@ def last_it_line(chat_file, tail=16384):
             m = json.loads(l)
         except Exception:
             continue
-        if m.get("who") == "it":
+        if isinstance(m, dict) and m.get("who") == "it":
             last = m; break
     n = _count_lines(p)
     return last, n
@@ -90,18 +107,37 @@ def _count_lines(p):
 
 
 # ---------------------------------------------------------------- changes (speed item b)
-def changes(folder, since):
-    """model files directly in the assembly folder (and assembly.json) with mtime > since; os.scandir = stat only"""
-    out = []
-    with os.scandir(folder) as it:
-        for e in it:
-            if not e.is_file():
-                continue
-            n = e.name.lower()
-            if n.endswith(MODEL_EXT) or n == "assembly.json":
-                if e.stat().st_mtime > since:
-                    out.append(e.name)
-    return sorted(out)
+_FILES, _SCAN = {}, threading.Lock()      # folder: {name: (state, when it was first seen like that)}
+
+
+def changes(folder, since, named=()):
+    """(now, names) of what changed after `since`: the models, drawings and assembly.json in the assembly folder, kinds.json beside
+    it, and the files the manifest names in other folders (`named`, answered as the manifest writes them). Stat only. Also what
+    was put in place with an older date (a sync does that): a file in another state than at the last look counts from this look."""
+    folder = str(folder)
+    with _SCAN:
+        now = time.time()                    # before looking: what is saved while we look is told next time too
+        found = {}
+        with os.scandir(folder) as it:
+            for e in it:
+                n = e.name.lower()
+                if (n.endswith(MODEL_EXT + (".svg",)) or n == "assembly.json") and e.is_file():
+                    try:
+                        found[e.name] = e.stat()
+                    except OSError:
+                        pass                 # gone meanwhile
+        for name, path in [("kinds.json", os.path.join(os.path.dirname(folder), "kinds.json"))] + [(f, os.path.join(folder, f)) for f in named]:
+            try:
+                found[name] = os.stat(path)
+            except (OSError, ValueError):
+                pass
+        last, new = _FILES.get(folder), {}
+        for name, st in found.items():
+            state = (st.st_mtime_ns, st.st_size, st.st_ino)
+            was = last.get(name) if last is not None else (state, 0)
+            new[name] = was if was and was[0] == state else (state, now)
+        _FILES[folder] = new
+        return now, sorted(n for n, st in found.items() if since < st.st_mtime <= now or new[n][1] > since)      # a date in the future says nothing: told once, when it is first seen
 
 
 # ---------------------------------------------------------------- PARAMS (speed item c)
@@ -137,7 +173,8 @@ def overrides_path(script):
 def load_overrides(script):
     p = overrides_path(script)
     try:
-        return json.loads(p.read_text()) if p.is_file() else {}
+        ov = json.loads(p.read_text()) if p.is_file() else {}
+        return ov if isinstance(ov, dict) else {}
     except Exception:
         return {}
 
@@ -193,7 +230,9 @@ def coerce(values, header):
         d = d if isinstance(d, dict) else {"value": d}
         try:
             x = float(v)
-        except (TypeError, ValueError):
+            if isinstance(v, bool) or not math.isfinite(x):      # NaN goes through min and max and lands in the file
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
             bad.append(k); continue
         if d.get("min") is not None:
             x = max(float(d["min"]), x)
@@ -318,8 +357,19 @@ def build(script, venv="shapeopt", values=None, preview=False, check=None, check
     return res
 
 
+_SCRIPTS, _SCRIPTS_LOCK = {}, threading.Lock()
+
+
 def params_build(folder, script, values=None, reset=False, names=None, preview=False, accept=False, check=False):
-    """write the overrides, rebuild through the warm worker, answer with the changed model files"""
+    """write the overrides, rebuild through the warm worker, answer with the changed model files. One at a time for a script: two
+    devices each read the overrides, and the second erased the first one's slider."""
+    with _SCRIPTS_LOCK:
+        lock = _SCRIPTS.setdefault(str(pathlib.Path(folder).resolve() / script), threading.Lock()) if inside_fork(pathlib.Path(folder) / script) else threading.Lock()
+    with lock:
+        return _params_build(folder, script, values, reset, names, preview, accept, check)
+
+
+def _params_build(folder, script, values, reset, names, preview, accept, check):
     t0 = time.perf_counter()
     folder, script = pathlib.Path(folder), (pathlib.Path(folder) / script).resolve()
     if not inside_fork(script) or not script.is_file() or script.parent != folder.resolve():
@@ -331,7 +381,16 @@ def params_build(folder, script, values=None, reset=False, names=None, preview=F
             return {"ok": False, "error": "the script has no PARAMS header: nothing to set"}, 400
         src = script.read_text()
         h = {"params": {}, "builds": [], "venv": "cravado" if "build123d" in src else "shapeopt", "plain": True}
-    ov = load_overrides(script) if not h.get("plain") else {}
+    op = overrides_path(script)
+    before = op.read_bytes() if op.is_file() and not h.get("plain") else None
+    try:
+        ov = json.loads(before) if before else {}
+        if not isinstance(ov, dict):
+            raise ValueError("not a json object")
+    except ValueError as e:
+        if not reset or names:               # read as empty it would be written back empty: every other slider lost
+            return {"ok": False, "error": "%s cannot be read now (%s): nothing was changed" % (op.name, e)}, 409
+        ov = {}
     if reset:
         ov = {k: v for k, v in ov.items() if names and k not in names}
     if values:
@@ -341,11 +400,10 @@ def params_build(folder, script, values=None, reset=False, names=None, preview=F
         ov.update(vals)
     defaults = {k: (d.get("value") if isinstance(d, dict) else d) for k, d in h["params"].items()}
     ov = {k: v for k, v in ov.items() if defaults.get(k) != v}          # only real changes are stored
-    op = overrides_path(script)
     if h.get("plain"):
         pass
     elif ov:
-        tmp = op.with_suffix(".tmp"); tmp.write_text(json.dumps(ov, indent=1) + "\n"); os.replace(tmp, op)
+        tmp = op.with_suffix(".%d.tmp" % threading.get_ident()); tmp.write_text(json.dumps(ov, indent=1) + "\n"); os.replace(tmp, op)
     elif op.exists():
         op.unlink()
     # checks (watertight + volume before/after) cost ~60 ms of STL loading: only when asked (tools/build.py asks)
@@ -353,6 +411,14 @@ def params_build(folder, script, values=None, reset=False, names=None, preview=F
     check = [b for b in h["builds"] if not b.endswith("-print")] if (want_check and h["builds"]) else []
     res = build(script, h["venv"], None, preview and not accept, check,  # the script reads its own .params.json
                 check_changed=want_check and not h["builds"])
+    if not res.get("ok") and not h.get("plain"):       # the models are still the old ones: so are their numbers
+        if before is not None:
+            op.write_bytes(before)
+        else:
+            op.unlink(missing_ok=True)
+        ov = load_overrides(script)
+        if res.get("files"):             # it wrote some models before it stopped: made again with the numbers that stand
+            build(script, h["venv"], None, preview and not accept, [], check_changed=False)
     files = []
     for f in res.get("files", []):
         try:

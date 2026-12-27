@@ -10,9 +10,10 @@ hairlines (vector-effect: non-scaling-stroke), so the drawing reads the same on 
 Views: side · bottom · top · rotor-section · bearing · bearing-side. Phase 1 replaces the hand-built
 geometry with build123d projections; the dimension grammar here stays.
 """
-import math
+import math, re
 
 W = 400  # px, square
+CHAR, TALL = 6.5, 11  # px of one letter and of one line (the pages write these labels in 10 px mono)
 
 
 # ------------------------------------------------------------------ primitives (px space after fit)
@@ -25,6 +26,12 @@ class Sheet:
         self.ox = W / 2 - s * (x0 + x1) / 2
         self.oy = W / 2 + s * (y0 + y1) / 2
         self.out = []
+        self.edges = []              # what a note is not written on: solid horizontal edges, and anything asked
+        self.words = []              # every label, placed together in svg(): only then is it known what it would land on
+
+    def word(self, x, y, s, cls, anchor, mid=False):
+        self.words.append({"x": x, "y": y, "s": str(s), "cls": cls, "anchor": anchor, "mid": mid, "at": len(self.out)})
+        self.out.append("")          # its place in the drawing's order
 
     def p(self, x, y):
         return self.ox + self.s * x, self.oy - self.s * y
@@ -35,10 +42,14 @@ class Sheet:
 
     def rect(self, x, y, w, h, cls="ln", r=0):
         a = self.p(x, y + h)
+        if cls.startswith("ln") and "q" not in cls.split():
+            self.edges += [(a[0], a[1], a[0] + w * self.s, a[1] + h * self.s)] if "lit" in cls else [(a[0], t - 0.5, a[0] + w * self.s, t + 0.5) for t in (a[1], a[1] + h * self.s)]
         self.out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" class="%s"/>' % (a[0], a[1], w * self.s, h * self.s, r * self.s, cls))
 
     def circle(self, x, y, d, cls="ln"):
-        a = self.p(x, y)
+        a = self.p(x, y); e = d / 2 * self.s
+        if "lit" in cls:
+            self.edges.append((a[0] - e, a[1] - e, a[0] + e, a[1] + e))
         self.out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" class="%s"/>' % (a[0], a[1], d / 2 * self.s, cls))
 
     def cross(self, x, y, d, cls="cl"):
@@ -48,7 +59,7 @@ class Sheet:
 
     def text(self, x, y, s, cls="t", anchor="middle", dx=0, dy=0):
         a = self.p(x, y)
-        self.out.append('<text x="%.1f" y="%.1f" text-anchor="%s" class="%s">%s</text>' % (a[0] + dx, a[1] + dy, anchor, cls, s))
+        self.word(a[0] + dx, a[1] + dy, s, cls, anchor)
 
     # dimensions
     def hdim(self, x1, x2, y, label, lit=False, off=0, ext_from=None):
@@ -59,6 +70,8 @@ class Sheet:
         for x in (x1, x2):
             self.line(x, ey + (g if y > ey else -g), x, y + (1.2 if y > ey else -1.2) * 10 / self.s, cls)
         self.line(x1, y, x2, y, cls)
+        if lit:
+            a, b = self.p(x1, y), self.p(x2, y); self.edges.append((a[0] - 4, a[1] - 14, b[0] + 4, a[1] + 8))
         self._tick(x1, y, cls); self._tick(x2, y, cls)
         self.text((x1 + x2) / 2, y, label, "t lit" if lit else "t", dy=-5)
 
@@ -73,7 +86,7 @@ class Sheet:
         a = self.p(x, (y1 + y2) / 2)
         anchor = "start" if side == "right" else "end"
         dx = 6 if side == "right" else -6
-        self.out.append('<text x="%.1f" y="%.1f" text-anchor="%s" class="%s" dominant-baseline="middle">%s</text>' % (a[0] + dx, a[1], anchor, "t lit" if lit else "t", label))
+        self.word(a[0] + dx, a[1], label, "t lit" if lit else "t", anchor, True)
 
     def _tick(self, x, y, cls):
         a = self.p(x, y); t = 3.5
@@ -84,11 +97,49 @@ class Sheet:
         cls = "dim lit" if lit else "dim"
         self.line(x, y, lx, ly, cls)
         a = self.p(lx, ly)
-        self.out.append('<text x="%.1f" y="%.1f" text-anchor="%s" class="%s" dominant-baseline="middle">%s</text>' % (a[0] + (5 if anchor == "start" else -5), a[1], anchor, "t lit" if lit else "t", label))
+        self.word(a[0] + (5 if anchor == "start" else -5), a[1], label, "t lit" if lit else "t", anchor, True)
+
+    def place(self, taken):
+        """No label on another, none cut at the edge. The asked one is placed first, then the dimensions, the notes last: a note
+        loses its brackets, then moves up or down, and is left out when there is no room. A label that is free stays put."""
+        rank = lambda w: 0 if "lit" in w["cls"] else 2 if "q" in w["cls"].split() else 1
+        for w in sorted(self.words, key=rank):
+            note, short = rank(w) == 2, re.sub(r"\s*\([^)]*\)", "", w["s"]).strip()
+            done = None
+            for text in [w["s"], short] if note and short and short != w["s"] else [w["s"]]:
+                wide = CHAR * len(text)
+                if note and wide > W - 8:
+                    continue
+                left = w["x"] - {"start": 0, "middle": wide / 2, "end": wide}[w["anchor"]]
+                x = max(4, min(left, W - 4 - wide)) - left       # pushed back in from the edge
+                top = w["y"] - (TALL / 2 if w["mid"] else TALL - 2.5)
+                for k in range(8 if text is short or not note or short == w["s"] else 1):
+                    for dy in ([0] if k == 0 else [-k * TALL, k * TALL]):
+                        b = (left + x, top + dy, left + x + wide, top + dy + TALL)
+                        if b[1] >= 0 and b[3] <= W and not any(b[0] < o[2] and o[0] < b[2] and b[1] < o[3] and o[1] < b[3] for o in taken + (self.edges if note else [])):
+                            done = done or (text, x, dy, b)
+                if done:
+                    break
+            if not done:
+                if note:
+                    continue
+                done = (w["s"], 0, 0, (left, top, left + wide, top + TALL))      # a number is never left out
+            text, x, dy, b = done
+            taken.append(b)
+            self.out[w["at"]] = '<text x="%.1f" y="%.1f" text-anchor="%s" class="%s"%s>%s</text>' % (
+                w["x"] + x, w["y"] + dy, w["anchor"], w["cls"], ' dominant-baseline="middle"' if w["mid"] else "", text)
 
     def svg(self, caption=""):
-        body = "\n".join(self.out)
-        cap = '<text x="10" y="%d" class="t cap">%s</text>' % (W - 10, caption) if caption else ""
+        fits = int((W - 14) / CHAR)          # a long name loses its brackets, then its middle; the view's name at the end stays
+        if len(caption) > fits:
+            caption = re.sub(r"\s*\([^)]*\)", "", caption)
+        if len(caption) > fits:
+            name, _, view = caption.partition(" · values ") if " · values " in caption else caption.rpartition(" · ")
+            caption = name + "\nvalues " + view if " · values " in caption else name[:max(8, fits - len(view) - 4)].rstrip() + "… · " + view
+        lines = caption.split("\n") if caption else []
+        self.place([(10, W - 10 - TALL * (len(lines) - i), 10 + CHAR * len(l), W - TALL * (len(lines) - 1 - i)) for i, l in enumerate(lines)])
+        body = "\n".join(x for x in self.out if x)
+        cap = "".join('<text x="10" y="%d" class="t cap">%s</text>' % (W - 10 - 12 * (len(lines) - 1 - i), l) for i, l in enumerate(lines))
         return '<svg viewBox="0 0 %d %d" xmlns="http://www.w3.org/2000/svg">%s\n%s</svg>' % (W, W, body, cap)
 
 

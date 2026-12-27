@@ -16,7 +16,7 @@
 <body>
 <div id="v"></div>
 <script type="module">
-import { mount, bridge } from './viz.js?v=20261105d';
+import { mount, bridge } from './viz.js?v=20261224b';
 const q = new URLSearchParams(location.search);
 const models = [];
 for (const p of q.getAll('part')) models.push({ part: p });
@@ -29,7 +29,7 @@ if (marks && models.length) models[0].marks = marks;
 if (q.get('lang')) document.documentElement.lang = q.get('lang');
 const v = mount(document.getElementById('v'), {
   models, view: +(q.get('view') || 7), grid: q.get('grid') !== '0', edges: q.get('edges') !== '0',
-  units: q.get('units') || 'mm', layers: q.get('layers') === '0' ? false : q.get('layers') === '1' ? true : undefined,
+  units: q.get('units') || 'mm', layers: q.get('layers') === '0' ? false : q.get('layers') === '1' ? true : q.get('layers') === 'panel' ? 'panel' : undefined,
   row: q.get('row') === '0' ? false : q.get('row') === 'touch' ? 'touch' : true, lang: q.get('lang') || undefined,
   fitbox: (() => { try { return q.get('fitbox') ? JSON.parse(q.get('fitbox')) : undefined; } catch (e) { return undefined; } })(),   // frame this box, caption the parts (forno's bed)
 });

@@ -31,7 +31,7 @@ header button[hidden]{display:none}
 header button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* the version in the bar is the button (research/4-versions: Figma, GitHub, Fusion): mono number, ▾, a panel drops under the bar */
 header .crumb{display:flex;align-items:center;gap:0;overflow:hidden}
-header .crumb b,header .crumb a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header .crumb b,header .crumb a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:var(--hit)} header .name{line-height:var(--hit)}
 header .crumb .sep{margin:0 6px;flex:none}
 header .crumb .ver,header .crumb .viewing,header .crumb .mkcur{flex:none}
 .ver{border:0;background:transparent;font:var(--fs-meta) var(--mono);color:var(--fg);padding:0 2px;cursor:pointer;height:var(--hit);text-transform:none;letter-spacing:0}
@@ -41,7 +41,7 @@ header .crumb .ver,header .crumb .viewing,header .crumb .mkcur{flex:none}
 #verpanel{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 52px);z-index:18;background:var(--bg);border-bottom:1px solid var(--rule-strong);max-height:62vh;overflow:auto;
   padding:6px 20px 0;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity var(--t) var(--ease-out),transform var(--t) var(--ease-out)}
 #verpanel.on{opacity:1;transform:none;pointer-events:auto}
-.vmaj{display:flex;align-items:baseline;gap:12px;padding:12px 0 4px;cursor:pointer}
+.vmaj{display:flex;align-items:center;gap:12px;min-height:var(--hit);cursor:pointer}
 .vmaj .n{font:var(--fs-meta) var(--mono);color:var(--quiet);width:40px}
 .vmaj .t{font-family:var(--serif);font-size:var(--fs-body);color:var(--fg)}
 .vmaj .fold{margin-left:auto;font-size:var(--fs-label);color:var(--faint)}
@@ -95,6 +95,37 @@ header .lang{font:var(--fs-label) var(--mono);letter-spacing:.08em;border:1px so
 .sbody{flex:1;min-height:0;overflow:auto;padding:12px 16px;box-sizing:border-box;position:relative}
 .sbody[hidden]{display:none}
 #work.folded #side{display:none}
+/* 2.5 (Edson 2026-12-24, the study system/optimize/cravado-2.5/panel): an assembly whose pieces carry groups or marks lists them in order:
+   group → kind → piece. The square is the piece's own colour: a tap hides or shows. The gate keeps its hues in a small square after the name */
+#work.sorted #side{width:min(340px,40%)} #work.pieces #side{width:56%}
+#sparts.sorted{padding:0}
+#sparts.sorted button{border:0;background:transparent;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--quiet);font-family:var(--sans)}
+.ftop{display:flex;border-bottom:1px solid var(--rule)} .ftop .find{flex:1;min-width:0;height:var(--hit);border:0;border-radius:0;background:transparent;color:var(--fg);font:16px var(--sans);padding:0 16px;outline:none} .ftop .find::placeholder{color:var(--faint)}   /* 16: under it the iPad zooms the page when the field is tapped */
+.ftop button{font-size:var(--fs-meta);padding:0 16px 0 8px;min-height:var(--hit);white-space:nowrap} .ftop button.on{color:var(--fg)!important}
+.grow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule)}
+#sparts .grow .nm{color:var(--fg);display:flex;align-items:center;gap:10px;height:100%;min-height:var(--hit);padding:0;text-align:left;font-size:var(--fs-body);min-width:0} .grow .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .sw{min-height:var(--hit);display:flex;align-items:center;justify-content:center;padding:0} .grow .sw i{width:12px;height:12px;box-sizing:border-box;border:1px solid transparent} .grow.off .sw i{background:none!important;border-color:var(--quiet)}
+.grow .c{font:var(--fs-meta) var(--mono);color:var(--quiet);padding-right:16px} #sparts .krow .nm{color:var(--quiet);font-size:var(--fs-meta)} #sparts .krow.on .nm{color:var(--fg)} #sparts .grow.off .nm{color:var(--faint)}
+.grow.on,.pcard.on,.tot button.on,.buy button.on{background:var(--surface)}
+.L{display:grid;place-items:center;min-width:24px;height:24px;box-sizing:border-box;padding:0 5px;border:1px solid var(--quiet);border-radius:12px;font:var(--fs-meta)/1 var(--mono);color:var(--fg);background:var(--bg);flex:none} .on>.L,.L.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:0 14px;padding:2px 16px 8px 44px;border-bottom:1px solid var(--rule);background:var(--surface)} .chips.found{padding-left:16px;background:none} #sparts .chips .none{color:var(--faint)} .chips p{color:var(--faint);font-size:var(--fs-meta)}
+#sparts .chips button{padding:0;min-height:var(--hit);font-size:var(--fs-meta);text-align:left;display:flex;align-items:center;gap:6px} #sparts .chips button.on{color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));border-bottom:1px solid var(--rule)} #sparts .tot>*{padding:12px 8px 12px 16px;text-align:left;color:var(--quiet);font-size:var(--fs-meta);line-height:1.35;display:block} .tot b{display:block;font:400 var(--fs-name)/1.1 var(--serif);color:var(--fg)} .tot em{font-style:normal;display:block;color:var(--faint)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.pcard{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 16px 16px;min-width:0;cursor:pointer} .pcard h3{display:flex;gap:10px;align-items:center;margin:0;font:400 var(--fs-body)/1.25 var(--sans)} .pcard h3 .x{margin-left:auto;font:var(--fs-meta) var(--mono);color:var(--quiet);white-space:nowrap}
+.pcard .pic{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;height:120px;margin:8px 0} .pcard .pic img{max-width:100%;max-height:120px;display:block;margin:auto} .pcard svg *{fill:none;stroke:var(--fg)} .pcard svg text{font:var(--fs-label) var(--mono);fill:var(--quiet);stroke:none}
+.pcard dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:3px 8px;margin:0;font-size:var(--fs-meta);line-height:1.4} .pcard dt{color:var(--quiet)} .pcard dd{margin:0;overflow-wrap:anywhere} .pcard dd.all{grid-column:1/3}
+#sparts h2{font:400 var(--fs-label)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet);margin:0;padding:22px 16px 10px;border-bottom:1px solid var(--rule)}
+.buy{padding:0 16px} #sparts .buy button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:var(--hit);padding:0;border-bottom:1px solid var(--rule);font-size:var(--fs-meta);color:var(--fg)} .buy em{font:var(--fs-meta) var(--mono);color:var(--quiet);font-style:normal} .buy p{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;margin:0;font-size:var(--fs-meta);color:var(--quiet);border-bottom:1px solid var(--rule)}
+.look{color:var(--warn)!important}   /* wants a look. It was called .w, as the name cells of the measures and the sliders are: all of them were amber */
+/* over the 3D: what is in hand, and on the pieces page the letters with their lines */
+#over{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden} #over .hand{position:absolute;left:12px;top:26px;max-width:min(320px,70%);font-size:var(--fs-meta);line-height:1.45;color:var(--quiet)} #over .hand b{display:block;font:400 var(--fs-body)/1.3 var(--serif);color:var(--fg)}
+#work.pieces #over .hand:not(.all) div{display:none}   /* the card already says it; a set (the one-offs) has no card, its list shows here */
+#sparts.sorted .vname{font-family:var(--serif);font-size:var(--fs-body);line-height:1.3;margin:0;padding:10px 16px;border-bottom:1px solid var(--rule)} #hold p,#away p{color:var(--warn);font-size:var(--fs-meta);line-height:1.4;margin:0;padding:8px 16px;border-bottom:1px solid var(--rule)} .trouble{color:var(--warn);font-size:var(--fs-meta);line-height:1.4;margin:0;padding:8px 0} #sparts.sorted .trouble{padding:8px 16px;border-bottom:1px solid var(--rule)}
+#over .tags button.far:not(.on) .L{color:var(--quiet);border-color:var(--rule-strong)}   /* its pieces are all behind others */
+.nothing{position:absolute;left:0;right:0;top:45%;margin:0;text-align:center;font-size:var(--fs-meta);color:var(--faint);pointer-events:none}
+#over .tags{position:absolute;inset:0} #over .tags[hidden]{display:none} #over svg{position:absolute;inset:0;width:100%;height:100%} #over line{stroke:var(--quiet);stroke-width:1} #over circle{fill:var(--quiet)} #over line.on{stroke:var(--fg)} #over circle.on{fill:var(--fg)}
+#over .tags button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:transparent;pointer-events:auto;display:grid;place-items:center;cursor:pointer} #over .tags button[hidden]{display:none}
 #side .row{grid-template-columns:14px 1fr;padding:8px 0;min-height:36px}
 #side .row .nm{font-size:var(--fs-meta);font-family:var(--sans)}
 #side .row.on .nm{color:var(--fg)} #side .row:not(.on) .nm{color:var(--quiet)}
@@ -140,12 +171,12 @@ header .crumb .go{cursor:pointer}
 .mlist .mh .c{font-size:var(--fs-label);color:var(--quiet);line-height:1.35}
 .mrow{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:36px;box-sizing:border-box}
 .mrow .w{font-size:var(--fs-meta);color:var(--fg);line-height:1.35}
-.mrow .v{font:var(--fs-meta) var(--mono);color:var(--fg);white-space:nowrap}
+.mrow .v{font:var(--fs-meta) var(--mono);color:var(--fg);overflow-wrap:break-word;text-align:right;max-width:150px}
 .mrow .s{grid-column:2/4;font-size:var(--fs-label);color:var(--faint)}
 .mrow .ask{font:var(--fs-label) var(--mono);color:var(--warn);margin-left:6px}
 .mrow.on{background:var(--surface)}
 .sq.measured{background:var(--quiet)} .sq.high{background:var(--ok)} .sq.medium{background:var(--warn)} .sq.low{background:var(--bad)}
-.mdone{font-size:var(--fs-meta);color:var(--ok);margin:10px 0 0}
+.mdone{font-size:var(--fs-meta);color:var(--ok);margin:10px 0 0} .mdone.some{color:var(--quiet)}
 #measure{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr);gap:0}
 /* a measure comes in from the right, over the model, and leaves the same way (Edson 01:58); only on opening and closing, never on a re-draw */
 #measure.enter{animation:min var(--t) var(--ease-out) both} #measure.leave{animation:mout 200ms var(--ease-in) both}
@@ -161,13 +192,12 @@ header .crumb .go{cursor:pointer}
 #measure .val{font:var(--fs-name) var(--mono);text-align:right;border:1px solid var(--fg);min-height:var(--hit);padding:6px 12px;font-variant-numeric:tabular-nums}
 #measure .val.empty{color:var(--faint);border-color:var(--rule-strong)}
 #measure .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#measure .pad button{min-height:40px}
-#measure .pad button,#measure .opts button{min-height:40px;font:var(--fs-body) var(--mono);color:var(--fg);background:transparent;border:1px solid var(--rule);text-transform:none;letter-spacing:0;cursor:pointer}
+#measure .pad button,#measure .opts button{min-height:var(--hit);font:var(--fs-body) var(--mono);color:var(--fg);background:transparent;border:1px solid var(--rule);text-transform:none;letter-spacing:0;cursor:pointer}
 #measure .opts{display:flex;flex-direction:column;gap:6px} #measure .opts button{font:var(--fs-meta) var(--sans);text-align:left;padding:8px 12px}
 #measure .opts button.on{border-color:var(--fg)}
 #measure .acts{display:flex;gap:8px;align-items:center}
 #measure .mtop{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 0}
-#measure .mtop button{border:0;background:transparent;color:var(--quiet);font-size:var(--fs-meta);min-height:36px;min-width:36px;display:flex;align-items:center;justify-content:center;padding:0;text-transform:none;letter-spacing:0;cursor:pointer}
+#measure .mtop button{border:0;background:transparent;color:var(--quiet);font-size:var(--fs-meta);min-height:var(--hit);min-width:var(--hit);display:flex;align-items:center;justify-content:center;padding:0;text-transform:none;letter-spacing:0;cursor:pointer}
 #measure .mtop .lng{font:var(--fs-label) var(--mono);letter-spacing:.08em;border:1px solid var(--rule-strong);padding:0 10px}
 #measure .vrow2{display:flex;gap:8px;align-items:stretch} #measure .vrow2 .val{flex:1}
 #measure .vrow2 .ok{border:1px solid var(--fg);background:transparent;color:var(--fg);padding:0 18px;font-size:var(--fs-meta);text-transform:none;letter-spacing:0;cursor:pointer} #measure .vrow2 .ok:disabled{opacity:.3}
@@ -177,7 +207,7 @@ header .crumb .go{cursor:pointer}
 #measure .err{color:var(--bad);font-size:var(--fs-meta)}
 #measure .expect{font:var(--fs-label) var(--mono);color:var(--faint)}
 #shelf{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
-#shelf .stage{position:relative;min-width:0} #shelf .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#shelf .stage{position:relative;min-width:0} #shelf .stage>iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #shelf aside{border-left:1px solid var(--rule);overflow:auto;padding:12px 16px}
 
 /* the 2d (01:14, real): a version's cut parts from their own drawings (a flat pattern, a laser job), drawn as made; drag to pan, pinch or
@@ -240,6 +270,12 @@ header .crumb .go{cursor:pointer}
 .card .said{font-size:var(--fs-meta);color:var(--fg);line-height:1.4;white-space:pre-wrap}
 .card .state{font:var(--fs-label) var(--mono);color:var(--faint)}   /* his drawing's inks: capture in blue, comments in red */
 .empty{color:var(--faint);font-size:var(--fs-meta);padding:20px}
+/* a phone: the tool's name steps aside for the project's, and every tab stays in reach */
+@media (max-width:520px){header{gap:4px;padding:0 8px} header .name,header .crumb>.sep:first-child,.viewing{display:none} .views{margin-right:0} .views button{padding:0 7px} #side .stabs{padding:0;overflow-x:auto} #side .stabs button{padding:0 4px;letter-spacing:0;font-size:var(--fs-label);flex:1}
+  #work:has(#ppanel) #side{width:62%} #ppanel .ptop p{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} #ppanel .ptop .sq{display:inline-block;margin-right:8px} #shelf{grid-template-columns:minmax(0,1fr) 62%} .mh{flex-wrap:wrap} .mh .c{flex-basis:100%;min-width:0;overflow-wrap:break-word}
+  /* a measure takes the whole of the work: the question, its drawing and the keypad in one column */
+  #work:has(#measure) #side,#shelf:has(#measure) aside{display:none} #shelf:has(#measure){grid-template-columns:1fr} #measure{display:block;overflow:auto} #measure .fig{height:120px;display:block} #measure .col{border-left:0;overflow:visible;padding:8px 14px}}
+.lost{color:var(--warn);font-size:var(--fs-label);margin-left:10px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -249,7 +285,7 @@ header .crumb .go{cursor:pointer}
   <span class="crumb" id="crumb"></span>
   <nav class="views" id="views" hidden></nav>
   <button id="lang" class="lang" title="PT / EN"></button>
-  <button id="fold" title="painel" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+  <button id="fold" title="panel" aria-label="panel" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
 </header>
 <div id="verpanel"></div>
 <main id="work"></main>
@@ -257,16 +293,27 @@ header .crumb .go{cursor:pointer}
   <!-- cravado-fast: the paper is rabisco as on the real page, but the fork's own copy (F/rabisco, :8490): its send goes to this server's
        /api/chat, never into a Claude session, and this server's answers come back to it as rabisco's reply card -->
   <iframe id="rabisco" allow="microphone; clipboard-read; clipboard-write"></iframe>   <!-- microphone: rabisco is another port (another origin); the note's dictation needs the grant (04:06) -->
-  <button class="pc cap" id="capture" title="capturar: arraste uma caixa sobre o que quer desenhar por cima"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></button>
+  <button class="pc cap" id="capture" title="capture: drag a box over what you want to draw on"><svg viewBox="0 0 24 24"><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg></button>
 </section>
 
 <div id="shade"><div class="hint"></div><div class="box"><span></span></div></div>
 <script type="module">
+import { holds, Pieces } from './pieces.js';   // 2.5: the grouped parts panel and the pieces page
 // sim left cravado (Edson 2026-10-27 01:02): cravado is 3d and 2d of projects and parts; simulation becomes its own tool, researched apart
 // (research/5-sim-fit.md, sims/orbit2.js kept as the evidence). Nothing of it is wired here.
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const api = (u) => fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now()).then((r) => r.ok ? r.json() : null).catch(() => null);
+// a read that fails is asked once more, and never waits for ever (a server that stops answering used to stop the polls for good)
+async function read(u, tries = 2) {
+  for (let n = 1; ; n++) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+    try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { signal: stop.signal }); if (r.ok) return await r.json(); const e = new Error(`${r.status} ${u}`); e.status = r.status; throw e; }
+    catch (e) { if (n >= tries || (e.status >= 400 && e.status < 500 && e.status !== 404)) throw e; await new Promise((ok) => setTimeout(ok, 350)); }
+    finally { clearTimeout(t); }
+  }
+}
+const api = (u, tries) => read(u, tries).catch(() => null);
+const plain = (t) => { try { return decodeURIComponent(t); } catch { return t; } };   // a link with a stray % still opens
 const HOST = location.hostname;
 const keyOf = (path) => path.split('/').slice(-3, -2)[0];
 const store = { get: (k, d) => { try { const v = localStorage.getItem('cravado.portrait.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -296,13 +343,14 @@ paintLang();
 $('#lang').onclick = () => { LANG = LANG === 'pt' ? 'en' : 'pt'; store.set('lang', LANG); paintLang(); route(); };
 $('#fold').onclick = () => { const f = !$('#work').classList.contains('folded'); $('#work').classList.toggle('folded', f); $('#fold').classList.toggle('on', !f); store.set('folded', f); };
 
-let PROJECTS = [], ASM = [], shown = {}, flat = null;
+let PROJECTS = [], ASM = [], shown = {}, flat = null, TURN = 0;   // TURN: which screen was asked for last
+/** the lists behind the home and the version menu. All or nothing: a read that fails leaves the lists as they were, and the caller asks again */
 async function load() {
-  const j = await api('/api/job');
-  ASM = (await api('/api/assemblies')) || [];
-  PROJECTS = await Promise.all(((j && j.projects) || []).map(async (p) => {
-    const job = await api('/api/job?project=' + encodeURIComponent(p.path));
-    const mine = ASM.filter((a) => a.project_path === p.path);
+  const [j, asm] = await Promise.all([read('/api/job'), read('/api/assemblies')]), was = new Map(PROJECTS.map((p) => [p.path, p]));
+  if (!j || !Array.isArray(asm)) throw new Error('the lists came back empty');
+  const next = await Promise.all((j.projects || []).map(async (p) => {
+    const job = await api('/api/job?project=' + encodeURIComponent(p.path)) || (was.has(p.path) ? { open: was.get(p.path).open } : null);
+    const mine = asm.filter((a) => a.project_path === p.path);
     const w = mine.filter((a) => !a.stale).map((a) => a.worst);
     return { ...p, key: keyOf(p.path), open: job ? job.open : 0, asm: mine,
              worst: w.includes('red') ? 'red' : w.includes('amber') || w.includes('check') ? 'amber' : w.length ? 'green' : '' };
@@ -310,21 +358,26 @@ async function load() {
   // cravado-fast: the fork's sandbox copy of a project has the same folder name as the real one (band-bench): it gets its own key,
   // so #/p/<key> always opens the sandbox and never the real ledger
   const seen = new Set();
-  for (const p of PROJECTS) { if (/(^|\/)cravado-fast\/sandbox\//.test(p.path)) p.key += '-sandbox'; let k = p.key, i = 2; while (seen.has(k)) k = p.key + '-' + i++; p.key = k; seen.add(k); }
+  for (const p of next) { if (/(^|\/)cravado-fast\/sandbox\//.test(p.path)) p.key += '-sandbox'; let k = p.key, i = 2; while (seen.has(k)) k = p.key + '-' + i++; p.key = k; seen.add(k); }
+  ASM = asm; PROJECTS = next;
 }
 
 function home() {
-  shown = {};
+  const cols = $('#work > .cols'), at = cols ? cols.scrollTop : 0; openPart = null; PC?.gone(); PC = null; shown = { lists: JSON.stringify(PROJECTS) }; $('#work').classList.remove('sorted', 'pieces');
   $('#crumb').innerHTML = '';
   $('#fold').hidden = true; $('#views').hidden = true; $('#work').classList.remove('folded');
   $('#work').innerHTML = `<div class="cols"><div><span class="label">${W('projects')}</span>${PROJECTS.map((p) => `
       <div class="row" data-go="#/p/${p.key}"><i class="sq ${p.worst}"></i><span class="nm">${esc(nm(p))}</span><span class="n">${p.open ? p.open + ' ' + W('toMeasure') : ''}</span>
       <span class="sub">${p.asm.length} ${p.asm.length === 1 ? 'assembly' : W('asm')}${(() => { const c = p.asm.length ? versionsOf(p).find((v) => v.a.folder === currentOf(p)) : null; return c ? ` · <span style="font-family:var(--mono)">${vName(c)}</span>` : ''; })()}</span></div>`).join('') || `<p class="empty">${W('none')}</p>`}</div>
     <div id="slist"><span class="label">${W('studio')}</span></div></div>`;
+  if (at) $('#work > .cols').scrollTop = at;
+  const my = TURN;
   api('/api/parts').then((s) => {
-    const list = (s && (s.parts || s)) || [];
+    if (my !== TURN) return;
+    if (!s) { setTimeout(() => { if (my === TURN) home(); }, 3000); return; }      // the server is away: asked again
+    shown.shelf = JSON.stringify(s); const list = s.parts || s;
     $('#slist') && $('#slist').insertAdjacentHTML('beforeend', list.map((x) => `<div class="row studio" data-go="#/s/${encodeURIComponent(x.id)}"><i class="sq ${x.flag ? 'amber' : 'green'}"></i><span class="nm">${esc(x.sku && x.sku.length < 22 ? x.sku : x.name)}</span><span class="n"></span></div>`).join(''));
-    wire();
+    wire(); if (at) $('#work > .cols').scrollTop = at;
   });
   wire();
 }
@@ -337,7 +390,7 @@ const PROTO = { 'band-bench': {
   'two-drum': [1, 0], 'drum-guide': [1, 10, 'archived'], 'drum-v4': [1, 20, 'parked'], 'two-drum-gim': [1, 30],
   proto2: [2, 0], proto2b: [2, 10], proto3a: [3, 0], proto3b: [3, 10], 'motor-columns': [0, 0, 'archived'], ribbon: [0, 0, 'archived'], _current: 'proto3a' } };
 const vName = (v) => `v${v.major}.${String(v.minor).padStart(2, '0')}`;
-const vTitle = (a) => (a.proto && a.proto.title) ? (LANG === 'pt' && a.proto.title_pt ? a.proto.title_pt : a.proto.title) : nm(a).replace(/^(prototype|protótipo)\s+\S+\s+·\s+/i, '');
+const vTitle = (a) => (a.proto && a.proto.title) ? (UL() === 'pt' && a.proto.title_pt ? a.proto.title_pt : a.proto.title) : nm(a).replace(/^(prototype|protótipo)\s+\S+\s+·\s+/i, '');
 function versionsOf(p) {
   const map = PROTO[p.key] || {}, out = [];
   for (const a of p.asm) {                 // the real number first (assembly.json "proto"), the mock only until the files carry it
@@ -364,71 +417,120 @@ function renderVersions(p, viewing) {
   const nextMinor = seen ? Math.max(...all.filter((v) => v.major === seen.major).map((v) => v.minor)) + 10 : 10;
   const nextMajor = (majors[0] || 0) + 1;
   $('#verpanel').innerHTML = majors.map((m) => {
-    const vs = live.filter((v) => v.major === m), head = vs.find((v) => v.minor === 0) || vs[vs.length - 1], open = openMajors.set.has(m);
+    const vs = live.filter((v) => v.major === m), head = vs.find((v) => v.minor === 0), open = openMajors.set.has(m);
     return `<div class="vmaj" data-maj="${m}"><span class="n">v${m}</span><span class="t">${esc(head ? vTitle(head.a) : '')}</span><span class="fold">${open ? '' : `▸ ${vs.length}`}</span></div>${open ? vs.map(row).join('') : ''}`;
   }).join('') + (arch.length ? `<div class="vmaj" data-maj="arch"><span class="n"></span><span class="t" style="color:var(--quiet)">${V('archived')}</span><span class="fold">${openMajors.set.has('arch') ? '' : `▸ ${arch.length}`}</span></div>${openMajors.set.has('arch') ? arch.map(row).join('') : ''}` : '')
     + `<div style="height:10px"></div>`;   // the new-version line is out (Edson 00:17): a new version is made by the session
   $('#verpanel').querySelectorAll('[data-maj]').forEach((h) => h.onclick = () => { const m = h.dataset.maj === 'arch' ? 'arch' : +h.dataset.maj; openMajors.set.has(m) ? openMajors.set.delete(m) : openMajors.set.add(m); renderVersions(p, viewing); });
   $('#verpanel').querySelectorAll('[data-v]').forEach((r) => r.onclick = () => { $('#verpanel').classList.remove('on'); location.hash = `#/p/${p.key}/a/${r.dataset.v}/v/${shown.view || '3d'}`; });   // a tap views it
 }
+const shutVersions = () => $('#verpanel').classList.remove('on');
 addEventListener('pointerdown', (e) => { const vp = $('#verpanel'); if (vp.classList.contains('on') && !vp.contains(e.target) && !e.target.closest('.ver')) vp.classList.remove('on'); });
 
 // a project: #/p/<key>[/a/<folder>][/v/3d|2d]
 async function projectScreen(key, folder, view, partName, dimKey) {
+  const sheetAt = $('#ppanel') ? $('#ppanel').scrollTop : 0, sheetOf = openPart && openPart.mark;
+  const my = TURN, late = () => my !== TURN;          // every wait below: when another screen was asked for meanwhile, this one stops, it never writes over it
   const p = PROJECTS.find((x) => x.key === key); if (!p) return home();
   const live = p.asm.filter((a) => !a.stale);
   const cur = currentOf(p);
   const a = p.asm.find((x) => x.folder === folder) || p.asm.find((x) => x.folder === cur) || live[0] || p.asm[0];
-  view = ['3d', '2d', 'params'].includes(view) ? view : '3d';
+  view = ['3d', '2d', 'params', 'pieces'].includes(view) ? view : '3d';
   const pane = view === '2d' ? '2d' : '3d';   // params keeps the 3D showing and opens the drawer on its params tab
   const base = `#/p/${key}/a/${a ? a.folder : ''}`;
+  const lost = folder && a && a.folder !== folder ? 'that version is not here any more' : '';
   const vs = versionsOf(p), va = a && vs.find((v) => v.a.folder === a.folder);
-  $('#crumb').innerHTML = `<span class="sep">›</span><b class="go" data-go="#/p/${key}/a/${a ? a.folder : ''}/v/${view}">${esc(nm(p))}</b>${va ? `<span class="sep">›</span><button class="ver">${vName(va)}<i>▾</i></button>${a.folder !== cur ? `<span class="viewing">${V('viewing')}</span><button class="mkcur">${V('make')}</button>` : ''}` : ''}`;
+  $('#crumb').innerHTML = `<span class="sep">›</span><b class="go" data-go="#/p/${key}/a/${a ? a.folder : ''}/v/${view}">${esc(nm(p))}</b>${va ? `<span class="sep">›</span><button class="ver">${vName(va)}<i>▾</i></button>${a.folder !== cur ? `<span class="viewing">${V('viewing')}</span><button class="mkcur">${V('make')}</button>` : ''}` : ''}${lost ? `<span class="lost">${lost}</span>` : ''}`;
   const vb = $('#crumb .ver'); if (vb) vb.onclick = () => { const vp = $('#verpanel'); if (vp.classList.contains('on')) { vp.classList.remove('on'); return; } renderVersions(p, a.folder); vp.classList.add('on'); };
   const mk = $('#crumb .mkcur'); if (mk) mk.onclick = () => { store.set('current.' + key, a.folder); store.set('current.' + key + '.on', p.current || null); route(); };
   $('#fold').hidden = false; $('#views').hidden = false;
-  if (view === 'params') store.set('folded', false);
+  if ((view === 'params' || view === 'pieces') && shown.view !== view) store.set('folded', false);   // going there opens the drawer; a save does not open it again
   const folded = store.get('folded', false); $('#work').classList.toggle('folded', folded); $('#fold').classList.toggle('on', !folded);
   if (shown.key !== key) {        // the frame of the project is built once; the views keep their state when switched
     $('#views').innerHTML = ['3d', '2d'].map((v) => `<button data-v="${v}">${v}</button>`).join('');
     $('#work').innerHTML = `<div id="stage">
-      <div class="pane" id="q3d"></div><div class="pane" id="q2d"></div></div><aside id="side"><nav class="stabs"><button data-t="parts">parts</button><button data-t="params">params</button></nav><div class="sbody" id="sparts"></div><div class="sbody" id="sparams" hidden></div></aside>`;
-    shown = { key };
+      <div class="pane" id="q3d"></div><div class="pane" id="q2d"></div></div><aside id="side"><nav class="stabs"><button data-t="parts">parts</button><button data-t="pieces" hidden>pieces</button><button data-t="params">params</button></nav><div id="away"></div><div id="hold"></div><div class="sbody" id="sparts"></div><div class="sbody" id="sparams" hidden></div></aside>`;
+    PC?.gone(); PC = null; shown = { key };
+    $('#sparts').addEventListener('click', (e) => { if (PC && PC.active) PC.tap(e); }); $('#sparts').addEventListener('input', (e) => { if (PC && PC.active) PC.typed(e); });
   }
   document.querySelectorAll('.views button').forEach((b) => { b.classList.toggle('on', b.dataset.v === pane);   // /v/params: the 3D lit, the drawer on params
  b.onclick = () => { location.hash = `${base}/v/${b.dataset.v}`; }; });
   document.querySelectorAll('.pane').forEach((el) => el.classList.toggle('on', el.id === 'q' + pane));
   // the drawer's tabs are the route: params ⇄ v/params, parts ⇄ the pane it came from (3d unless the 2d is showing)
-  const tab = view === 'params' ? 'params' : 'parts';
+  const tab = view === 'params' || view === 'pieces' ? view : 'parts';
   document.querySelectorAll('#side .stabs button').forEach((b) => { b.classList.toggle('on', b.dataset.t === tab);
-    b.onclick = () => { if (b.dataset.t === tab) return; location.hash = `${base}/v/${b.dataset.t === 'params' ? 'params' : (shown.lastPane || '3d')}`; }; });
-  $('#sparts').hidden = tab !== 'parts'; $('#sparams').hidden = tab !== 'params';
-  if (view !== 'params') shown.lastPane = view;
+    b.onclick = () => { if (b.dataset.t === tab) return; location.hash = `${base}/v/${b.dataset.t !== 'parts' ? b.dataset.t : (shown.lastPane || '3d')}`; }; });
+  $('#sparts').hidden = tab === 'params'; $('#sparams').hidden = tab !== 'params';
+  if (view !== 'params') shown.lastPane = pane;
   if (tab === 'params' && a) paramsTab(a);
   // cravado-fast: the viewer from this origin (the real page loads :8874's), so the fork's own files show and the page can drive it
-  const src = a ? `/view.html?assembly=${encodeURIComponent(a.path)}&row=1&lang=${LANG}` : '';
-  shown.base = base;
-  if (shown.src !== src) { SEL = { name: null, step: 0 }; $('#q3d').innerHTML = src ? `<iframe src="${esc(src)}"></iframe><div id="say3d"></div>` : `<p class="empty">${W('noAsm')}</p>`; shown.src = src; watchChanges(a); }
-  const full = a ? (shown.full && shown.full.path === a.path ? shown.full : await api('/api/assembly?path=' + encodeURIComponent(a.path))) : null;
+  const src = a ? `/view.html?assembly=${encodeURIComponent(a.path)}&row=1&layers=panel` : '';
+  shown.base = base; shown.project = JSON.stringify(p);
+  if (shown.src !== src) { SEL = { name: null, step: 0 }; if (PC) shown.find = PC.find; shown.srcAt = Date.now(); $('#q3d').innerHTML = src ? `<iframe src="${esc(src)}"></iframe><div id="over"><div class="tags" hidden></div><div class="hand"></div></div><div id="say3d"></div>` : `<p class="empty">${W('noAsm')}</p>`; shown.src = src; watchChanges(a); PC?.gone(); PC = null; followViewer(); }
+  // another version is on its way: the numbers and the warning of the one before do not stay under the new name
+  const slow = a && !(shown.full && shown.full.path === a.path) && !(PC && PC.path === a.path) && shown.heldFor !== a.path ? setTimeout(() => { if (late()) return; shown.heldFor = null; PC?.gone(); PC = null; $('#hold').innerHTML = ''; $('#work').classList.remove('sorted'); $('#sparts').innerHTML = `<p class="quiet">reading ${esc(vTitle(a))}…</p>`; const q = $('#q2d'); if (q) { q.innerHTML = ''; delete q.dataset.file; q.drawn = null; view2d = null; } }, 250) : 0;
+  let full = a ? (shown.full && shown.full.path === a.path ? shown.full : await api('/api/assembly?path=' + encodeURIComponent(a.path))) : null;
+  clearTimeout(slow); if (late()) return;
+  if (a && !full) { clearTimeout(shown.again); shown.again = setTimeout(() => { if (!late()) route(); }, 3000); if (PC && PC.path === a.path) full = PC.full; }   // half written, or the server away: what is shown stays, and it is asked again
   if (full) { full.path = a.path; shown.full = full; }
+  if (full || !a || shown.heldFor !== a.path) $('#hold').innerHTML = holds(full).map((t) => `<p>${esc(t)}</p>`).join('');      // NOT FOR CUTTING: above every tab, also over the 2d and the sliders
+  if (full || !a) shown.heldFor = a && a.path;      // a version that cannot be read for a moment keeps the warning it had
+  await orderPieces(p, a, full, key, late);
+  if (late()) return;
+  if (view === 'pieces' && full && !PC) { history.replaceState(null, '', `${base}/v/3d`); route(); return; }      // no pieces in order here: its parts
+  $('#work').classList.toggle('sorted', !!PC); const wide = !!PC && view === 'pieces'; $('#work').classList.toggle('pieces', wide);
+  document.querySelector('#side [data-t="pieces"]').hidden = !PC;
   shown.view = view;
   MEASURING = !!partName; paintLang();
-  if (view === '2d' && !partName) { await flatView({ p, a, full, base, cutName: shown.cut2d }); wire(); return; }
-  if (partName && full) { const it = (full.items || []).find((i) => i.name === partName || i.studio === partName); if (it) { await measureScreen({ p, a, it, base, view, dimKey, key, live, full }); wire(); return; } }
+  if (partName && full) { const it = addressed(partName, full.items || []); if (it) { await measureScreen({ p, a, it, base, view, dimKey, key, live, full, late, top: sheetOf === addr(it, full.items) ? sheetAt : 0 }); if (!late()) wire(); return; } }
   $('#measure')?.remove();
   if (openPart && view !== 'params' && SEL.name) { const w = v3d(); SEL = { name: null, step: 0 }; if (w) w.select(null, null, true); }   // the sheet's back arrow deselects and puts the view back
   if (openPart) openPart = null;
   $('#sparts')?.classList.remove('stacked');
+  if (view === '2d') { if (PC) PC.active = false; $('#sparts').classList.remove('sorted'); await flatView({ p, a, full, base, cutName: shown.cut2d, late }); if (!late()) wire(); return; }
   sideParts(key, live, a, full, base, view);
   wire();
 }
+// 2.5: the pieces in order (pieces.js), one per assembly shown. null = nothing to order, the plain list stays
+let PC = null;
+async function orderPieces(p, a, full, key, late) {
+  shown.why = '';
+  if (!a || !full) { PC?.gone(); PC = null; return; }
+  if (PC && PC.full === full) return;
+  const dir = a.path.replace(/\/assembly\.json$/, '').split('/').slice(0, -1).join('/'), ordered = (full.items || []).some((i) => i && (i.group || i.mark));   // kinds.json: beside the assembly folders, one for all the versions
+  let rules = null, trouble = '';
+  if (ordered && full.has_kinds !== false) { rules = await api('/file/' + (dir + '/kinds.json').split('/').map(encodeURIComponent).join('/'), full.has_kinds ? 2 : 1); if (late()) return; if (!rules && full.has_kinds) trouble = 'kinds.json is there but cannot be read: the letters and names are missing'; }
+  const sig = JSON.stringify([full.items, rules, vTitle(a), full.errors]);     // any save by any session makes the page read its lists again: the same pieces keep the panel, the light and the view
+  if (PC && PC.path === a.path && PC.itemsSig === sig) { PC.full = full; return; }
+  const old = PC, vs = versionsOf(p), at = vs.findIndex((v) => v.a.folder === a.folder), older = at >= 0 ? vs.slice(at + 1).filter((v) => vName(v) !== vName(vs[at])) : [], before = older.find((v) => v.state !== 'archived') || older[0] || null;   // the version before, not another try of the same number
+  let next = null;
+  try { next = new Pieces(full, rules, { side: $('#sparts'), over: $('#over'), title: vTitle(a), trouble, sheet: (id) => { const it = (shown.full.items || [])[id]; if (it) location.hash = `${shown.base}/v/3d/part/${addr(it, shown.full.items)}`; }, memory: { get: () => store.get('off.' + key, null), set: (v) => store.set('off.' + key, v) }, prev: before ? () => api('/api/assembly?path=' + encodeURIComponent(before.a.path)) : null }); }
+  catch (e) { console.warn('pieces: not ordered', e); shown.why = 'the pieces could not be put in order: this is the plain list'; }
+  if (next && old && old.path === a.path) next.inherit(old); else if (next) next.find = shown.find || '';      // the word in the search field goes along to another version
+  old?.gone(); PC = next && next.M.sorted ? next : null; if (!PC) return;
+  PC.full = full; PC.path = a.path; PC.itemsSig = sig;
+  const w = v3d(); if (w && w.isUp) PC.attach(w);
+}
+async function followViewer() {                       // every load of this 3D (the first, and the refreshes) dresses it again, before it is drawn
+  const f = $('#q3d iframe'); if (!f) return; f.addEventListener('load', () => { f.landed = Date.now(); }); const w = await whenV3d(), mine = () => $('#q3d iframe') === f; if (!w || !mine()) return;
+  const up = () => { w.isUp = true; if (mine()) { if (PC) PC.attach(w); emptyView(w); } };
+  w.el.addEventListener('cravado:wake', () => { if (PC && mine()) PC.stir(); });
+  w.el.addEventListener('pointerdown', shutVersions, true);   // a tap on the 3D closes the version menu, as a tap on the page does
+  w.el.addEventListener('cravado:ready', up); if (w.parts().length && !w.isUp) up(); else w.ready.then(() => { if (!w.isUp) up(); });   // an empty version may have been ready before we listened
+}
+// a version with nothing to draw says so, instead of a black screen
+function emptyView(w) { const e = $('#q3d .nothing'), none = !w.parts().length; if (none && !e) $('#q3d').insertAdjacentHTML('beforeend', '<p class="nothing">nothing drawn in this version yet</p>'); else if (!none && e) e.remove(); }
+// a piece with nothing to measure has no sheet: if one was open (another piece's), it goes without touching the 3D
+function closeSheet() { if (!openPart) return; openPart = null; history.replaceState(null, '', `${shown.base}/v/3d`); $('#ppanel')?.remove(); $('#measure')?.remove(); $('#sparts').classList.remove('stacked'); document.querySelectorAll('#crumb .pc2').forEach((x) => x.remove()); }
 function sideParts(key, live, a, full, base, view) {
+  $('#ppanel')?.remove(); $('#sparts').classList.toggle('sorted', !!PC);
+  if (PC) { PC.active = true; PC.mode = view === 'pieces' ? 'pieces' : 'parts'; PC.sync(); return; }
   if (view === 'params') view = '3d';   // a part tapped from the drawer opens over the 3D
   const parts = full ? (full.items || []).filter((i) => i.kind === 'part') : [];
   const studio = full ? (full.items || []).filter((i) => i.kind === 'studio') : [];
-  $('#sparts').innerHTML = `${a ? `<p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 6px">${esc(vTitle(a))}</p>` : ''}
-    ${parts.length ? `<span class="label">${W('parts')}</span>${parts.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${encodeURIComponent(i.name)}"><i class="sq ${i.status}"></i><span class="nm">${esc(i.name)} <span class="mk">${esc(i.make || '')}</span></span></div>`).join('')}` : ''}
-    ${studio.length ? `<span class="label">${W('studio')}</span>${studio.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${encodeURIComponent(i.studio)}"><i class="sq ${i.shelf && i.shelf.flag ? 'amber' : 'green'}"></i><span class="nm">${esc(i.name)}</span></div>`).join('')}` : ''}`;
+  $('#sparts').innerHTML = `${a ? `<p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 6px">${esc(vTitle(a))}</p>` : ''}${shown.why ? `<p class="trouble">${esc(shown.why)}</p>` : ''}${a && !full ? '<p class="trouble">this version cannot be read right now, trying again</p>' : ''}
+    ${parts.length ? `<span class="label">${W('parts')}</span>${parts.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${addr(i, full.items)}"><i class="sq ${i.status}"></i><span class="nm">${esc(i.name)} <span class="mk">${esc(i.make || '')}</span></span></div>`).join('')}` : ''}
+    ${studio.length ? `<span class="label">${W('studio')}</span>${studio.map((i) => `<div class="row${SEL.name === i.name ? ' on' : ''}" data-name="${esc(i.name)}" data-go="${base}/v/${view}/part/${addr(i, full.items)}"><i class="sq ${i.shelf && i.shelf.flag ? 'amber' : 'green'}"></i><span class="nm">${esc(i.name)}</span></div>`).join('')}` : ''}`;
   wire();
 }
 
@@ -449,12 +551,16 @@ async function picture(box) {           // box: {x, y, w, h} in page CSS px → 
   const g = c.getContext('2d'); g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#000'; g.fillRect(0, 0, c.width, c.height);
   const put = (img, r) => g.drawImage(img, (r.left - box.x) * DPR, (r.top - box.y) * DPR, r.width * DPR, r.height * DPR);
   const hit = (r) => r.width && r.left + r.width > box.x && r.left < box.x + box.w && r.top + r.height > box.y && r.top < box.y + box.h;   // r may be a plain {left, top, width, height} (the 3D stage): no right/bottom (00:22, the black capture)
-  const f3 = document.querySelector('#q3d.on iframe');
+  const fig = document.querySelector('#measure .fig');       // a measure lies over the 3D: its drawing, or its own small 3D
+  if (fig && fig.tagName === 'IMG' && !fig.naturalWidth) return null;      // not here yet: an empty picture is not sent
+  if (fig && fig.tagName === 'IMG' && fig.naturalWidth && hit(fig.getBoundingClientRect())) { const o = fig.getBoundingClientRect(), w = fig.naturalWidth || o.width, h = fig.naturalHeight || o.height, k = Math.min(o.width / w, o.height / h);
+    put(await loadImg(fig.src), { left: o.left + (o.width - w * k) / 2, top: o.top + (o.height - h * k) / 2, width: w * k, height: h * k }); }
+  const f3 = document.querySelector('#measure') ? document.querySelector('#measure iframe') : document.querySelector('#q3d.on iframe') || document.querySelector('#shelf .stage > iframe');
   if (f3) { const fr = f3.getBoundingClientRect(), win = f3.contentWindow;
     try { const st = win.document.querySelector('.cv-stage'), sr = st.getBoundingClientRect();
       const r = { left: fr.left + sr.left, top: fr.top + sr.top, width: sr.width, height: sr.height };
       if (hit(r) && win.cravado) put(await loadImg(win.cravado.snapshot()), r); } catch (e) { console.warn('3d capture', e); } }
-  const svg = document.querySelector('#q2d.on svg');
+  const svg = document.querySelector('#measure') ? null : document.querySelector('#q2d.on svg');
   if (svg && hit(svg.getBoundingClientRect())) { const r = svg.getBoundingClientRect(), k = svg.cloneNode(true);
     k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height);
     if (svg.classList.contains('flat')) k.insertAdjacentHTML('afterbegin', `<style>${flatCss()}</style>`);
@@ -471,7 +577,7 @@ function regionAt(x, y) {               // what the point is on, and where insid
 // ================================================================ capture
 const shade = $('#shade'), sbox = shade.querySelector('.box');
 const CAPW = { pt: { hint: 'arraste uma caixa sobre o que quer desenhar por cima · toque para sair', landed: 'sob o lápis' }, en: { hint: 'drag a box over what you want to draw on · tap to leave', landed: 'under the pencil' } };
-$('#capture').onclick = () => { shade.querySelector('.hint').textContent = CAPW[LANG].hint; sbox.style.display = 'none'; sbox.classList.remove('go'); shade.classList.add('on'); };
+$('#capture').onclick = () => { shade.querySelector('.hint').textContent = CAPW[UL()].hint; sbox.style.display = 'none'; sbox.classList.remove('go'); shade.classList.add('on'); };
 let cap0 = null;
 shade.addEventListener('pointerdown', (e) => { cap0 = { x: e.clientX, y: e.clientY }; try { shade.setPointerCapture(e.pointerId); } catch {} });   // a refused capture must not stop the box (battery 03:15)
 shade.addEventListener('pointermove', (e) => {
@@ -485,7 +591,7 @@ shade.addEventListener('pointerup', async (e) => {
   const box = { x: Math.min(a.x, e.clientX), y: Math.min(a.y, e.clientY), w: Math.abs(e.clientX - a.x), h: Math.abs(e.clientY - a.y) };
   if (box.w < 12 || box.h < 12) { shade.classList.remove('on'); return; }          // a tap leaves
   shade.style.background = 'transparent'; shade.querySelector('.hint').textContent = '';
-  const png = await picture(box);
+  const png = await picture(box).catch((e) => { console.warn('capture', e); return null; }); if (!png) { shade.classList.remove('on'); shade.style.background = ''; return; }
   $('#rabisco').contentWindow.postMessage({ rabisco: 'underlay', png, from: 'cravado', note: $('#crumb').textContent || 'cravado' }, '*');   // the fork rabisco (:8490)
   sbox.classList.add('go');                                                           // the box fades: it has gone under the pencil
   setTimeout(() => { shade.classList.remove('on'); shade.style.background = ''; }, 320);
@@ -495,17 +601,41 @@ shade.addEventListener('pointerup', async (e) => {
 
 
 // ================================================================ the 2d
+/** width and height of what is drawn, words left out, in the drawing's own units. A turned shape is measured along itself: the corners of its
+    own box, turned, stand wider than it does */
+function shapesBox(svg) {
+  const root = svg.getCTM().inverse(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const all = [...svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect,use')], many = all.length; for (const e of all) {
+    if (e.closest('defs,clipPath,mask,symbol,marker,pattern')) continue; const b = e.getBBox(), m = root.multiply(e.getCTM()); if (!b.width && !b.height) continue;
+    let P = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]];
+    const turned = Math.abs(m.b * m.a) + Math.abs(m.c * m.d) > 1e-6;
+    if (turned && e.points) P = [...e.points].map((q) => [q.x, q.y]);
+    else if (turned && e.tagName === 'use') return null;      // what it stands for would have to be followed: no size is better than a wrong one
+    else if (turned && e.getTotalLength && e.tagName !== 'line' && !(e.tagName === 'rect' && !e.rx.baseVal.value)) {      // walked along, then closer round the four outermost points, so a corner is met and not passed by
+      const L = e.getTotalLength(), n = Math.max(24, Math.min(400, Math.round(12000 / many))), at = (t) => { const q = e.getPointAtLength(Math.max(0, Math.min(L, t))); return [q.x, q.y]; }, W = Array.from({ length: n + 1 }, (_, i) => at(L * i / n)); P = W.slice();
+      for (const f of [(q) => m.a * q[0] + m.c * q[1], (q) => m.b * q[0] + m.d * q[1]]) for (const g of [1, -1]) { let k = 0; W.forEach((q, i) => { if (g * f(q) > g * f(W[k])) k = i; }); let lo = L * (k - 1) / n, hi = L * (k + 1) / n; for (let z = 0; z < 18; z++) { const u = lo + (hi - lo) / 3, v = hi - (hi - lo) / 3; if (g * f(at(u)) < g * f(at(v))) lo = u; else hi = v; } P.push(at((lo + hi) / 2)); }
+    }
+    else if (turned && e.tagName === 'line') P = [[e.x1.baseVal.value, e.y1.baseVal.value], [e.x2.baseVal.value, e.y2.baseVal.value]];
+    for (const [x, y] of P) { const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+  }
+  return x1 > x0 && y1 > y0 ? [x1 - x0, y1 - y0] : null;
+}
 // Which parts have a 2d: those made by cut or engrave (or with a "flat" in assembly.json). Their drawing is found in the assembly's folder:
 // the item's "flat", else <model stem>.svg, else flat.svg (one cut part). Read through cravado's /file/ door (read-only).
-const svgCache = new Map();
-async function fetchSvg(rel) { if (svgCache.has(rel)) return svgCache.get(rel); const r = await fetch('/file/' + rel.split('/').map(encodeURIComponent).join('/')).catch(() => null); const t = r && r.ok ? await r.text() : null; svgCache.set(rel, t); return t; }
+const svgCache = new Map();             // drawing + its stamp → its text: a drawing made again is read again
+async function fetchSvg(rel, name, full) {
+  const known = full && full.drawings, stamp = known ? known[name] : null; if (known && !stamp) return null;   // the server names the drawings that exist: no asking for the others
+  const store = stamp ? svgCache : (full.svgs = full.svgs || new Map()), k = stamp ? rel + '@' + stamp : rel;   // an older server names none: kept only as long as this reading of the version
+  if (store.has(k)) return store.get(k);
+  const r = await fetch('/file/' + rel.split('/').map(encodeURIComponent).join('/'), { cache: 'no-store' }).catch(() => null), t = r && r.ok ? await r.text() : null; if (r && (r.ok || r.status === 404)) store.set(k, t); else { clearTimeout(shown.svgAgain); shown.svgAgain = setTimeout(() => { if (/\/v\/2d/.test(location.hash)) route(true); }, 3000); } return t;
+}
 async function cutParts(a, full) {
   const dir = a.path.replace(/\/[^/]+$/, ''), items = (full && full.items || []).filter((i) => i.kind === 'part' && (i.flat || ['cut', 'engrave'].includes(i.make)));
   const out = [];
   for (const it of items) {
     const stem = (it.file || '').replace(/^.*\//, '').replace(/\.[^.]+$/, '');
     const tries = [it.flat, items.length === 1 || /sheet|flat/i.test(it.name) ? 'flat.svg' : null, stem && stem + '.svg'].filter(Boolean);   // the likeliest first: fewer 404s
-    let svg = null, file = null; for (const t of tries) { svg = await fetchSvg(dir + '/' + t); if (svg) { file = t; break; } }
+    let svg = null, file = null; for (const t of tries) { svg = await fetchSvg(dir + '/' + t, t, full); if (svg) { file = t; break; } }
     out.push({ it, svg, file, dir });
   }
   return out;
@@ -520,19 +650,21 @@ function layerName(c, dashed) {
   return dashed ? 'dashed ' + c : c;
 }
 let view2d = null;   // {vb: [x, y, w, h], fit: [...]}
-async function flatView({ p, a, full, base, cutName }) {
+async function flatView({ p, a, full, base, cutName, late }) {
   $('#measure')?.remove();
-  const cuts = a ? await cutParts(a, full) : [], cur = cuts.find((c) => c.it.name === cutName && c.svg) || cuts.find((c) => c.svg);
+  const cuts = a ? await cutParts(a, full) : []; if (late()) return;
+  const cur = cuts.find((c) => c.it.name === cutName && c.svg) || cuts.find((c) => c.svg);
   const pane = $('#q2d');
-  if (!cur) { pane.innerHTML = `<div class="none">${cuts.length ? 'no 2d drawing found for this version’s cut parts' : 'no cut or engraved parts in this version'}</div>`; }
-  else if (pane.dataset.file !== cur.dir + '/' + cur.file) {
-    pane.dataset.file = cur.dir + '/' + cur.file;
+  const text = cur && cur.dir + '/' + cur.file; if (!cur) { delete pane.dataset.file; pane.drawn = null; view2d = null; pane.innerHTML = `<div class="none">${a && !full ? 'this version cannot be read right now, trying again' : cuts.length ? 'no 2d drawing found for this version’s cut parts' : 'no cut or engraved parts in this version'}</div>`; }
+  else if (pane.dataset.file !== text || pane.drawn !== cur.svg) {
+    const kept = pane.dataset.file === text ? view2d : null; pane.dataset.file = text; pane.drawn = cur.svg;
     pane.innerHTML = `<div class="sheet">${cur.svg.replace(/<\?xml[^>]*>/, '')}</div><div class="cap2"></div>`;
-    const svg = pane.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); svg.style.background = 'transparent';
+    const svg = pane.querySelector('svg'), wide = String(svg.getAttribute('width') || '').match(/^\s*([\d.]+)\s*mm\s*$/); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); svg.style.background = 'transparent';
     const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
-    view2d = { vb: vb.slice(), fit: vb.slice() };
-    const unit = /mm/.test(cur.svg.slice(0, 400)) ? 'mm' : '';
-    pane.querySelector('.cap2').textContent = `${cur.it.name} · ${cur.file} · ${+vb[2].toFixed(1)} × ${+vb[3].toFixed(1)} ${unit}`;
+    view2d = { vb: vb.slice(), fit: vb.slice() }; if (kept && kept.fit.join() === vb.join()) { view2d.vb = kept.vb; svg.setAttribute('viewBox', view2d.vb.join(' ')); }   // the same sheet, drawn again: his zoom stays
+    const unit = wide && Math.abs(+wide[1] / vb[2] - 1) < 0.002 ? 'mm' : '';      // only when one unit of the drawing is one millimetre on the sheet
+    let bw = vb[2], bh = vb[3]; try { const b = shapesBox(svg); [bw, bh] = b || [0, 0]; } catch {}   // the drawing's own size, not the sheet with its margin, nor the words written on it
+    pane.querySelector('.cap2').textContent = `${cur.it.name} · ${cur.file}${bw && bh ? ` · ${+bw.toFixed(1)} × ${+bh.toFixed(1)} ${unit}` : ''}`;
     pan2d(pane, svg);
   }
   // the panel: the cut parts of this version, then the layers of the one shown (raio's data-name groups, or the drawing's stroke colours)
@@ -571,8 +703,8 @@ function pan2d(pane, svg) {           // drag pans, wheel or pinch zooms, a doub
 
 // ================================================================ measuring
 const SOURCED = ['measured', 'extrapolated', 'intent'];
-const MW = { pt: { open: 'a medir', taken: 'medidas', all: 'tudo medido', ok: 'ok', undo: 'desfazer', back: 'voltar', now: 'agora', why: 'por quê', expect: 'esperado', contact: 'contato', measuredByMe: 'medido por mim', failed: 'não enviado: tente de novo', none: 'nenhuma medida nesta peça' },
-             en: { open: 'to measure', taken: 'measures', all: 'all measured', ok: 'ok', undo: 'undo', back: 'back', now: 'now', why: 'why', expect: 'expected', contact: 'contact', measuredByMe: 'measured by me', failed: 'not sent: try again', none: 'no measures on this part' } };
+const MW = { pt: { open: 'a medir', taken: 'medidas', all: 'tudo medido', ok: 'ok', undo: 'desfazer', back: 'voltar', now: 'agora', why: 'por quê', expect: 'esperado', contact: 'contato', measuredByMe: 'medido por mim', failed: 'não enviado: tente de novo', none: 'nenhuma medida nesta peça', rest: 'nada a perguntar · sem medir à mão:', out: 'fora do esperado', sure: 'toque ok de novo para gravar', no3d: 'sem 3D para esta peça' },
+             en: { open: 'to measure', taken: 'measures', all: 'all measured', ok: 'ok', undo: 'undo', back: 'back', now: 'now', why: 'why', expect: 'expected', contact: 'contact', measuredByMe: 'measured by me', failed: 'not sent: try again', none: 'no measures on this part', rest: 'nothing left to ask · not measured by hand:', out: 'outside the expected', sure: 'tap ok again to save it', no3d: 'no 3D for this part' } };
 const M = (k) => MW[LANG][k];
 let PT = null; fetch('pt.json').then((r) => r.json()).then((j) => { PT = j; }).catch(() => {});
 const tWhat = (d) => (LANG === 'pt' ? (d.what_pt || (PT && PT.what[d.what]) || d.what) : d.what);
@@ -584,19 +716,26 @@ const trustOf = (d) => d.source === 'measured' ? 'measured' : (d.source === 'ext
 const srcWord = (d) => d.source === 'measured' ? M('measuredByMe') : (LANG === 'pt' && PT && PT.source[d.source]) || (d.source || '');
 const tVal = (v) => (LANG === 'pt' && typeof v === 'string' && PT && PT.opt[v]) || v;
 const partCache = new Map();
-async function partData(id, fresh) { if (fresh || !partCache.has(id)) partCache.set(id, await api('/api/part?id=' + encodeURIComponent(id))); return partCache.get(id); }
-const figCache = new Map();
+let unread = false;                       // the last measures asked for could not all be read: said, never shown as "no measures"
+async function partData(id, fresh, again = 0) {
+  const age = figAge;                       // an answer asked for before a save and landed after it is asked for again
+  if (!id) return null; if (!fresh && partCache.has(id)) return partCache.get(id);
+  try { const d = await read('/api/part?id=' + encodeURIComponent(id)); if (age !== figAge) return again < 3 ? partData(id, true, again + 1) : d; partCache.set(id, d); return d; }      // while saves keep coming the newest answer is shown, not kept
+  catch (e) { if (e.status === 404) partCache.set(id, null); else unread = true; return partCache.get(id) || null; }
+}
+const figCache = new Map(); let figAge = 0; const forgetFigures = () => { figAge++; figCache.clear(); };      // a drawing asked for before a save and answered after it is not kept
+const forgetPart = (pid) => { partCache.delete(pid); forgetFigures(); };      // its numbers are written on its drawings, and on those of the parts derived from it
 async function figure(part, dim) {
-  const key = part + ':' + dim; if (figCache.has(key)) return figCache.get(key);
+  const key = part + ':' + dim; if (figCache.has(key)) return figCache.get(key); const age = figAge;
   const r = await fetch(`/api/figure?part=${encodeURIComponent(part)}&dim=${encodeURIComponent(dim)}`).catch(() => null);
-  if (!r || !r.ok) { figCache.set(key, null); return null; }
+  if (!r || !r.ok) { if (r && r.status === 404) { figCache.set(key, null); return null; } return undefined; }      // only "there is none" is remembered, not a server that was away
   const css = getComputedStyle(document.documentElement), c = (n) => css.getPropertyValue(n).trim();
-  const svg = (await r.text()).replace('>', `><style>line,rect,circle,path{fill:none;stroke:${c('--fg')};stroke-width:1.2;vector-effect:non-scaling-stroke}.q,.dim,.hid{stroke:${c('--quiet')}}.hid{stroke-dasharray:4 3}.cl{stroke:${c('--faint')};stroke-dasharray:9 3 2 3}.lit{stroke:${c('--warn')};stroke-width:2}text{font:11px ui-monospace,Menlo,monospace;fill:${c('--quiet')};stroke:none}text.lit{fill:${c('--warn')};font-size:13px}text.q,text.cap{fill:${c('--faint')}}</style>`);
-  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); figCache.set(key, url); return url;
+  const svg = (await r.text()).replace('>', `><style>line,rect,circle,path{fill:none;stroke:${c('--fg')};stroke-width:1.2;vector-effect:non-scaling-stroke}.q,.dim,.hid{stroke:${c('--quiet')}}.hid{stroke-dasharray:4 3}.cl{stroke:${c('--faint')};stroke-dasharray:9 3 2 3}.lit{stroke:${c('--warn')};stroke-width:2}text{font:11px ui-monospace,Menlo,monospace;fill:${c('--quiet')};stroke:none}text.lit{fill:${c('--warn')};font-size:13px}text.q,text.cap{fill:${c('--faint')}}text.q,text.lit,text.dim,text.cap{stroke:none}</style>`);
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); if (age === figAge) figCache.set(key, url); return url;
 }
 // the measures behind a part: a project part's contact rows (each row needs part:dim), or every dimension of a studio part
 async function measuresOf(ctx) {
-  const job = ctx.project ? await api('/api/job?project=' + encodeURIComponent(ctx.project)) : null;
+  unread = false; const job = ctx.project ? await api('/api/job?project=' + encodeURIComponent(ctx.project)) : null; if (ctx.project && !job) unread = true;
   const asks = (job && job.asks) || [], groups = [];
   const askOf = (pid, did) => asks.find((x) => x.part === pid && x.dim === did);
   if (ctx.it && ctx.it.kind === 'part') {
@@ -608,81 +747,106 @@ async function measuresOf(ctx) {
     }
   } else {
     const pid = ctx.it ? ctx.it.studio : ctx.studio, pd = await partData(pid);
-    groups.push({ head: M('taken'), text: pd && pd.sku ? pd.sku : '', items: ((pd && pd.dims) || []).map((d) => ({ pid, part: pd, d, a: askOf(pid, d.id) || (d.ask ? { ask: d.ask, ask_pt: d.ask_pt, why: d.why, why_pt: d.why_pt, options: d.options, options_pt: d.options_pt, kind: d.options ? 'choice' : 'number', unit: d.unit } : null) })) });
+    groups.push({ head: M('taken'), text: pd && pd.sku ? pd.sku : '', items: ((pd && pd.dims) || []).map((d) => ({ pid, part: pd, d, a: askOf(pid, d.id) || (d.ask ? { ask: d.ask, ask_pt: d.ask_pt, why: d.why, why_pt: d.why_pt, options: d.options, options_pt: d.options_pt, kind: d.options ? 'choice' : 'number', unit: d.unit, expect: d.expect } : null) })) });
   }
   for (const g of groups) for (const m of g.items) m.open = !!m.a && !SOURCED.includes(m.d.source);
-  return groups;
+  groups.unread = unread; return groups;
 }
+const outside = (a, v) => !!(a && a.expect && a.expect.lo != null && a.expect.hi != null && typeof v === 'number' && Number.isFinite(v) && (v < a.expect.lo || v > a.expect.hi));
 function listHtml(groups, hrefOf, cur) {
   const all = groups.flatMap((g) => g.items), seenK = new Set(), open = all.filter((m) => m.open && !seenK.has(m.pid + ':' + m.d.id) && seenK.add(m.pid + ':' + m.d.id));
-  if (!all.length) return `<p class="empty">${M('none')}</p>`;
+  if (groups.unread) { const t = TURN; setTimeout(() => { if (t === TURN && !typing()) route(); }, 3000); }
+  if (!all.length) return `<p class="empty">${groups.unread ? 'cannot be read right now, trying again' : M('none')}</p>`;
+  const hand = [...new Map(all.filter((m) => m.d.source !== 'measured').map((m) => [m.pid + ':' + m.d.id, m])).values()];   // green only when every value was taken by hand
   const row = (m) => `<div class="mrow ${cur === m.pid + ':' + m.d.id ? 'on' : ''}" data-go="${hrefOf(m)}"><i class="sq ${trustOf(m.d)}"></i>
-      <span class="w">${esc(tWhat(m.d))}${m.open ? `<span class="ask">${M('open')}</span>` : ''}</span><span class="v">${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</span>
+      <span class="w">${esc(tWhat(m.d))}${m.open ? `<span class="ask">${M('open')}</span>` : ''}</span><span class="v${outside(m.a, m.d.value) ? ' look' : ''}">${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</span>
       <span class="s">${esc(srcWord(m.d))}${m.part && groups.length > 1 ? ' · ' + esc(m.part.sku || m.part.name) : ''}</span></div>`;
   // open ones first, then everything already taken (Edson 01:14: a fully measured part shows its measurements)
-  return `<div class="mlist">${open.length ? `<div class="mh"><span class="label">${M('open')} · ${open.length}</span></div>${open.map(row).join('')}` : `<p class="mdone">${M('all')}</p>`}
+  return `<div class="mlist">${open.length ? `<div class="mh"><span class="label">${M('open')} · ${open.length}</span></div>${open.map(row).join('')}` : hand.length ? `<p class="mdone some">${M('rest')} ${hand.length}</p>` : `<p class="mdone">${M('all')}</p>`}
     ${groups.map((g) => { const done = g.items.filter((m) => !m.open); return done.length ? `<div class="mh"><span class="label">${esc(g.head)}</span>${g.status ? `<i class="sq ${g.status}"></i>` : ''}<span class="c">${esc(g.text)}</span></div>${done.map(row).join('')}` : ''; }).join('')}</div>`;
 }
 const keyed = {};                 // what is being typed, per part:dim
+const typing = () => { const m = $('#measure'); return !!m && !!(keyed[m.dataset.k] || {}).val; };
 function measurePanel(host, m, ctx, onBack, onChanged) {
-  const k = m.pid + ':' + m.d.id, st = keyed[k] = keyed[k] || {}, a = m.a, choice = a && (a.kind === 'choice' || (tOpts(a).length && !a.unit));
+  const k = m.pid + ':' + m.d.id, st = keyed[k] = keyed[k] || {}, a = m.a; host.dataset.k = k;
+  const choice = a && (a.kind === 'choice' || (tOpts(a).length && !a.unit));
   const draw = () => {
+    const at = [host, host.querySelector('.col')].map((e) => (e ? e.scrollTop : 0));
     host.innerHTML = `<img class="fig" alt="" style="visibility:hidden" onload="this.style.visibility=''"><div class="col">
       <div class="mtop"><button class="lng" title="PT / EN">${LANG === 'pt' ? 'EN' : 'PT'}</button><button class="close" title="${M('back')}" aria-label="${M('back')}"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button></div>
       <div class="q">${esc(tAsk(a, m.d))}</div>
       ${tWhy(a, m.d) ? `<div class="why">${esc(tWhy(a, m.d))}</div>` : ''}
-      <div class="now">${M('now')} <b>${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</b> · ${esc(srcWord(m.d))}</div>
-      ${a && a.expect && a.expect.lo != null ? `<div class="expect">${M('expect')} ${fmtV(a.expect.lo)} – ${fmtV(a.expect.hi)} ${esc(a.unit || m.d.unit || '')}</div>` : ''}
+      <div class="now">${M('now')} <b${outside(a, m.d.value) ? ' class="look"' : ''}>${esc(fmtV(tVal(m.d.value)))} ${esc(m.d.unit || '')}</b> · ${esc(srcWord(m.d))}</div>
+      ${st.sure ? `<div class="err look">${M('out')} ${fmtV(a.expect.lo)} – ${fmtV(a.expect.hi)} ${esc(a.unit || m.d.unit || '')} · ${M('sure')}</div>` : a && a.expect && a.expect.lo != null ? `<div class="expect">${M('expect')} ${fmtV(a.expect.lo)} – ${fmtV(a.expect.hi)} ${esc(a.unit || m.d.unit || '')}</div>` : ''}
       ${m.open ? (choice ? `<div class="opts">${tOpts(a).map((o, i) => `<button data-i="${i}" class="${st.val === (a.options || [])[i] ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
         : `<div class="vrow2"><div class="val ${st.val ? '' : 'empty'}">${esc(st.val || '0.00')} <span style="font-size:var(--fs-label);color:var(--faint)">${esc((a && a.unit) || m.d.unit || 'mm')}</span></div><button class="ok" ${st.val ? '' : 'disabled'}>${M('ok')}</button></div>
            <div class="pad">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map((x) => `<button data-k="${x}">${x}</button>`).join('')}</div>`) : ''}
-      ${st.err ? `<div class="err">${esc(st.err)}</div>` : ''}
+      ${st.err ? `<div class="err">${esc(st.err === 'failed' ? M('failed') : st.err)}</div>` : ''}
       <div class="acts">${m.open && choice ? `<button class="ok" ${st.val ? '' : 'disabled'}>${M('ok')}</button>` : ''}${m.d.source === 'measured' ? `<button class="undo">${M('undo')}</button>` : ''}</div></div>`;
     // the measure's drawing with the dimension lit; where the server has none (a side not drawn, e.g. the iPad's thickness), the part's
     // own 3D in its place, never an empty frame (01:31: Safari drew the empty picture as a black box)
-    figure(m.pid, m.d.id).then((u) => { const f = host.querySelector('.fig'); if (!f) return;
+    const drawing = () => figure(m.pid, m.d.id).then((u) => { const f = host.querySelector('.fig'); if (!f) return;
+      if (u === undefined) { setTimeout(() => { if (f.isConnected) drawing(); }, 3000); return; }      // no answer is not "there is none": asked again
       if (u) { f.src = u; return; }
-      const v = document.createElement('iframe'); v.className = 'fig'; v.style.border = '0'; v.src = `/view.html?part=${encodeURIComponent(m.pid)}&row=touch&lang=${LANG}`; f.replaceWith(v); });
+      // a measure-only part (no shape: the site measures of a room) has no 3D to fall back on: the reading's own "figure", else the part's "plan" (files of the project), else nothing
+      const pd = partCache.get(m.pid);
+      if (pd && !pd.shape) { const fp = (m.d && m.d.figure) || pd.plan; if (fp && ctx.project) { f.src = `/project/${fp.split('/').map(encodeURIComponent).join('/')}?project=${encodeURIComponent(ctx.project)}`; f.style.background = '#fff'; } else f.remove(); return; }
+      const v = document.createElement('iframe'); v.className = 'fig'; v.style.border = '0'; v.src = `/view.html?part=${encodeURIComponent(m.pid)}&row=touch&lang=${LANG}`; f.replaceWith(v); }); drawing();
+    [host, host.querySelector('.col')].forEach((e, i) => { e.scrollTop = at[i]; });      // a digit does not throw the panel back to its top
+    if (st.sure) host.querySelector('.err')?.scrollIntoView({ block: 'nearest' });       // the question is always in sight, or a second ok saves the slip
     host.querySelectorAll('.pad button').forEach((b) => b.onclick = () => { const x = b.dataset.k; let v = st.val || '';
       if (x === '⌫') v = v.slice(0, -1); else if (x === '.') { if (!v.includes('.')) v = (v || '0') + '.'; } else if (v.replace('.', '').length < 6) v += x;
-      st.val = v; draw(); });
+      st.val = v; st.sure = false; draw(); });
     host.querySelectorAll('.opts button').forEach((b) => b.onclick = () => { st.val = (a.options || [])[+b.dataset.i]; draw(); });
     const ok = host.querySelector('.ok');
     if (ok) ok.onclick = async () => {
-      ok.disabled = true; const value = choice ? st.val : Number(st.val);
+      const value = choice ? st.val : Number(st.val);
+      if (!choice && !st.sure && outside(a, value)) { st.sure = Date.now(); st.err = ''; draw(); return; }   // a slip of the finger (28 for 2.8) is asked once, never refused
+      if (st.sure && Date.now() - st.sure < 900) return;      // the second half of a double tap is not an answer: he has not read the question yet
+      ok.disabled = true;
       const r = await fetch('/api/measure', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: m.pid, dim: m.d.id, value, status: 'measured', project: ctx.project || undefined }) }).then((x) => x.json()).catch(() => null);
-      if (!r || r.error) { st.err = (r && r.error) || M('failed'); draw(); return; }
-      delete keyed[k]; partCache.delete(m.pid); onChanged();
+      if (!r || r.error) { st.sure = false; st.err = (r && r.error) || 'failed'; draw(); return; }
+      delete keyed[k]; forgetPart(m.pid); onChanged();
     };
     const un = host.querySelector('.undo');
-    if (un) un.onclick = async () => { await fetch('/api/undo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: m.pid, dim: m.d.id, project: ctx.project || undefined }) }).catch(() => null); partCache.delete(m.pid); onChanged(); };
+    if (un) un.onclick = async () => { un.disabled = true;   // one tap, one reading: `fact` = the one on screen, so a second tap or another device's newer reading is left alone
+      const r = await fetch('/api/undo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: m.pid, dim: m.d.id, project: ctx.project || undefined, fact: ('cant' in m.d ? m.d.cant_fact : m.d.fact) || null }) }).then((x) => x.json()).catch(() => null);
+      if (!r || r.error) { st.err = (r && r.error) || 'failed'; draw(); return; }
+      st.err = ''; forgetPart(m.pid); onChanged(); };
     host.querySelector('.close').onclick = onBack;
     host.querySelector('.lng').onclick = () => { LANG = LANG === 'pt' ? 'en' : 'pt'; route(); };   // translate only when asked: the question, why, the names
   };
   draw();
 }
 let openPart = null;
-function leave(host, href) { host.classList.remove('enter'); host.classList.add('leave'); setTimeout(() => { location.hash = href; }, 190); }
+/** a piece's name in the address: two may share a studio part, and names repeat (the second is name~2). An old link with the studio id still opens */
+const addr = (it, items) => { const n = items.filter((x) => x && x.name === it.name).indexOf(it); return encodeURIComponent(n > 0 ? `${it.name}~${n + 1}` : it.name || it.studio); };
+const addressed = (t, items) => { const m = t.match(/^(.*)~(\d+)$/); return items.find((i) => i && i.name === t) || (m && items.filter((i) => i && i.name === m[1])[m[2] - 1]) || items.find((i) => i && i.studio === t); };
+function leave(host, href) { const from = location.hash; host.classList.remove('enter'); host.classList.add('leave'); setTimeout(() => { if (location.hash === from) location.hash = href; }, 190); }   // unless he went somewhere else meanwhile
 // a part of a project: the 3D stays; the panel lists its measures; a measure opens over the stage
-async function measureScreen({ p, a, it, base, view, dimKey, key, live, full }) {
+let deepHash = location.hash;   // the hash the page opened on: only that deep link frames its piece, once
+async function measureScreen({ p, a, it, base, view, dimKey, key, live, full, late, top }) {
   if (view === 'params') view = '3d';
-  const href = `${base}/v/${view}/part/${encodeURIComponent(it.kind === 'studio' ? it.studio : it.name)}`;
-  $('#crumb').insertAdjacentHTML('beforeend', `<span class="sep">›</span><b>${esc(it.name)}</b>`);
+  const href = `${base}/v/${view}/part/${addr(it, full.items)}`;
+  $('#crumb').insertAdjacentHTML('beforeend', `<span class="sep pc2">›</span><b class="pc2">${esc(it.name)}</b>`);
   const list = `${base}/v/${view}`;   // back to the version's parts (01:59: "no proper way to go back to the part list")
   const ctx = { project: p.path, it };
   const groups = await measuresOf(ctx);
   // a newer route ran while the measures loaded (the back arrow tapped fast, another row): this sheet is stale, so it neither selects nor
   // draws (it used to select the piece over the parts list, the others left ghosted)
-  { let h = location.hash; try { h = decodeURIComponent(h); } catch {} if (!h.includes('/part/' + (it.kind === 'studio' ? it.studio : it.name))) return; }
-  const enter = openPart !== it.name; openPart = it.name;
-  if (SEL.name !== it.name) { SEL = { name: it.name, step: 1 }; const w = v3d(); if (w) Promise.resolve(w.ready).then(() => { if (SEL.name === it.name) w.select(it.name, 'select', true); }); }   // the row's tap = the 3D's first tap
+  if (late()) return;
+  const mark = addr(it, full.items), enter = !openPart || openPart.mark !== mark; openPart = { mark, it }; shown.sheet = JSON.stringify(groups);
+  // a link that opens straight on a part (a session sends "look at Q7") also frames it, the rest still drawn; a row's tap only selects
+  const frame = !!deepHash && location.hash === deepHash; deepHash = null;
+  const nth = full.items.indexOf(it);
+  if (SEL.name !== it.name || (enter && SEL.id != null && SEL.id !== nth)) { SEL = { name: it.name, step: 1, id: nth }; whenV3d().then((w) => w && w.ready).then(() => { const w = v3d(); if (w && SEL.name === it.name) { w.select(nth, 'select', true); if (frame) w.fitTo(nth); PC?.sync(); } }); }   // the row's tap = the 3D's first tap
   // the part is a sheet laid over the version's parts (02:09): the list stays underneath, the part slides over it from the right
   sideParts(key, live, a, full, base, view);
   const sd = $('#sparts'), pp = document.createElement('div'); pp.id = 'ppanel'; sd.scrollTop = 0; sd.appendChild(pp); sd.classList.add('stacked');
   pp.innerHTML = `<div class="ptop"><p style="font-family:var(--serif);font-size:var(--fs-body);margin:0;display:flex;align-items:baseline;gap:10px"><i class="sq ${it.kind === 'part' ? (it.status || '') : (it.shelf && it.shelf.flag ? 'amber' : 'green')}" title="${esc(it.status || '')}"></i>${esc(it.name)}</p><button class="pback" title="parts" aria-label="back to the parts"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button></div>
     <p style="font-size:var(--fs-label);color:var(--quiet);margin:0 0 6px">${esc(it.kind === 'part' ? (it.make || '') : (it.studio || ''))}</p>${listHtml(groups, (m) => `${href}/d/${encodeURIComponent(m.pid + ':' + m.d.id)}`, dimKey)}`;
-  if (enter) pp.classList.add('enter');
-  pp.querySelector('.pback').onclick = () => { pp.classList.remove('enter'); pp.classList.add('leave'); setTimeout(() => { location.hash = list; }, 190); };
+  if (enter) pp.classList.add('enter'); else pp.scrollTop = top || 0;       // a save does not throw his sheet back to its top
+  pp.querySelector('.pback').onclick = () => leave(pp, list);
   const had = !!$('#measure'); $('#measure')?.remove();
   const m = dimKey && groups.flatMap((g) => g.items).find((x) => x.pid + ':' + x.d.id === dimKey);
   if (m) {
@@ -692,14 +856,19 @@ async function measureScreen({ p, a, it, base, view, dimKey, key, live, full }) 
 }
 // a studio part from the home list: its model, its measures, the same measure panel (no project: derived dims follow the shelf)
 async function shelfScreen(id, dimKey) {
-  const wasM = !!$('#measure');
-  MEASURING = true; paintLang(); shown = {};
+  const my = TURN, wasM = !!$('#measure');
+  MEASURING = true; paintLang(); shown = {}; openPart = null; PC?.gone(); PC = null;
   $('#fold').hidden = true; $('#views').hidden = true; $('#work').classList.remove('folded');
-  const pd = await partData(id, true);
+  const pd = await partData(id, true); if (my !== TURN) return;
   $('#crumb').innerHTML = `<span class="sep">›</span><b>${esc(pd ? pd.name : id)}</b>`;
-  const groups = await measuresOf({ studio: id }), href = `#/s/${encodeURIComponent(id)}`;
-  $('#work').innerHTML = `<div id="shelf"><div class="stage" id="stage"><iframe src="/view.html?part=${encodeURIComponent(id)}&row=1&lang=${LANG}"></iframe></div>
-    <aside><p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 4px">${esc(pd ? pd.name : id)}</p>${listHtml(groups, (m) => `${href}/d/${encodeURIComponent(m.pid + ':' + m.d.id)}`, dimKey)}</aside></div>`;
+  const groups = await measuresOf({ studio: id }), href = `#/s/${encodeURIComponent(id)}`; if (my !== TURN) return;
+  const side = `<p style="font-family:var(--serif);font-size:var(--fs-body);margin:2px 0 4px">${esc(pd ? pd.name : id)}</p>${listHtml(groups, (m) => `${href}/d/${encodeURIComponent(m.pid + ':' + m.d.id)}`, dimKey)}`;
+  const same = $(`#shelf[data-id="${CSS.escape(id)}"]`), sig = JSON.stringify(pd && [pd.shape, pd.model, (pd.dims || []).map((d) => d.value)]), solid = !!pd && !!(pd.shape || pd.model);
+  if (same && (same.dataset.solid === '1') === solid) {    // the same part again (a measure, a save): its 3D stays, with his view
+    same.querySelector('aside').innerHTML = side; $('#measure')?.remove();
+    if (same.sig !== sig) { const w = same.querySelector('.stage > iframe')?.contentWindow; try { w?.cravado?.reload(); } catch {} }
+  } else $('#work').innerHTML = `<div id="shelf" data-id="${esc(id)}" data-solid="${solid ? 1 : ''}"><div class="stage" id="stage">${solid ? `<iframe src="/view.html?part=${encodeURIComponent(id)}&row=1&lang=${LANG}"></iframe>` : `<p class="nothing">${pd ? M('no3d') : 'cannot be read right now, trying again'}</p>`}</div><aside>${side}</aside></div>`;
+  $('#shelf').sig = sig; $('#shelf').all = JSON.stringify(pd);
   const m = dimKey && groups.flatMap((g) => g.items).find((x) => x.pid + ':' + x.d.id === dimKey);
   if (m) { const host = document.createElement('div'); host.id = 'measure'; if (!wasM) host.className = 'enter'; $('#stage').appendChild(host); measurePanel(host, m, { studio: id }, () => leave(host, href), () => route()); }
   wire();
@@ -716,25 +885,41 @@ const projOf = (a) => (PROJECTS.find((p) => p.asm.includes(a)) || {}).path || a.
 const aq = (a) => 'a=' + encodeURIComponent(a.folder) + (projOf(a) ? '&project=' + encodeURIComponent(projOf(a)) : '');
 const ab = (a) => ({ a: a.folder, ...(projOf(a) ? { project: projOf(a) } : {}) });
 const FORK_ONLY = /./;     // 0.3 (merged 2026-11-05): the sliders build the real project's part scripts; the server keeps them inside a known project
-const PS = { folder: null, a: null, scripts: [], busy: {}, again: {}, timers: {} };
+const PS = { folder: null, a: null, scripts: [], busy: {}, waits: {}, timers: {}, err: {} };
 const decs = (step) => { const t = String(step ?? 1); return t.includes('.') ? t.split('.')[1].length : 0; };
-const fmtP = (v, step) => (v == null || Number.isNaN(+v) ? '—' : (+v).toFixed(Math.min(4, decs(step))));
+const fmtP = (v, step) => (v == null || Number.isNaN(+v) ? '—' : (+v).toFixed(Math.min(4, Math.max(decs(step), decs(+(+v).toFixed(4))))));   // the value itself, never rounded to the slider's step
 const justLoaded = new Map();                          // file → when the page itself swapped it (the poll does not swap it twice)
-function viewerReload(files) {
-  const f = $('#q3d iframe'), w = f && f.contentWindow; if (!w) return;
-  for (const x of files || []) justLoaded.set(x, Date.now());
+function viewerReload(files, polled) {
+  const f = $('#q3d iframe'), w = f && f.contentWindow; if (!w || (files && !files.length)) return;
+  if (!polled) for (const x of files || []) justLoaded.set(x, Date.now());   // only the page's own swaps: what the poll brought is already behind `since`, and a second save soon after was lost
   try { if (w.cravado && w.cravado.reload) { w.cravado.reload(files && files.length ? files : null); return; } } catch {}
   w.postMessage({ cravado: 'reload', files: files && files.length ? files : null }, '*');
 }
 const post = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   .then(async (r) => { const j = await r.json().catch(() => ({})); return r.ok ? j : { ...j, ok: false, error: j.error || `${r.status} ${r.statusText}` }; })
   .catch((e) => ({ ok: false, error: 'the server did not answer' }));
-function stLine(el, cls, text) { el.classList.remove('busy', 'ok', 'bad'); if (cls) el.classList.add(cls); motion.say(el, text); }
+function stLine(el, cls, text) { if (!el) return; el.classList.remove('busy', 'ok', 'bad'); if (cls) el.classList.add(cls); el.textContent = text; }       // at once: a faded word could be overtaken by the next
+/** the numbers on the tab against the file's, after a save, a build or coming back to it: another screen may have moved them */
+let looking = false;
+async function sameParams() {
+  const a = PS.a, host = $('#sparams'), sel = host && host.dataset.for; if (looking || !a || !host || host.hidden || !PS.scripts.length || host.contains(document.activeElement) && document.activeElement.matches('.num')) return;
+  const still = () => !PS.scripts.some((sc) => PS.timers[sc.script] || PS.busy[sc.script] || PS.waits[sc.script] || sc.params.some((q) => q.touched)); if (!still()) return;
+  looking = true; try { const j = await api('/api/params?' + aq(a), 1); if (!j || PS.a !== a || host.dataset.for !== sel || !still()) return;
+    const now = Object.fromEntries((j.scripts || []).map((sc) => [sc.script, sc.params || []]));
+    if (PS.scripts.some((sc) => { const l = now[sc.script]; return !l || sc.params.some((q) => { const x = l.find((y) => y.name === q.name); return !x || +(x.value ?? x.default) !== +(q.value ?? q.default); }); })) await paramsTab(a, 'quiet'); } finally { looking = false; }
+}
+/** the numbers the server answers with, on the rows of a script */
+function take(sc, box, values) {
+  if (PS.waits[sc.script] || PS.timers[sc.script]) return;      // a move is on its way: its own answer comes after this one
+  sc.params.forEach((q, qi) => { const v = (values || {})[q.name]; if (q.touched || v == null || +v === +(q.value ?? q.default)) return; q.value = +v;      // moved on another screen meanwhile
+    const row = box.querySelector(`.prm[data-qi="${qi}"]`); if (!row) return; row.querySelector('.v b').textContent = fmtP(v, q.step); row.querySelectorAll('input').forEach((i) => { i.value = v; }); row.classList.toggle('moved', q.default != null && +v !== +q.default); });
+}
 async function paramsTab(a, force) {
   const host = $('#sparams'), folder = asmFolder(a), selKey = folder + '|' + (SEL.name || '');
-  if (!force && PS.folder === folder && host.dataset.for === selKey) return;
+  if (!force && PS.folder === folder && host.dataset.for === selKey) { sameParams(); return; }
   PS.folder = folder; PS.a = a; host.dataset.for = selKey;
   if (!host.children.length || force !== 'quiet') host.innerHTML = `<p class="pnone">reading the part scripts…</p>`;
+  await Promise.all([...new Set([...Object.keys(PS.timers), ...Object.keys(PS.waits), ...Object.keys(PS.busy)])].map(landed));      // what was moved is built first, or the old number would be read and stay
   const j = await api('/api/params?' + aq(a));
   if (PS.folder !== folder) return;
   if (host.dataset.for !== selKey) return;          // the selection moved while this was read: its own call draws
@@ -749,13 +934,13 @@ async function paramsTab(a, force) {
   }
   const side = /\bleft\b/i.test(SEL.name || '') ? 'left' : /\bright\b/i.test(SEL.name || '') ? 'right' : null, other = side && (side === 'left' ? 'right' : 'left');
   const otherRe = other && new RegExp(`\\b${other}\\b|(^|_)${other}(_|$)`, 'i');
-  const scripts = all.filter((sc) => [].concat(sc.part || []).includes(SEL.name)).map((sc) => ({ ...sc, params: otherRe ? (sc.params || []).filter((q) => !otherRe.test(q.name) && !otherRe.test(q.label || '')) : sc.params }));
+  const scripts = all.filter((sc) => [].concat(sc.part || []).includes(SEL.name)).map((sc) => ({ ...sc, a, owner: SEL.name, params: otherRe ? (sc.params || []).filter((q) => !otherRe.test(q.name) && !otherRe.test(q.label || '')) : sc.params }));
   PS.scripts = scripts;
   if (j && all.length && !scripts.length) { host.innerHTML = `<p class="pnone">${esc(SEL.name)} has no parameters.</p><p class="pnone"><button class="pclr" style="border:0;background:transparent;color:var(--quiet);padding:0;font:inherit;text-transform:none;letter-spacing:0;cursor:pointer;min-height:var(--hit)">pieces with parameters</button></p>`; host.querySelector('.pclr').onclick = () => pickPiece(null); return; }
-  if (!j) { host.innerHTML = `<p class="pnone">no params here yet: the server has no /api/params for this version.</p>`; return; }
+  if (!j) { host.innerHTML = '<p class="pnone">cannot be read right now, trying again</p>'; host.dataset.for = ''; setTimeout(() => { if (host.isConnected && PS.a === a && !host.hidden && host.dataset.for === '') paramsTab(a); }, 3000); return; }
   if (!scripts.length) { host.innerHTML = `<p class="pnone">no part script of this version declares PARAMS yet.</p>`; return; }
-  const safe = FORK_ONLY.test(folder);
-  host.innerHTML = (safe ? '' : `<p class="pnone" style="color:var(--warn)">a real project: the sliders are shown, not sent (only the fork's sandbox is rebuilt from here).</p>`)
+  const safe = FORK_ONLY.test(folder), errs = Object.values(PS.err); PS.err = {};
+  host.innerHTML = errs.map((t) => `<p class="trouble">${esc(t)}</p>`).join('') + (safe ? '' : `<p class="pnone" style="color:var(--warn)">a real project: the sliders are shown, not sent (only the fork's sandbox is rebuilt from here).</p>`)
     + scripts.map((sc, si) => `<div class="pscript" data-si="${si}">
       <div class="ph"><span class="t">${esc(SEL.name || [].concat(sc.part || []).join(' · ') || sc.script)}</span><span class="f">${esc(String(sc.script || '').split('/').pop())}</span></div>
       <div class="st"></div>
@@ -763,31 +948,34 @@ async function paramsTab(a, force) {
         <span class="w" title="${esc(q.name)}">${esc(q.label || q.name)}</span><span class="v"><b style="font-weight:400">${fmtP(v, q.step)}</b><small>${esc(q.unit || '')}</small></span>
         <input type="range" min="${esc(q.min ?? 0)}" max="${esc(q.max ?? 100)}" step="${esc(q.step ?? 'any')}" value="${esc(v)}" aria-label="${esc(q.label || q.name)}" ${safe ? '' : 'disabled'}>
         <div class="more" hidden>${q.note ? `<span class="n">${esc(q.note)}</span>` : ''}<span>default <span class="d">${fmtP(q.default, q.step)} ${esc(q.unit || '')}</span> · ${fmtP(q.min, q.step)}–${fmtP(q.max, q.step)}</span>
-          <input type="number" inputmode="decimal" min="${esc(q.min ?? '')}" max="${esc(q.max ?? '')}" step="${esc(q.step ?? 'any')}" value="${esc(v)}" ${safe ? '' : 'disabled'}></div></div>`; }).join('')}
+          <input type="text" class="num" inputmode="decimal" autocomplete="off" value="${esc(v)}" ${safe ? '' : 'disabled'}></div></div>`; }).join('')}
       <div class="acts"><button class="rs" ${safe ? '' : 'disabled'}>reset</button><button class="go acc" ${safe ? '' : 'disabled'}>accept → print files</button></div></div>`).join('');
   host.querySelectorAll('.pscript').forEach((box) => {
     const si = +box.dataset.si, sc = scripts[si], st = box.querySelector('.st');
     box.querySelectorAll('.prm').forEach((row) => {
-      const q = sc.params[+row.dataset.qi], rg = row.querySelector('input[type=range]'), nb = row.querySelector('input[type=number]');
-      const set = (v, from) => { q.value = +v; row.querySelector('.v b').textContent = fmtP(v, q.step); if (from !== rg) rg.value = v; if (from !== nb) nb.value = v;
-        row.classList.toggle('moved', q.default != null && +v !== +q.default); schedule(si, box); };
+      const q = sc.params[+row.dataset.qi], rg = row.querySelector('input[type=range]'), nb = row.querySelector('input.num');
+      const set = (v, from) => { q.value = +v; q.touched = true; row.querySelector('.v b').textContent = fmtP(v, q.step); if (from !== rg) rg.value = v; if (from !== nb) nb.value = v;
+        row.classList.toggle('moved', q.default != null && +v !== +q.default); schedule(sc, box); };
       rg.addEventListener('input', () => set(rg.value, rg));
-      nb.addEventListener('change', () => { let v = +nb.value; if (Number.isNaN(v)) return; if (q.min != null) v = Math.max(+q.min, v); if (q.max != null) v = Math.min(+q.max, v); set(v, nb); nb.value = v; });
+      nb.addEventListener('change', () => { const t = nb.value.trim().replace(',', '.'); const whole = +t.replace('.', ''), two = /^[1-9]\d{0,2}\.\d{3}$/.test(t) && whole <= +(q.max ?? Infinity) && whole >= +(q.min ?? -Infinity);      // "1.200": 1200 to one hand, 1.2 to another
+        if (two || !/^-?(\d+\.?\d*|\.\d+)$/.test(t)) { if (nb.value.trim()) stLine(st, 'bad', two ? `${nb.value.trim()}: ${whole} or ${+t}? write it without the mark` : `${nb.value.trim()} is not a number`); nb.value = q.value ?? q.default; return; }      // empty or unreadable: the old value comes back, nothing is built
+        let v = +t; const typed = v; if (q.min != null) v = Math.max(+q.min, v); if (q.max != null) v = Math.min(+q.max, v); if (v !== typed) sc.held = `held at ${fmtP(v, q.step)}: from ${fmtP(q.min, q.step)} to ${fmtP(q.max, q.step)}`; set(v, nb); nb.value = v; });
       row.addEventListener('click', (e) => { if (e.target.closest('input')) return; const m = row.querySelector('.more'); if (m.hidden) motion.show(m); else motion.hide(m); });
     });
     box.querySelector('.rs').onclick = async () => {
-      stLine(st, 'busy', 'resetting…');
-      const r = await post('/api/params/reset', { ...ab(a), script: sc.script });
+      stLine(st, 'busy', 'resetting…'); await settled(sc);      // a move still on its way would land after the reset
+      const r = await post('/api/params/reset', { ...ab(a), script: sc.script, names: sc.params.map((q) => q.name) });       // only what this piece shows: the script may build another one too
       if (!r.ok) { stLine(st, 'bad', r.error || 'not reset'); return; }
       viewerReload(r.files || null); await paramsTab(a, 'quiet');
       const st2 = $(`#sparams .pscript[data-si="${si}"] .st`); if (st2) stLine(st2, 'ok', `reset${r.ms != null ? ` · rebuilt ${Math.round(r.ms)} ms` : ''}`);
     };
     box.querySelector('.acc').onclick = async (e) => {
-      const b = e.currentTarget; b.disabled = true; stLine(st, 'busy', 'writing the print files…');
+      const b = e.currentTarget; b.disabled = true; if (!await settled(sc)) { b.disabled = false; return; }      // the last move first; if it was not built, its error stays and nothing is written
+      stLine(st, 'busy', 'writing the print files…');
       const r = await post('/api/params/accept', { ...ab(a), script: sc.script });
       b.disabled = false;
       if (!r.ok) { stLine(st, 'bad', r.error || 'not accepted'); return; }
-      stLine(st, 'ok', `print files written${r.files ? ` · ${r.files.length}` : ''}${r.ms != null ? ` · ${(r.ms / 1000).toFixed(1)} s` : ''}`);
+      if (!PS.busy[sc.script]) take(sc, box, r.values); stLine(st, 'ok', `print files written${r.files ? ` · ${r.files.length}` : ''}${r.ms != null ? ` · ${(r.ms / 1000).toFixed(1)} s` : ''}`);
       if (r.files && r.files.length) viewerReload(r.files);
     };
   });
@@ -797,6 +985,8 @@ async function paramsTab(a, force) {
 // tells the page; on the parts tab the first tap opens the piece's sheet (the row's door) and the deselect goes back to the list; on the
 // params tab nothing navigates, the tab shows the selected piece's parameters
 let SEL = { name: null, step: 0 };
+// a deep link routes before the 3D frame has loaded: wait for its viewer (up to 20 s) instead of dropping the select
+function whenV3d() { return new Promise((res) => { const t0 = Date.now(); (function poll() { const w = v3d(); if (w || Date.now() - t0 > 20000) return res(w); setTimeout(poll, 100); })(); }); }
 function v3d() { const f = $('#q3d iframe'); try { return (f && f.contentWindow && f.contentWindow.cravado) || null; } catch { return null; } }
 function paintSel() {
   document.querySelectorAll('#sparts .row[data-name]').forEach((r) => r.classList.toggle('on', r.dataset.name === SEL.name));
@@ -809,26 +999,38 @@ function pickPiece(name) {                           // from the params tab: sel
 addEventListener('message', (e) => {
   const m = e.data; if (!m || m.cravado !== 'select') return;
   const f = $('#q3d iframe'); if (!f || e.source !== f.contentWindow) return;   // only the project's 3D (not a measure's figure)
-  SEL = { name: m.name || null, step: m.step || 0 };
-  const onParts = $('#sparts') && !$('#sparts').hidden, it = shown.full && (shown.full.items || []).find((i) => i.name === SEL.name);
+  SEL = { name: m.name || null, step: m.step || 0, id: typeof m.id === 'number' ? m.id : null };
+  const onParts = $('#sparts') && !$('#sparts').hidden, it = shown.full && (typeof m.id === 'number' && shown.full.items[m.id]?.name === m.name ? shown.full.items[m.id] : (shown.full.items || []).find((i) => i.name === SEL.name));
+  if (PC && PC.active && onParts && !(SEL.step === 1 && PC.mode === 'parts' && PC.M.by[m.id]?.opens)) { closeSheet(); PC.sync(); return; }
   if (onParts && shown.base) {
-    if (SEL.step === 1 && it) { const want = `${shown.base}/v/3d/part/${encodeURIComponent(it.kind === 'studio' ? it.studio : it.name)}`; if (location.hash !== want) { location.hash = want; return; } }
-    else if (!SEL.name && openPart) { location.hash = `${shown.base}/v/3d`; return; }
+    const here = (location.hash.match(/\/part\/([^/]+)/) || [])[1];
+    if (SEL.step === 1 && it && here && addressed(plain(here), shown.full.items) === it) { paintSel(); return; }      // its sheet is already asked for: a link straight to one of its measures keeps the measure
+    if (SEL.step === 1 && it) { const want = `${shown.base}/v/3d/part/${addr(it, shown.full.items)}`; if (location.hash !== want) { location.hash = want; return; } }
+    else if (!SEL.name && (openPart || /\/part\//.test(location.hash))) { location.hash = `${shown.base}/v/3d`; return; }
   }
   paintSel();
 });
 
-function schedule(si, box) { clearTimeout(PS.timers[si]); PS.timers[si] = setTimeout(() => rebuild(si, box), 150); }
-async function rebuild(si, box) {
-  if (PS.busy[si]) { PS.again[si] = true; return; }   // one in flight per script; the newest values go when it lands
-  const sc = PS.scripts[si], st = box.querySelector('.st'), folder = PS.folder; if (!sc || !FORK_ONLY.test(folder)) return;
-  PS.busy[si] = true; stLine(st, 'busy', 'rebuilding…');
-  const r = await post('/api/params', { ...ab(PS.a), script: sc.script, values: Object.fromEntries(sc.params.map((q) => [q.name, q.value ?? q.default])) });
-  PS.busy[si] = false;
+// a move belongs to its own script, not to a place on the tab: another piece may be on it before the 150 ms are over
+function schedule(sc, box) { const k = sc.script; clearTimeout(PS.timers[k]); const l = PS.waits[k] = PS.waits[k] || new Map(); l.set(sc, box); PS.timers[k] = setTimeout(() => flush(k), 150); }
+function flush(k) { clearTimeout(PS.timers[k]); delete PS.timers[k]; if (PS.busy[k]) return PS.busy[k];       // one in flight per script; the newest values go when it lands
+  const l = [...(PS.waits[k] || [])]; delete PS.waits[k]; if (!l.length) return null;
+  return PS.busy[k] = (async () => { for (const [sc, box] of l) await rebuild(sc, box); delete PS.busy[k]; if (PS.waits[k] && !PS.timers[k]) flush(k); })(); }
+/** all that was moved has reached the server (or failed, and then stays touched) */
+async function landed(k) { while (PS.timers[k] || PS.busy[k] || PS.waits[k]) await flush(k); }
+async function settled(sc) { await landed(sc.script); return !sc.params.some((q) => q.touched); }
+async function rebuild(sc, box) {
+  const st = box.querySelector('.st'), a = sc.a, folder = asmFolder(a); if (!FORK_ONLY.test(folder)) return;
+  const mine = sc.params.filter((q) => q.touched); if (!mine.length) { stLine(st, '', ''); return; }
+  stLine(st, 'busy', 'rebuilding…');
+  mine.forEach((q) => { q.touched = false; });      // only what he moved here: a page open since before put every other slider back where it was
+  const r = await post('/api/params', { ...ab(a), script: sc.script, values: Object.fromEntries(mine.map((q) => [q.name, q.value])) });
+  if (!r.ok) mine.forEach((q) => { q.touched = true; });
+  if (r.ok) take(sc, box, r.values);
   if (PS.folder !== folder) return;
-  if (!r.ok) stLine(st, 'bad', r.error || 'not rebuilt');
-  else { stLine(st, '', `rebuilt ${r.ms != null ? Math.round(r.ms) + ' ms' : ''}`); if (r.files && r.files.length) viewerReload(r.files); }
-  if (PS.again[si]) { PS.again[si] = false; rebuild(si, box); }
+  if (!r.ok) sc.held = '';
+  if (!r.ok) { if (box.isConnected) stLine(st, 'bad', r.error || 'not rebuilt'); else PS.err[sc.script] = `${sc.owner || sc.script}: ${r.error || 'not rebuilt'}`; }      // the panel it was moved on is gone: said on the next one
+  else { stLine(st, '', `rebuilt ${r.ms != null ? Math.round(r.ms) + ' ms' : ''}${sc.held ? ` · ${sc.held}` : ''}`); sc.held = ''; if (r.files && r.files.length) viewerReload(r.files); }
 }
 
 // ================================================================ the 3D refreshes by itself (cravado-fast): every second while the
@@ -840,38 +1042,79 @@ async function pollChanges() {
   const w = watch; if (!w || watching || shown.src !== w.src || document.visibilityState !== 'visible') return;
   watching = true;
   try {
-    const j = await api('/api/changes?' + w.q + '&since=' + w.since);
-    if (!j || watch !== w) return;
+    const j = await api('/api/changes?' + w.q + '&since=' + w.since, 1);
+    if (watch !== w) return;
+    if (!j) { w.gone = (w.gone || 0) + 1; if (w.gone === 1) w.from = new Date(); if (w.gone >= 3 && $('#away')) $('#away').innerHTML = `<p>cravado does not answer since ${w.from.toTimeString().slice(0, 5)}: what is here may be old</p>`; return; }
+    w.gone = 0; if ($('#away')?.innerHTML) $('#away').innerHTML = '';
     if (j.now != null) w.since = j.now;
+    const f3 = $('#q3d iframe'); if (f3 && !v3d() && Date.now() - (f3.landed || shown.srcAt + 22000) > 3000 && !typing()) { shown.src = null; route(); return; }      // the server answers again but this 3D never loaded: made again
     const say = $('#say3d'), words = (UL() === 'pt' && j.status_pt) || (typeof j.status === 'string' ? j.status : '') || '';
-    if (say) { motion.say(say, words); say.classList.toggle('busy', !!j.busy); }   // busy blue while the runner works on this project (hue code: hands off)
+    const old = typeof j.status_t === 'number' && j.now != null && j.now - j.status_t > 86400;   // yesterday's words are not news
+    if (say) { motion.say(say, old && !j.busy ? '' : words); say.classList.toggle('busy', !!j.busy); }   // busy blue while the runner works on this project (hue code: hands off)
     const files = (j.files || []).filter((f) => !(justLoaded.get(f) > Date.now() - 1500));
     if (files.length) {
-      viewerReload(files);
-      if (files.some((f) => /(^|\/)assembly\.json$/.test(f))) { shown.full = null; if (!$('#sparts').hidden && !$('#measure') && !openPart) route(); }
+      viewerReload(files.filter((f) => !/\.svg$|(^|\/)kinds\.json$/.test(f)), true); sameParams();
+      if (files.some((f) => /(^|\/)(assembly|kinds)\.json$|\.svg$/.test(f))) { partCache.clear(); forgetFigures(); shown.full = null; if (!$('#sparts').hidden && !typing()) route(true); }
     }
   } finally { watching = false; }
 }
 setInterval(pollChanges, 1000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pollChanges(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pollChanges(); pollTree(); } });
+// new versions, new projects (2026-12-13, Edson: "everytime a session makes a new version I have to close and open cravado"): the lists
+// behind the home and the version menu were read once at boot. /api/tree is one stat-only signature of them; when it moves, they are
+// read again and the screen redrawn in place (not while a measure or a part sheet is open: those pick it up on the next route).
+/** a studio part's 3D that never loaded (the server was away): made again when the server answers */
+async function healShelf() {
+  const f = $('#shelf .stage > iframe'); if (!f) return; try { if (f.contentWindow.cravado) return; } catch {}
+  if (!f.heard) { f.heard = Date.now(); f.addEventListener('load', () => { f.landed = Date.now(); }); try { const d = f.contentDocument; if (!d || (d.readyState === 'complete' && f.contentWindow.location.href !== 'about:blank')) f.landed = Date.now(); } catch { f.landed = Date.now(); } }
+  if (f.landed ? Date.now() - f.landed > 4000 : Date.now() - f.heard > 30000) { f.landed = 0; f.heard = 0; const n = f.cloneNode(); f.replaceWith(n); }      // it loaded and there is still no viewer in it; a slow line is given its time
+}
+let treeSig = null, treeing = false;
+/** did what this screen shows change? A save in another project used to close the menu, jump the lists and read the 3D again */
+async function moved() {
+  const h = location.hash.split('/'), p = h[1] === 'p' && PROJECTS.find((x) => x.key === h[2]);
+  if (h[1] === 's') { const e = $('#shelf'), pd = await api('/api/part?id=' + h[2]); return !e || !pd || JSON.stringify(pd) !== e.all; }
+  if (!p) { const l = await api('/api/parts'); return JSON.stringify(PROJECTS) !== shown.lists || JSON.stringify(l) !== shown.shelf; }
+  const f = shown.full, full = f && f.path && await api('/api/assembly?path=' + encodeURIComponent(f.path)); if (!full || JSON.stringify(p) !== shown.project) return true;
+  if (JSON.stringify([full.items, full.errors, full.drawings, holds(full)]) !== JSON.stringify([f.items, f.errors, f.drawings, holds(f)])) return true;
+  return !!openPart && JSON.stringify(await measuresOf({ project: p.path, it: openPart.it })) !== shown.sheet;
+}
+async function pollTree() {
+  if (treeing || document.visibilityState !== 'visible') return;
+  treeing = true;
+  try {
+    const j = await api('/api/tree', 1); if (!j || !j.sig) { IN_HAND = null; return; }      // the server may have started again: it is told the project in hand at the next screen
+    healShelf();
+    if (treeSig === null) { treeSig = j.sig; return; }
+    if (j.sig === treeSig) return;
+    try { await load(); } catch { return; }          // asked again in two seconds; the lists on screen stay
+    treeSig = j.sig; partCache.clear(); forgetFigures();
+    if (await moved()) { shown.full = null; if (!typing()) route(true); }
+    PC?.reask();
+  } finally { treeing = false; }
+}
+setInterval(pollTree, 2000);
 
 function wire() { document.querySelectorAll('[data-go]').forEach((el) => el.onclick = () => { location.hash = el.dataset.go; }); }
 let IN_HAND = null;
-function route() {
+function route(quiet) {                     // quiet: a save by a session, not a tap: an open menu stays open
+  TURN++; const menu = quiet === true && $('#verpanel').classList.contains('on'); if (!menu) shutVersions();
   const h = location.hash.replace(/^#\/?/, '').split('/');
-  const at = (k) => { const i = h.indexOf(k); return i > 0 && h[i + 1] ? decodeURIComponent(h[i + 1]) : null; };
+  const at = (k) => { const i = h.indexOf(k); return i > 0 && h[i + 1] ? plain(h[i + 1]) : null; };
   if (h[0] === 'p' && h[1]) {
     // 0.3: the paper sends to the server's project in hand, so opening a project here makes it the one in hand
     const pj = PROJECTS.find((p) => p.key === h[1]);
     if (pj && pj.path !== IN_HAND) { IN_HAND = pj.path; fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: pj.path }) }).catch(() => {}); }
-    return projectScreen(h[1], at('a'), at('v'), at('part'), at('d'));
+    const r = projectScreen(h[1], at('a'), at('v'), at('part'), at('d')); if (menu && pj) { const f = at('a') || currentOf(pj); renderVersions(pj, f); } return r;
   }
-  if (h[0] === 's' && h[1]) return shelfScreen(decodeURIComponent(h[1]), at('d'));
+  if (h[0] === 's' && h[1]) return shelfScreen(plain(h[1]), at('d'));
   MEASURING = false; paintLang();
   home();
 }
-addEventListener('hashchange', route);
-await load(); route();
+addEventListener('hashchange', () => route());
+{ const j = await api('/api/tree', 1); if (j && j.sig) treeSig = j.sig; }      // before the lists are read: a save in between is then seen as one
+for (;;) { try { await load(); break; } catch { $('#work').innerHTML = '<p class="empty">cravado does not answer, trying again</p>'; await new Promise((ok) => setTimeout(ok, 2000)); } }
+route();
 </script>
 </body>
 </html>

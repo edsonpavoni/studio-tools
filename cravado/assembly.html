@@ -20,7 +20,7 @@
   header .right{margin-left:auto;display:flex;gap:6px}
   header button{min-height:var(--hit);min-width:var(--hit)}
   main{padding:14px var(--edge) 60px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--gap)}
-  @media (max-width:900px){main{grid-template-columns:1fr}}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
   #viz{height:calc(100vh - 110px);min-height:420px;max-height:900px}
   @media (max-width:900px){#viz{height:70vh}}
   .title{margin:4px 0 2px}
@@ -49,6 +49,7 @@
   .row a.nm{border:0;color:var(--fg)} .row a.nm:hover{color:var(--accent)}
   .row .n{font-family:var(--mono);color:var(--faint);white-space:nowrap}
   .row .sub{grid-column:2/4;color:var(--quiet)}
+  @media (max-width:500px){.row{grid-template-columns:14px minmax(0,1fr) minmax(0,auto)} .row .n,.row .nm{white-space:normal;overflow-wrap:anywhere}}
   .row .sub i{font-style:normal;color:var(--faint)}
   .sq{width:8px;height:8px;display:inline-block;background:var(--faint);vertical-align:middle}
   .sq.red{background:var(--bad)} .sq.amber,.sq.check{background:var(--warn)} .sq.green{background:var(--ok)} .sq.flag{background:var(--warn)}
@@ -129,6 +130,7 @@ function render() {
 }
 async function main() {
   const r = await fetch(`/api/assembly?a=${encodeURIComponent(q.get('a') || '')}${q.get('v') ? '&v=' + encodeURIComponent(q.get('v')) : ''}&t=${Date.now()}${PQ}`);
+  if (r.status === 404 && PROJ && !q.get('project') && /json/.test(r.headers.get('content-type'))) { try { localStorage.removeItem('cravado.project'); } catch (e) {} location.reload(); return; }      // the remembered project is gone
   if (!r.ok) { $('#aname').textContent = 'no such assembly'; return; }
   state.a = await r.json();
   render();

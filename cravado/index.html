@@ -18,7 +18,7 @@
   header .logo{display:flex;align-items:center;gap:14px;border:0;min-height:var(--hit)}   /* the sigil + the name go home (Edson, 13:48) */
   header img{width:28px;height:28px;opacity:.9}
   header .name{font-size:var(--fs-body)}
-  header .right{margin-left:auto;display:flex;gap:6px}
+  header .right{margin-left:auto;display:flex;gap:6px} @media (max-width:500px){header{flex-wrap:wrap;gap:8px} header>*{min-width:0;overflow-wrap:anywhere} header .right{flex-wrap:wrap}}
   header button{min-height:var(--hit);min-width:var(--hit)}
   main{padding:0 var(--edge) 60px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap)}
   @media (max-width:980px){main{grid-template-columns:1fr}}
@@ -65,7 +65,7 @@
   <a class="logo" href="/" title="home"><img src="icon-180.png" alt=""><span class="name">cravado</span></a>
   <span class="quiet" id="crumb"></span>
   <div class="right">
-    <button id="newBtn">new part</button>
+    <button id="newBtn" style="display:none">new part</button>
     <button id="viewBtn" onclick="location.href='docs.html#VIZ.md'">viewer</button>
     <button id="docsBtn" onclick="location.href='docs.html'">docs</button>
     <button id="lang">pt</button>
@@ -105,7 +105,7 @@
 const $ = s => document.querySelector(s);
 let PROJ = (() => { const q = new URLSearchParams(location.search).get('project'); if (q) return q; try { return localStorage.getItem('cravado.project') || ''; } catch (e) { return ''; } })();
 let PQ = PROJ ? '&project=' + encodeURIComponent(PROJ) : '';
-const state = { lang: 'en', job: null, asm: [], parts: [], newpart: new URLSearchParams(location.search).get('new') === '1', npFiles: [] };
+const state = { lang: 'en', job: null, asm: [], parts: [], newpart: false, npFiles: [] };
 try { state.lang = localStorage.getItem('cravado.lang') || 'en'; } catch (e) {}
 const UI = {
   en: { project: 'project', assemblies: 'assemblies', studio: 'studio parts', measure: 'measure →', shelf: 'studio parts →', newpart: 'new part', docs: 'docs', viewer: 'viewer',
@@ -158,6 +158,7 @@ function render() {
 }
 async function load() {
   const [j, a, p] = await Promise.all(['/api/job', '/api/assemblies', '/api/parts'].map(u => fetch(u + '?t=' + Date.now() + PQ).then(r => r.json())));
+  if (j.error && PROJ) { PROJ = PQ = ''; try { localStorage.removeItem('cravado.project'); } catch (e) {} return load(); }      // the remembered project is gone: the one in hand
   state.job = j; state.asm = a.filter(x => !j.project_path || x.project_path === j.project_path); state.parts = p; render();
 }
 $('#measure').onclick = () => location.href = 'measure.html' + (PROJ ? '?project=' + encodeURIComponent(PROJ) : '');
